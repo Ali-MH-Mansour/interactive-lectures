@@ -43,6 +43,47 @@ window.SHOWCASE = (() => {
       title: { ru: 'k-средних шаг за шагом', en: 'k-means step by step' },
       desc:  { ru: '«Назначить» и «Обновить» по очереди: точки красятся в ближайший центроид, центроиды идут в свои средние, инерция падает.',
                en: 'Assign and Update one at a time: points recolour to the nearest centroid, centroids move to their means, inertia falls.' } },
+    { id: 'of-tokenizer', topic: 'text', config: { tokenizer: 'bpe', merges: 12 },
+      title: { ru: 'Токенизатор — разрезание текста на токены', en: 'Tokenizer — cutting text into tokens' },
+      desc:  { ru: 'Введите предложение и переключайте токенизатор (пробелы, слова, символы, BPE): текст, раскрашенный по токенам, словарь и его размер, деление незнакомого слова на подслова.',
+               en: 'Type a sentence and switch the tokenizer (whitespace, words, characters, BPE): the text coloured by token, the vocabulary and its size, and how an unseen word splits into subwords.' } },
+    { id: 'of-bag-of-words', topic: 'text', config: { stopwords: true, a: 0, b: 1 },
+      title: { ru: 'Мешок слов — документ как вектор счётчиков', en: 'Bag of words — a document as a count vector' },
+      desc:  { ru: 'Редактируйте короткие документы: общий словарь, матрица документ × термин, каждый документ как вектор и косинусное сходство выбранной пары с числами.',
+               en: 'Edit short documents: the shared vocabulary, the document × term matrix, each document as a vector and the cosine similarity of a chosen pair with the numbers filled in.' } },
+    { id: 'of-tfidf', topic: 'text', config: { doc: 2, term: 'cat', idf: 'smooth' },
+      title: { ru: 'TF-IDF — какие слова важны', en: 'TF-IDF — which words matter' },
+      desc:  { ru: 'Таблицы TF → IDF → TF-IDF с формулой для ячейки под курсором, документ, где размер слова пропорционален его весу, и матрица косинусов по TF-IDF.',
+               en: 'TF → IDF → TF-IDF tables with the formula for the hovered cell, a document with each word sized by its weight, and the cosine matrix recomputed with TF-IDF.' } },
+    { id: 'of-word-embeddings', topic: 'text', config: { a: 'paris', b: 'france', c: 'italy', word: 'paris', k: 4 },
+      title: { ru: 'Векторные представления слов — слова как точки', en: 'Word embeddings — words as points' },
+      desc:  { ru: 'Векторы совместной встречаемости по вашим предложениям на плоскости или встроенная учебная таблица: ближайшие соседи по косинусу и аналогия king − man + woman → queen как сумма векторов.',
+               en: 'Co-occurrence vectors from your own sentences projected to 2-D, or a shipped teaching table: nearest neighbours by cosine and the analogy king − man + woman → queen as a vector sum.' } },
+  ];
+
+  // ---- keywords: the filter chips of the search. `w` lists the widgets a keyword belongs to; lectures and
+  //      materials are found through their titles. Add a keyword here and it appears on the site. ----
+  const KEYWORDS = [
+    { ru: 'регрессия', en: 'regression', w: ['of-linear-fit', 'of-gd-linear-regression'] },
+    { ru: 'градиентный спуск', en: 'gradient descent', w: ['of-gradient-descent-1d', 'of-gd-linear-regression', 'of-backprop-step'] },
+    { ru: 'функция потерь', en: 'loss function', w: ['of-linear-fit', 'of-gd-linear-regression', 'of-backprop-step'] },
+    { ru: 'нейрон', en: 'neuron', w: ['of-single-neuron', 'of-xor-problem'] },
+    { ru: 'нейронная сеть', en: 'neural network', w: ['of-single-neuron', 'of-xor-problem', 'of-mlp-forward', 'of-backprop-step'] },
+    { ru: 'обратное распространение', en: 'backpropagation', w: ['of-backprop-step'] },
+    { ru: 'кластеризация', en: 'clustering', w: ['of-kmeans-steps'] },
+    { ru: 'k-средних', en: 'k-means', w: ['of-kmeans-steps'] },
+    { ru: 'токенизация', en: 'tokenization', w: ['of-tokenizer'] },
+    { ru: 'TF-IDF', en: 'TF-IDF', w: ['of-tfidf', 'of-bag-of-words'] },
+    { ru: 'эмбеддинги', en: 'embeddings', w: ['of-word-embeddings'] },
+    { ru: 'косинусное сходство', en: 'cosine similarity', w: ['of-bag-of-words', 'of-tfidf', 'of-word-embeddings'] },
+    { ru: 'автоэнкодер', en: 'autoencoder', w: [] },
+    { ru: 'GAN', en: 'GAN', w: [] },
+    { ru: 'внимание', en: 'attention', w: [] },
+    { ru: 'трансформер', en: 'transformer', w: [] },
+    { ru: 'LLM', en: 'LLM', w: [] },
+    { ru: 'диффузи', en: 'diffusion', w: [] },
+    { ru: 'указатели', en: 'pointers', w: [] },
+    { ru: 'алгоритм', en: 'algorithm', w: [] },
   ];
 
   const TOPICS = [
@@ -50,6 +91,7 @@ window.SHOWCASE = (() => {
     { id: 'network',    title: { ru: 'Нейрон и нейронная сеть', en: 'The neuron and the neural network' } },
     { id: 'backprop',   title: { ru: 'Обратное распространение ошибки', en: 'Backpropagation' } },
     { id: 'clustering', title: { ru: 'Кластеризация', en: 'Clustering' } },
+    { id: 'text',       title: { ru: 'Представление текста', en: 'Text representation' } },
   ];
 
   // ---- courses ----
@@ -159,5 +201,33 @@ window.SHOWCASE = (() => {
     ],
   };
 
-  return { WIDGETS, TOPICS, COURSES: [csai, prog, genai] };
+  // ---- courses without a published lecture list yet: `widgets` at course level (the widgets used in the course) ----
+  const TEXT_KIT = ['of-tokenizer', 'of-bag-of-words', 'of-tfidf', 'of-word-embeddings'];
+  const nlp = {
+    id: 'nlp', accent: 'var(--accent-2)',
+    title: { ru: 'Обработка естественного языка', en: 'Natural Language Processing' },
+    meta:  { ru: 'Бакалавриат · 2025–2026', en: 'Bachelor · 2025–2026' },
+    about: { ru: 'Как текст превращается в числа: токены, мешок слов, TF-IDF и векторные представления слов.',
+             en: 'How text becomes numbers: tokens, bag of words, TF-IDF and word embeddings.' },
+    lectures: [], widgets: TEXT_KIT,
+  };
+  const knowledge = {
+    id: 'knowledge', accent: 'var(--accent)',
+    title: { ru: 'Извлечение и представление знаний в системах генеративного искусственного интеллекта',
+             en: 'Knowledge Extraction and Representation in Generative AI Systems' },
+    meta:  { ru: 'Магистратура · 2026–2027', en: 'Master · 2026–2027' },
+    about: { ru: 'Представление текста и знаний для генеративных систем: векторные представления, сходство и поиск по смыслу.',
+             en: 'Representing text and knowledge for generative systems: embeddings, similarity and search by meaning.' },
+    lectures: [], widgets: ['of-word-embeddings', 'of-tfidf', 'of-bag-of-words', 'of-tokenizer'],
+  };
+  const solutions = {
+    id: 'ai-solutions', accent: 'var(--ok)',
+    title: { ru: 'Современные методы разработки ИИ-решений', en: 'Modern Methods of Developing AI Solutions' },
+    meta:  { ru: 'Магистратура · 2026–2027', en: 'Master · 2026–2027' },
+    about: { ru: 'От модели к работающему решению: как устроены и обучаются нейронные сети и как представляются данные.',
+             en: 'From a model to a working solution: how neural networks are built and trained and how data is represented.' },
+    lectures: [], widgets: ['of-mlp-forward', 'of-backprop-step', 'of-gd-linear-regression', 'of-word-embeddings', 'of-tokenizer'],
+  };
+
+  return { WIDGETS, TOPICS, KEYWORDS, COURSES: [csai, prog, genai, nlp, solutions, knowledge] };
 })();
