@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Classifier-Free Guidance: интерактив</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono&display=swap');
+  :root{--bg:#0f1117;--surface:#161b2e;--surface2:#1e2540;--border:#2a3255;--text:#e8eaf0;--text2:#9aa3c2;--accent:#4f8ef7;--green:#3da86a;--orange:#e6832a;--red:#e05555;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);padding:32px;min-height:100vh;}
+  h1{font-size:26px;font-weight:800;margin-bottom:6px;}
+  .sub{color:var(--text2);font-size:14px;margin-bottom:28px;}
+  .container{max-width:880px;margin:0 auto;}
+
+  .formula-box{background:rgba(79,142,247,.07);border:1px solid rgba(79,142,247,.2);border-left:4px solid var(--accent);border-radius:8px;padding:14px 20px;margin-bottom:24px;}
+  .formula{font-family:'JetBrains Mono';font-size:14px;color:#7dd3fc;margin-bottom:6px;}
+  .formula-desc{font-size:12.5px;color:var(--text2);}
+
+  .control-row{display:flex;gap:16px;align-items:center;margin-bottom:20px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 20px;}
+  label{font-size:13px;color:var(--text2);}
+  input[type=range]{flex:1;accent-color:var(--accent);}
+  .val{font-family:'JetBrains Mono';font-size:18px;font-weight:700;color:var(--accent);min-width:40px;}
+
+  .gallery{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:24px;}
+  .gallery-item{border-radius:10px;overflow:hidden;border:2px solid var(--border);transition:border-color .15s;cursor:pointer;position:relative;}
+  .gallery-item.active{border-color:var(--accent);}
+  .gallery-item canvas{display:block;width:100%;height:auto;}
+  .gallery-label{padding:6px;text-align:center;font-size:11px;background:var(--surface2);color:var(--text2);}
+  .gallery-label strong{display:block;font-size:13px;color:var(--text);}
+
+  .comparison{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:24px;}
+  .comp-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;text-align:center;}
+  .comp-title{font-weight:700;font-size:13px;margin-bottom:8px;}
+  .comp-canvas{width:100%;height:auto;border-radius:6px;display:block;margin:0 auto 10px;}
+  .comp-desc{font-size:12px;color:var(--text2);line-height:1.6;}
+
+  .diagram{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-top:20px;}
+  .flow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;}
+  .flow-box{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;text-align:center;font-size:13px;}
+  .flow-arrow{color:var(--text2);font-size:20px;}
+  .flow-op{font-family:'JetBrains Mono';font-size:13px;color:#7dd3fc;padding:4px 10px;background:rgba(79,142,247,.1);border-radius:4px;}
+
+  .w-indicator{height:6px;border-radius:3px;margin-top:8px;background:linear-gradient(90deg,var(--green),var(--accent),var(--orange),var(--red));}
+  .w-marker{width:12px;height:12px;border-radius:50%;background:white;position:relative;top:-9px;transition:left .15s;}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Classifier-Free Guidance (CFG)</h1>
+  <div class="sub">Как guidance scale w управляет балансом между разнообразием и соответствием промпту</div>
+
+  <div class="formula-box">
+    <div class="formula">ε_guided = ε_θ(zₜ, t, ∅) + w · (ε_θ(zₜ, t, y) − ε_θ(zₜ, t, ∅))</div>
+    <div class="formula-desc">y — текстовый промпт; ∅ — пустой промпт (безусловный); w — guidance scale (1–20). При w=1: стандартная условная генерация. При w>1: усиливаем «направление» промпта.</div>
+  </div>
+
+  <div class="control-row">
+    <label>Guidance scale w =</label>
+    <input type="range" id="wSlider" min="10" max="200" value="75">
+    <span class="val" id="wVal">7.5</span>
+    <div style="font-size:12px;color:var(--text2);min-width:160px;line-height:1.6" id="wDesc"></div>
+  </div>
+
+  <div style="position:relative;margin-bottom:24px;">
+    <div class="w-indicator"></div>
+    <div class="w-marker" id="wMarker" style="left:40%"></div>
+    <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text2);margin-top:-4px">
+      <span>w=1 Разнообразно</span><span>w=7.5 Баланс ✓</span><span>w=20 Артефакты</span>
+    </div>
+  </div>
+
+  <div style="font-size:13px;font-weight:600;color:var(--text2);margin-bottom:10px;">Промпт: "красная кошка на синем диване" · Разные значения w:</div>
+  <div class="gallery" id="gallery"></div>
+
+  <div class="diagram">
+    <div style="font-size:13px;font-weight:700;margin-bottom:16px;">Как работает CFG: два прохода через U-Net</div>
+    <div class="flow">
+      <div class="flow-box">zₜ (шум)</div>
+      <div class="flow-arrow">→</div>
+      <div>
+        <div class="flow-box" style="margin-bottom:8px;border-color:rgba(79,142,247,.4)">U-Net с промптом y<br><small style="color:var(--text2)">→ ε_θ(zₜ,t,y)</small></div>
+        <div class="flow-box" style="border-color:rgba(130,130,130,.4)">U-Net без промпта ∅<br><small style="color:var(--text2)">→ ε_θ(zₜ,t,∅)</small></div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div style="text-align:center">
+        <div class="flow-op">ε_∅ + w·(ε_y − ε_∅)</div>
+        <div style="font-size:11px;color:var(--text2);margin-top:4px">Комбинация</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box" style="border-color:rgba(61,168,106,.4)">ε_guided<br><small style="color:var(--text2)">→ шаг денойзинга</small></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const W_VALUES = [1, 2, 4, 7.5, 12, 20];
+const SIZE = 80;
+
+// Pseudo-deterministic noise seeded
+function hash(x) { let h=x; h=((h>>16)^h)*0x45d9f3b; h=((h>>16)^h)*0x45d9f3b; return (h>>16)^h; }
+function rng(seed,i,j) { return (Math.abs(hash(seed*1000+i*100+j))%1000)/1000; }
+
+function drawCFG(canvas, w, prompt_seed=42) {
+  const ctx = canvas.getContext('2d');
+  const img = ctx.createImageData(SIZE, SIZE);
+  for (let y=0;y<SIZE;y++) for (let x=0;x<SIZE;x++) {
+    // Base noise
+    const noise = rng(99, x, y);
+    // "Prompt" signal (structured pattern)
+    const px = x/SIZE, py = y/SIZE;
+    // "Cat shape" rough signal
+    const cat_r = Math.exp(-((px-.5)**2+(py-.45)**2)*8);
+    const cat_ear1 = Math.exp(-((px-.35)**2+(py-.25)**2)*20);
+    const cat_ear2 = Math.exp(-((px-.65)**2+(py-.25)**2)*20);
+    const sofa = py > 0.7 ? 0.8 : 0;
+    const signal = Math.min(1, cat_r*1.2 + cat_ear1 + cat_ear2 + sofa*.6);
+    // w effect: blending signal vs noise
+    const clampedW = Math.min(w, 20);
+    const clarity = Math.min(1, (clampedW-1)/12);
+    const oversat = Math.max(0, (clampedW-12)/8); // artifacts
+    const v = signal*clarity + noise*(1-clarity);
+    // Colors: red cat, blue sofa
+    let r,g,b;
+    if (py > 0.7) { // sofa
+      r = Math.floor((0.2+v*.3 + oversat*.4)*255);
+      g = Math.floor((0.2+v*.3)*255);
+      b = Math.floor((0.5+v*.4 + oversat*.3)*255);
+    } else { // cat
+      r = Math.floor((0.6*clarity + noise*0.4*(1-clarity) + oversat*.5)*255);
+      g = Math.floor((0.1+v*.2)*255);
+      b = Math.floor((0.1+v*.2)*255);
+    }
+    r = Math.min(255, Math.max(0,r)); g = Math.min(255,Math.max(0,g)); b = Math.min(255,Math.max(0,b));
+    const idx=(y*SIZE+x)*4;
+    img.data[idx]=r;img.data[idx+1]=g;img.data[idx+2]=b;img.data[idx+3]=255;
+  }
+  ctx.putImageData(img,0,0);
+}
+
+function buildGallery() {
+  const g = document.getElementById('gallery');
+  g.innerHTML='';
+  W_VALUES.forEach(w => {
+    const item = document.createElement('div');
+    item.className='gallery-item'+(w===7.5?' active':'');
+    const canvas = document.createElement('canvas');
+    canvas.width=SIZE; canvas.height=SIZE;
+    drawCFG(canvas, w);
+    const lbl = document.createElement('div');
+    lbl.className='gallery-label';
+    lbl.innerHTML=`<strong>w = ${w}</strong>${w===1?'Размыто':w<=2?'Слабо':w<=7.5?'Баланс ✓':w<=12?'Чёткий':' Артефакты'}`;
+    item.appendChild(canvas);
+    item.appendChild(lbl);
+    g.appendChild(item);
+  });
+}
+
+function updateW() {
+  const raw = parseInt(document.getElementById('wSlider').value);
+  const w = raw/10;
+  document.getElementById('wVal').textContent = w.toFixed(1);
+  const pct = (raw-10)/(200-10);
+  document.getElementById('wMarker').style.left = `calc(${pct*100}% - 6px)`;
+  const desc = w<2?'Слабое следование промпту; высокое разнообразие':
+               w<6?'Умеренное управление':
+               w<10?'✓ Рекомендуемый диапазон (7–9)':
+               w<15?'Сильное следование; возможно снижение разнообразия':
+               'Перенасыщение; артефакты и искажения';
+  document.getElementById('wDesc').textContent = desc;
+}
+
+document.getElementById('wSlider').addEventListener('input', updateW);
+buildGallery();
+updateW();
+</script>
+</body>
+</html>

@@ -1,0 +1,697 @@
+
+<style>
+@keyframes flow-right { from{stroke-dashoffset:32} to{stroke-dashoffset:0} }
+@keyframes flow-left  { from{stroke-dashoffset:32} to{stroke-dashoffset:0} }
+@keyframes pop-in     { 0%{transform:scale(0.6);opacity:0} 60%{transform:scale(1.08)} 100%{transform:scale(1);opacity:1} }
+@keyframes bar-grow   { from{width:0} to{width:var(--w)} }
+@keyframes flash-red  { 0%,100%{background:transparent} 50%{background:rgba(247,129,102,0.18)} }
+@keyframes flash-grn  { 0%,100%{background:transparent} 50%{background:rgba(63,185,80,0.18)} }
+@keyframes pulse-ring { 0%{box-shadow:0 0 0 0 var(--rc,rgba(88,166,255,0.4))} 70%{box-shadow:0 0 0 8px transparent} 100%{box-shadow:0 0 0 0 transparent} }
+@keyframes slide-up   { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+@keyframes dot-bounce { 0%,80%,100%{transform:scale(0.5);opacity:0.3} 40%{transform:scale(1);opacity:1} }
+@keyframes count-up   { from{opacity:0} to{opacity:1} }
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+.w{
+  font-family:var(--font-sans,system-ui,sans-serif);
+  padding:1.25rem 1rem 1rem;
+  max-width:760px;
+  margin:0 auto;
+  display:flex;
+  flex-direction:column;
+  gap:0;
+}
+
+/* ─── TOP: two input streams ─── */
+.streams{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  margin-bottom:0;
+}
+.stream-card{
+  border:1.5px solid;
+  border-radius:10px;
+  padding:10px 14px 12px;
+  position:relative;
+  transition:border-color .3s, background .3s, box-shadow .3s;
+}
+.stream-card.real{ border-color:rgba(88,166,255,0.45); background:rgba(88,166,255,0.05); }
+.stream-card.fake{ border-color:rgba(63,185,80,0.45);  background:rgba(63,185,80,0.05); }
+.stream-card.active-real{ border-color:#58a6ff; box-shadow:0 0 0 3px rgba(88,166,255,0.15); animation:pulse-ring .7s ease; --rc:rgba(88,166,255,0.4); }
+.stream-card.active-fake{ border-color:#3fb950; box-shadow:0 0 0 3px rgba(63,185,80,0.15);  animation:pulse-ring .7s ease; --rc:rgba(63,185,80,0.4); }
+
+.sc-head{
+  display:flex;align-items:center;gap:8px;margin-bottom:8px;
+}
+.sc-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.sc-title{font-size:13px;font-weight:500;color:var(--color-text-primary)}
+.sc-sub{font-size:11px;color:var(--color-text-secondary);margin-bottom:8px;line-height:1.5}
+
+/* Mini pixel grid (simulated image) */
+.pixel-grid{
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  gap:2px;
+  width:100%;
+  aspect-ratio:7/5;
+  border-radius:4px;
+  overflow:hidden;
+}
+.px{border-radius:1px;transition:background .4s}
+
+/* Label badge */
+.label-badge{
+  display:inline-flex;align-items:center;gap:5px;
+  margin-top:8px;
+  font-size:11px;font-weight:500;
+  padding:3px 9px;
+  border-radius:20px;
+  border:1px solid;
+}
+.lb-real{border-color:rgba(88,166,255,0.5);color:#58a6ff;background:rgba(88,166,255,0.08)}
+.lb-fake{border-color:rgba(63,185,80,0.5); color:#3fb950; background:rgba(63,185,80,0.08)}
+
+/* ─── ARROW DOWN TO D ─── */
+.arrows-down{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  height:36px;
+}
+.arr-svg{width:100%;height:36px;overflow:visible}
+.flow-line{
+  fill:none;stroke-width:1.5;stroke-dasharray:6 5;
+  animation:flow-right 0.5s linear infinite;
+  opacity:0;transition:opacity .3s;
+}
+.flow-line.on{opacity:1}
+
+/* ─── DISCRIMINATOR BOX ─── */
+.d-box{
+  border:2px solid #58a6ff;
+  border-radius:12px;
+  background:rgba(88,166,255,0.06);
+  padding:12px 16px;
+  position:relative;
+  transition:box-shadow .3s;
+}
+.d-box.firing{box-shadow:0 0 0 4px rgba(88,166,255,0.15)}
+.d-title{font-size:14px;font-weight:500;color:#58a6ff;margin-bottom:8px;text-align:center}
+.d-layers{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  flex-wrap:wrap;
+}
+.d-layer{
+  font-size:10.5px;
+  padding:4px 8px;
+  border-radius:6px;
+  border:1px solid var(--color-border-tertiary);
+  background:var(--color-background-secondary);
+  color:var(--color-text-secondary);
+  transition:border-color .3s, color .3s, background .3s;
+  white-space:nowrap;
+}
+.d-layer.lit{
+  border-color:#58a6ff;
+  color:#58a6ff;
+  background:rgba(88,166,255,0.1);
+}
+.d-arrow{color:var(--color-text-secondary);font-size:12px;line-height:1}
+
+/* ─── ARROW DOWN TO OUTPUT ─── */
+.arr-center{
+  display:flex;justify-content:center;
+  height:32px;
+}
+
+/* ─── OUTPUT ROW ─── */
+.output-row{
+  display:grid;
+  grid-template-columns:1fr auto 1fr;
+  gap:12px;
+  align-items:start;
+}
+
+/* Probability meter */
+.prob-card{
+  border:1.5px solid rgba(247,129,102,0.5);
+  border-radius:10px;
+  background:rgba(247,129,102,0.05);
+  padding:10px 14px;
+}
+.prob-label{font-size:11px;color:var(--color-text-secondary);margin-bottom:6px;font-family:var(--font-mono,monospace)}
+.prob-val{
+  font-size:26px;font-weight:500;
+  color:var(--color-text-primary);
+  font-family:var(--font-mono,monospace);
+  margin-bottom:8px;
+  min-height:34px;
+}
+.prob-bar-bg{
+  height:10px;border-radius:5px;
+  background:var(--color-background-secondary);
+  overflow:hidden;border:1px solid var(--color-border-tertiary);
+  margin-bottom:6px;
+}
+.prob-bar-fill{
+  height:100%;border-radius:5px;
+  width:0%;
+  transition:width .6s cubic-bezier(0.34,1.2,0.64,1), background .4s;
+}
+.prob-verdict{
+  font-size:11px;font-weight:500;
+  padding:3px 9px;border-radius:20px;
+  display:inline-block;
+  transition:all .3s;
+}
+
+/* BCE card */
+.bce-card{
+  border:1px solid var(--color-border-tertiary);
+  border-radius:10px;
+  background:var(--color-background-secondary);
+  padding:10px 14px;
+  grid-column:2/4;
+}
+.bce-title{font-size:11px;color:var(--color-text-secondary);margin-bottom:6px;font-weight:500;text-transform:uppercase;letter-spacing:.5px}
+.bce-formula{
+  font-family:var(--font-mono,monospace);
+  font-size:11.5px;
+  color:var(--color-text-primary);
+  line-height:1.8;
+  margin-bottom:8px;
+}
+.bce-formula span.hl-r{color:#58a6ff}
+.bce-formula span.hl-f{color:#3fb950}
+.bce-formula span.hl-v{color:#f78166;font-weight:500}
+
+.bce-row{
+  display:flex;align-items:center;gap:8px;
+  font-size:12px;margin-bottom:4px;
+  opacity:0;
+  animation:none;
+}
+.bce-row.show{opacity:1;animation:slide-up .3s ease}
+.bce-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+
+/* ─── LOSS BAR ─── */
+.loss-section{margin-top:2px}
+.loss-bars{display:flex;flex-direction:column;gap:5px}
+.loss-bar-row{display:flex;align-items:center;gap:8px;font-size:11.5px}
+.lb-name{width:72px;color:var(--color-text-secondary);flex-shrink:0;font-family:var(--font-mono,monospace)}
+.lb-track{flex:1;height:8px;border-radius:4px;background:var(--color-background-secondary);overflow:hidden;border:1px solid var(--color-border-tertiary)}
+.lb-fill{height:100%;border-radius:4px;width:0;transition:width .7s cubic-bezier(0.34,1.2,0.64,1)}
+.lb-num{width:38px;text-align:right;font-family:var(--font-mono,monospace);color:var(--color-text-primary);font-size:11px}
+
+/* ─── ANNOTATION ─── */
+.ann{
+  text-align:center;font-size:12.5px;
+  color:var(--color-text-secondary);
+  min-height:32px;line-height:1.6;
+  transition:opacity .3s;
+  margin:6px 0 4px;
+}
+.ann strong{font-weight:500;color:var(--color-text-primary)}
+
+/* ─── BUTTONS ─── */
+.btn-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.btn{
+  font-size:13px;padding:6px 16px;border-radius:8px;
+  border:1px solid var(--color-border-secondary);
+  background:transparent;color:var(--color-text-primary);
+  cursor:pointer;font-family:inherit;
+  transition:background .15s,transform .1s;
+}
+.btn:hover{background:var(--color-background-secondary)}
+.btn:active{transform:scale(0.97)}
+.btn.blue{border-color:#58a6ff;color:#58a6ff}
+.btn.grn {border-color:#3fb950;color:#3fb950}
+
+/* step pills */
+.pills{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:6px}
+.pill{
+  font-size:10.5px;padding:2px 9px;border-radius:20px;
+  border:1px solid var(--color-border-tertiary);
+  color:var(--color-text-secondary);
+  background:var(--color-background-secondary);
+  transition:all .25s;
+}
+.pill.on-r{border-color:#58a6ff;color:#58a6ff;background:rgba(88,166,255,0.08)}
+.pill.on-f{border-color:#3fb950;color:#3fb950;background:rgba(63,185,80,0.08)}
+.pill.on-b{border-color:#f78166;color:#f78166;background:rgba(247,129,102,0.08)}
+</style>
+
+<div class="w">
+
+<!-- pills -->
+<div class="pills">
+  <div class="pill" id="pl1">① Реальное изображение</div>
+  <div class="pill" id="pl2">② G(z) поддельное</div>
+  <div class="pill" id="pl3">③ BCE потеря</div>
+</div>
+
+<!-- annotation -->
+<div class="ann" id="ann">Выберите поток входных данных или запустите автоматически</div>
+
+<!-- ─── STREAMS ─── -->
+<div class="streams">
+
+  <!-- REAL stream -->
+  <div class="stream-card real" id="sc-real">
+    <div class="sc-head">
+      <div class="sc-dot" style="background:#58a6ff"></div>
+      <div class="sc-title">Реальное изображение x</div>
+    </div>
+    <div class="sc-sub">Из обучающего датасета (MNIST)</div>
+    <div class="pixel-grid" id="pg-real"></div>
+    <div class="label-badge lb-real">Метка y = <strong>1</strong> (настоящий)</div>
+  </div>
+
+  <!-- FAKE stream -->
+  <div class="stream-card fake" id="sc-fake">
+    <div class="sc-head">
+      <div class="sc-dot" style="background:#3fb950"></div>
+      <div class="sc-title">G(z) — поддельное</div>
+    </div>
+    <div class="sc-sub">Сгенерировано генератором G</div>
+    <div class="pixel-grid" id="pg-fake"></div>
+    <div class="label-badge lb-fake">Метка y = <strong>0</strong> (поддельный)</div>
+  </div>
+
+</div>
+
+<!-- ─── ARROWS DOWN ─── -->
+<div class="arrows-down">
+  <svg class="arr-svg" viewBox="0 0 100 36" preserveAspectRatio="xMidYMid meet">
+    <defs><marker id="mr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#58a6ff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker></defs>
+    <line id="fl-real" class="flow-line" x1="50" y1="2" x2="50" y2="32" stroke="#58a6ff" marker-end="url(#mr)"/>
+  </svg>
+  <svg class="arr-svg" viewBox="0 0 100 36" preserveAspectRatio="xMidYMid meet">
+    <defs><marker id="mf" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#3fb950" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker></defs>
+    <line id="fl-fake" class="flow-line" x1="50" y1="2" x2="50" y2="32" stroke="#3fb950" marker-end="url(#mf)"/>
+  </svg>
+</div>
+
+<!-- ─── DISCRIMINATOR ─── -->
+<div class="d-box" id="d-box">
+  <div class="d-title">Дискриминатор D</div>
+  <div class="d-layers">
+    <div class="d-layer" id="dl1">Linear(784→512)</div>
+    <div class="d-arrow">→</div>
+    <div class="d-layer" id="dl2">LeakyReLU(0.2)</div>
+    <div class="d-arrow">→</div>
+    <div class="d-layer" id="dl3">Linear→256</div>
+    <div class="d-arrow">→</div>
+    <div class="d-layer" id="dl4">Linear→128</div>
+    <div class="d-arrow">→</div>
+    <div class="d-layer" id="dl5">Linear→1</div>
+    <div class="d-arrow">→</div>
+    <div class="d-layer" id="dl6">Sigmoid</div>
+  </div>
+</div>
+
+<!-- ─── ARROW CENTER DOWN ─── -->
+<div class="arr-center">
+  <svg width="40" height="32" viewBox="0 0 40 32" style="overflow:visible">
+    <defs><marker id="mo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#f78166" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker></defs>
+    <line id="fl-out" class="flow-line" x1="20" y1="2" x2="20" y2="28" stroke="#f78166" marker-end="url(#mo)"/>
+  </svg>
+</div>
+
+<!-- ─── OUTPUT ROW ─── -->
+<div class="output-row">
+
+  <!-- Probability meter -->
+  <div class="prob-card">
+    <div class="prob-label">D(x) = P(настоящий)</div>
+    <div class="prob-val" id="pval">—</div>
+    <div class="prob-bar-bg">
+      <div class="prob-bar-fill" id="pbar"></div>
+    </div>
+    <div class="prob-verdict" id="pverd" style="opacity:0">—</div>
+  </div>
+
+  <!-- BCE card -->
+  <div class="bce-card" style="grid-column:2/4">
+    <div class="bce-title">Функция потерь — BCE</div>
+    <div class="bce-formula">
+      L = −[<span class="hl-r">y</span>·log(<span class="hl-v">p</span>) + (1−<span class="hl-r">y</span>)·log(1−<span class="hl-v">p</span>)]
+    </div>
+
+    <div class="bce-row" id="bce-real">
+      <div class="bce-dot" style="background:#58a6ff"></div>
+      <span style="color:var(--color-text-secondary);font-size:11.5px">Реальный (y=1):&nbsp;</span>
+      <span style="font-family:var(--font-mono,monospace);font-size:11.5px">L = −log(<span id="bce-p-real" style="color:#f78166">p</span>)</span>
+      <span id="bce-v-real" style="font-family:var(--font-mono,monospace);font-size:11.5px;color:#f78166;margin-left:4px"></span>
+    </div>
+
+    <div class="bce-row" id="bce-fake">
+      <div class="bce-dot" style="background:#3fb950"></div>
+      <span style="color:var(--color-text-secondary);font-size:11.5px">Поддельный (y=0):&nbsp;</span>
+      <span style="font-family:var(--font-mono,monospace);font-size:11.5px">L = −log(1−<span id="bce-p-fake" style="color:#f78166">p</span>)</span>
+      <span id="bce-v-fake" style="font-family:var(--font-mono,monospace);font-size:11.5px;color:#f78166;margin-left:4px"></span>
+    </div>
+
+    <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--color-border-tertiary)">
+      <div class="loss-bars">
+        <div class="loss-bar-row">
+          <span class="lb-name">L_real</span>
+          <div class="lb-track"><div class="lb-fill" id="lb-real" style="background:#58a6ff"></div></div>
+          <span class="lb-num" id="ln-real">—</span>
+        </div>
+        <div class="loss-bar-row">
+          <span class="lb-name">L_fake</span>
+          <div class="lb-track"><div class="lb-fill" id="lb-fake" style="background:#3fb950"></div></div>
+          <span class="lb-num" id="ln-fake">—</span>
+        </div>
+        <div class="loss-bar-row">
+          <span class="lb-name">L_D total</span>
+          <div class="lb-track"><div class="lb-fill" id="lb-tot" style="background:#f78166"></div></div>
+          <span class="lb-num" id="ln-tot">—</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- buttons -->
+<div class="btn-row">
+  <button class="btn blue" onclick="runStream('real')">▶ Реальное → D</button>
+  <button class="btn grn"  onclick="runStream('fake')">▶ G(z) → D</button>
+  <button class="btn"      onclick="runBoth()">▶ Оба потока</button>
+  <button class="btn"      onclick="resetAll()">↺ Сброс</button>
+</div>
+
+</div>
+
+<script>
+// ─── pixel grids ───
+const MNIST_REAL = [
+  0,0,0,0,0,0,0,
+  0,0,1,1,1,0,0,
+  0,1,1,0,1,1,0,
+  0,1,0,0,0,1,0,
+  0,1,1,1,1,1,0,
+  0,0,0,0,0,1,0,
+  0,0,0,0,1,1,0,
+  0,0,0,0,1,0,0,
+  0,0,0,0,0,0,0,
+  0,0,0,0,0,0,0,
+];
+const MNIST_FAKE_START = [
+  0.4,0.2,0.6,0.1,0.7,0.3,0.5,
+  0.3,0.8,0.2,0.9,0.1,0.6,0.2,
+  0.5,0.1,0.7,0.3,0.5,0.2,0.8,
+  0.2,0.6,0.1,0.8,0.2,0.9,0.1,
+  0.7,0.2,0.5,0.1,0.7,0.3,0.4,
+  0.1,0.9,0.2,0.6,0.1,0.8,0.2,
+  0.5,0.3,0.7,0.2,0.5,0.1,0.6,
+  0.2,0.7,0.1,0.9,0.2,0.6,0.3,
+  0.6,0.1,0.5,0.2,0.7,0.1,0.5,
+  0.3,0.8,0.2,0.5,0.1,0.7,0.2,
+];
+
+function buildGrid(id, vals, isReal) {
+  const g = document.getElementById(id);
+  g.innerHTML = '';
+  vals.forEach(v => {
+    const d = document.createElement('div');
+    d.className = 'px';
+    const bright = Math.round(v * 255);
+    if(isReal) {
+      d.style.background = v > 0.5
+        ? `rgb(${Math.round(30+bright*0.3)},${Math.round(80+bright*0.5)},${Math.round(180+bright*0.3)})`
+        : `rgb(${Math.round(12+bright*0.1)},${Math.round(16+bright*0.1)},${Math.round(28+bright*0.1)})`;
+    } else {
+      const r = Math.round(bright*0.6+20);
+      const g2 = Math.round(bright*0.8+10);
+      const b2 = Math.round(bright*0.3+15);
+      d.style.background = `rgb(${r},${g2},${b2})`;
+    }
+    g.appendChild(d);
+  });
+}
+
+buildGrid('pg-real', MNIST_REAL.map(v=>v), true);
+buildGrid('pg-fake', MNIST_FAKE_START, false);
+
+// animate fake grid towards more structured
+function animateFakeGrid(progress) {
+  const cells = document.querySelectorAll('#pg-fake .px');
+  cells.forEach((c,i) => {
+    const target = MNIST_REAL[i];
+    const current = MNIST_FAKE_START[i];
+    const v = current + (target - current) * progress;
+    const bright = Math.round(v*255);
+    const r = Math.round(bright*0.6+20);
+    const g2 = Math.round(bright*0.8+10);
+    const b2 = Math.round(bright*0.3+15);
+    c.style.background = `rgb(${r},${g2},${b2})`;
+    c.style.transition = 'background 0.5s';
+  });
+}
+
+// ─── helpers ───
+function delay(ms){ return new Promise(r=>setTimeout(r,ms)); }
+
+function bce(p, y){ return -(y*Math.log(Math.max(p,1e-7))+(1-y)*Math.log(Math.max(1-p,1e-7))); }
+
+function setAnn(html){ document.getElementById('ann').innerHTML = html; }
+
+function setPills(a,b,c){
+  document.getElementById('pl1').className = 'pill'+(a?' on-r':'');
+  document.getElementById('pl2').className = 'pill'+(b?' on-f':'');
+  document.getElementById('pl3').className = 'pill'+(c?' on-b':'');
+}
+
+function lightLayers(which){
+  for(let i=1;i<=6;i++){
+    const el = document.getElementById('dl'+i);
+    if(which==='all') el.classList.add('lit');
+    else el.classList.remove('lit');
+  }
+}
+
+async function litSequence(){
+  for(let i=1;i<=6;i++){
+    document.getElementById('dl'+i).classList.add('lit');
+    await delay(90);
+  }
+}
+
+function resetLayers(){
+  for(let i=1;i<=6;i++) document.getElementById('dl'+i).classList.remove('lit');
+}
+
+function setProb(p, mode){
+  const pv = document.getElementById('pval');
+  const pb = document.getElementById('pbar');
+  const vd = document.getElementById('pverd');
+  pv.textContent = p.toFixed(3);
+  pv.style.animation='pop-in .35s ease';
+  setTimeout(()=>pv.style.animation='',400);
+  pb.style.width = (p*100).toFixed(1)+'%';
+
+  if(mode==='real'){
+    pb.style.background = p>0.5 ? '#58a6ff' : '#f78166';
+  } else {
+    pb.style.background = p<0.5 ? '#3fb950' : '#f78166';
+  }
+
+  vd.style.opacity='1';
+  if(mode==='real'){
+    if(p>0.7){ vd.textContent='✓ Правильно: настоящий'; vd.style.background='rgba(88,166,255,0.12)'; vd.style.color='#58a6ff'; vd.style.border='1px solid rgba(88,166,255,0.4)'; }
+    else{ vd.textContent='✗ Ошибка: не распознал'; vd.style.background='rgba(247,129,102,0.12)'; vd.style.color='#f78166'; vd.style.border='1px solid rgba(247,129,102,0.4)'; }
+  } else {
+    if(p<0.3){ vd.textContent='✓ Правильно: поддельный'; vd.style.background='rgba(63,185,80,0.12)'; vd.style.color='#3fb950'; vd.style.border='1px solid rgba(63,185,80,0.4)'; }
+    else{ vd.textContent='✗ Обманут генератором!'; vd.style.background='rgba(247,129,102,0.12)'; vd.style.color='#f78166'; vd.style.border='1px solid rgba(247,129,102,0.4)'; }
+  }
+}
+
+function showBCE(mode, p){
+  const lr = bce(p, 1);
+  const lf = bce(p, 0);
+
+  if(mode==='real'){
+    const row = document.getElementById('bce-real');
+    row.classList.add('show');
+    document.getElementById('bce-p-real').textContent = p.toFixed(3);
+    document.getElementById('bce-v-real').textContent = '= '+lr.toFixed(3);
+    setLossBars(lr, null);
+  } else {
+    const row = document.getElementById('bce-fake');
+    row.classList.add('show');
+    document.getElementById('bce-p-fake').textContent = p.toFixed(3);
+    document.getElementById('bce-v-fake').textContent = '= '+lf.toFixed(3);
+    setLossBars(null, lf);
+  }
+}
+
+function showBCEBoth(pReal, pFake){
+  const lr = bce(pReal, 1);
+  const lf = bce(pFake, 0);
+  const lt = (lr+lf)/2;
+
+  document.getElementById('bce-real').classList.add('show');
+  document.getElementById('bce-fake').classList.add('show');
+  document.getElementById('bce-p-real').textContent = pReal.toFixed(3);
+  document.getElementById('bce-v-real').textContent = '= '+lr.toFixed(3);
+  document.getElementById('bce-p-fake').textContent = pFake.toFixed(3);
+  document.getElementById('bce-v-fake').textContent = '= '+lf.toFixed(3);
+  setLossBars(lr, lf);
+}
+
+const MAX_LOSS = 3.5;
+function setLossBars(lr, lf){
+  if(lr!==null){
+    const pct = Math.min(lr/MAX_LOSS*100,100).toFixed(1);
+    document.getElementById('lb-real').style.width = pct+'%';
+    document.getElementById('ln-real').textContent = lr.toFixed(3);
+  }
+  if(lf!==null){
+    const pct = Math.min(lf/MAX_LOSS*100,100).toFixed(1);
+    document.getElementById('lb-fake').style.width = pct+'%';
+    document.getElementById('ln-fake').textContent = lf.toFixed(3);
+  }
+  if(lr!==null && lf!==null){
+    const lt=(lr+lf)/2;
+    const pct=Math.min(lt/MAX_LOSS*100,100).toFixed(1);
+    document.getElementById('lb-tot').style.width=pct+'%';
+    document.getElementById('ln-tot').textContent=lt.toFixed(3);
+  }
+}
+
+function setFlowLine(id, on){
+  document.getElementById(id).classList.toggle('on', on);
+}
+
+let busy = false;
+
+async function runStream(mode){
+  if(busy) return;
+  busy = true;
+  resetAll(true);
+
+  const p = mode==='real'
+    ? 0.72 + (Math.random()-0.5)*0.18
+    : 0.28 + (Math.random()-0.5)*0.20;
+
+  // Step 1: highlight source
+  setPills(mode==='real', mode==='fake', false);
+  if(mode==='real'){
+    document.getElementById('sc-real').classList.add('active-real');
+    setAnn('① <strong>Реальное изображение x</strong> с меткой y=1 подаётся в дискриминатор');
+  } else {
+    document.getElementById('sc-fake').classList.add('active-fake');
+    setAnn('① <strong>Поддельное G(z)</strong> с меткой y=0 подаётся в дискриминатор');
+  }
+  await delay(500);
+
+  // Step 2: flow arrow
+  setFlowLine(mode==='real'?'fl-real':'fl-fake', true);
+  await delay(600);
+
+  // Step 3: light D layers
+  document.getElementById('d-box').classList.add('firing');
+  await litSequence();
+  setAnn('② <strong>Дискриминатор D</strong> обрабатывает входные данные через 4 слоя');
+  await delay(400);
+
+  // Step 4: output
+  setFlowLine('fl-out', true);
+  await delay(400);
+  setProb(p, mode);
+  setAnn(mode==='real'
+    ? `③ D(x) = <strong>${p.toFixed(3)}</strong> — вероятность того, что изображение настоящее`
+    : `③ D(G(z)) = <strong>${p.toFixed(3)}</strong> — дискриминатор оценивает поддельное изображение`);
+  await delay(500);
+
+  // Step 5: BCE
+  setPills(mode==='real', mode==='fake', true);
+  showBCE(mode, p);
+  setAnn(mode==='real'
+    ? `④ <strong>BCE потеря</strong>: L = −log(${p.toFixed(3)}) = ${bce(p,1).toFixed(3)} — D хочет D(x)→1`
+    : `④ <strong>BCE потеря</strong>: L = −log(1−${p.toFixed(3)}) = ${bce(p,0).toFixed(3)} — D хочет D(G(z))→0`);
+
+  busy = false;
+}
+
+async function runBoth(){
+  if(busy) return;
+  busy = true;
+  resetAll(true);
+
+  const pReal = 0.75 + (Math.random()-0.5)*0.15;
+  const pFake = 0.25 + (Math.random()-0.5)*0.18;
+
+  // step 1
+  setPills(true, true, false);
+  document.getElementById('sc-real').classList.add('active-real');
+  document.getElementById('sc-fake').classList.add('active-fake');
+  setAnn('① Оба потока поданы в дискриминатор одновременно (один мини-батч)');
+  await delay(500);
+
+  setFlowLine('fl-real', true);
+  setFlowLine('fl-fake', true);
+  await delay(600);
+
+  document.getElementById('d-box').classList.add('firing');
+  await litSequence();
+  setAnn('② D обрабатывает реальные и поддельные данные — считает вероятность для каждого');
+  await delay(400);
+
+  setFlowLine('fl-out', true);
+  await delay(400);
+
+  // show real result first
+  setProb(pReal, 'real');
+  setAnn(`③ D(x_real) = <strong>${pReal.toFixed(3)}</strong> (хотим ≈1) &nbsp;|&nbsp; D(G(z)) = <strong>${pFake.toFixed(3)}</strong> (хотим ≈0)`);
+  await delay(700);
+
+  // BCE both
+  setPills(true, true, true);
+  showBCEBoth(pReal, pFake);
+  const lr=bce(pReal,1), lf=bce(pFake,0), lt=(lr+lf)/2;
+  setAnn(`④ <strong>L_D = (L_real + L_fake)/2</strong> = (${lr.toFixed(3)} + ${lf.toFixed(3)})/2 = <strong>${lt.toFixed(3)}</strong>`);
+
+  busy = false;
+}
+
+function resetAll(soft){
+  if(!soft) busy=false;
+  document.getElementById('sc-real').className='stream-card real';
+  document.getElementById('sc-fake').className='stream-card fake';
+  setFlowLine('fl-real',false);
+  setFlowLine('fl-fake',false);
+  setFlowLine('fl-out',false);
+  resetLayers();
+  document.getElementById('d-box').classList.remove('firing');
+  document.getElementById('pval').textContent='—';
+  document.getElementById('pbar').style.width='0%';
+  document.getElementById('pverd').style.opacity='0';
+  document.getElementById('bce-real').classList.remove('show');
+  document.getElementById('bce-fake').classList.remove('show');
+  document.getElementById('bce-v-real').textContent='';
+  document.getElementById('bce-v-fake').textContent='';
+  document.getElementById('lb-real').style.width='0';
+  document.getElementById('lb-fake').style.width='0';
+  document.getElementById('lb-tot').style.width='0';
+  document.getElementById('ln-real').textContent='—';
+  document.getElementById('ln-fake').textContent='—';
+  document.getElementById('ln-tot').textContent='—';
+  setPills(false,false,false);
+  if(!soft) setAnn('Выберите поток входных данных или запустите автоматически');
+}
+</script>

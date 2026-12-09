@@ -1,0 +1,239 @@
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans,sans-serif)}
+.wrap{padding:16px 8px 8px;display:flex;flex-direction:column;gap:12px}
+.stepper-nav{display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap}
+.dot{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--color-border-secondary);background:transparent;cursor:pointer;transition:background .15s}
+.dot.active{background:var(--color-text-info);border-color:var(--color-text-info)}
+.dot.done{background:var(--color-border-secondary)}
+.btns{display:flex;gap:8px;justify-content:center}
+button{padding:5px 18px;font-size:13px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-primary);cursor:pointer}
+button:hover{background:var(--color-background-tertiary)}
+.step-label{font-size:13px;font-weight:500;color:var(--color-text-primary);text-align:center}
+.step-desc{font-size:12px;color:var(--color-text-secondary);text-align:center;line-height:1.5;min-height:36px;padding:0 12px}
+canvas{display:block;width:100%;border-radius:8px}
+.caption{font-size:12px;color:var(--color-text-secondary);text-align:center;line-height:1.5}
+</style>
+<div class="wrap">
+  <canvas id="cv" height="210"></canvas>
+  <div class="stepper-nav" id="dots"></div>
+  <div class="step-label" id="slabel"></div>
+  <div class="step-desc"  id="sdesc"></div>
+  <div class="btns">
+    <button onclick="prev()">← Назад</button>
+    <button onclick="next()">Вперёд →</button>
+  </div>
+  <div class="caption">Полный прямой проход VAE (шаги 1–6) и обратное распространение (шаги 7–8).</div>
+</div>
+<script>
+const isDark = matchMedia('(prefers-color-scheme:dark)').matches;
+const dpr = devicePixelRatio||1;
+
+const steps = [
+  { label:"Шаг 1 — Входные данные x",
+    desc:"Подаём батч изображений x (например, MNIST 28×28=784 пикселя). Метки не нужны — это unsupervised learning.",
+    active:[0], flow:false },
+  { label:"Шаг 2 — Encoder: x → μ и log σ²",
+    desc:"Encoder обрабатывает x через слои Linear+ReLU и производит ДВА вектора: μ (центр) и log σ² (разброс).",
+    active:[0,1], flow:false },
+  { label:"Шаг 3 — Reparameterization: z = μ + σ·ε",
+    desc:"Сэмплируем ε ~ N(0,I) вне графа. Вычисляем z = μ + σ·ε. Это детерминированная функция μ,σ — gradient проходит.",
+    active:[0,1,2,3], flow:false, eps:true },
+  { label:"Шаг 4 — Decoder: z → x'",
+    desc:"Decoder принимает z и восстанавливает x' через слои Linear+ReLU+Sigmoid. Выход в [0,1].",
+    active:[0,1,2,3,4], flow:false },
+  { label:"Шаг 5 — Reconstruction Loss",
+    desc:"L_recon = BCE(x', x). Измеряем, насколько x' похоже на оригинал x. Метки по-прежнему не нужны!",
+    active:[0,1,2,3,4,5], flow:false },
+  { label:"Шаг 6 — KL-дивергенция",
+    desc:"L_KL = -½·Σ(1 + log σ² - μ² - σ²). Штрафуем за отклонение от N(0,I). Формула замкнута — никаких интегралов.",
+    active:[0,1,2,3,4,5,6], flow:false },
+  { label:"Шаг 7 — Полная потеря L = L_recon + β·L_KL",
+    desc:"Суммируем оба компонента. β балансирует качество реконструкции и регулярность latent space.",
+    active:[0,1,2,3,4,5,6], flow:false, total:true },
+  { label:"Шаг 8 — Backpropagation + обновление весов",
+    desc:"Градиент течёт: Loss → Decoder → z → μ,σ → Encoder. Через ε gradient НЕ течёт — он вне графа. Все веса обновляются.",
+    active:[0,1,2,3,4,5,6], flow:true },
+];
+
+let cur = 0;
+
+const C = {
+  bg:    isDark?'#1a1a1a':'#fafafa',
+  node:  isDark?'#242424':'#ffffff',
+  brd:   isDark?'rgba(255,255,255,0.12)':'rgba(0,0,0,0.12)',
+  text:  isDark?'#e0ddd4':'#1a1a1a',
+  muted: isDark?'rgba(255,255,255,0.4)':'rgba(0,0,0,0.38)',
+  blue:  '#378ADD', teal:'#1D9E75', purple:'#7F77DD',
+  amber: '#BA7517', red:  '#E24B4A', green: '#639922',
+};
+
+const BOXES = [
+  { id:0, label:'x',         sub:'вход',        color:C.blue,   x:20,  w:72  },
+  { id:1, label:'Encoder',   sub:'μ, log σ²',   color:C.teal,   x:122, w:100 },
+  { id:2, label:'ε~N(0,I)',  sub:'шум извне',   color:C.purple, x:252, w:92, above:true },
+  { id:3, label:'z=μ+σ·ε',  sub:'reparam.',    color:C.teal,   x:252, w:92  },
+  { id:4, label:'Decoder',   sub:'→ x\'',       color:C.blue,   x:374, w:100 },
+  { id:5, label:'L_recon',   sub:'BCE(x\',x)',  color:C.amber,  x:504, w:90  },
+  { id:6, label:'L_KL',      sub:'KL штраф',   color:C.red,    x:504, w:90, below:true },
+];
+
+function initCanvas(){
+  const cv=document.getElementById('cv');
+  const W=cv.parentElement.clientWidth-16||620;
+  const H=210;
+  cv.width=W*dpr; cv.height=H*dpr;
+  cv.style.width=W+'px'; cv.style.height=H+'px';
+  const ctx=cv.getContext('2d'); ctx.scale(dpr,dpr);
+  return {ctx,W,H};
+}
+
+function rr(ctx,x,y,w,h,r=6){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.arcTo(x+w,y,x+w,y+r,r);
+  ctx.lineTo(x+w,y+h-r);ctx.arcTo(x+w,y+h,x+w-r,y+h,r);
+  ctx.lineTo(x+r,y+h);ctx.arcTo(x,y+h,x,y+h-r,r);
+  ctx.lineTo(x,y+r);ctx.arcTo(x,y,x+r,y,r);
+  ctx.closePath();
+}
+
+function arrow(ctx,x1,y1,x2,y2,col){
+  const dx=x2-x1,dy=y2-y1,len=Math.sqrt(dx*dx+dy*dy)||1;
+  const ux=dx/len,uy=dy/len;
+  ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=1.2;
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2-ux*7,y2-uy*7);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x2,y2);
+  ctx.lineTo(x2-ux*9-uy*4,y2-uy*9+ux*4);
+  ctx.lineTo(x2-ux*9+uy*4,y2-uy*9-ux*4);
+  ctx.closePath();ctx.fill();
+}
+
+function draw(){
+  const {ctx,W,H} = initCanvas();
+  ctx.fillStyle=C.bg;ctx.fillRect(0,0,W,H);
+
+  const step = steps[cur];
+  const act = new Set(step.active);
+
+  const scale = Math.min(1, (W-20)/620);
+  ctx.save();
+  ctx.translate(10,0);
+  ctx.scale(scale,1);
+
+  const midY = 105, bh = 44;
+
+  BOXES.forEach(b=>{
+    const isAct = act.has(b.id);
+    const alpha = isAct?1:0.2;
+    const by = b.above ? midY-80 : b.below ? midY+56 : midY-bh/2;
+
+    ctx.globalAlpha=alpha;
+    rr(ctx,b.x,by,b.w,bh);
+    ctx.fillStyle=isAct?b.color+'22':C.node; ctx.fill();
+    ctx.strokeStyle=isAct?b.color:C.brd; ctx.lineWidth=isAct?1.5:0.5; ctx.stroke();
+
+    ctx.font=`500 12px var(--font-sans,sans-serif)`;
+    ctx.fillStyle=isAct?b.color:C.muted; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(b.label, b.x+b.w/2, by+14);
+    ctx.font=`10px var(--font-sans,sans-serif)`;
+    ctx.fillStyle=isAct?C.muted:'rgba(128,128,128,0.3)';
+    ctx.fillText(b.sub, b.x+b.w/2, by+30);
+    ctx.globalAlpha=1;
+  });
+
+  // forward arrows
+  const arrowDefs = [
+    {from:0,to:1},{from:1,to:3},{from:3,to:4},{from:4,to:5},
+  ];
+  arrowDefs.forEach(a=>{
+    const A=BOXES[a.from],B=BOXES[a.to];
+    const isAct=act.has(A.id)&&act.has(B.id);
+    ctx.globalAlpha=isAct?0.7:0.12;
+    arrow(ctx, A.x+A.w, midY, B.x, midY, isAct?A.color:C.muted);
+    ctx.globalAlpha=1;
+  });
+
+  // epsilon arrow down
+  if(act.has(2)&&act.has(3)){
+    const eb=BOXES[2],zb=BOXES[3];
+    ctx.globalAlpha=step.eps?1:0.5;
+    arrow(ctx, eb.x+eb.w/2, eb.above?midY-80+bh:midY, zb.x+zb.w/2, midY-bh/2, C.purple);
+    ctx.globalAlpha=1;
+  }
+
+  // L_KL below
+  if(act.has(6)){
+    const lb=BOXES[6],db=BOXES[5];
+    ctx.globalAlpha=0.7;
+    arrow(ctx, db.x+db.w/2, midY+bh/2, lb.x+lb.w/2, midY+56, C.red);
+    ctx.globalAlpha=1;
+  }
+
+  // total loss badge
+  if(step.total){
+    rr(ctx,504,midY+bh/2+5,90,22);
+    ctx.fillStyle=C.amber+'33';ctx.fill();
+    ctx.strokeStyle=C.amber;ctx.lineWidth=1;ctx.stroke();
+    ctx.font=`500 10px var(--font-sans,sans-serif)`;
+    ctx.fillStyle=C.amber;ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText('L_VAE = Σ', 549, midY+bh/2+16);
+  }
+
+  // backprop arrows (step 8) — dashed, going right-to-left
+  if(step.flow){
+    ctx.setLineDash([4,3]);
+    const backY = midY+70;
+    const path=[
+      {x:549,y:midY+bh/2},{x:549,y:backY},
+      {x:BOXES[4].x+BOXES[4].w/2,y:backY},
+      {x:BOXES[3].x+BOXES[3].w/2,y:backY},
+      {x:BOXES[1].x+BOXES[1].w/2,y:backY},
+      {x:BOXES[0].x+BOXES[0].w/2,y:backY},
+    ];
+    ctx.strokeStyle=C.green;ctx.fillStyle=C.green;ctx.lineWidth=1.5;
+    for(let i=0;i<path.length-1;i++){
+      ctx.beginPath();ctx.moveTo(path[i].x,path[i].y);ctx.lineTo(path[i+1].x,path[i+1].y);ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    ctx.font=`500 10px var(--font-sans,sans-serif)`;
+    ctx.fillStyle=C.green;ctx.textAlign='center';ctx.textBaseline='top';
+    ctx.fillText('∂L/∂θ — gradient', 320, backY+4);
+
+    // up arrows at enc and dec
+    [BOXES[1],BOXES[4]].forEach(b=>{
+      arrow(ctx,b.x+b.w/2,backY,b.x+b.w/2,midY+bh/2,C.green);
+    });
+
+    // X mark on epsilon path
+    ctx.font=`bold 11px var(--font-sans,sans-serif)`;
+    ctx.fillStyle=C.red;ctx.textAlign='center';
+    ctx.fillText('✕ ε', BOXES[2].x+BOXES[2].w/2, backY-14);
+  }
+
+  ctx.restore();
+}
+
+function buildDots(){
+  const cont=document.getElementById('dots');
+  cont.innerHTML='';
+  steps.forEach((_,i)=>{
+    const d=document.createElement('div');
+    d.className='dot'+(i===cur?' active':i<cur?' done':'');
+    d.onclick=()=>{cur=i;update();};
+    cont.appendChild(d);
+  });
+}
+
+function update(){
+  buildDots();
+  document.getElementById('slabel').textContent=steps[cur].label;
+  document.getElementById('sdesc').textContent=steps[cur].desc;
+  draw();
+}
+
+function next(){if(cur<steps.length-1){cur++;update();}}
+function prev(){if(cur>0){cur--;update();}}
+
+update();
+window.addEventListener('resize',draw);
+</script>

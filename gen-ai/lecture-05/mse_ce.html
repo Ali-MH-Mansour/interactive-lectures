@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MSE vs Cross-Entropy for Classification (Interactive)</title>
+  <style>
+    :root{
+      --bg:#0b1020; --panel:#121a33; --text:#e7ecff; --muted:#aab3d6;
+      --ce:#60a5fa; --mse:#fb7185; --good:#4ade80; --warn:#fbbf24;
+      --grid:#263153;
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      background: radial-gradient(1200px 700px at 30% 0%, #17224a 0%, var(--bg) 55%, #070a14 100%);
+      color:var(--text);
+    }
+    header{
+      padding:18px 20px;
+      border-bottom:1px solid rgba(255,255,255,0.08);
+      background: linear-gradient(180deg, rgba(18,26,51,.9), rgba(18,26,51,.55));
+      position: sticky; top:0; backdrop-filter: blur(8px);
+    }
+    header h1{ margin:0; font-size:18px; letter-spacing:.2px; }
+    header p{ margin:6px 0 0; color:var(--muted); font-size:13px; max-width:1100px; }
+
+    .wrap{ display:grid; grid-template-columns: 420px 1fr; gap:14px; padding:14px; max-width:1320px; margin:0 auto; }
+    @media (max-width: 980px){ .wrap{ grid-template-columns: 1fr; } }
+
+    .card{
+      background: linear-gradient(180deg, rgba(18,26,51,.85), rgba(18,26,51,.55));
+      border:1px solid rgba(255,255,255,0.09);
+      border-radius:14px;
+      box-shadow: 0 12px 40px rgba(0,0,0,.35);
+      overflow:hidden;
+    }
+    .card h2{ margin:0; padding:14px 14px 10px; font-size:14px; letter-spacing:.2px; color:#dbe4ff; border-bottom:1px solid rgba(255,255,255,.08); }
+    .body{ padding:12px 14px 14px; }
+
+    label{ display:block; font-size:12px; color:var(--muted); margin:10px 0 6px; }
+    input[type="range"]{ width:100%; }
+
+    .row{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    .btn{
+      cursor:pointer; border:1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+      color:var(--text);
+      padding:10px 12px; border-radius:12px; font-weight:600; font-size:13px;
+    }
+    .btn:active{ transform: translateY(1px); }
+
+    .pill{
+      font-size:12px; color:#dbe4ff; background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.12); padding:4px 8px; border-radius:999px;
+    }
+
+    .kv{ display:grid; grid-template-columns: 1fr auto; gap:8px; align-items:center; }
+    .mono{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .small{ font-size:12px; color:var(--muted); line-height:1.45; }
+
+    canvas{ display:block; width:100%; height:auto; background: rgba(8,11,22,.55); }
+
+    .legend{ display:flex; gap:14px; flex-wrap:wrap; margin-top:10px; }
+    .chip{ display:flex; gap:8px; align-items:center; font-size:12px; color:var(--muted); }
+    .dot{ width:10px; height:10px; border-radius:50%; }
+
+    .metric{
+      border:1px solid rgba(255,255,255,.1);
+      border-radius:12px;
+      padding:10px 10px;
+      background: rgba(255,255,255,.04);
+    }
+    .metric .k{ font-size:12px; color:var(--muted); }
+    .metric .v{ font-size:14px; margin-top:4px; }
+
+    .grid2{ display:grid; grid-template-columns: 1fr 1fr; gap:10px; }
+    @media (max-width: 520px){ .grid2{ grid-template-columns: 1fr; } }
+
+    .note{
+      border-left: 3px solid rgba(251,191,36,.65);
+      padding:10px 10px;
+      background: rgba(251,191,36,.08);
+      border-radius: 10px;
+      color: #f3e7c2;
+      margin-top: 10px;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+<header>
+  <h1>MSE vs Cross-Entropy Loss (Classification)</h1>
+  <p>
+    Two interactive views: (1) binary classification with sigmoid output, (2) multi-class classification with softmax output.
+    You can see loss values and the key teaching point: cross-entropy creates strong gradients when the model is confidently wrong.
+  </p>
+</header>
+
+<div class="wrap">
+  <section class="card">
+    <h2>Binary (sigmoid) — adjust prediction p = P(y=1)</h2>
+    <div class="body">
+      <div class="row">
+        <button class="btn" data-preset="good">Preset: correct & confident</button>
+        <button class="btn" data-preset="bad">Preset: wrong & confident</button>
+        <button class="btn" data-preset="uncertain">Preset: uncertain</button>
+      </div>
+
+      <label>True label y</label>
+      <div class="row">
+        <button class="btn" id="y0">y = 0</button>
+        <button class="btn" id="y1">y = 1</button>
+        <span class="pill mono" id="yVal"></span>
+      </div>
+
+      <label>Predicted probability p</label>
+      <div class="kv">
+        <input id="p" type="range" min="0.001" max="0.999" value="0.8" step="0.001" />
+        <span class="pill mono" id="pVal"></span>
+      </div>
+
+      <div class="grid2" style="margin-top:10px;">
+        <div class="metric">
+          <div class="k">Binary Cross-Entropy (log loss)</div>
+          <div class="v mono" id="bce">-</div>
+          <div class="small mono" id="bceGrad">-</div>
+        </div>
+        <div class="metric">
+          <div class="k">MSE (on probability)</div>
+          <div class="v mono" id="mse">-</div>
+          <div class="small mono" id="mseGrad">-</div>
+        </div>
+      </div>
+
+      <div class="note">
+        Key idea: for a wrong & confident prediction (e.g., y=1 but p≈0), BCE becomes very large and the gradient magnitude becomes large,
+        pushing the model to correct quickly. With MSE on probability, the penalty and gradient saturate.
+      </div>
+
+      <div class="legend">
+        <div class="chip"><span class="dot" style="background: var(--ce);"></span> Cross-entropy</div>
+        <div class="chip"><span class="dot" style="background: var(--mse);"></span> MSE</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Plots</h2>
+    <canvas id="plot" width="900" height="640"></canvas>
+    <div class="body">
+      <div class="small">
+        The curves show the loss as a function of p for the currently selected label y.
+        The vertical line marks your current p.
+      </div>
+    </div>
+  </section>
+
+  <section class="card" style="grid-column: 1 / -1;">
+    <h2>Multi-class (softmax) — compare Cross-Entropy vs MSE</h2>
+    <div class="body">
+      <div class="small" style="margin-bottom:10px;">
+        Here we keep it simple: choose the true class (one-hot target) and adjust the predicted probability assigned to the true class.
+        Remaining probability is split across the other classes.
+      </div>
+
+      <div class="grid2">
+        <div>
+          <label>Number of classes K</label>
+          <div class="kv">
+            <input id="K" type="range" min="3" max="10" value="5" step="1" />
+            <span class="pill mono" id="KVal"></span>
+          </div>
+
+          <label>True class index (0..K-1)</label>
+          <div class="kv">
+            <input id="trueIdx" type="range" min="0" max="4" value="2" step="1" />
+            <span class="pill mono" id="trueIdxVal"></span>
+          </div>
+
+          <label>Predicted probability for true class p_true</label>
+          <div class="kv">
+            <input id="pTrue" type="range" min="0.001" max="0.999" value="0.6" step="0.001" />
+            <span class="pill mono" id="pTrueVal"></span>
+          </div>
+
+          <div class="row" style="margin-top:10px;">
+            <button class="btn" id="mcGood">Correct & confident</button>
+            <button class="btn" id="mcBad">Wrong & confident</button>
+            <button class="btn" id="mcUnc">Uncertain</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="metric" style="margin-bottom:10px;">
+            <div class="k">Softmax Cross-Entropy (one-hot)</div>
+            <div class="v mono" id="mcCE">-</div>
+            <div class="small mono" id="mcCEGrad">-</div>
+          </div>
+          <div class="metric">
+            <div class="k">MSE (one-hot vs probabilities)</div>
+            <div class="v mono" id="mcMSE">-</div>
+            <div class="small mono" id="mcMSEGrad">-</div>
+          </div>
+
+          <div class="note">
+            For one-hot targets, cross-entropy reduces to: L = -log(p_true).
+            MSE penalizes squared errors across all classes; it often yields weaker learning signals when p_true is very small.
+          </div>
+        </div>
+      </div>
+
+      <canvas id="bars" width="1200" height="220" style="margin-top:12px;"></canvas>
+      <div class="small" style="margin-top:8px;">
+        Bar chart: predicted distribution (blue) and the true class (gold marker).
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+const clamp = (x,a,b)=>Math.max(a,Math.min(b,x));
+
+// ----- Binary formulas -----
+function bce(y,p){
+  p = clamp(p, 1e-12, 1-1e-12);
+  return -( y*Math.log(p) + (1-y)*Math.log(1-p) );
+}
+function mseProb(y,p){
+  return 0.5 * (p - y) * (p - y);
+}
+// Gradients w.r.t. p (useful for intuition)
+function dbce_dp(y,p){
+  p = clamp(p, 1e-12, 1-1e-12);
+  // d/dp: -[ y/p - (1-y)/(1-p) ] = (p - y)/(p(1-p))
+  return (p - y) / (p*(1-p));
+}
+function dmse_dp(y,p){
+  return (p - y);
+}
+
+// ----- Multi-class simplified setup -----
+// Build a K-dim prob vector where p_true is assigned to trueIdx, and the rest share remaining mass.
+function makeProbs(K, trueIdx, pTrue){
+  pTrue = clamp(pTrue, 1e-12, 1-1e-12);
+  const rest = (1 - pTrue) / (K - 1);
+  const p = new Array(K).fill(rest);
+  p[trueIdx] = pTrue;
+  return p;
+}
+function oneHot(K, trueIdx){
+  const y = new Array(K).fill(0);
+  y[trueIdx] = 1;
+  return y;
+}
+function ceOneHot(pTrue){
+  pTrue = clamp(pTrue, 1e-12, 1-1e-12);
+  return -Math.log(pTrue);
+}
+function mseOneHot(y, p){
+  // 0.5 * sum_i (p_i - y_i)^2
+  let s = 0;
+  for(let i=0;i<p.length;i++){
+    const d = p[i] - y[i];
+    s += d*d;
+  }
+  return 0.5 * s;
+}
+// Gradients w.r.t. p_true (holding the "rest splitting" rule fixed)
+function dce_dpTrue(pTrue){
+  pTrue = clamp(pTrue, 1e-12, 1-1e-12);
+  return -1/pTrue;
+}
+function dmse_dpTrue(K, pTrue){
+  // p_true term: (p_true - 1)
+  // rest terms: each rest changes with p_true: rest=(1-p_true)/(K-1) => drest/dp_true = -1/(K-1)
+  // MSE = 0.5[(p_true-1)^2 + (K-1)*(rest-0)^2]
+  // d/dp_true = (p_true-1) + (K-1)*rest*drest
+  const rest = (1 - pTrue)/(K-1);
+  const drest = -1/(K-1);
+  return (pTrue - 1) + (K-1)*rest*drest;
+}
+
+// ----- DOM -----
+const el = (id)=>document.getElementById(id);
+const plot = el('plot');
+const ctx = plot.getContext('2d');
+const bars = el('bars');
+const bctx = bars.getContext('2d');
+
+let y = 1;
+
+function setActiveYButtons(){
+  el('y0').style.borderColor = (y===0) ? 'rgba(74,222,128,.45)' : 'rgba(255,255,255,.14)';
+  el('y1').style.borderColor = (y===1) ? 'rgba(74,222,128,.45)' : 'rgba(255,255,255,.14)';
+}
+
+function drawAxes(){
+  ctx.clearRect(0,0,plot.width,plot.height);
+  ctx.fillStyle = 'rgba(8,11,22,.55)';
+  ctx.fillRect(0,0,plot.width,plot.height);
+
+  // grid
+  ctx.strokeStyle = 'rgba(38,49,83,.8)';
+  for(let i=0;i<=10;i++){
+    const x = (i/10)*plot.width;
+    const y = (i/10)*plot.height;
+    ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,plot.height); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(plot.width,y); ctx.stroke();
+  }
+
+  // labels
+  ctx.fillStyle = 'rgba(231,236,255,.75)';
+  ctx.font = '12px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+  ctx.fillText('p (predicted probability of class 1) →', 14, plot.height - 12);
+  ctx.save();
+  ctx.translate(14, plot.height-14);
+  ctx.rotate(-Math.PI/2);
+  ctx.fillText('loss ↑', 0, 0);
+  ctx.restore();
+}
+
+function plotCurve(fn, color){
+  const W = plot.width, H = plot.height;
+  // sample
+  const pts=[];
+  let maxY=0;
+  for(let i=0;i<=500;i++){
+    const p = 0.001 + (i/500)*0.998;
+    const v = fn(p);
+    pts.push([p, v]);
+    if(v>maxY) maxY=v;
+  }
+  maxY = Math.max(1, Math.min(maxY, 8)); // clamp view
+
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  for(let i=0;i<pts.length;i++){
+    const [p,v] = pts[i];
+    const x = p*W;
+    const ypix = H - (v/maxY)*H;
+    if(i===0) ctx.moveTo(x, ypix);
+    else ctx.lineTo(x, ypix);
+  }
+  ctx.stroke();
+
+  return maxY;
+}
+
+function drawVLine(p, maxY){
+  const W = plot.width, H = plot.height;
+  const x = p*W;
+  ctx.strokeStyle = 'rgba(255,255,255,.75)';
+  ctx.setLineDash([6,6]);
+  ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // point markers
+  const v1 = bce(y,p);
+  const v2 = mseProb(y,p);
+  const y1 = H - (v1/maxY)*H;
+  const y2 = H - (v2/maxY)*H;
+
+  ctx.fillStyle = 'rgba(96,165,250,.95)';
+  ctx.beginPath(); ctx.arc(x,y1,4,0,Math.PI*2); ctx.fill();
+
+  ctx.fillStyle = 'rgba(251,113,133,.95)';
+  ctx.beginPath(); ctx.arc(x,y2,4,0,Math.PI*2); ctx.fill();
+}
+
+function drawBars(K, trueIdx, pTrue){
+  const p = makeProbs(K, trueIdx, pTrue);
+  bctx.clearRect(0,0,bars.width,bars.height);
+  bctx.fillStyle = 'rgba(8,11,22,.55)';
+  bctx.fillRect(0,0,bars.width,bars.height);
+
+  const pad = 30;
+  const W = bars.width - pad*2;
+  const H = bars.height - pad*2;
+  const bw = W / K * 0.75;
+  const gap = W / K * 0.25;
+
+  // axes line
+  bctx.strokeStyle = 'rgba(255,255,255,.22)';
+  bctx.beginPath(); bctx.moveTo(pad, pad+H); bctx.lineTo(pad+W, pad+H); bctx.stroke();
+
+  for(let i=0;i<K;i++){
+    const x = pad + i*(bw+gap);
+    const h = p[i]*H;
+    bctx.fillStyle = 'rgba(96,165,250,.55)';
+    bctx.fillRect(x, pad + (H - h), bw, h);
+
+    // class index
+    bctx.fillStyle = 'rgba(231,236,255,.75)';
+    bctx.font = '12px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+    bctx.fillText(String(i), x + bw/2 - 3, pad + H + 18);
+
+    // true marker
+    if(i === trueIdx){
+      bctx.strokeStyle = 'rgba(251,191,36,.9)';
+      bctx.lineWidth = 3;
+      bctx.beginPath();
+      bctx.moveTo(x, pad-2);
+      bctx.lineTo(x + bw, pad-2);
+      bctx.stroke();
+      bctx.lineWidth = 1;
+    }
+  }
+
+  bctx.fillStyle = 'rgba(231,236,255,.75)';
+  bctx.font = '12px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+  bctx.fillText('Predicted probs (blue) — true class marker (gold)', pad, 18);
+}
+
+function updateBinary(){
+  const p = +el('p').value;
+
+  el('yVal').textContent = `y=${y}`;
+  el('pVal').textContent = `p=${p.toFixed(3)}`;
+
+  const Lb = bce(y,p);
+  const Lm = mseProb(y,p);
+
+  el('bce').textContent = `L_BCE = ${Lb.toFixed(5)}`;
+  el('mse').textContent = `L_MSE = ${Lm.toFixed(5)}`;
+
+  const gb = dbce_dp(y,p);
+  const gm = dmse_dp(y,p);
+  el('bceGrad').textContent = `dL/dp = ${(gb>=0?'+':'')}${gb.toFixed(5)}`;
+  el('mseGrad').textContent = `dL/dp = ${(gm>=0?'+':'')}${gm.toFixed(5)}`;
+
+  // plot
+  drawAxes();
+  const max1 = plotCurve((pp)=>bce(y,pp), 'rgba(96,165,250,.95)');
+  const max2 = plotCurve((pp)=>mseProb(y,pp), 'rgba(251,113,133,.95)');
+  const maxY = Math.max(max1, max2);
+  drawVLine(p, maxY);
+}
+
+function updateMulti(){
+  const K = +el('K').value;
+  let trueIdx = +el('trueIdx').value;
+  trueIdx = clamp(trueIdx, 0, K-1);
+  el('trueIdx').max = String(K-1);
+  if(+el('trueIdx').value !== trueIdx) el('trueIdx').value = String(trueIdx);
+
+  const pTrue = +el('pTrue').value;
+
+  el('KVal').textContent = `K=${K}`;
+  el('trueIdxVal').textContent = `true=${trueIdx}`;
+  el('pTrueVal').textContent = `p_true=${pTrue.toFixed(3)}`;
+
+  const yv = oneHot(K, trueIdx);
+  const pv = makeProbs(K, trueIdx, pTrue);
+
+  const Lce = ceOneHot(pTrue);
+  const Lmse = mseOneHot(yv, pv);
+
+  el('mcCE').textContent = `L_CE = ${Lce.toFixed(5)}  (= -log(p_true))`;
+  el('mcMSE').textContent = `L_MSE = ${Lmse.toFixed(5)}  (= 0.5 * Σ (p_i - y_i)^2)`;
+
+  const g1 = dce_dpTrue(pTrue);
+  const g2 = dmse_dpTrue(K, pTrue);
+  el('mcCEGrad').textContent = `dL/dp_true = ${(g1>=0?'+':'')}${g1.toFixed(5)}`;
+  el('mcMSEGrad').textContent = `dL/dp_true = ${(g2>=0?'+':'')}${g2.toFixed(5)}`;
+
+  drawBars(K, trueIdx, pTrue);
+}
+
+// ----- Wire events -----
+el('y0').addEventListener('click', ()=>{ y=0; setActiveYButtons(); updateBinary(); });
+el('y1').addEventListener('click', ()=>{ y=1; setActiveYButtons(); updateBinary(); });
+el('p').addEventListener('input', updateBinary);
+
+for(const btn of document.querySelectorAll('[data-preset]')){
+  btn.addEventListener('click', ()=>{
+    const preset = btn.getAttribute('data-preset');
+    if(preset==='good'){
+      if(y===1) el('p').value = '0.95';
+      else el('p').value = '0.05';
+    }
+    if(preset==='bad'){
+      if(y===1) el('p').value = '0.05';
+      else el('p').value = '0.95';
+    }
+    if(preset==='uncertain') el('p').value = '0.5';
+    updateBinary();
+  });
+}
+
+el('K').addEventListener('input', ()=>{ updateMulti(); });
+el('trueIdx').addEventListener('input', updateMulti);
+el('pTrue').addEventListener('input', updateMulti);
+
+el('mcGood').addEventListener('click', ()=>{ el('pTrue').value='0.95'; updateMulti(); });
+el('mcBad').addEventListener('click', ()=>{ el('pTrue').value='0.02'; updateMulti(); });
+el('mcUnc').addEventListener('click', ()=>{ el('pTrue').value=String(1/(+el('K').value)); updateMulti(); });
+
+// init
+setActiveYButtons();
+updateBinary();
+updateMulti();
+</script>
+</body>
+</html>

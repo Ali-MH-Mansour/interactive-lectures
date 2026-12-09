@@ -1,0 +1,397 @@
+
+<h2 class="sr-only">Interactive explainer: FFN, Residual Connection, and LayerNorm in the Transformer block</h2>
+
+<style>
+  .tabs{display:flex;gap:4px;margin-bottom:1.5rem;border-bottom:0.5px solid var(--color-border-tertiary);padding-bottom:0}
+  .tab{padding:8px 16px;font-size:14px;font-weight:500;border:none;background:none;color:var(--color-text-secondary);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;border-radius:0}
+  .tab.active{color:var(--color-text-primary);border-bottom-color:var(--color-text-primary)}
+  .panel{display:none}.panel.active{display:block}
+  .formula-block{font-family:var(--font-mono);font-size:14px;padding:12px 16px;background:var(--color-background-secondary);border-left:3px solid var(--color-border-secondary);border-radius:0;margin:1rem 0;color:var(--color-text-primary)}
+  .formula-block.blue{border-left-color:#185FA5}.formula-block.teal{border-left-color:#0F6E56}.formula-block.amber{border-left-color:#854F0B}
+  .note{font-size:13px;color:var(--color-text-secondary);padding:10px 14px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);margin:12px 0;border:0.5px solid var(--color-border-tertiary)}
+  .label-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .badge{font-size:11px;font-weight:500;padding:3px 9px;border-radius:var(--border-radius-md);background:var(--color-background-secondary);border:0.5px solid var(--color-border-secondary);color:var(--color-text-secondary)}
+  .row{display:flex;gap:16px;flex-wrap:wrap;margin:1rem 0;align-items:flex-start}
+  .col{flex:1;min-width:200px}
+  .ctrl-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+  .ctrl-label{font-size:13px;color:var(--color-text-secondary);min-width:80px}
+  .ctrl-val{font-family:var(--font-mono);font-size:13px;min-width:48px;color:var(--color-text-primary)}
+  .bar-grid{display:flex;flex-direction:column;gap:6px}
+  .bar-row{display:flex;align-items:center;gap:8px}
+  .bar-label{font-family:var(--font-mono);font-size:12px;color:var(--color-text-secondary);min-width:60px}
+  .bar-track{flex:1;height:20px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);overflow:hidden;border:0.5px solid var(--color-border-tertiary)}
+  .bar-fill{height:100%;border-radius:var(--border-radius-md);transition:width 0.3s}
+  .bar-num{font-family:var(--font-mono);font-size:12px;color:var(--color-text-secondary);min-width:52px;text-align:right}
+  .steps-list{display:flex;flex-direction:column;gap:8px}
+  .step-item{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary)}
+  .step-num{width:22px;height:22px;border-radius:50%;background:#185FA5;color:#E6F1FB;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;flex-shrink:0;margin-top:1px}
+  .step-body{font-size:13px;color:var(--color-text-secondary);line-height:1.6}
+  .step-body strong{color:var(--color-text-primary);font-weight:500}
+  .inline-code{font-family:var(--font-mono);font-size:12px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-secondary);border-radius:4px;padding:1px 6px;color:var(--color-text-primary)}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:500px){.split{grid-template-columns:1fr}}
+  .arch-block{padding:12px 14px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);font-size:13px;background:var(--color-background-primary)}
+  .arch-arrow{text-align:center;font-size:18px;color:var(--color-text-secondary);margin:4px 0;line-height:1}
+  .stream-wrap{position:relative;height:160px;margin:1rem 0}
+  canvas{position:absolute;top:0;left:0;width:100%;height:100%}
+  .warn{font-size:13px;color:#854F0B;background:#FAEEDA;border:0.5px solid #EF9F27;border-radius:var(--border-radius-md);padding:8px 12px;margin:8px 0}
+  .ok{font-size:13px;color:#3B6D11;background:#EAF3DE;border:0.5px solid #639922;border-radius:var(--border-radius-md);padding:8px 12px;margin:8px 0}
+</style>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('ffn')">Feed-Forward Network</button>
+  <button class="tab" onclick="switchTab('res')">Residual Connection</button>
+  <button class="tab" onclick="switchTab('norm')">LayerNorm</button>
+  <button class="tab" onclick="switchTab('all')">Full block</button>
+</div>
+
+<!-- ─── TAB 1: FFN ─── -->
+<div class="panel active" id="tab-ffn">
+
+  <div class="formula-block blue">FFN(x) = GeLU( x · W₁ + b₁ ) · W₂ + b₂</div>
+
+  <div class="row">
+    <div class="col">
+      <div class="steps-list">
+        <div class="step-item"><div class="step-num">1</div><div class="step-body">Input <strong>x</strong>: one token vector, shape <span class="inline-code">[d_model]</span> — e.g. 512 numbers.</div></div>
+        <div class="step-item"><div class="step-num">2</div><div class="step-body"><strong>x · W₁ + b₁</strong>: linear expansion. W₁ is <span class="inline-code">d_model × d_ff</span> = 512 × 2048. Output: 2048 numbers. Each of the 2048 neurons is a linear combination of all 512 input features.</div></div>
+        <div class="step-item"><div class="step-num">3</div><div class="step-body"><strong>GeLU(·)</strong>: non-linear activation. GeLU(x) = x · Φ(x) where Φ is the normal CDF. Smooth, differentiable — keeps negative inputs alive (unlike ReLU which kills them hard).</div></div>
+        <div class="step-item"><div class="step-num">4</div><div class="step-body"><strong>· W₂ + b₂</strong>: linear compression back. W₂ is <span class="inline-code">d_ff × d_model</span> = 2048 × 512. Output: back to 512 numbers per token.</div></div>
+        <div class="step-item"><div class="step-num">5</div><div class="step-body">Applied <strong>identically and independently</strong> to each of the n tokens. No information crosses token boundaries here — that is Attention's job.</div></div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="label-row"><span style="font-size:13px;font-weight:500;color:var(--color-text-primary)">GeLU vs ReLU — live plot</span></div>
+      <div class="stream-wrap" style="height:180px"><canvas id="geluCanvas" aria-label="Plot of GeLU and ReLU activation functions from x=-3 to x=3"></canvas></div>
+      <div style="display:flex;gap:16px;font-size:12px;color:var(--color-text-secondary);margin-top:4px">
+        <span><span style="display:inline-block;width:12px;height:3px;background:#185FA5;vertical-align:middle;margin-right:4px"></span>GeLU</span>
+        <span><span style="display:inline-block;width:12px;height:3px;background:#854F0B;vertical-align:middle;margin-right:4px;border-top:2px dashed #854F0B;height:0"></span>ReLU</span>
+      </div>
+      <div class="note">GeLU is smooth around 0 — gradients don't suddenly die. ReLU kills all negative activations completely (gradient = 0 for x &lt; 0). For large models, GeLU improves training stability.</div>
+    </div>
+  </div>
+
+  <div class="label-row" style="margin-top:1rem"><span style="font-size:13px;font-weight:500;color:var(--color-text-primary)">Parameter count demo</span></div>
+  <div class="ctrl-row">
+    <span class="ctrl-label">d_model</span>
+    <input type="range" id="dmodel" min="64" max="1024" step="64" value="512">
+    <span class="ctrl-val" id="dmodel-out">512</span>
+  </div>
+  <div class="ctrl-row">
+    <span class="ctrl-label">d_ff</span>
+    <input type="range" id="dff" min="64" max="4096" step="64" value="2048">
+    <span class="ctrl-val" id="dff-out">2048</span>
+  </div>
+  <div class="bar-grid">
+    <div class="bar-row"><span class="bar-label">W₁</span><div class="bar-track"><div class="bar-fill" id="w1bar" style="background:#185FA5"></div></div><span class="bar-num" id="w1num">1.0M</span></div>
+    <div class="bar-row"><span class="bar-label">W₂</span><div class="bar-track"><div class="bar-fill" id="w2bar" style="background:#185FA5"></div></div><span class="bar-num" id="w2num">1.0M</span></div>
+    <div class="bar-row"><span class="bar-label">Total</span><div class="bar-track"><div class="bar-fill" id="totbar" style="background:#0F6E56"></div></div><span class="bar-num" id="totnum">2.1M</span></div>
+  </div>
+  <div class="note" style="margin-top:12px">In the original Transformer (512 × 2048): W₁ = 1,048,576 params, W₂ = 1,048,576 params. Across 12 encoder layers: ~25M params just in FFN. GPT-3's FFN holds the bulk of its 175B parameters — researchers believe this is where factual knowledge is stored.</div>
+</div>
+
+<!-- ─── TAB 2: RESIDUAL ─── -->
+<div class="panel" id="tab-res">
+
+  <div class="formula-block teal">output = x + Sublayer(x)</div>
+
+  <div class="steps-list">
+    <div class="step-item"><div class="step-num">1</div><div class="step-body"><strong>Why do deep networks fail without this?</strong> In a 96-layer network, the gradient at layer 1 is the product of 96 Jacobian matrices. If each has spectral norm slightly &lt; 1, the gradient is 0.99⁹⁶ ≈ 0.38 — more than half is gone before any learning happens.</div></div>
+    <div class="step-item"><div class="step-num">2</div><div class="step-body"><strong>The shortcut:</strong> <span class="inline-code">output = x + Sublayer(x)</span>. The gradient of the loss with respect to x is <span class="inline-code">∂L/∂x = ∂L/∂output · (1 + ∂Sublayer/∂x)</span>. The <strong>+1</strong> term means the gradient is never smaller than <span class="inline-code">∂L/∂output</span> — it bypasses the sublayer entirely if needed.</div></div>
+    <div class="step-item"><div class="step-num">3</div><div class="step-body"><strong>The sublayer learns residuals, not mappings.</strong> Instead of learning f(x) = target, it learns f(x) = target − x. Learning a small correction is easier than learning the full transformation from scratch.</div></div>
+  </div>
+
+  <div class="label-row" style="margin-top:1.5rem"><span style="font-size:13px;font-weight:500;color:var(--color-text-primary)">Gradient magnitude through N layers — interactive</span></div>
+  <div class="ctrl-row">
+    <span class="ctrl-label">Layers N</span>
+    <input type="range" id="nlayers" min="1" max="120" step="1" value="48" oninput="updateResidual()">
+    <span class="ctrl-val" id="nlayers-out">48</span>
+  </div>
+  <div class="ctrl-row">
+    <span class="ctrl-label">Jacobian norm</span>
+    <input type="range" id="jnorm" min="0.80" max="1.20" step="0.01" value="0.95" oninput="updateResidual()">
+    <span class="ctrl-val" id="jnorm-out">0.95</span>
+  </div>
+  <div class="split">
+    <div>
+      <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:6px">Without residual: norm^N</div>
+      <div class="bar-row" style="margin-bottom:4px"><div class="bar-track"><div class="bar-fill" id="noResBar" style="background:#E24B4A"></div></div><span class="bar-num" id="noResNum">–</span></div>
+      <div id="noResWarn"></div>
+    </div>
+    <div>
+      <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:6px">With residual: always ≥ 1</div>
+      <div class="bar-row" style="margin-bottom:4px"><div class="bar-track"><div class="bar-fill" id="resBar" style="background:#3B6D11"></div></div><span class="bar-num" id="resNum">–</span></div>
+      <div class="ok" id="resOk">Gradient flows freely through the skip connection.</div>
+    </div>
+  </div>
+
+  <div class="stream-wrap" style="height:140px;margin-top:1rem"><canvas id="gradCanvas" aria-label="Line chart comparing gradient magnitude decay with and without residual connection across layers"></canvas></div>
+  <div style="display:flex;gap:16px;font-size:12px;color:var(--color-text-secondary);margin-top:4px">
+    <span><span style="display:inline-block;width:12px;height:3px;background:#E24B4A;vertical-align:middle;margin-right:4px"></span>No residual</span>
+    <span><span style="display:inline-block;width:12px;height:3px;background:#3B6D11;vertical-align:middle;margin-right:4px"></span>With residual</span>
+  </div>
+</div>
+
+<!-- ─── TAB 3: LAYERNORM ─── -->
+<div class="panel" id="tab-norm">
+
+  <div class="formula-block amber">LayerNorm(x) = γ · (x − μ) / (σ + ε)  + β</div>
+
+  <div class="row">
+    <div class="col">
+      <div class="steps-list">
+        <div class="step-item"><div class="step-num">1</div><div class="step-body"><strong>μ = mean(x)</strong>: compute the mean across all d_model features of this one token. One scalar per token.</div></div>
+        <div class="step-item"><div class="step-num">2</div><div class="step-body"><strong>σ = std(x)</strong>: standard deviation across features. Also one scalar per token.</div></div>
+        <div class="step-item"><div class="step-num">3</div><div class="step-body"><strong>(x − μ) / (σ + ε)</strong>: subtract mean, divide by std. Now this token's feature vector has mean ≈ 0, std ≈ 1. ε = 1e-5 prevents division by zero.</div></div>
+        <div class="step-item"><div class="step-num">4</div><div class="step-body"><strong>γ · (…) + β</strong>: learned scale (γ) and shift (β), shape <span class="inline-code">[d_model]</span>. The model can re-scale after normalizing — it's not forced to stay mean-0, std-1.</div></div>
+      </div>
+      <div class="note" style="margin-top:12px">Key: LayerNorm normalizes <em>per token, across features</em>. BatchNorm normalizes per feature, across the batch — impossible here because sequence length varies. LayerNorm works for any batch size, even 1.</div>
+    </div>
+    <div class="col">
+      <div class="label-row"><span style="font-size:13px;font-weight:500;color:var(--color-text-primary)">Live normalization — edit a vector</span></div>
+      <div class="ctrl-row"><span class="ctrl-label">x =</span>
+        <input type="text" id="xInput" value="1, 8, 3, 6, 2, 9" style="flex:1;font-family:var(--font-mono);font-size:13px" oninput="updateNorm()">
+      </div>
+      <div class="bar-grid" id="normBars"></div>
+      <div style="margin-top:10px;font-family:var(--font-mono);font-size:12px;color:var(--color-text-secondary)" id="normStats"></div>
+      <div class="note" style="margin-top:10px">Blue = before norm. Teal = after LayerNorm (γ=1, β=0). Notice how the scale collapses to a similar range.</div>
+    </div>
+  </div>
+
+  <div class="label-row" style="margin-top:1rem"><span style="font-size:13px;font-weight:500;color:var(--color-text-primary)">Pre-norm vs post-norm</span></div>
+  <div class="split">
+    <div>
+      <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:8px">Post-norm (original 2017 paper)</div>
+      <div class="arch-block">x<div class="arch-arrow">↓</div>Sublayer(x)<div class="arch-arrow">↓</div>x + Sublayer(x)<div class="arch-arrow">↓</div><strong>LayerNorm</strong></div>
+      <div class="warn" style="margin-top:8px">Training instability at high lr. Norm is applied after the residual — the raw residual path is un-normalized.</div>
+    </div>
+    <div>
+      <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:8px">Pre-norm (modern standard — GPT-2, LLaMA, Claude)</div>
+      <div class="arch-block">x<div class="arch-arrow">↓</div><strong>LayerNorm(x)</strong><div class="arch-arrow">↓</div>Sublayer(LayerNorm(x))<div class="arch-arrow">↓</div>x + result</div>
+      <div class="ok" style="margin-top:8px">The residual path x stays completely clean. Gradients from the residual never pass through a norm. Stable at high lr.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── TAB 4: FULL BLOCK ─── -->
+<div class="panel" id="tab-all">
+  <div class="label-row"><span style="font-size:13px;font-weight:500;color:var(--color-text-primary)">One Transformer block — pre-norm formulation</span></div>
+
+  <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start;margin:1rem 0">
+    <div style="flex:1;min-width:220px">
+      <div class="arch-block" style="border-left:3px solid #185FA5;border-radius:0">
+        <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:4px">Input</div>
+        <div style="font-family:var(--font-mono);font-size:13px;color:var(--color-text-primary)">x</div>
+      </div>
+      <div class="arch-arrow">↓</div>
+      <div class="arch-block" style="border-left:3px solid #854F0B;border-radius:0">
+        <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:2px">LayerNorm</div>
+        <div style="font-family:var(--font-mono);font-size:12px;color:var(--color-text-secondary)">x̂ = LN(x)</div>
+      </div>
+      <div class="arch-arrow">↓</div>
+      <div class="arch-block" style="border-left:3px solid #185FA5;border-radius:0">
+        <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:2px">Multi-Head Attention</div>
+        <div style="font-family:var(--font-mono);font-size:12px;color:var(--color-text-secondary)">a = MHA(x̂, x̂, x̂)</div>
+      </div>
+      <div class="arch-arrow">↓</div>
+      <div class="arch-block" style="border-left:3px solid #0F6E56;border-radius:0">
+        <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:2px">Residual add</div>
+        <div style="font-family:var(--font-mono);font-size:12px;color:var(--color-text-secondary)">x₁ = x + a</div>
+      </div>
+      <div class="arch-arrow">↓</div>
+      <div class="arch-block" style="border-left:3px solid #854F0B;border-radius:0">
+        <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:2px">LayerNorm</div>
+        <div style="font-family:var(--font-mono);font-size:12px;color:var(--color-text-secondary)">x̂₁ = LN(x₁)</div>
+      </div>
+      <div class="arch-arrow">↓</div>
+      <div class="arch-block" style="border-left:3px solid #854F0B;border-radius:0">
+        <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:2px">FFN</div>
+        <div style="font-family:var(--font-mono);font-size:12px;color:var(--color-text-secondary)">f = GeLU(x̂₁·W₁+b₁)·W₂+b₂</div>
+      </div>
+      <div class="arch-arrow">↓</div>
+      <div class="arch-block" style="border-left:3px solid #0F6E56;border-radius:0">
+        <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:2px">Residual add</div>
+        <div style="font-family:var(--font-mono);font-size:12px;color:var(--color-text-secondary)">x₂ = x₁ + f</div>
+      </div>
+      <div class="arch-arrow">↓</div>
+      <div class="arch-block" style="border-left:3px solid #0F6E56;border-radius:0">
+        <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:4px">Output</div>
+        <div style="font-family:var(--font-mono);font-size:13px;color:var(--color-text-primary)">x₂  (shape = x)</div>
+      </div>
+    </div>
+    <div style="flex:2;min-width:260px">
+      <div class="note" style="margin-bottom:12px">Each of the 3 components plays a distinct role. None can be removed without losing a critical property.</div>
+      <div class="steps-list">
+        <div class="step-item"><div class="step-num" style="background:#185FA5">A</div><div class="step-body"><strong>Attention</strong> — social. Mixes information across tokens. Each token collects what it needs from the rest of the sequence. Output shape unchanged: [n × d_model].</div></div>
+        <div class="step-item"><div class="step-num" style="background:#854F0B">N</div><div class="step-body"><strong>LayerNorm</strong> — stabilizer. Keeps activations in a reasonable range before every sublayer. Uses learned γ, β (2 × d_model params per norm).</div></div>
+        <div class="step-item"><div class="step-num" style="background:#854F0B">F</div><div class="step-body"><strong>FFN</strong> — personal. Transforms each token in isolation. Expands to d_ff = 4 × d_model then compresses back. Stores facts, patterns, word associations. ~2 × d_model × d_ff params per block.</div></div>
+        <div class="step-item"><div class="step-num" style="background:#0F6E56">R</div><div class="step-body"><strong>Residual</strong> — highway. x + sublayer(x). Gradient flows directly to early layers unchanged. Allows stacking 6 → 96 → 200+ blocks without vanishing gradients.</div></div>
+      </div>
+      <div class="formula-block teal" style="margin-top:1rem">x₂ = x₁ + FFN(LN(x₁))
+x₁ = x  + MHA(LN(x), LN(x), LN(x))
+— two residual paths, two norms, one block</div>
+    </div>
+  </div>
+</div>
+
+<script>
+function switchTab(id) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelector(`[onclick="switchTab('${id}')"]`).classList.add('active');
+  document.getElementById('tab-' + id).classList.add('active');
+  if (id === 'ffn') { drawGeLU(); updateFFNbars(); }
+  if (id === 'res') { updateResidual(); }
+  if (id === 'norm') { updateNorm(); }
+}
+
+function fmt(n) {
+  if (n >= 1e9) return (n/1e9).toFixed(2) + 'B';
+  if (n >= 1e6) return (n/1e6).toFixed(2) + 'M';
+  if (n >= 1e3) return (n/1e3).toFixed(1) + 'K';
+  return n.toString();
+}
+
+function updateFFNbars() {
+  const dm = parseInt(document.getElementById('dmodel').value);
+  const df = parseInt(document.getElementById('dff').value);
+  document.getElementById('dmodel-out').textContent = dm;
+  document.getElementById('dff-out').textContent = df;
+  const w1 = dm * df, w2 = df * dm, tot = w1 + w2;
+  const max = 1024 * 4096 * 2;
+  document.getElementById('w1bar').style.width = Math.round(w1/max*100) + '%';
+  document.getElementById('w2bar').style.width = Math.round(w2/max*100) + '%';
+  document.getElementById('totbar').style.width = Math.round(tot/max*100) + '%';
+  document.getElementById('w1num').textContent = fmt(w1);
+  document.getElementById('w2num').textContent = fmt(w2);
+  document.getElementById('totnum').textContent = fmt(tot);
+}
+document.getElementById('dmodel').addEventListener('input', updateFFNbars);
+document.getElementById('dff').addEventListener('input', updateFFNbars);
+
+function drawGeLU() {
+  const canvas = document.getElementById('geluCanvas');
+  if (!canvas) return;
+  const dpr = window.devicePixelRatio || 1;
+  const W = canvas.parentElement.offsetWidth, H = 180;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const gridC = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
+  const axisC = isDark ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.2)';
+  const textC = isDark ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.4)';
+  const xMin = -3, xMax = 3, yMin = -0.5, yMax = 3;
+  const px = x => (x - xMin) / (xMax - xMin) * W;
+  const py = y => H - (y - yMin) / (yMax - yMin) * H;
+  const gelu = x => x * 0.5 * (1 + Math.tanh(Math.sqrt(2/Math.PI) * (x + 0.044715 * x**3)));
+  const relu = x => Math.max(0, x);
+  ctx.strokeStyle = gridC; ctx.lineWidth = 0.5;
+  for (let y = -0.5; y <= 3; y += 0.5) { ctx.beginPath(); ctx.moveTo(0, py(y)); ctx.lineTo(W, py(y)); ctx.stroke(); }
+  for (let x = -3; x <= 3; x++) { ctx.beginPath(); ctx.moveTo(px(x), 0); ctx.lineTo(px(x), H); ctx.stroke(); }
+  ctx.strokeStyle = axisC; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0, py(0)); ctx.lineTo(W, py(0)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(px(0), 0); ctx.lineTo(px(0), H); ctx.stroke();
+  ctx.font = '11px monospace'; ctx.fillStyle = textC; ctx.textAlign = 'center';
+  [-2,-1,1,2].forEach(x => ctx.fillText(x, px(x), py(0)+14));
+  ctx.textAlign = 'right';
+  [-0.5, 0.5, 1, 1.5, 2].forEach(y => ctx.fillText(y.toFixed(1), px(0)-4, py(y)+4));
+  const drawFn = (fn, color, dash) => {
+    ctx.beginPath(); ctx.strokeStyle = color; ctx.lineWidth = 2;
+    if (dash) ctx.setLineDash([6,4]); else ctx.setLineDash([]);
+    for (let i = 0; i <= 200; i++) {
+      const x = xMin + (xMax - xMin) * i / 200;
+      const y = fn(x);
+      if (y < yMin - 0.2 || y > yMax + 0.2) { ctx.moveTo(px(x), py(Math.max(yMin, Math.min(yMax, y)))); continue; }
+      i === 0 ? ctx.moveTo(px(x), py(y)) : ctx.lineTo(px(x), py(y));
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+  };
+  drawFn(gelu, '#185FA5', false);
+  drawFn(relu, '#854F0B', true);
+}
+
+function updateResidual() {
+  const N = parseInt(document.getElementById('nlayers').value);
+  const j = parseFloat(document.getElementById('jnorm').value);
+  document.getElementById('nlayers-out').textContent = N;
+  document.getElementById('jnorm-out').textContent = j.toFixed(2);
+  const noRes = Math.pow(j, N);
+  const withRes = 1.0;
+  document.getElementById('noResBar').style.width = Math.min(100, Math.round(noRes * 100)) + '%';
+  document.getElementById('resBar').style.width = '100%';
+  document.getElementById('noResNum').textContent = noRes.toFixed(4);
+  document.getElementById('resNum').textContent = '≥ 1.00';
+  const warn = document.getElementById('noResWarn');
+  if (noRes < 0.01) warn.innerHTML = `<div class="warn">Gradient is essentially zero: ${noRes.toFixed(6)}. No learning at early layers.</div>`;
+  else if (noRes < 0.1) warn.innerHTML = `<div class="warn">Gradient reduced to ${(noRes*100).toFixed(1)}% — severe vanishing.</div>`;
+  else warn.innerHTML = '';
+  drawGradChart(N, j);
+}
+
+function drawGradChart(N, j) {
+  const canvas = document.getElementById('gradCanvas');
+  if (!canvas) return;
+  const dpr = window.devicePixelRatio || 1;
+  const W = canvas.parentElement.offsetWidth, H = 140;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const gridC = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
+  const axisC = isDark ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.2)';
+  ctx.strokeStyle = gridC; ctx.lineWidth = 0.5;
+  [0.25,0.5,0.75,1].forEach(y => { ctx.beginPath(); ctx.moveTo(0,H-y*H); ctx.lineTo(W,H-y*H); ctx.stroke(); });
+  ctx.strokeStyle = axisC; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(W, H); ctx.stroke();
+  const drawLine = (color, valFn) => {
+    ctx.beginPath(); ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.setLineDash([]);
+    for (let i = 0; i <= N; i++) {
+      const x = i / N * W;
+      const y = H - Math.min(1, valFn(i)) * (H - 4);
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  };
+  drawLine('#E24B4A', i => Math.pow(j, i));
+  drawLine('#3B6D11', () => 1.0);
+}
+
+function updateNorm() {
+  const raw = document.getElementById('xInput').value.split(',').map(Number).filter(n => !isNaN(n));
+  if (raw.length < 2) return;
+  const mu = raw.reduce((a,b)=>a+b,0)/raw.length;
+  const sigma = Math.sqrt(raw.reduce((a,b)=>a+(b-mu)**2,0)/raw.length);
+  const normed = raw.map(v => (v-mu)/(sigma+1e-5));
+  const allVals = [...raw.map(Math.abs), ...normed.map(Math.abs)];
+  const maxAbs = Math.max(...allVals, 1);
+  const bars = document.getElementById('normBars');
+  bars.innerHTML = raw.map((v,i) => {
+    const nv = normed[i];
+    const rawPct = Math.round(Math.abs(v)/maxAbs*90);
+    const nPct = Math.round(Math.abs(nv)/maxAbs*90);
+    return `<div style="margin-bottom:6px">
+      <div style="font-size:11px;color:var(--color-text-secondary);font-family:var(--font-mono);margin-bottom:3px">x[${i}]</div>
+      <div class="bar-row">
+        <span class="bar-label" style="min-width:44px">before</span>
+        <div class="bar-track"><div class="bar-fill" style="width:${rawPct}%;background:#185FA5"></div></div>
+        <span class="bar-num">${v.toFixed(2)}</span>
+      </div>
+      <div class="bar-row">
+        <span class="bar-label" style="min-width:44px">after</span>
+        <div class="bar-track"><div class="bar-fill" style="width:${nPct}%;background:#0F6E56"></div></div>
+        <span class="bar-num">${nv.toFixed(3)}</span>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('normStats').innerHTML =
+    `μ = ${mu.toFixed(3)}  &nbsp; σ = ${sigma.toFixed(3)}  &nbsp; ε = 1e-5`;
+}
+
+drawGeLU();
+updateFFNbars();
+updateNorm();
+updateResidual();
+</script>

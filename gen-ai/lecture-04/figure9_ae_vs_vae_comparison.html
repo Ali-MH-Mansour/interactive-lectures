@@ -1,0 +1,186 @@
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans,sans-serif)}
+.root{padding:14px 8px 8px;display:flex;flex-direction:column;gap:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.card{border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-tertiary);overflow:hidden}
+.card-hdr{padding:8px 14px;font-size:13px;font-weight:500}
+.card-body{padding:10px 14px;display:flex;flex-direction:column;gap:6px}
+.row-item{display:flex;align-items:flex-start;gap:8px;font-size:12px;line-height:1.5}
+.badge{font-size:11px;font-weight:500;padding:1px 7px;border-radius:4px;white-space:nowrap;flex-shrink:0;margin-top:1px}
+.ok{background:var(--color-background-success);color:var(--color-text-success)}
+.warn{background:var(--color-background-warning);color:var(--color-text-warning)}
+.fail{background:var(--color-background-danger);color:var(--color-text-danger)}
+.metric-row{display:flex;gap:8px;font-size:12px}
+.metric{flex:1;background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:8px 10px}
+.metric-label{color:var(--color-text-secondary);font-size:11px;margin-bottom:4px}
+.metric-val{font-size:18px;font-weight:500;font-family:var(--font-mono,monospace)}
+.divider{border:none;border-top:0.5px solid var(--color-border-tertiary);margin:0}
+canvas{display:block;width:100%;border-radius:8px;border:0.5px solid var(--color-border-tertiary)}
+.caption{font-size:12px;color:var(--color-text-secondary);text-align:center;line-height:1.5}
+</style>
+<div class="root">
+
+<div class="grid">
+  <div class="card" style="border-color:#E24B4A55">
+    <div class="card-hdr" style="background:#FEE2E2;color:#7F1D1D">Обычный Autoencoder (AE)</div>
+    <div class="card-body">
+      <div class="row-item"><span class="badge ok">OK</span><span>Сжатие и восстановление данных</span></div>
+      <div class="row-item"><span class="badge ok">OK</span><span>Поиск структуры без разметки</span></div>
+      <div class="row-item"><span class="badge fail">✕</span><span>Структурированный latent space</span></div>
+      <div class="row-item"><span class="badge fail">✕</span><span>Надёжная генерация новых данных</span></div>
+      <div class="row-item"><span class="badge warn">~</span><span>Плавная интерполяция (только рядом)</span></div>
+      <div class="row-item"><span class="badge fail">✕</span><span>Управление разнообразием генерации</span></div>
+    </div>
+  </div>
+  <div class="card" style="border-color:#1D9E7555;border-width:1.5px">
+    <div class="card-hdr" style="background:#D1FAE5;color:#064E3B">Вариационный Autoencoder (VAE)</div>
+    <div class="card-body">
+      <div class="row-item"><span class="badge ok">OK</span><span>Сжатие и восстановление данных</span></div>
+      <div class="row-item"><span class="badge ok">OK</span><span>Поиск структуры без разметки</span></div>
+      <div class="row-item"><span class="badge ok">OK</span><span>Структурированный latent space ← N(0,I)</span></div>
+      <div class="row-item"><span class="badge ok">OK</span><span>Надёжная генерация: z~N(0,I) → Decoder</span></div>
+      <div class="row-item"><span class="badge ok">OK</span><span>Плавная интерполяция — дыр нет</span></div>
+      <div class="row-item"><span class="badge warn">~</span><span>Изображения чуть размытее (blurry)</span></div>
+    </div>
+  </div>
+</div>
+
+<canvas id="cv" height="180"></canvas>
+
+<div class="metric-row">
+  <div class="metric">
+    <div class="metric-label">Ключевое уравнение</div>
+    <div class="metric-val" style="font-size:14px;color:var(--color-text-info)">z = μ + σ·ε</div>
+  </div>
+  <div class="metric">
+    <div class="metric-label">Функция потерь</div>
+    <div class="metric-val" style="font-size:13px;color:var(--color-text-info)">L_recon + β·L_KL</div>
+  </div>
+  <div class="metric">
+    <div class="metric-label">Генерация</div>
+    <div class="metric-val" style="font-size:13px;color:var(--color-text-success)">z~N(0,I)→Dec</div>
+  </div>
+</div>
+
+<div class="caption">VAE решает все три проблемы AE одним приёмом: z = μ + σ·ε выносит случайность наружу, KL-дивергенция заполняет пространство. Следующий шаг — GAN и Diffusion.</div>
+</div>
+
+<script>
+const isDark=matchMedia('(prefers-color-scheme:dark)').matches;
+const dpr=devicePixelRatio||1;
+
+function draw(){
+  const cv=document.getElementById('cv');
+  const W=cv.parentElement.clientWidth-16||580;
+  const H=180;
+  cv.width=W*dpr;cv.height=H*dpr;
+  cv.style.width=W+'px';cv.style.height=H+'px';
+  const ctx=cv.getContext('2d');ctx.scale(dpr,dpr);
+  ctx.fillStyle=isDark?'#181818':'#fafafa';ctx.fillRect(0,0,W,H);
+
+  const mid=W/2, gutter=14;
+  const lw=(mid-gutter*1.5), rw=(mid-gutter*1.5);
+  const lx=gutter, rx=mid+gutter/2;
+  const h=H-40, y0=20;
+
+  function rr(ctx,x,y,w,h,r=8){
+    ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.arcTo(x+w,y,x+w,y+r,r);
+    ctx.lineTo(x+w,y+h-r);ctx.arcTo(x+w,y+h,x+w-r,y+h,r);
+    ctx.lineTo(x+r,y+h);ctx.arcTo(x,y+h,x,y+h-r,r);
+    ctx.lineTo(x,y+r);ctx.arcTo(x,y,x+r,y,r);ctx.closePath();
+  }
+
+  // LEFT — AE: isolated clusters with holes
+  rr(ctx,lx,y0,lw,h);
+  ctx.fillStyle=isDark?'#1e1212':'#FFF5F5';ctx.fill();
+  ctx.strokeStyle='#E24B4A';ctx.lineWidth=0.5;ctx.stroke();
+
+  const seed1=42;
+  function rng(s){let v=s;return()=>{v=(v*1664525+1013904223)>>>0;return v/0xffffffff;};}
+  function g2(r){const u=1-r(),v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+
+  const clusters=[
+    {cx:0.18,cy:0.25,col:'#E24B4A'},{cx:0.75,cy:0.2,col:'#378ADD'},
+    {cx:0.2,cy:0.75,col:'#1D9E75'},{cx:0.8,cy:0.8,col:'#BA7517'},
+    {cx:0.5,cy:0.15,col:'#7F77DD'},
+  ];
+
+  const r1=rng(seed1);
+  clusters.forEach(c=>{
+    for(let i=0;i<22;i++){
+      const px=lx+c.cx*lw+g2(r1)*14;
+      const py=y0+c.cy*h+g2(r1)*14;
+      if(px<lx+4||px>lx+lw-4||py<y0+4||py>y0+h-4)continue;
+      ctx.beginPath();ctx.arc(px,py,2.5,0,Math.PI*2);
+      ctx.fillStyle=c.col+'cc';ctx.fill();
+    }
+  });
+
+  // holes label
+  ctx.font=`10px var(--font-sans,sans-serif)`;
+  ctx.fillStyle=isDark?'rgba(255,80,80,0.5)':'rgba(200,30,30,0.35)';
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText('«дыра»',lx+lw*0.5,y0+h*0.5);
+  ctx.fillText('«дыра»',lx+lw*0.38,y0+h*0.68);
+
+  // red random point in hole
+  const rpx=lx+lw*0.48,rpy=y0+h*0.47;
+  ctx.beginPath();ctx.arc(rpx,rpy,5,0,Math.PI*2);
+  ctx.fillStyle='#E24B4A';ctx.fill();
+  ctx.strokeStyle=isDark?'#181818':'#fafafa';ctx.lineWidth=1;ctx.stroke();
+  ctx.font=`9px var(--font-sans,sans-serif)`;ctx.fillStyle='#E24B4A';
+  ctx.textAlign='left';ctx.textBaseline='top';ctx.fillText('→ бессмыслица',rpx+7,rpy-4);
+
+  ctx.font=`500 11px var(--font-sans,sans-serif)`;ctx.fillStyle='#E24B4A';
+  ctx.textAlign='center';ctx.textBaseline='top';
+  ctx.fillText('Обычный AE — «дыры»',lx+lw/2,y0+h+6);
+
+  // RIGHT — VAE: smooth gaussian cloud
+  rr(ctx,rx,y0,rw,h);
+  ctx.fillStyle=isDark?'#0f1e16':'#F0FDF4';ctx.fill();
+  ctx.strokeStyle='#1D9E75';ctx.lineWidth=0.5;ctx.stroke();
+
+  // reference ellipses for N(0,I)
+  const vcx=rx+rw/2, vcy=y0+h/2;
+  [0.28,0.2,0.12].forEach((op,i)=>{
+    ctx.beginPath();ctx.ellipse(vcx,vcy,(i+1)*rw*0.28,(i+1)*h*0.28,0,0,Math.PI*2);
+    ctx.strokeStyle=`rgba(29,158,117,${op})`;ctx.lineWidth=0.8;
+    ctx.setLineDash([3,3]);ctx.stroke();ctx.setLineDash([]);
+  });
+
+  const vClusters=[
+    {cx:0.35,cy:0.38,col:'#E24B4A'},{cx:0.65,cy:0.35,col:'#378ADD'},
+    {cx:0.32,cy:0.65,col:'#1D9E75'},{cx:0.68,cy:0.65,col:'#BA7517'},
+    {cx:0.5,cy:0.28,col:'#7F77DD'},
+  ];
+  const r2=rng(99);
+  vClusters.forEach(c=>{
+    for(let i=0;i<28;i++){
+      const px=rx+c.cx*rw+g2(r2)*22;
+      const py=y0+c.cy*h+g2(r2)*22;
+      if(px<rx+4||px>rx+rw-4||py<y0+4||py>y0+h-4)continue;
+      ctx.beginPath();ctx.arc(px,py,2.2,0,Math.PI*2);
+      ctx.fillStyle=c.col+'99';ctx.fill();
+    }
+  });
+
+  // green random points — all work
+  [[0.5,0.5],[0.4,0.6],[0.6,0.4]].forEach(([fx,fy])=>{
+    const px=rx+fx*rw,py=y0+fy*h;
+    ctx.beginPath();ctx.arc(px,py,4.5,0,Math.PI*2);
+    ctx.fillStyle='#1D9E75';ctx.fill();
+    ctx.strokeStyle=isDark?'#181818':'#fafafa';ctx.lineWidth=1;ctx.stroke();
+  });
+  ctx.font=`9px var(--font-sans,sans-serif)`;ctx.fillStyle='#1D9E75';
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText('любая точка ✓',rx+rw*0.5,y0+h*0.5);
+
+  ctx.font=`500 11px var(--font-sans,sans-serif)`;ctx.fillStyle='#1D9E75';
+  ctx.textAlign='center';ctx.textBaseline='top';
+  ctx.fillText('VAE — гладкое пространство',rx+rw/2,y0+h+6);
+}
+
+draw();
+window.addEventListener('resize',draw);
+</script>

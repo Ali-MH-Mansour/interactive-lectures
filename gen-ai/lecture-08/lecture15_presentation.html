@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лекция 8 — Генерация изображений: от GAN к диффузионным моделям</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
+
+  :root {
+    --bg: #0f1117;
+    --surface: #161b2e;
+    --surface2: #1e2540;
+    --border: #2a3255;
+    --text: #e8eaf0;
+    --text2: #9aa3c2;
+    --accent: #4f8ef7;
+    --accent2: #7c5cbf;
+    --green: #3da86a;
+    --orange: #e6832a;
+    --red: #e05555;
+    --teal: #2fb8a0;
+    --yellow: #e0c84a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .header-left { display: flex; align-items: center; gap: 12px; }
+  .course-tag {
+    background: rgba(79,142,247,.15);
+    border: 1px solid rgba(79,142,247,.3);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: .5px;
+  }
+  .slide-counter {
+    font-size: 13px;
+    color: var(--text2);
+    font-variant-numeric: tabular-nums;
+  }
+  .slide-counter span { color: var(--text); font-weight: 600; }
+
+  /* ── PROGRESS ── */
+  .progress-bar {
+    height: 3px;
+    background: var(--border);
+    flex-shrink: 0;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--teal));
+    transition: width .3s ease;
+  }
+
+  /* ── MAIN AREA ── */
+  .main {
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* ── SLIDES ── */
+  .slide {
+    display: none;
+    height: 100%;
+    overflow-y: auto;
+    padding: 40px 60px;
+  }
+  .slide.active { display: flex; flex-direction: column; }
+  .slide::-webkit-scrollbar { width: 4px; }
+  .slide::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  /* ── TITLE SLIDE ── */
+  .slide-title {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    background: radial-gradient(ellipse at 60% 40%, rgba(79,142,247,.08) 0%, transparent 70%),
+                radial-gradient(ellipse at 20% 80%, rgba(124,92,191,.06) 0%, transparent 60%);
+  }
+  .title-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(79,142,247,.12);
+    border: 1px solid rgba(79,142,247,.25);
+    border-radius: 20px;
+    padding: 6px 18px;
+    font-size: 13px;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 32px;
+  }
+  .title-main { font-size: 46px; font-weight: 800; line-height: 1.15; margin-bottom: 16px; color: var(--text); }
+  .title-sub { font-size: 24px; color: var(--accent); font-weight: 600; margin-bottom: 24px; }
+  .title-tags { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+  .tag {
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid;
+  }
+  .tag-blue { background: rgba(79,142,247,.12); border-color: rgba(79,142,247,.3); color: var(--accent); }
+  .tag-green { background: rgba(61,168,106,.12); border-color: rgba(61,168,106,.3); color: var(--green); }
+  .tag-purple { background: rgba(124,92,191,.12); border-color: rgba(124,92,191,.3); color: var(--accent2); }
+  .tag-orange { background: rgba(230,131,42,.12); border-color: rgba(230,131,42,.3); color: var(--orange); }
+
+  /* ── SLIDE HEADER ── */
+  .slide-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--text2);
+    margin-bottom: 6px;
+  }
+  .slide-h1 { font-size: 32px; font-weight: 800; color: var(--text); line-height: 1.2; margin-bottom: 24px; }
+  .slide-h2 { font-size: 22px; font-weight: 700; color: var(--accent); margin: 28px 0 14px; }
+  .slide-p { font-size: 15px; color: var(--text2); line-height: 1.75; margin-bottom: 14px; }
+  .slide-p strong { color: var(--text); }
+
+  /* ── CONTENT BLOCKS ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin: 16px 0; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+  }
+  .card-title { font-size: 13px; font-weight: 700; margin-bottom: 8px; }
+  .card-body { font-size: 13.5px; color: var(--text2); line-height: 1.65; }
+
+  .card-blue { border-color: rgba(79,142,247,.35); background: rgba(79,142,247,.06); }
+  .card-green { border-color: rgba(61,168,106,.35); background: rgba(61,168,106,.06); }
+  .card-orange { border-color: rgba(230,131,42,.35); background: rgba(230,131,42,.06); }
+  .card-red { border-color: rgba(224,85,85,.35); background: rgba(224,85,85,.06); }
+  .card-purple { border-color: rgba(124,92,191,.35); background: rgba(124,92,191,.06); }
+  .card-teal { border-color: rgba(47,184,160,.35); background: rgba(47,184,160,.06); }
+
+  .card-blue .card-title { color: var(--accent); }
+  .card-green .card-title { color: var(--green); }
+  .card-orange .card-title { color: var(--orange); }
+  .card-red .card-title { color: var(--red); }
+  .card-purple .card-title { color: var(--accent2); }
+  .card-teal .card-title { color: var(--teal); }
+
+  .info-box {
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin: 14px 0;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  .info-box-blue { background: rgba(79,142,247,.08); border: 1px solid rgba(79,142,247,.25); border-left: 4px solid var(--accent); color: var(--text2); }
+  .info-box-green { background: rgba(61,168,106,.08); border: 1px solid rgba(61,168,106,.25); border-left: 4px solid var(--green); color: var(--text2); }
+  .info-box-orange { background: rgba(230,131,42,.08); border: 1px solid rgba(230,131,42,.25); border-left: 4px solid var(--orange); color: var(--text2); }
+  .info-box-red { background: rgba(224,85,85,.08); border: 1px solid rgba(224,85,85,.25); border-left: 4px solid var(--red); color: var(--text2); }
+
+  .formula-box {
+    background: rgba(79,142,247,.06);
+    border: 1px solid rgba(79,142,247,.25);
+    border-left: 5px solid var(--accent);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 14px 0;
+  }
+  .formula-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 15px;
+    color: #7dd3fc;
+    font-weight: 600;
+    text-align: center;
+    margin-bottom: 8px;
+  }
+  .formula-desc { font-size: 12.5px; color: var(--text2); line-height: 1.6; }
+
+  .bullet-list { margin: 12px 0; }
+  .bullet-item {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 7px 0;
+    font-size: 14.5px;
+    color: var(--text2);
+    line-height: 1.6;
+    border-bottom: 1px solid rgba(255,255,255,.04);
+  }
+  .bullet-item:last-child { border-bottom: none; }
+  .bullet-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+    margin-top: 7px;
+  }
+  .bullet-item strong { color: var(--text); }
+
+  /* ── TABLE ── */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    margin: 14px 0;
+  }
+  .data-table th {
+    background: rgba(79,142,247,.15);
+    color: var(--accent);
+    font-weight: 700;
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 2px solid rgba(79,142,247,.3);
+  }
+  .data-table td {
+    padding: 9px 14px;
+    border-bottom: 1px solid rgba(255,255,255,.05);
+    color: var(--text2);
+    vertical-align: top;
+    line-height: 1.55;
+  }
+  .data-table tr:hover td { background: rgba(255,255,255,.03); }
+  .data-table td:first-child { color: var(--text); font-weight: 500; }
+
+  /* ── IMG PLACEHOLDER ── */
+  .img-placeholder {
+    border: 2px dashed var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    text-align: center;
+    margin: 16px 0;
+    background: rgba(255,255,255,.02);
+    position: relative;
+  }
+  .img-tag {
+    display: inline-block;
+    background: var(--border);
+    color: var(--text2);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 3px 10px;
+    border-radius: 4px;
+    margin-bottom: 10px;
+  }
+  .img-title { font-weight: 700; font-size: 15px; color: var(--text); margin-bottom: 8px; }
+  .img-desc { font-size: 13px; color: var(--text2); line-height: 1.6; }
+  .img-link {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 7px 18px;
+    background: rgba(79,142,247,.15);
+    border: 1px solid rgba(79,142,247,.3);
+    border-radius: 20px;
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all .15s;
+  }
+  .img-link:hover { background: rgba(79,142,247,.25); }
+
+  /* ── TIMELINE ── */
+  .timeline { margin: 16px 0; }
+  .tl-item {
+    display: flex;
+    gap: 16px;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255,255,255,.05);
+  }
+  .tl-year {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    min-width: 50px;
+    padding-top: 2px;
+  }
+  .tl-body { font-size: 14px; color: var(--text2); line-height: 1.6; }
+  .tl-body strong { color: var(--text); }
+
+  /* ── COMPARISON ── */
+  .vs-box {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 12px;
+    align-items: start;
+    margin: 16px 0;
+  }
+  .vs-sep {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    color: var(--text2);
+    font-size: 18px;
+    padding-top: 30px;
+  }
+
+  /* ── STEP FLOW ── */
+  .step-flow { display: flex; flex-direction: column; gap: 8px; margin: 14px 0; }
+  .step-item {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+  }
+  .step-num {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 13px; color: #fff; flex-shrink: 0;
+  }
+  .step-body { font-size: 14px; color: var(--text2); line-height: 1.6; padding-top: 4px; }
+  .step-body strong { color: var(--text); }
+
+  /* ── FINAL SLIDE ── */
+  .slide-final {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    background: radial-gradient(ellipse at 50% 50%, rgba(61,168,106,.07) 0%, transparent 70%);
+  }
+
+  /* ── NAV ── */
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 24px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 20px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text2);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .15s;
+    font-family: 'Inter', sans-serif;
+  }
+  .nav-btn:hover:not(:disabled) { background: var(--surface2); color: var(--text); }
+  .nav-btn:disabled { opacity: .3; cursor: default; }
+  .nav-btn.next { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .nav-btn.next:hover { background: #3a7ae0; }
+
+  .slide-dots {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 400px;
+  }
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--border);
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .dot.active { background: var(--accent); transform: scale(1.4); }
+
+  /* Keyboard hint */
+  .kbd-hint {
+    font-size: 11px;
+    color: var(--text2);
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .kbd {
+    display: inline-block;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-size: 10px;
+    font-family: monospace;
+    color: var(--text2);
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <span class="course-tag">ГЕНЕРАТИВНЫЙ ИИ</span>
+    <span style="font-size:14px;font-weight:600;color:var(--text)">Лекция 8 · Тема 15</span>
+  </div>
+  <div style="display:flex;gap:16px;align-items:center">
+    <span class="kbd-hint"><span class="kbd">←</span><span class="kbd">→</span> навигация</span>
+    <span class="slide-counter">Слайд <span id="cur">1</span> / <span id="tot"></span></span>
+  </div>
+</div>
+
+<div class="progress-bar"><div class="progress-fill" id="prog"></div></div>
+
+<div class="main" id="main">
+
+<!-- ══════════ 1: TITLE ══════════ -->
+<div class="slide slide-title active" id="s1">
+  <div class="title-badge">&#9679; Финальная лекция курса</div>
+  <div class="title-main">Генерация изображений:<br>от GAN к диффузионным моделям</div>
+  <div class="title-sub">Мультимодальный ИИ · Этика · Будущее</div>
+  <div style="font-size:15px;color:var(--text2);margin-bottom:28px;max-width:600px;line-height:1.7">
+    Как нестабильные GAN уступили место стабильным диффузионным моделям?
+    Что происходит, когда текст, изображение и звук сливаются в одну нейросеть?
+  </div>
+  <div class="title-tags">
+    <span class="tag tag-blue">GAN &amp; VQ-VAE</span>
+    <span class="tag tag-purple">Диффузионные модели</span>
+    <span class="tag tag-green">Мультимодальный ИИ</span>
+    <span class="tag tag-orange">Этика &amp; Будущее</span>
+  </div>
+</div>
+
+<!-- ══════════ 2: ПЛАН ══════════ -->
+<div class="slide" id="s2">
+  <div class="slide-label">Обзор лекции</div>
+  <div class="slide-h1">Что нас ждёт сегодня</div>
+  <div class="grid-2">
+    <div class="card card-blue">
+      <div class="card-title">Раздел 1 — Эволюция подходов</div>
+      <div class="card-body">GAN → VQ-VAE → диффузионные модели. Хронология прорывов 2014–2024.</div>
+    </div>
+    <div class="card card-purple">
+      <div class="card-title">Раздел 2 — Математика диффузии</div>
+      <div class="card-body">Прямой и обратный процессы. U-Net. Формулы DDPM. CFG.</div>
+    </div>
+    <div class="card card-teal">
+      <div class="card-title">Раздел 3 — Latent Diffusion / Text-to-Image</div>
+      <div class="card-body">Stable Diffusion. CLIP. Управление генерацией. ControlNet.</div>
+    </div>
+    <div class="card card-green">
+      <div class="card-title">Раздел 4 — Мультимодальный ИИ</div>
+      <div class="card-body">CLIP, VQA, LLaVA, GPT-4o. Выравнивание модальностей.</div>
+    </div>
+    <div class="card card-orange">
+      <div class="card-title">Раздел 5 — Этика</div>
+      <div class="card-body">Дипфейки, предвзятость, авторское право, экология ИИ.</div>
+    </div>
+    <div class="card card-red">
+      <div class="card-title">Раздел 6 — Будущее</div>
+      <div class="card-body">Ограничения сегодня. World models. Агентный ИИ. Горизонты 5–10 лет.</div>
+    </div>
+  </div>
+  <div class="info-box info-box-blue" style="margin-top:10px">
+    <strong>Связь с предыдущими темами:</strong> сегодня мы используем все пройденные концепции — VAE (темы 5,7), GAN (тема 9), трансформер (тема 11), LLM (тема 13).
+  </div>
+</div>
+
+<!-- ══════════ 3: ИСТОРИЯ ══════════ -->
+<div class="slide" id="s3">
+  <div class="slide-label">Раздел 1 · Эволюция</div>
+  <div class="slide-h1">Временная шкала: от GAN к диффузии</div>
+  <div class="timeline">
+    <div class="tl-item"><div class="tl-year">2014</div><div class="tl-body"><strong>GAN (Goodfellow)</strong> — первая генеративно-состязательная сеть; лица 28×28px</div></div>
+    <div class="tl-item"><div class="tl-year">2015</div><div class="tl-body"><strong>DCGAN</strong> — глубокая свёрточная GAN; первые реалистичные лица 64×64</div></div>
+    <div class="tl-item"><div class="tl-year">2017</div><div class="tl-body"><strong>Progressive GAN</strong> — поэтапное увеличение разрешения; <strong>VQ-VAE</strong> — дискретное латентное пространство</div></div>
+    <div class="tl-item"><div class="tl-year">2019</div><div class="tl-body"><strong>BigGAN</strong> — классы ImageNet; <strong>StyleGAN</strong> — фотографические лица 1024×1024; <strong>VQ-VAE-2</strong></div></div>
+    <div class="tl-item"><div class="tl-year">2020</div><div class="tl-body"><strong>DDPM (Ho et al.)</strong> — диффузионные модели превзошли GAN по FID; поворотный момент</div></div>
+    <div class="tl-item"><div class="tl-year">2021</div><div class="tl-body"><strong>DALL-E</strong> (OpenAI) — text-to-image; <strong>CLIP</strong> — контрастивное обучение текст-изображение</div></div>
+    <div class="tl-item"><div class="tl-year">2022</div><div class="tl-body"><strong>Stable Diffusion</strong> (Rombach) — LDM с открытыми весами; <strong>DALL-E 2</strong>; <strong>Imagen</strong> (Google)</div></div>
+    <div class="tl-item"><div class="tl-year">2023</div><div class="tl-body"><strong>DALL-E 3</strong>; <strong>SDXL</strong>; <strong>Midjourney v5</strong>; ControlNet; нейронные видео-генераторы</div></div>
+    <div class="tl-item"><div class="tl-year">2024</div><div class="tl-body"><strong>Sora</strong> — текст-в-видео 60с; <strong>Flux.1</strong> (DiT+MMDiT); <strong>GPT-4o</strong> — нативно мультимодальный</div></div>
+  </div>
+</div>
+
+<!-- ══════════ 4: GAN ПРОБЛЕМЫ ══════════ -->
+<div class="slide" id="s4">
+  <div class="slide-label">Раздел 1 · GAN</div>
+  <div class="slide-h1">GAN: революция и её ограничения</div>
+  <div class="formula-box">
+    <div class="formula-text">min<sub>G</sub> max<sub>D</sub> [ 𝔼[log D(x)] + 𝔼[log(1 − D(G(z)))] ]</div>
+    <div class="formula-desc">G — генератор; D — дискриминатор; x — реальные данные; z — случайный шум. Равновесие Нэша: D(G(z)) = 0.5</div>
+  </div>
+  <div class="grid-2" style="margin-top:16px">
+    <div>
+      <div class="slide-h2" style="color:var(--green)">Достижения GAN</div>
+      <div class="bullet-list">
+        <div class="bullet-item"><div class="bullet-dot" style="background:var(--green)"></div>StyleGAN3: фотографическое качество лиц 1024px</div>
+        <div class="bullet-item"><div class="bullet-dot" style="background:var(--green)"></div>Быстрая генерация — один проход через G</div>
+        <div class="bullet-item"><div class="bullet-dot" style="background:var(--green)"></div>Структурированное латентное пространство (StyleGAN)</div>
+        <div class="bullet-item"><div class="bullet-dot" style="background:var(--green)"></div>Image-to-image, super-resolution, inpainting</div>
+      </div>
+    </div>
+    <div>
+      <div class="slide-h2" style="color:var(--red)">Фундаментальные проблемы</div>
+      <div class="bullet-list">
+        <div class="bullet-item"><div class="bullet-dot" style="background:var(--red)"></div><strong>Mode collapse:</strong> G «застревает» на нескольких образцах</div>
+        <div class="bullet-item"><div class="bullet-dot" style="background:var(--red)"></div><strong>Нестабильность:</strong> дисбаланс G и D → деградация</div>
+        <div class="bullet-item"><div class="bullet-dot" style="background:var(--red)"></div><strong>Сложность обучения:</strong> требуется тонкая настройка</div>
+        <div class="bullet-item"><div class="bullet-dot" style="background:var(--red)"></div><strong>Текстовые условия:</strong> трудно встроить произвольные</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ 5: VQ-VAE ══════════ -->
+<div class="slide" id="s5">
+  <div class="slide-label">Раздел 1 · VQ-VAE</div>
+  <div class="slide-h1">VQ-VAE: дискретное латентное пространство</div>
+  <div class="slide-p">VQ-VAE (DeepMind, 2017) — мост между VAE и диффузионными моделями. Ключевая идея: вместо непрерывного вектора — <strong>словарь дискретных кодов (кодовая книга)</strong>.</div>
+  <div class="img-placeholder">
+    <div class="img-tag">СХЕМА</div>
+    <div class="img-title">Архитектура VQ-VAE: квантизация латентного вектора</div>
+    <div class="img-desc">Изображение → Энкодер → непрерывный вектор z_e → Квантизация (замена на ближайший код из словаря e_k) → z_q → Декодер → реконструкция. Стрелка straight-through gradient обходит недифференцируемый argmin.</div>
+  </div>
+  <div class="formula-box">
+    <div class="formula-text">z_q = e_k,  k = argmin_j ||z_e − e_j||²</div>
+    <div class="formula-desc">Потери: L = L_rec + ||sg[z_e] − e||² + β·||z_e − sg[e]||²  (sg = stop-gradient, β ≈ 0.25)</div>
+  </div>
+  <div class="info-box info-box-green">
+    <strong>Почему VQ-VAE важен?</strong> Stable Diffusion использует аналогичный VAE для сжатия изображений в латентное пространство перед диффузией — в 8× меньшее по каждой оси.
+  </div>
+</div>
+
+<!-- ══════════ 6: ДИФФУЗИЯ ИДЕЯ ══════════ -->
+<div class="slide" id="s6">
+  <div class="slide-label">Раздел 2 · Диффузионные модели</div>
+  <div class="slide-h1">Диффузионные модели: ключевая идея</div>
+  <div class="slide-p">Физическая аналогия: диффузия чернил в воде. Модель учится <strong>обращать</strong> этот процесс — собирать изображение из хаоса шаг за шагом.</div>
+  <div class="img-placeholder">
+    <div class="img-tag">АНИМАЦИЯ</div>
+    <div class="img-title">Прямой (forward) и обратный (reverse) процессы</div>
+    <div class="img-desc">Верхняя строка →: изображение постепенно зашумляется за T=1000 шагов до чистого гауссовского шума. Нижняя строка ←: нейросеть ε_θ учится убирать шум шаг за шагом, восстанавливая изображение.</div>
+    <a href="diffusion_process.html" class="img-link" target="_blank">Открыть интерактив →</a>
+  </div>
+  <div class="grid-3" style="margin-top:8px">
+    <div class="card card-blue">
+      <div class="card-title">Прямой процесс q</div>
+      <div class="card-body">x_0 → x_1 → ... → x_T<br>Добавляем шум β_t на каждом шаге. <strong>Не обучается</strong> — фиксирован.</div>
+    </div>
+    <div class="card card-purple">
+      <div class="card-title">Обратный процесс p_θ</div>
+      <div class="card-body">x_T → x_{T-1} → ... → x_0<br>Нейросеть <strong>учится предсказывать шум</strong> ε на каждом шаге.</div>
+    </div>
+    <div class="card card-green">
+      <div class="card-title">Генерация</div>
+      <div class="card-body">Семплировать x_T ~ N(0,I) → запустить обратный процесс → получить x_0</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ 7: ПРЯМОЙ ПРОЦЕСС ══════════ -->
+<div class="slide" id="s7">
+  <div class="slide-label">Раздел 2 · Математика</div>
+  <div class="slide-h1">Прямой процесс: управляемое добавление шума</div>
+  <div class="formula-box">
+    <div class="formula-text">q(x_t | x_{t-1}) = N(x_t ; √(1−β_t)·x_{t-1} , β_t·I)</div>
+    <div class="formula-desc">β_t ∈ (0,1) — расписание шума (noise schedule). Линейное: β_1 ≈ 0.0001, β_T ≈ 0.02. Косинусное — плавнее.</div>
+  </div>
+  <div class="formula-box">
+    <div class="formula-text">q(x_t | x_0) = N(x_t ; √ᾱ_t · x_0 , (1−ᾱ_t)·I)</div>
+    <div class="formula-desc">ᾱ_t = ∏ᵢ(1−βᵢ). Ключевой трюк: x_t = √ᾱ_t·x_0 + √(1−ᾱ_t)·ε, где ε ~ N(0,I). Можно получить x_t напрямую без T шагов!</div>
+  </div>
+  <div class="slide-h2">Расписание шума: зачем оно важно?</div>
+  <table class="data-table">
+    <tr><th>Тип</th><th>Поведение</th><th>Когда используется</th></tr>
+    <tr><td>Линейное (DDPM)</td><td>β_t растёт линейно; ранние шаги слабо зашумляют</td><td>DDPM оригинальный; просто настроить</td></tr>
+    <tr><td>Косинусное (IDDPM)</td><td>ᾱ_t следует cos-кривой; мягче в начале/конце</td><td>Improved DDPM, большинство современных LDM</td></tr>
+  </table>
+</div>
+
+<!-- ══════════ 8: ОБРАТНЫЙ ПРОЦЕСС ══════════ -->
+<div class="slide" id="s8">
+  <div class="slide-label">Раздел 2 · Математика</div>
+  <div class="slide-h1">Обратный процесс и функция потерь</div>
+  <div class="slide-p">Истинное <em>q(x_{t-1}|x_t)</em> зависит от неизвестного x_0. Аппроксимируем нейросетью:</div>
+  <div class="formula-box">
+    <div class="formula-text">p_θ(x_{t-1} | x_t) = N(x_{t-1} ; μ_θ(x_t, t) , Σ_θ(x_t, t))</div>
+    <div class="formula-desc">Нейросеть ε_θ предсказывает шум. μ_θ вычисляется аналитически из предсказанного шума.</div>
+  </div>
+  <div class="formula-box">
+    <div class="formula-text">L = 𝔼_{t, x_0, ε} [ ||ε − ε_θ(√ᾱ_t·x_0 + √(1−ᾱ_t)·ε, t)||² ]</div>
+    <div class="formula-desc">Простейшая форма: MSE между добавленным шумом ε и предсказанным ε_θ. Никакого adversarial-противостояния!</div>
+  </div>
+  <div class="info-box info-box-blue">
+    <strong>Почему это стабильнее GAN?</strong> Каждый шаг — независимая задача регрессии. Нет двух конкурирующих сетей, нет mode collapse, нет проблем с балансом. Это ключевое преимущество.
+  </div>
+  <div class="formula-box">
+    <div class="formula-text">x_{t-1} = (1/√α_t)·(x_t − (β_t/√(1−ᾱ_t))·ε_θ(x_t,t)) + √β_t·z</div>
+    <div class="formula-desc">Один шаг генерации DDPM. z ~ N(0,I) при t>1, z=0 при t=1. α_t = 1−β_t.</div>
+  </div>
+</div>
+
+<!-- ══════════ 9: U-NET АРХИТЕКТУРА ══════════ -->
+<div class="slide" id="s9">
+  <div class="slide-label">Раздел 2 · Архитектура</div>
+  <div class="slide-h1">U-Net: нейросеть для предсказания шума</div>
+  <div class="img-placeholder">
+    <div class="img-tag">СХЕМА</div>
+    <div class="img-title">U-Net архитектура диффузионных моделей</div>
+    <div class="img-desc">U-образная форма. Левая ветвь (encoder): ResBlock + Self-Attention → downsampling. Bottleneck: Cross-Attention. Правая ветвь (decoder): upsampling + skip-connections. Вход: x_t (зашумлённое изображение); выход: ε_θ (предсказанный шум). Time Embedding t → sinusoidal → MLP добавляется в каждый ResBlock.</div>
+  </div>
+  <table class="data-table">
+    <tr><th>Компонент</th><th>Роль</th></tr>
+    <tr><td>ResBlock</td><td>Основная вычислительная единица; сохраняет градиентный поток</td></tr>
+    <tr><td>Self-Attention</td><td>Глобальные зависимости внутри изображения (согласованность объектов)</td></tr>
+    <tr><td>Cross-Attention</td><td>Привязка к условию (текстовый промпт, класс)</td></tr>
+    <tr><td>Time Embedding</td><td>Синусоидальное кодирование шага t — сеть «знает», на каком шаге</td></tr>
+    <tr><td>Skip-connections</td><td>Передача высокочастотных деталей от encoder к decoder</td></tr>
+  </table>
+</div>
+
+<!-- ══════════ 10: LDM ══════════ -->
+<div class="slide" id="s10">
+  <div class="slide-label">Раздел 3 · Latent Diffusion</div>
+  <div class="slide-h1">Stable Diffusion: диффузия в латентном пространстве</div>
+  <div class="slide-p">Пиксельное пространство 512×512 = 786K чисел. LDM (Rombach et al., 2022) переносит диффузию в <strong>компактное латентное пространство</strong>.</div>
+  <div class="img-placeholder">
+    <div class="img-tag">АРХИТЕКТУРА</div>
+    <div class="img-title">Stable Diffusion: три компонента</div>
+    <div class="img-desc">Блок 1 (VAE): x → Encoder E → z (64×64×4, в 48× меньше) → Decoder D → x'. Блок 2 (LDM): диффузионный процесс на z, U-Net с cross-attention. Блок 3 (Text Encoder): промпт → CLIP Text Encoder → токен-векторы → в cross-attention. Обучается только U-Net; VAE предобучен отдельно.</div>
+  </div>
+  <div class="grid-2">
+    <div class="card card-blue">
+      <div class="card-title">Вычислительное преимущество LDM</div>
+      <div class="card-body">Пиксельный DDPM: 512×512×3 = 786K. LDM латентное пространство: 64×64×4 = 16K. <strong>В 48× меньше</strong> → обучение недели → дни.</div>
+    </div>
+    <div class="card card-green">
+      <div class="card-title">Формула LDM</div>
+      <div class="card-body" style="font-family:monospace;font-size:12px">L = 𝔼[||ε − ε_θ(z_t, t, τ_θ(y))||²]<br><br>z = E(x) — латентный код<br>τ_θ(y) — энкодер условий (промпт)</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ 11: CFG ══════════ -->
+<div class="slide" id="s11">
+  <div class="slide-label">Раздел 3 · Text-to-Image</div>
+  <div class="slide-h1">Classifier-Free Guidance: как промпт управляет генерацией</div>
+  <div class="slide-p">CFG (Ho & Salimans, 2022) — самый распространённый метод управления генерацией. Два прохода через U-Net: с промптом и без него.</div>
+  <div class="formula-box">
+    <div class="formula-text">ε_guided = ε_θ(z_t, t, ∅) + w·(ε_θ(z_t, t, y) − ε_θ(z_t, t, ∅))</div>
+    <div class="formula-desc">w — guidance scale; y — промпт; ∅ — безусловный (пустой промпт). w=1: стандартная; w>1: усиливает влияние текста; типично w=7–12.</div>
+  </div>
+  <div class="img-placeholder">
+    <div class="img-tag">ИНТЕРАКТИВ</div>
+    <div class="img-title">Classifier-Free Guidance: эффект guidance scale</div>
+    <div class="img-desc">Ползунок w от 1 до 20. При w≈1: размытый, разнообразный. При w≈7: чёткий, соответствует промпту. При w≈20: перенасыщенный, артефакты. Два параллельных прохода сети: условный (с промптом) и безусловный.</div>
+    <a href="cfg_interactive.html" class="img-link" target="_blank">Открыть интерактив →</a>
+  </div>
+  <div class="info-box info-box-orange">
+    <strong>Как CLIP встраивает текст в генерацию:</strong> промпт → CLIP Text Encoder → токены [v_1..v_n] → cross-attention в U-Net: Keys и Values = текстовые векторы, Queries = активации U-Net. Каждая позиция изображения «спрашивает» релевантный текстовый контекст.
+  </div>
+</div>
+
+<!-- ══════════ 12: СРАВНЕНИЕ ══════════ -->
+<div class="slide" id="s12">
+  <div class="slide-label">Раздел 3 · Сравнение</div>
+  <div class="slide-h1">VAE vs GAN vs Диффузионные модели</div>
+  <table class="data-table">
+    <tr><th>Критерий</th><th>VAE</th><th>GAN</th><th>Диффузия</th></tr>
+    <tr><td>Принцип обучения</td><td>ELBO (реконструкция + KL)</td><td>Минимакс G vs D</td><td>MSE предсказания шума</td></tr>
+    <tr><td>Стабильность</td><td>Высокая</td><td>Низкая (mode collapse)</td><td>Очень высокая</td></tr>
+    <tr><td>Качество изображений</td><td>Размытость</td><td>Очень высокое</td><td>SOTA (Flux, DALL-E 3)</td></tr>
+    <tr><td>Разнообразие</td><td>Хорошее</td><td>Mode collapse</td><td>Отличное</td></tr>
+    <tr><td>Скорость генерации</td><td>Быстрая</td><td>Быстрая (1 проход)</td><td>Медленная (20–100 шагов)</td></tr>
+    <tr><td>Текстовое управление</td><td>Возможно</td><td>Сложно</td><td>Нативное (cross-attention)</td></tr>
+    <tr><td>Теоретическая основа</td><td>Вариационный вывод</td><td>Теория игр</td><td>Score matching / ELBO</td></tr>
+  </table>
+  <div class="info-box info-box-red" style="margin-top:14px">
+    <strong>Недостатки диффузионных моделей:</strong> медленная генерация; большие требования к VRAM (8–24 GB); дорогое обучение; галлюцинации (пальцы, текст); оценка качества неполная (FID/CLIP-score).
+  </div>
+</div>
+
+<!-- ══════════ 13: МУЛЬТИМОДАЛЬНОСТЬ ══════════ -->
+<div class="slide" id="s13">
+  <div class="slide-label">Раздел 4 · Мультимодальный ИИ</div>
+  <div class="slide-h1">Что такое мультимодальный ИИ?</div>
+  <div class="slide-p">Системы, способные <strong>принимать, обрабатывать и генерировать</strong> информацию в нескольких модальностях: текст, изображения, аудио, видео, 3D — одновременно.</div>
+  <div class="grid-2">
+    <div class="card card-blue">
+      <div class="card-title">Текст → Изображение</div>
+      <div class="card-body">Stable Diffusion, DALL-E 3, Midjourney, Flux.1</div>
+    </div>
+    <div class="card card-green">
+      <div class="card-title">Изображение → Текст</div>
+      <div class="card-body">BLIP-2, Flamingo, GPT-4V, Claude 3</div>
+    </div>
+    <div class="card card-purple">
+      <div class="card-title">Текст + Фото → Ответ (VQA)</div>
+      <div class="card-body">LLaVA, InstructBLIP, GPT-4o, Gemini</div>
+    </div>
+    <div class="card card-orange">
+      <div class="card-title">Текст → Аудио/Видео</div>
+      <div class="card-body">MusicLM, AudioLM, Sora (60-секундное видео)</div>
+    </div>
+    <div class="card card-teal">
+      <div class="card-title">Все модальности</div>
+      <div class="card-body">GPT-4o, Gemini Ultra: текст + изображение + аудио нативно</div>
+    </div>
+    <div class="card card-red">
+      <div class="card-title">Текст → 3D</div>
+      <div class="card-body">Point-E, Shap-E, Zero123, DreamFusion</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ 14: CLIP ══════════ -->
+<div class="slide" id="s14">
+  <div class="slide-label">Раздел 4 · CLIP</div>
+  <div class="slide-h1">CLIP: фундамент мультимодального ИИ</div>
+  <div class="slide-p">CLIP (Contrastive Language-Image Pre-Training, OpenAI 2021) — обучает текстовый и визуальный энкодеры в <strong>едином пространстве представлений</strong> через контрастивное обучение.</div>
+  <div class="img-placeholder">
+    <div class="img-tag">СХЕМА</div>
+    <div class="img-title">CLIP: контрастивное обучение на парах (текст, изображение)</div>
+    <div class="img-desc">Матрица N×N. Левый вертикальный список: N текстов → Text Encoder (Transformer) → N векторов T_i. Нижний горизонтальный список: N изображений → Image Encoder (ViT) → N векторов I_j. Ячейки: cosine similarity. Диагональ (совпадающие пары) — зелёная, максимизируется. Остальные — красные, минимизируются. Подпись: обучен на 400M пар из интернета.</div>
+    <a href="clip_diagram.html" class="img-link" target="_blank">Открыть схему →</a>
+  </div>
+  <div class="formula-box">
+    <div class="formula-text">L = −(1/N) Σᵢ log[ exp(sim(Tᵢ,Iᵢ)/τ) / Σⱼ exp(sim(Tᵢ,Iⱼ)/τ) ]</div>
+    <div class="formula-desc">InfoNCE loss. sim() — косинусное сходство; τ — температура (learnable); N — размер батча (32K–65K для CLIP).</div>
+  </div>
+</div>
+
+<!-- ══════════ 15: АРХИТЕКТУРЫ ══════════ -->
+<div class="slide" id="s15">
+  <div class="slide-label">Раздел 4 · Архитектуры</div>
+  <div class="slide-h1">Архитектурные подходы к мультимодальности</div>
+  <div class="img-placeholder">
+    <div class="img-tag">СХЕМА</div>
+    <div class="img-title">Три архитектурных паттерна мультимодального ИИ</div>
+    <div class="img-desc">Схема с тремя колонками: (1) Двойной энкодер (CLIP): текстовый и визуальный энкодеры отображают данные в общее пространство; (2) Fusion-модель (LLaVA): отдельные энкодеры + проекционный слой → объединённая последовательность → LLM генерирует ответ; (3) Unified (GPT-4o): единый трансформер принимает смешанные токены всех модальностей.</div>
+  </div>
+  <table class="data-table">
+    <tr><th>Подход</th><th>Плюсы</th><th>Минусы</th></tr>
+    <tr><td>Двойной энкодер (CLIP)</td><td>Zero-shot; эффективен; простота</td><td>Не генерирует; ограниченное понимание</td></tr>
+    <tr><td>Fusion (LLaVA, BLIP-2)</td><td>Гибкость; понимание изображений; легко расширить</td><td>Нужна проекция для выравнивания пространств</td></tr>
+    <tr><td>Unified (GPT-4o)</td><td>Максимальные возможности; end-to-end</td><td>Огромная стоимость обучения</td></tr>
+  </table>
+</div>
+
+<!-- ══════════ 16: ВЫРАВНИВАНИЕ ══════════ -->
+<div class="slide" id="s16">
+  <div class="slide-label">Раздел 4 · Alignment</div>
+  <div class="slide-h1">Выравнивание (Alignment): ключевая задача мультимодального ИИ</div>
+  <div class="info-box info-box-blue">
+    <strong>Проблема:</strong> токен «собака» в тексте и пиксели изображения собаки — принципиально разные числовые объекты. Как убедить модель, что это одно и то же понятие?
+  </div>
+  <div class="step-flow">
+    <div class="step-item">
+      <div class="step-num">1</div>
+      <div class="step-body"><strong>CLIP Alignment:</strong> совместное обучение текстового и визуального энкодеров на 400M пар — модели вынуждены строить общее семантическое пространство</div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">2</div>
+      <div class="step-body"><strong>Проекционный слой:</strong> в LLaVA — MLP преобразует визуальные токены в размерность LLM (например, 768 → 4096)</div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">3</div>
+      <div class="step-body"><strong>Cross-Attention:</strong> в диффузионных моделях — Keys и Values из текста, Queries из изображения; модель буквально «спрашивает» релевантный текстовый контекст</div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">4</div>
+      <div class="step-body"><strong>Instruction tuning:</strong> дообучение на парах (изображение+вопрос → ответ) обеспечивает следование инструкциям в мультимодальном контексте</div>
+    </div>
+  </div>
+  <div class="info-box info-box-orange">
+    <strong>Без хорошего alignment:</strong> модель не сможет связать «нарисуй красное яблоко» с правильным визуальным содержимым; VQA будет игнорировать изображение.
+  </div>
+</div>
+
+<!-- ══════════ 17: ПРИМЕНЕНИЯ ══════════ -->
+<div class="slide" id="s17">
+  <div class="slide-label">Раздел 4 · Применения</div>
+  <div class="slide-h1">Практические применения мультимодального генеративного ИИ</div>
+  <div class="grid-2">
+    <div class="card card-blue">
+      <div class="card-title">Дизайн и творчество</div>
+      <div class="card-body">Иллюстрации к книгам, рекламные материалы, UI-макеты по текстовому описанию; генерация вариантов дизайна за секунды</div>
+    </div>
+    <div class="card card-green">
+      <div class="card-title">Медицина</div>
+      <div class="card-body">Анализ рентгеновских снимков + генерация отчётов; синтетические медицинские данные для редких болезней</div>
+    </div>
+    <div class="card card-orange">
+      <div class="card-title">E-commerce</div>
+      <div class="card-body">Генерация фото товаров в разных контекстах; виртуальная примерка; автоматические описания по фото</div>
+    </div>
+    <div class="card card-purple">
+      <div class="card-title">Образование</div>
+      <div class="card-body">Интерактивные иллюстрации к учебным материалам; визуализация сложных концепций (молекулы, физика)</div>
+    </div>
+    <div class="card card-teal">
+      <div class="card-title">Кино и игры</div>
+      <div class="card-body">Концепт-арт, текстуры, раскадровки; генерация NPC-диалогов с визуальным контекстом</div>
+    </div>
+    <div class="card card-red">
+      <div class="card-title">Доступность</div>
+      <div class="card-body">Описание изображений для незрячих; генерация субтитров; перевод жестового языка в текст</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ 18: ЭТИКА ДИПФЕЙКИ ══════════ -->
+<div class="slide" id="s18">
+  <div class="slide-label">Раздел 5 · Этика</div>
+  <div class="slide-h1">Дипфейки и синтетические медиа</div>
+  <div class="slide-p">Генеративный ИИ — <strong>первая технология</strong>, доступная широкой аудитории, способная создавать контент, неотличимый от реального. Это качественно меняет масштаб угроз.</div>
+  <table class="data-table">
+    <tr><th>Тип угрозы</th><th>Описание и последствия</th></tr>
+    <tr><td>Политические манипуляции</td><td>Синтетическое видео с политиком; дестабилизация выборов; liar's dividend — даже реальные видео под сомнением</td></tr>
+    <tr><td>Финансовое мошенничество</td><td>Синтетический голос CEO с требованием перевода; реальные потери компаний — миллионы долларов</td></tr>
+    <tr><td>NCII/Харассмент</td><td>Синтетический интимный контент без согласия; особенно направлен против женщин</td></tr>
+    <tr><td>Судебные манипуляции</td><td>Ложные «улики» с синтетическими видео/аудио в судебных делах</td></tr>
+  </table>
+  <div class="info-box info-box-green" style="margin-top:12px">
+    <strong>Технические меры защиты:</strong> SynthID (Google) — невидимый водяной знак в пикселях; C2PA — стандарт метаданных о происхождении; детекторы дипфейков (с ограниченной точностью); EU AI Act — обязательная маркировка синтетического контента.
+  </div>
+</div>
+
+<!-- ══════════ 19: BIAS & COPYRIGHT ══════════ -->
+<div class="slide" id="s19">
+  <div class="slide-label">Раздел 5 · Этика</div>
+  <div class="slide-h1">Предвзятость и авторское право</div>
+  <div class="slide-h2">Предвзятость в обучающих данных</div>
+  <div class="slide-p">Модели обучаются на интернет-данных. Интернет — зеркало человеческих предрассудков, которые модели <strong>усваивают и усиливают</strong>.</div>
+  <div class="bullet-list">
+    <div class="bullet-item"><div class="bullet-dot" style="background:var(--orange)"></div><strong>Репрезентация:</strong> «сгенерируй врача» → преимущественно мужчины белой расы</div>
+    <div class="bullet-item"><div class="bullet-dot" style="background:var(--orange)"></div><strong>Культурная гомогенизация:</strong> «красивый дом» = западный стиль</div>
+    <div class="bullet-item"><div class="bullet-dot" style="background:var(--orange)"></div><strong>NSFW:</strong> LAION содержал CSAM (удалено после обнаружения в 2023)</div>
+  </div>
+  <div class="slide-h2">Авторское право</div>
+  <table class="data-table">
+    <tr><th>Вопрос</th><th>Статус 2024</th></tr>
+    <tr><td>Законно ли обучение на данных из интернета?</td><td>Судебные процессы продолжаются (Getty vs Stability AI); нет однозначного ответа</td></tr>
+    <tr><td>Охраняется ли сгенерированный контент?</td><td>США: нет (без творческого участия человека)</td></tr>
+    <tr><td>Имитация стиля художника</td><td>Стиль не охраняется; конкретные произведения — да; граница нечёткая</td></tr>
+  </table>
+</div>
+
+<!-- ══════════ 20: БУДУЩЕЕ ══════════ -->
+<div class="slide" id="s20">
+  <div class="slide-label">Раздел 6 · Будущее</div>
+  <div class="slide-h1">Текущие ограничения и направления развития</div>
+  <div class="slide-h2" style="color:var(--red)">Что модели всё ещё не умеют</div>
+  <div class="bullet-list">
+    <div class="bullet-item"><div class="bullet-dot" style="background:var(--red)"></div><strong>Физическая интуиция:</strong> могут нарисовать «вода течёт вверх», не зная, что это невозможно</div>
+    <div class="bullet-item"><div class="bullet-dot" style="background:var(--red)"></div><strong>Счёт и пространство:</strong> трудности с точным числом объектов (7 яблок), «слева от»</div>
+    <div class="bullet-item"><div class="bullet-dot" style="background:var(--red)"></div><strong>Причинность:</strong> модели коррелятивны, не каузальны; не могут ответить «что было бы, если бы»</div>
+    <div class="bullet-item"><div class="bullet-dot" style="background:var(--red)"></div><strong>Долгосрочная когерентность:</strong> в длинных видео объекты «меняются» непредсказуемо</div>
+  </div>
+  <div class="slide-h2" style="color:var(--green)">Ключевые направления (3–7 лет)</div>
+  <div class="grid-2">
+    <div class="card card-blue">
+      <div class="card-title">World Models</div>
+      <div class="card-body">Нейронные симуляторы физического мира; Sora как прообраз; применения для роботов и науки</div>
+    </div>
+    <div class="card card-green">
+      <div class="card-title">Агентный ИИ</div>
+      <div class="card-body">LLM + инструменты (браузер, код, файлы) = агент с долгосрочными целями; мультиагентные системы</div>
+    </div>
+    <div class="card card-orange">
+      <div class="card-title">Биомедицина</div>
+      <div class="card-body">AlphaFold 3 — диффузионная модель для белков; дизайн лекарств; синтетические медданные</div>
+    </div>
+    <div class="card card-purple">
+      <div class="card-title">Персональный ИИ</div>
+      <div class="card-body">Постоянная память; интеграция с личными данными; адаптация под каждого пользователя</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ 21: ИТОГ ══════════ -->
+<div class="slide" id="s21">
+  <div class="slide-label">Итоги лекции</div>
+  <div class="slide-h1">Главные идеи: 9 ключевых тезисов</div>
+  <div class="step-flow">
+    <div class="step-item"><div class="step-num">1</div><div class="step-body"><strong>GAN</strong> заложили фундамент, но нестабильность и mode collapse ограничивают применение</div></div>
+    <div class="step-item"><div class="step-num">2</div><div class="step-body"><strong>VQ-VAE</strong> показал мощь дискретного латентного пространства — мост к диффузионным моделям</div></div>
+    <div class="step-item"><div class="step-num">3</div><div class="step-body"><strong>Диффузионные модели:</strong> прямой процесс зашумляет данные → обратный восстанавливает; обучение стабильно (MSE)</div></div>
+    <div class="step-item"><div class="step-num">4</div><div class="step-body"><strong>Latent Diffusion (Stable Diffusion):</strong> диффузия в сжатом VAE-пространстве = практичность на потребительском GPU</div></div>
+    <div class="step-item"><div class="step-num">5</div><div class="step-body"><strong>Text-to-Image = CLIP</strong> (выравнивание) + U-Net с cross-attention + CFG (контроль промпта)</div></div>
+    <div class="step-item"><div class="step-num">6</div><div class="step-body"><strong>CLIP</strong> — фундаментальный кирпич мультимодального ИИ: единое семантическое пространство текст-изображение</div></div>
+    <div class="step-item"><div class="step-num">7</div><div class="step-body"><strong>Мультимодальный ИИ</strong> объединяет модальности через alignment; возможности недостижимы для унимодальных систем</div></div>
+    <div class="step-item"><div class="step-num">8</div><div class="step-body"><strong>Этические вызовы</strong> — дипфейки, предвзятость, авторское право — требуют технических и правовых решений</div></div>
+    <div class="step-item"><div class="step-num">9</div><div class="step-body"><strong>Будущее:</strong> world models, агентный ИИ, биомедицина; ограничения — физическая интуиция, причинность, галлюцинации</div></div>
+  </div>
+</div>
+
+<!-- ══════════ 22: FINAL ══════════ -->
+<div class="slide slide-final" id="s22">
+  <div style="font-size:56px;margin-bottom:24px">🎓</div>
+  <div style="font-size:38px;font-weight:800;color:var(--text);margin-bottom:16px">Курс завершён!</div>
+  <div style="font-size:20px;color:var(--accent);font-weight:600;margin-bottom:24px">Генеративный ИИ и машинное обучение</div>
+  <div style="max-width:600px;font-size:15px;color:var(--text2);line-height:1.8;margin-bottom:32px">
+    За 8 лекций вы прошли путь от биологического нейрона до диффузионных моделей и мультимодального ИИ.
+    Каждая архитектура решала ограничения предыдущей: AE → VAE → GAN → Диффузия.
+    Трансформер стал универсальным строительным блоком для текста, изображений, аудио.
+  </div>
+  <div class="title-tags">
+    <span class="tag tag-blue">Нейронные сети</span>
+    <span class="tag tag-green">Автоэнкодеры / VAE</span>
+    <span class="tag tag-purple">GAN</span>
+    <span class="tag tag-orange">Трансформеры / LLM</span>
+    <span class="tag tag-teal" style="background:rgba(47,184,160,.12);border-color:rgba(47,184,160,.3);color:var(--teal)">Диффузия</span>
+    <span class="tag tag-blue">Мультимодальность</span>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<div class="nav">
+  <button class="nav-btn" id="prevBtn" onclick="go(-1)" disabled>← Назад</button>
+  <div class="slide-dots" id="dots"></div>
+  <button class="nav-btn next" id="nextBtn" onclick="go(1)">Далее →</button>
+</div>
+
+<script>
+  const TOTAL = 22;
+  let cur = 1;
+
+  // Build dots
+  const dotsEl = document.getElementById('dots');
+  for (let i = 1; i <= TOTAL; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 1 ? ' active' : '');
+    d.onclick = () => goTo(i);
+    dotsEl.appendChild(d);
+  }
+  document.getElementById('tot').textContent = TOTAL;
+
+  function goTo(n) {
+    document.getElementById('s' + cur).classList.remove('active');
+    dotsEl.children[cur - 1].classList.remove('active');
+    cur = n;
+    document.getElementById('s' + cur).classList.add('active');
+    dotsEl.children[cur - 1].classList.add('active');
+    document.getElementById('cur').textContent = cur;
+    document.getElementById('prog').style.width = ((cur / TOTAL) * 100) + '%';
+    document.getElementById('prevBtn').disabled = cur === 1;
+    document.getElementById('nextBtn').disabled = cur === TOTAL;
+    // Scroll to top
+    document.getElementById('s' + cur).scrollTop = 0;
+  }
+
+  function go(dir) { if (cur + dir >= 1 && cur + dir <= TOTAL) goTo(cur + dir); }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') go(1);
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') go(-1);
+  });
+
+  // Init progress
+  document.getElementById('prog').style.width = ((1 / TOTAL) * 100) + '%';
+</script>
+</body>
+</html>

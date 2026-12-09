@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Рисунок 6 — Латентное пространство с примерами цифр</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@300;400;600;700;800&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #f0f4fa;
+    font-family: 'Inter', sans-serif;
+    display: flex; align-items: center; justify-content: center;
+    min-height: 100vh;
+    padding: 36px 20px;
+  }
+
+  .wrap { width: 100%; max-width: 1060px; animation: fadeUp 0.5s ease both; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .hdr { text-align: center; margin-bottom: 20px; }
+  .hdr .kicker {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+    color: #3a7bd5; margin-bottom: 7px;
+  }
+  .hdr h1 { font-size: 20px; font-weight: 800; color: #1a2235; }
+
+  .main-card {
+    background: #fff;
+    border-radius: 20px; border: 1.5px solid #dce3ef;
+    box-shadow: 0 6px 32px rgba(40,60,130,0.08);
+    padding: 20px; margin-bottom: 14px;
+    position: relative;
+  }
+
+  canvas#main { display: block; width: 100%; border-radius: 12px; cursor: crosshair; }
+
+  /* Legend */
+  .legend-row {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    justify-content: center; margin-bottom: 12px;
+  }
+  .leg {
+    display: flex; align-items: center; gap: 5px;
+    padding: 5px 11px; border-radius: 20px; border: 1.5px solid;
+    font-size: 12px; font-weight: 600; cursor: pointer;
+    transition: all 0.18s; user-select: none;
+  }
+  .leg:hover { transform: scale(1.05); }
+  .leg.dimmed { opacity: 0.35; }
+  .leg-dot { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; }
+
+  /* Tooltip */
+  .tt {
+    position: fixed; background: #1a2235; color: #fff;
+    padding: 7px 12px; border-radius: 9px;
+    font-size: 11px; pointer-events: none;
+    opacity: 0; transition: opacity 0.15s; z-index: 200;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+  }
+  .tt.show { opacity: 1; }
+  .tt-d { font-weight: 700; font-size: 13px; margin-bottom: 2px; }
+  .tt-z { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #94a3c0; }
+
+  .caption {
+    text-align: center; font-size: 12px; color: #7a8aaa;
+    line-height: 1.65; font-style: italic;
+  }
+  .caption strong { color: #1a2235; font-style: normal; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hdr">
+    <div class="kicker">Рисунок 6 · Тема 5: Автоэнкодеры</div>
+    <h1>Латентное пространство MNIST с примерами изображений</h1>
+  </div>
+
+  <!-- Legend -->
+  <div class="legend-row" id="legend"></div>
+
+  <div class="main-card">
+    <canvas id="main" width="1020" height="680"></canvas>
+  </div>
+
+  <div class="caption">
+    <strong>Рисунок 6.</strong>
+    Scatter plot латентного пространства (k = 2) автоэнкодера, обученного на MNIST.
+    Каждая точка — одно изображение, цвет — класс цифры (0–9).
+    Рядом с несколькими кластерами показаны реальные изображения цифр с соединительными линиями.
+    Видны чёткие кластеры «1» и «0», а «3»/«8» и «4»/«9» частично перекрываются из-за визуального сходства.
+    Нажмите на класс в легенде, чтобы выделить его.
+  </div>
+</div>
+
+<div class="tt" id="tt"><div class="tt-d" id="tt-d"></div><div class="tt-z" id="tt-z"></div></div>
+
+<script>
+// ═══════════════════════════════════════════════════
+//  CONFIG
+// ═══════════════════════════════════════════════════
+const COLORS = [
+  { hex: '#e74c3c', rgb: [231,76,60],   name: '«0»', desc: 'округлые' },
+  { hex: '#2471d4', rgb: [36,113,212],  name: '«1»', desc: 'вертикальные' },
+  { hex: '#d4a017', rgb: [212,160,23],  name: '«2»', desc: 'S-образные' },
+  { hex: '#27ae60', rgb: [39,174,96],   name: '«3»', desc: 'с петлями' },
+  { hex: '#8e44ad', rgb: [142,68,173],  name: '«4»', desc: 'угловые' },
+  { hex: '#e67e22', rgb: [230,126,34],  name: '«5»', desc: 'похожи на 6' },
+  { hex: '#16a085', rgb: [22,160,133],  name: '«6»', desc: 'похожи на 5' },
+  { hex: '#c0392b', rgb: [192,57,43],   name: '«7»', desc: 'диагональ' },
+  { hex: '#7f8c8d', rgb: [127,140,141], name: '«8»', desc: 'двойные петли' },
+  { hex: '#2c3e50', rgb: [44,62,80],    name: '«9»', desc: 'похожи на 4' },
+];
+
+// Cluster centers in data-space [-5, 5]
+const CENTERS = [
+  [-3.2,  1.6],  // 0
+  [ 3.5,  2.9],  // 1
+  [-1.6, -2.8],  // 2
+  [ 1.2, -1.6],  // 3 (near 8)
+  [ 2.0, -2.8],  // 4 (near 9)
+  [-0.6,  2.0],  // 5 (near 6)
+  [-1.8,  3.0],  // 6 (near 5)
+  [ 1.6,  2.4],  // 7
+  [ 0.5, -0.5],  // 8 (near 3)
+  [ 2.8, -0.8],  // 9 (near 4)
+];
+
+const SIGMA = [
+  [0.52, 0.44], [0.28, 0.60], [0.54, 0.46], [0.52, 0.50],
+  [0.54, 0.52], [0.60, 0.54], [0.60, 0.54], [0.46, 0.52],
+  [0.56, 0.56], [0.54, 0.50],
+];
+
+const N_PER = [210, 230, 205, 210, 205, 185, 195, 210, 200, 210];
+
+// ─── Seeded RNG ───────────────────────────────────
+function rng32(seed) {
+  let s = seed;
+  return () => {
+    s |= 0; s = s + 0x6D2B79F5 | 0;
+    let t = Math.imul(s ^ s >>> 15, 1 | s);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+const rand = rng32(137);
+function randn() {
+  let u = 0, v = 0;
+  while (!u) u = rand();
+  while (!v) v = rand();
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+}
+
+// ─── Generate points ──────────────────────────────
+const pts = [];
+for (let d = 0; d < 10; d++) {
+  const [cx, cy] = CENTERS[d];
+  const [sx, sy] = SIGMA[d];
+  const angle = [0.25, 0.05, -0.18, 0.12, 0.22, -0.08, 0.28, 0.14, 0, 0.20][d];
+  const ca = Math.cos(angle), sa = Math.sin(angle);
+  for (let i = 0; i < N_PER[d]; i++) {
+    const rx = randn() * sx, ry = randn() * sy;
+    pts.push({ x: cx + rx * ca - ry * sa, y: cy + rx * sa + ry * ca, d });
+  }
+}
+
+// ─── Digit pixel templates 10×10 ──────────────────
+const DIGITS = {
+  0: [
+    [0,1,1,1,1,1,1,1,0,0],
+    [1,1,0,0,0,0,1,1,0,0],
+    [1,0,0,0,0,0,0,1,0,0],
+    [1,0,0,0,0,0,0,1,0,0],
+    [1,0,0,0,0,0,0,1,0,0],
+    [1,0,0,0,0,0,0,1,0,0],
+    [1,0,0,0,0,0,0,1,0,0],
+    [1,1,0,0,0,0,1,1,0,0],
+    [0,1,1,1,1,1,1,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0],
+  ],
+  1: [
+    [0,0,0,1,1,0,0,0,0,0],
+    [0,0,1,1,1,0,0,0,0,0],
+    [0,0,0,1,1,0,0,0,0,0],
+    [0,0,0,1,1,0,0,0,0,0],
+    [0,0,0,1,1,0,0,0,0,0],
+    [0,0,0,1,1,0,0,0,0,0],
+    [0,0,0,1,1,0,0,0,0,0],
+    [0,0,0,1,1,0,0,0,0,0],
+    [0,0,1,1,1,1,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0],
+  ],
+  2: [
+    [0,1,1,1,1,1,1,0,0,0],
+    [1,1,0,0,0,0,1,1,0,0],
+    [0,0,0,0,0,0,1,1,0,0],
+    [0,0,0,0,0,1,1,0,0,0],
+    [0,0,0,0,1,1,0,0,0,0],
+    [0,0,0,1,1,0,0,0,0,0],
+    [0,0,1,1,0,0,0,0,0,0],
+    [0,1,1,0,0,0,0,0,0,0],
+    [1,1,1,1,1,1,1,1,0,0],
+    [0,0,0,0,0,0,0,0,0,0],
+  ],
+  3: [
+    [0,1,1,1,1,1,1,0,0,0],
+    [1,1,0,0,0,0,1,1,0,0],
+    [0,0,0,0,0,0,1,1,0,0],
+    [0,0,0,1,1,1,1,0,0,0],
+    [0,0,0,1,1,1,1,0,0,0],
+    [0,0,0,0,0,0,1,1,0,0],
+    [0,0,0,0,0,0,1,1,0,0],
+    [1,1,0,0,0,0,1,1,0,0],
+    [0,1,1,1,1,1,1,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0],
+  ],
+  4: [
+    [0,0,0,0,1,1,0,0,0,0],
+    [0,0,0,1,1,1,0,0,0,0],
+    [0,0,1,0,1,1,0,0,0,0],
+    [0,1,0,0,1,1,0,0,0,0],
+    [1,1,1,1,1,1,1,1,0,0],
+    [0,0,0,0,1,1,0,0,0,0],
+    [0,0,0,0,1,1,0,0,0,0],
+    [0,0,0,0,1,1,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0],
+  ],
+  5: [
+    [0,1,1,1,1,1,1,1,0,0],
+    [0,1,1,0,0,0,0,0,0,0],
+    [0,1,1,0,0,0,0,0,0,0],
+    [0,1,1,1,1,1,1,0,0,0],
+    [0,0,0,0,0,0,1,1,0,0],
+    [0,0,0,0,0,0,1,1,0,0],
+    [0,0,0,0,0,0,1,1,0,0],
+    [0,1,1,0,0,0,1,1,0,0],
+    [0,0,1,1,1,1,1,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0],
+  ],
+  6: [
+    [0,0,1,1,1,1,1,0,0,0],
+    [0,1,1,0,0,0,0,0,0,0],
+    [0,1,0,0,0,0,0,0,0,0],
+    [0,1,1,1,1,1,1,0,0,0],
+    [1,1,0,0,0,0,1,1,0,0],
+    [1,0,0,0,0,0,0,1,0,0],
+    [1,0,0,0,0,0,0,1,0,0],
+    [1,1,0,0,0,0,1,1,0,0],
+    [0,1,1,1,1,1,1,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0],
+  ],
+  7: [
+    [1,1,1,1,1,1,1,1,0,0],
+    [0,0,0,0,0,0,1,1,0,0],
+    [0,0,0,0,0,1,1,0,0,0],
+    [0,0,0,0,1,1,0,0,0,0],
+    [0,0,0,1,1,0,0,0,0,0],
+    [0,0,0,1,1,0,0,0,0,0],
+    [0,0,1,1,0,0,0,0,0,0],
+    [0,0,1,1,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0],
+  ],
+  8: [
+    [0,1,1,1,1,1,1,0,0,0],
+    [1,1,0,0,0,0,1,1,0,0],
+    [1,0,0,0,0,0,0,1,0,0],
+    [1,1,0,0,0,0,1,1,0,0],
+    [0,1,1,1,1,1,1,0,0,0],
+    [1,1,0,0,0,0,1,1,0,0],
+    [1,0,0,0,0,0,0,1,0,0],
+    [1,1,0,0,0,0,1,1,0,0],
+    [0,1,1,1,1,1,1,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0],
+  ],
+  9: [
+    [0,1,1,1,1,1,1,0,0,0],
+    [1,1,0,0,0,0,1,1,0,0],
+    [1,0,0,0,0,0,0,1,0,0],
+    [1,0,0,0,0,0,0,1,0,0],
+    [1,1,0,0,0,0,1,1,0,0],
+    [0,1,1,1,1,1,1,1,0,0],
+    [0,0,0,0,0,0,1,1,0,0],
+    [0,0,0,0,0,1,1,0,0,0],
+    [0,0,0,1,1,1,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0],
+  ],
+};
+
+// ─── Annotated examples: {digit, dx, dy from center, connector direction} ──
+// dx, dy in data-space offsets for the label image placement
+const EXAMPLES = [
+  { d: 0, ox: -1.4, oy:  0.0, side: 'left' },
+  { d: 1, ox:  1.2, oy:  0.5, side: 'right' },
+  { d: 2, ox: -1.2, oy: -1.0, side: 'left' },
+  { d: 3, ox:  1.4, oy: -0.3, side: 'right' },
+  { d: 4, ox:  1.3, oy: -0.6, side: 'right' },
+  { d: 5, ox: -1.4, oy:  0.5, side: 'left' },
+  { d: 7, ox:  0.0, oy:  1.2, side: 'top' },
+  { d: 8, ox: -1.3, oy:  0.4, side: 'left' },
+  { d: 9, ox:  1.2, oy:  0.5, side: 'right' },
+];
+
+// ═══════════════════════════════════════════════════
+//  CANVAS SETUP
+// ═══════════════════════════════════════════════════
+const canvas = document.getElementById('main');
+const ctx = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height;
+
+const DATA_RANGE = [-5.2, 5.2];
+const PAD = { left: 52, right: 28, top: 28, bottom: 52 };
+
+function cx(x) {
+  return PAD.left + (x - DATA_RANGE[0]) / (DATA_RANGE[1] - DATA_RANGE[0]) * (W - PAD.left - PAD.right);
+}
+function cy(y) {
+  return PAD.top + (1 - (y - DATA_RANGE[0]) / (DATA_RANGE[1] - DATA_RANGE[0])) * (H - PAD.top - PAD.bottom);
+}
+
+// ─── State ────────────────────────────────────────
+let highlighted = null;
+
+// ─── Off-screen buffers for each class ────────────
+const offscreens = COLORS.map((_, d) => {
+  const oc = document.createElement('canvas');
+  oc.width = W; oc.height = H;
+  return oc;
+});
+
+function renderOffscreens() {
+  pts.forEach(p => {
+    const oc = offscreens[p.d];
+    const octx = oc.getContext('2d');
+    const [r, g, b] = COLORS[p.d].rgb;
+    octx.fillStyle = `rgba(${r},${g},${b},0.72)`;
+    octx.beginPath();
+    octx.arc(cx(p.x), cy(p.y), 2.7, 0, Math.PI * 2);
+    octx.fill();
+  });
+}
+renderOffscreens();
+
+// ─── Draw digit image (mini, on canvas) ───────────
+const THUMB = 52;
+const CELL  = Math.floor((THUMB - 6) / 10);
+
+function drawDigitThumb(octx, px, py, digit, color) {
+  const [r, g, b] = color.rgb;
+  const grid = DIGITS[digit];
+  const off = 3;
+  for (let row = 0; row < 10; row++) {
+    for (let col = 0; col < 10; col++) {
+      const v = grid[row][col];
+      if (!v) continue;
+      octx.globalAlpha = 0.92;
+      octx.fillStyle = `rgb(${r},${g},${b})`;
+      octx.fillRect(px + off + col * CELL, py + off + row * CELL, CELL - 0.5, CELL - 0.5);
+    }
+  }
+  octx.globalAlpha = 1;
+}
+
+// ─── Main draw ────────────────────────────────────
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+
+  // BG
+  ctx.fillStyle = '#f8fafc';
+  ctx.beginPath(); ctx.roundRect(0, 0, W, H, 12); ctx.fill();
+
+  // Grid
+  ctx.strokeStyle = '#e8edf5'; ctx.lineWidth = 1;
+  for (let v = -5; v <= 5; v++) {
+    ctx.beginPath(); ctx.moveTo(cx(v), PAD.top); ctx.lineTo(cx(v), H - PAD.bottom); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(PAD.left, cy(v)); ctx.lineTo(W - PAD.right, cy(v)); ctx.stroke();
+  }
+
+  // Zero axes
+  ctx.strokeStyle = '#b8c8e0'; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(cx(0), PAD.top); ctx.lineTo(cx(0), H - PAD.bottom); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(PAD.left, cy(0)); ctx.lineTo(W - PAD.right, cy(0)); ctx.stroke();
+
+  // Tick labels
+  ctx.fillStyle = '#94a3c0'; ctx.font = '11px JetBrains Mono'; ctx.textAlign = 'center';
+  for (let v = -4; v <= 4; v += 2) {
+    ctx.fillText(v, cx(v), H - PAD.bottom + 17);
+    ctx.textAlign = 'right';
+    ctx.fillText(v, PAD.left - 6, cy(v) + 4);
+    ctx.textAlign = 'center';
+  }
+
+  // Axis titles
+  ctx.fillStyle = '#6b7a99'; ctx.font = '600 12px Inter';
+  ctx.fillText('z₁', W - 14, cy(0) + 4);
+  ctx.textAlign = 'center';
+  ctx.fillText('z₂  (Латентное измерение 2)', 18, H / 2);
+  ctx.save(); ctx.translate(16, H / 2); ctx.rotate(-Math.PI / 2);
+  ctx.fillText('z₂', 0, 0); ctx.restore();
+  ctx.fillText('z₁  (Латентное измерение 1)', W / 2, H - 8);
+
+  // ── Draw cluster halos ──
+  for (let d = 0; d < 10; d++) {
+    const isHL = highlighted !== null;
+    if (isHL && highlighted !== d) continue;
+    const [dcx, dcy] = CENTERS[d];
+    const [r, g, b] = COLORS[d].rgb;
+    const grd = ctx.createRadialGradient(cx(dcx), cy(dcy), 0, cx(dcx), cy(dcy), 80);
+    grd.addColorStop(0, `rgba(${r},${g},${b},0.12)`);
+    grd.addColorStop(1, `rgba(${r},${g},${b},0)`);
+    ctx.fillStyle = grd;
+    ctx.beginPath(); ctx.arc(cx(dcx), cy(dcy), 80, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // ── Draw points ──
+  // Dimmed first
+  for (let d = 0; d < 10; d++) {
+    if (highlighted === null || highlighted === d) continue;
+    ctx.globalAlpha = 0.07;
+    ctx.drawImage(offscreens[d], 0, 0);
+  }
+  ctx.globalAlpha = 1;
+
+  // Active
+  const activeDigs = highlighted !== null ? [highlighted] : Array.from({length:10},(_,i)=>i);
+  for (const d of activeDigs) {
+    ctx.globalAlpha = highlighted !== null ? 0.88 : 0.72;
+    ctx.drawImage(offscreens[d], 0, 0);
+  }
+  ctx.globalAlpha = 1;
+
+  // ── Cluster label badges ──
+  for (let d = 0; d < 10; d++) {
+    if (highlighted !== null && highlighted !== d) continue;
+    const [dcx, dcy] = CENTERS[d];
+    const canX = cx(dcx), canY = cy(dcy);
+    const [r, g, b] = COLORS[d].rgb;
+    ctx.fillStyle = `rgb(${r},${g},${b})`;
+    ctx.globalAlpha = highlighted !== null ? 1 : 0.92;
+    const bw = 28, bh = 20;
+    ctx.beginPath(); ctx.roundRect(canX - bw/2, canY - bh/2, bw, bh, 6); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 12px Inter'; ctx.textAlign = 'center';
+    ctx.fillText(`«${d}»`, canX, canY + 4);
+    ctx.globalAlpha = 1;
+  }
+
+  // ── Annotated digit examples ──
+  if (highlighted === null || highlighted !== -1) {
+    for (const ex of EXAMPLES) {
+      if (highlighted !== null && highlighted !== ex.d) continue;
+      drawExample(ex);
+    }
+  }
+
+  // ── Overlap annotation labels ──
+  if (highlighted === null) {
+    drawOverlapNote(
+      cx(-1.2), cy(2.5),
+      cx(-1.2), cy(2.5) - 46,
+      '«5» ↔ «6»: перекрытие', '#16a085'
+    );
+    drawOverlapNote(
+      cx(0.85), cy(-1.0),
+      cx(0.85) + 90, cy(-1.0) - 38,
+      '«3» ↔ «8»: перекрытие', '#27ae60'
+    );
+    drawOverlapNote(
+      cx(2.4), cy(-1.8),
+      cx(2.4) + 80, cy(-1.8) - 38,
+      '«4» ↔ «9»: схожие', '#8e44ad'
+    );
+  }
+
+  // Border
+  ctx.strokeStyle = '#dce3ef'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.roundRect(0.75, 0.75, W - 1.5, H - 1.5, 12); ctx.stroke();
+}
+
+function drawExample(ex) {
+  const [dcx, dcy] = CENTERS[ex.d];
+  // Image anchor
+  const ix = cx(dcx + ex.ox);
+  const iy = cy(dcy + ex.oy);
+  const [r, g, b] = COLORS[ex.d].rgb;
+
+  // Connector line: from cluster center to image edge
+  const clx = cx(dcx), cly = cy(dcy);
+
+  // White box
+  ctx.shadowColor = 'rgba(40,60,130,0.14)';
+  ctx.shadowBlur = 10;
+  ctx.fillStyle = '#ffffff';
+  ctx.strokeStyle = `rgba(${r},${g},${b},0.85)`;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(ix - THUMB/2 - 1, iy - THUMB/2 - 1, THUMB + 2, THUMB + 2 + 16, 8);
+  ctx.fill(); ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // Digit thumbnail
+  drawDigitThumb(ctx, ix - THUMB/2, iy - THUMB/2, ex.d, COLORS[ex.d]);
+
+  // Label below
+  ctx.fillStyle = `rgb(${r},${g},${b})`;
+  ctx.font = 'bold 10px JetBrains Mono';
+  ctx.textAlign = 'center';
+  ctx.fillText(`«${ex.d}»`, ix, iy + THUMB/2 + 11);
+
+  // Connector line
+  ctx.strokeStyle = `rgba(${r},${g},${b},0.55)`;
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([4, 3]);
+  ctx.beginPath();
+  ctx.moveTo(clx, cly);
+
+  // Edge of box
+  let ex2, ey2;
+  if (ex.ox < 0) { ex2 = ix + THUMB/2 + 1; ey2 = iy; }
+  else if (ex.ox > 0) { ex2 = ix - THUMB/2 - 1; ey2 = iy; }
+  else if (ex.oy > 0) { ex2 = ix; ey2 = iy + THUMB/2 + 1; }
+  else { ex2 = ix; ey2 = iy - THUMB/2 - 1; }
+  ctx.lineTo(ex2, ey2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Small dot at cluster end
+  ctx.fillStyle = `rgb(${r},${g},${b})`;
+  ctx.beginPath(); ctx.arc(clx, cly, 4, 0, Math.PI * 2); ctx.fill();
+}
+
+function drawOverlapNote(x1, y1, x2, y2, text, color) {
+  // Parse color
+  const dummy = document.createElement('canvas');
+  dummy.width = dummy.height = 1;
+
+  ctx.strokeStyle = color; ctx.lineWidth = 1.5;
+  ctx.setLineDash([4, 3]); ctx.globalAlpha = 0.7;
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  ctx.setLineDash([]); ctx.globalAlpha = 1;
+
+  // Box
+  const tw = ctx.measureText(text).width + 16;
+  ctx.fillStyle = '#fff';
+  ctx.shadowColor = 'rgba(0,0,0,0.1)'; ctx.shadowBlur = 6;
+  ctx.strokeStyle = color; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.roundRect(x2 - tw/2, y2 - 13, tw, 22, 7);
+  ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0;
+
+  ctx.fillStyle = color; ctx.font = 'bold 10px Inter'; ctx.textAlign = 'center';
+  ctx.fillText(text, x2, y2 + 3);
+}
+
+draw();
+
+// ═══════════════════════════════════════════════════
+//  LEGEND
+// ═══════════════════════════════════════════════════
+const legendEl = document.getElementById('legend');
+COLORS.forEach((c, d) => {
+  const div = document.createElement('div');
+  div.className = 'leg';
+  div.style.cssText = `background:${c.hex}18;border-color:${c.hex}60;color:${c.hex};`;
+  div.innerHTML = `<div class="leg-dot" style="background:${c.hex}"></div>${c.name} <span style="font-weight:400;color:#7a8aaa;font-size:10px">${c.desc}</span>`;
+  div.dataset.d = d;
+  div.addEventListener('click', () => {
+    if (highlighted === d) {
+      highlighted = null;
+      document.querySelectorAll('.leg').forEach(l => l.classList.remove('dimmed'));
+    } else {
+      highlighted = d;
+      document.querySelectorAll('.leg').forEach(l => {
+        l.classList.toggle('dimmed', parseInt(l.dataset.d) !== d);
+      });
+    }
+    draw();
+  });
+  legendEl.appendChild(div);
+});
+
+// ═══════════════════════════════════════════════════
+//  TOOLTIP
+// ═══════════════════════════════════════════════════
+const tt = document.getElementById('tt');
+const ttD = document.getElementById('tt-d');
+const ttZ = document.getElementById('tt-z');
+
+function dataX(canX) {
+  return (canX - PAD.left) / (W - PAD.left - PAD.right) * (DATA_RANGE[1] - DATA_RANGE[0]) + DATA_RANGE[0];
+}
+function dataY(canY) {
+  return (1 - (canY - PAD.top) / (H - PAD.top - PAD.bottom)) * (DATA_RANGE[1] - DATA_RANGE[0]) + DATA_RANGE[0];
+}
+
+canvas.addEventListener('mousemove', e => {
+  const rect = canvas.getBoundingClientRect();
+  const sx = canvas.width / rect.width, sy = canvas.height / rect.height;
+  const mx = (e.clientX - rect.left) * sx;
+  const my = (e.clientY - rect.top) * sy;
+
+  let best = null, bd = Infinity;
+  for (const p of pts) {
+    const dist = Math.hypot(cx(p.x) - mx, cy(p.y) - my);
+    if (dist < bd) { bd = dist; best = p; }
+  }
+  if (best && bd < 18) {
+    ttD.textContent = `Цифра «${best.d}»`;
+    ttD.style.color = COLORS[best.d].hex;
+    ttZ.textContent = `z = (${best.x.toFixed(2)}, ${best.y.toFixed(2)})`;
+    tt.classList.add('show');
+    tt.style.left = (e.clientX + 14) + 'px';
+    tt.style.top  = (e.clientY - 10) + 'px';
+  } else {
+    tt.classList.remove('show');
+  }
+});
+canvas.addEventListener('mouseleave', () => tt.classList.remove('show'));
+
+// Click on point to highlight class
+canvas.addEventListener('click', e => {
+  const rect = canvas.getBoundingClientRect();
+  const sx = canvas.width / rect.width, sy = canvas.height / rect.height;
+  const mx = (e.clientX - rect.left) * sx;
+  const my = (e.clientY - rect.top) * sy;
+  let best = null, bd = Infinity;
+  for (const p of pts) {
+    const dist = Math.hypot(cx(p.x) - mx, cy(p.y) - my);
+    if (dist < bd) { bd = dist; best = p; }
+  }
+  if (best && bd < 18) {
+    const d = best.d;
+    if (highlighted === d) {
+      highlighted = null;
+      document.querySelectorAll('.leg').forEach(l => l.classList.remove('dimmed'));
+    } else {
+      highlighted = d;
+      document.querySelectorAll('.leg').forEach(l =>
+        l.classList.toggle('dimmed', parseInt(l.dataset.d) !== d));
+    }
+    draw();
+  }
+});
+</script>
+</body>
+</html>

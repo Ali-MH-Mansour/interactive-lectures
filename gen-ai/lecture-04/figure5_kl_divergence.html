@@ -1,0 +1,326 @@
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans,sans-serif)}
+.root{padding:14px 8px 10px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.row{display:flex;gap:10px;width:100%;max-width:680px}
+.panel{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
+canvas.plot{display:block;width:100%;border-radius:8px;border:0.5px solid var(--color-border-tertiary)}
+.ptitle{font-size:13px;font-weight:500;text-align:center}
+.ptitle.bad{color:#A32D2D}
+.ptitle.good{color:#0F6E56}
+.decode-box{border-radius:8px;border:0.5px solid var(--color-border-tertiary);padding:8px 10px;font-size:11px;color:var(--color-text-secondary);line-height:1.5;min-height:52px;background:var(--color-background-secondary)}
+.decode-box b{color:var(--color-text-primary)}
+.controls{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:680px;width:100%}
+.ctrl{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--color-text-secondary)}
+.ctrl span{min-width:68px}
+input[type=range]{width:100px}
+.val{font-size:12px;font-weight:500;color:var(--color-text-primary);min-width:28px}
+.btn{padding:6px 14px;font-size:12px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-primary);cursor:pointer}
+.btn:hover{background:var(--color-background-tertiary)}
+.caption{font-size:12px;color:var(--color-text-secondary);text-align:center;line-height:1.6;max-width:580px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center}
+.leg{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--color-text-secondary)}
+.legdot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+</style>
+
+<div class="root">
+  <div class="row">
+    <div class="panel">
+      <div class="ptitle bad">❌ Без KL-дивергенции</div>
+      <canvas class="plot" id="cNoKL" height="240"></canvas>
+      <div class="decode-box" id="dNoKL">Нажмите на график, чтобы сэмплировать случайную точку и увидеть результат декодирования.</div>
+    </div>
+    <div class="panel">
+      <div class="ptitle good">✅ С KL-дивергенцией</div>
+      <canvas class="plot" id="cKL" height="240"></canvas>
+      <div class="decode-box" id="dKL">Нажмите на график, чтобы сэмплировать случайную точку и увидеть результат декодирования.</div>
+    </div>
+  </div>
+
+  <div class="legend" id="legRow"></div>
+
+  <div class="controls">
+    <div class="ctrl"><span>β (KL вес)</span><input type="range" id="slBeta" min="0" max="1" step="0.05" value="1.0"><span class="val" id="vBeta">1.0</span></div>
+    <div class="ctrl"><span>эпоха</span><input type="range" id="slEpoch" min="0" max="100" step="1" value="100"><span class="val" id="vEpoch">100</span></div>
+    <button class="btn" onclick="randomSample()">⟳ Случайная точка в обоих</button>
+  </div>
+  <div class="caption">KL-дивергенция «стягивает» распределения к N(0,I) и устраняет дыры — любая случайная точка из N(0,I) даёт осмысленный результат при декодировании.</div>
+</div>
+
+<script>
+const isDark = matchMedia('(prefers-color-scheme:dark)').matches;
+const dpr = devicePixelRatio||1;
+
+const PALETTE = [
+  '#E24B4A','#378ADD','#1D9E75','#BA7517','#D4537E',
+  '#7F77DD','#639922','#D85A30','#185FA5','#0F6E56'
+];
+const DIGITS = ['0','1','2','3','4','5','6','7','8','9'];
+
+// Fake digit pixel patterns (5×7 grid) for each class
+const PATTERNS = [
+  [[0,1,1,1,0],[1,0,0,0,1],[1,0,0,1,1],[1,0,1,0,1],[1,1,0,0,1],[1,0,0,0,1],[0,1,1,1,0]],
+  [[0,0,1,0,0],[0,1,1,0,0],[0,0,1,0,0],[0,0,1,0,0],[0,0,1,0,0],[0,0,1,0,0],[0,1,1,1,0]],
+  [[0,1,1,1,0],[1,0,0,0,1],[0,0,0,0,1],[0,0,0,1,0],[0,0,1,0,0],[0,1,0,0,0],[1,1,1,1,1]],
+  [[1,1,1,1,0],[0,0,0,0,1],[0,0,0,0,1],[0,1,1,1,0],[0,0,0,0,1],[0,0,0,0,1],[1,1,1,1,0]],
+  [[1,0,0,1,0],[1,0,0,1,0],[1,0,0,1,0],[1,1,1,1,1],[0,0,0,1,0],[0,0,0,1,0],[0,0,0,1,0]],
+  [[1,1,1,1,1],[1,0,0,0,0],[1,1,1,1,0],[0,0,0,0,1],[0,0,0,0,1],[1,0,0,0,1],[0,1,1,1,0]],
+  [[0,1,1,1,0],[1,0,0,0,0],[1,0,0,0,0],[1,1,1,1,0],[1,0,0,0,1],[1,0,0,0,1],[0,1,1,1,0]],
+  [[1,1,1,1,1],[0,0,0,0,1],[0,0,0,1,0],[0,0,1,0,0],[0,1,0,0,0],[0,1,0,0,0],[0,1,0,0,0]],
+  [[0,1,1,1,0],[1,0,0,0,1],[1,0,0,0,1],[0,1,1,1,0],[1,0,0,0,1],[1,0,0,0,1],[0,1,1,1,0]],
+  [[0,1,1,1,0],[1,0,0,0,1],[1,0,0,0,1],[0,1,1,1,1],[0,0,0,0,1],[0,0,0,0,1],[0,1,1,1,0]],
+];
+
+// seeded rng
+function rng(s){ let v=s; return ()=>{ v=(v*1664525+1013904223)>>>0; return v/0xffffffff; }; }
+
+function gaussian2(r){ const u=1-r(),v=r(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
+
+// ── Generate cluster data ─────────────────────────────────
+// noKL: clusters far apart, tight, sparse
+// KL: clusters near origin, overlapping, dense gaussian
+
+function genNoKL(epoch){
+  const r=rng(7); const pts=[];
+  // place centers far apart (3–5 units radius) with tiny spread
+  const nClass=10;
+  const spread=0.18; const radius=3.2+(1-epoch/100)*1.5;
+  for(let c=0;c<nClass;c++){
+    const angle=(c/nClass)*Math.PI*2;
+    const cx=Math.cos(angle)*radius, cy=Math.sin(angle)*radius;
+    for(let i=0;i<40;i++){
+      pts.push({x:cx+gaussian2(r)*spread, y:cy+gaussian2(r)*spread, cls:c});
+    }
+  }
+  return pts;
+}
+
+function genKL(epoch,beta){
+  const r=rng(42); const pts=[];
+  // with KL, centers pulled toward 0; spread larger + overlapping
+  const nClass=10;
+  const pullFactor = epoch/100 * beta;
+  const radius=3.2*(1-pullFactor*0.72);
+  const spread=0.18+pullFactor*0.55;
+  for(let c=0;c<nClass;c++){
+    const angle=(c/nClass)*Math.PI*2;
+    const cx=Math.cos(angle)*radius, cy=Math.sin(angle)*radius;
+    for(let i=0;i<40;i++){
+      pts.push({x:cx+gaussian2(r)*spread, y:cy+gaussian2(r)*spread, cls:c});
+    }
+  }
+  return pts;
+}
+
+// ── Classify point (nearest center) ──────────────────────
+function classify(px,py,pts){
+  let best=Infinity,cls=0;
+  const centers=[];
+  for(let c=0;c<10;c++){
+    const cp=pts.filter(p=>p.cls===c);
+    const mx=cp.reduce((s,p)=>s+p.x,0)/cp.length;
+    const my=cp.reduce((s,p)=>s+p.y,0)/cp.length;
+    centers.push({mx,my,c});
+  }
+  centers.forEach(({mx,my,c})=>{
+    const d=(px-mx)**2+(py-my)**2;
+    if(d<best){best=d;cls=c;}
+  });
+  return {cls,dist:Math.sqrt(best)};
+}
+
+// ── Draw pixel digit ──────────────────────────────────────
+function drawDigit(ctx, cls, x, y, size, col, alpha=1){
+  const pat=PATTERNS[cls];
+  const ps=size/5;
+  ctx.globalAlpha=alpha;
+  for(let row=0;row<7;row++) for(let col2=0;col2<5;col2++){
+    if(pat[row][col2]){
+      ctx.fillStyle=col;
+      ctx.fillRect(x+col2*ps, y+row*ps, ps-0.5, ps-0.5);
+    }
+  }
+  ctx.globalAlpha=1;
+}
+
+// ── Draw plot ─────────────────────────────────────────────
+function drawPlot(canvasId, pts, sampledPt, epoch){
+  const cv=document.getElementById(canvasId);
+  const W=cv.parentElement.clientWidth||300;
+  const H=240;
+  cv.width=W*dpr; cv.height=H*dpr;
+  cv.style.width=W+'px'; cv.style.height=H+'px';
+  const ctx=cv.getContext('2d'); ctx.scale(dpr,dpr);
+
+  ctx.fillStyle=isDark?'#181818':'#fafafa'; ctx.fillRect(0,0,W,H);
+
+  // coordinate range
+  const range=5.5;
+  function tx(v){return W/2+v*(W/(range*2));}
+  function ty(v){return H/2-v*(H/(range*2));}
+
+  // N(0,I) reference ellipses for KL plot
+  if(canvasId==='cKL'){
+    [1,2,3].forEach((r,i)=>{
+      ctx.beginPath();
+      ctx.ellipse(W/2,H/2,r*(W/(range*2)),r*(H/(range*2)),0,0,Math.PI*2);
+      ctx.strokeStyle=isDark?`rgba(55,138,221,${0.12-i*0.03})`:`rgba(55,138,221,${0.10-i*0.025})`;
+      ctx.lineWidth=1; ctx.setLineDash([3,3]); ctx.stroke(); ctx.setLineDash([]);
+    });
+  }
+
+  // grid
+  ctx.strokeStyle=isDark?'rgba(255,255,255,0.05)':'rgba(0,0,0,0.05)';
+  ctx.lineWidth=0.5;
+  for(let v=-5;v<=5;v++){
+    ctx.beginPath();ctx.moveTo(tx(v),0);ctx.lineTo(tx(v),H);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(0,ty(v));ctx.lineTo(W,ty(v));ctx.stroke();
+  }
+  // axes
+  ctx.strokeStyle=isDark?'rgba(255,255,255,0.15)':'rgba(0,0,0,0.15)';
+  ctx.lineWidth=0.8;
+  ctx.beginPath();ctx.moveTo(W/2,4);ctx.lineTo(W/2,H-10);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(4,H/2);ctx.lineTo(W-4,H/2);ctx.stroke();
+  ctx.font='10px var(--font-sans,sans-serif)';
+  ctx.fillStyle=isDark?'rgba(255,255,255,0.3)':'rgba(0,0,0,0.28)';
+  ctx.textAlign='center';ctx.fillText('z₁',W/2,H-2);
+  ctx.textAlign='left';ctx.fillText('z₂',3,10);
+
+  // dots
+  pts.forEach(p=>{
+    const px=tx(p.x),py=ty(p.y);
+    ctx.beginPath();ctx.arc(px,py,2.8,0,Math.PI*2);
+    ctx.fillStyle=PALETTE[p.cls]+'b8';ctx.fill();
+  });
+
+  // sampled point
+  if(sampledPt){
+    const spx=tx(sampledPt.x),spy=ty(sampledPt.y);
+    // glow
+    ctx.beginPath();ctx.arc(spx,spy,12,0,Math.PI*2);
+    ctx.fillStyle=sampledPt.valid?'rgba(29,158,117,0.18)':'rgba(226,75,74,0.18)';ctx.fill();
+    ctx.beginPath();ctx.arc(spx,spy,7,0,Math.PI*2);
+    ctx.fillStyle=sampledPt.valid?'#1D9E75':'#E24B4A';ctx.fill();
+    ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke();
+    // crosshair
+    ctx.strokeStyle=sampledPt.valid?'rgba(29,158,117,0.5)':'rgba(226,75,74,0.5)';
+    ctx.lineWidth=0.8;ctx.setLineDash([3,2]);
+    ctx.beginPath();ctx.moveTo(spx,H/2);ctx.lineTo(spx,spy-10);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(W/2,spy);ctx.lineTo(spx+10,spy);ctx.stroke();
+    ctx.setLineDash([]);
+    // digit preview
+    if(sampledPt.cls!==undefined){
+      const dsize=18;
+      drawDigit(ctx,sampledPt.cls,spx+10,spy-dsize*1.6,dsize,
+        PALETTE[sampledPt.cls],sampledPt.valid?0.9:0.35);
+    }
+  }
+}
+
+// ── State ─────────────────────────────────────────────────
+let epoch=100, beta=1.0;
+let sampNoKL=null, sampKL=null;
+
+function getEpoch(){ return +document.getElementById('slEpoch').value; }
+function getBeta(){  return +document.getElementById('slBeta').value; }
+
+function drawBoth(){
+  const e=getEpoch(), b=getBeta();
+  const noKLpts=genNoKL(e), klPts=genKL(e,b);
+  drawPlot('cNoKL',noKLpts,sampNoKL,e);
+  drawPlot('cKL',  klPts,  sampKL,  e);
+}
+
+function samplePoint(canvasId, pts, isKL){
+  const cv=document.getElementById(canvasId);
+  const W=cv.style.width?parseInt(cv.style.width):cv.parentElement.clientWidth;
+  const range=5.5;
+  // random in N(0,I) range
+  const z1=(Math.random()*2-1)*range*0.9;
+  const z2=(Math.random()*2-1)*range*0.9;
+  const {cls,dist}=classify(z1,z2,pts);
+
+  let valid,desc;
+  if(isKL){
+    valid=true;
+    desc=`Точка (${z1.toFixed(2)}, ${z2.toFixed(2)}) — класс <b>${cls} «${DIGITS[cls]}»</b>. Расстояние до центра: ${dist.toFixed(2)}. ✅ Декодируется корректно — пространство заполнено.`;
+  } else {
+    valid=dist<0.9; // only near cluster centers
+    desc=valid
+      ? `Точка (${z1.toFixed(2)}, ${z2.toFixed(2)}) — класс <b>${cls} «${DIGITS[cls]}»</b>. ✅ Точка в кластере — декодируется нормально.`
+      : `Точка (${z1.toFixed(2)}, ${z2.toFixed(2)}) — попала в <b>«дыру»</b>. ❌ Нет кластера рядом — декодер выдаёт бессмыслицу. (ближ. класс ${cls}, dist=${dist.toFixed(2)})`;
+  }
+  return {x:z1,y:z2,cls:valid?cls:cls,valid,desc};
+}
+
+function randomSample(){
+  const e=getEpoch(),b=getBeta();
+  const noKLpts=genNoKL(e), klPts=genKL(e,b);
+  sampNoKL=samplePoint('cNoKL',noKLpts,false);
+  sampKL  =samplePoint('cKL',  klPts,  true);
+  document.getElementById('dNoKL').innerHTML=sampNoKL.desc;
+  document.getElementById('dKL').innerHTML  =sampKL.desc;
+  drawBoth();
+}
+
+// click on canvas
+['cNoKL','cKL'].forEach(id=>{
+  document.getElementById(id).addEventListener('click',function(e){
+    const rect=this.getBoundingClientRect();
+    const epoch=getEpoch(),beta=getBeta();
+    const noKLpts=genNoKL(epoch), klPts=genKL(epoch,beta);
+    const isKL=id==='cKL'; const pts=isKL?klPts:noKLpts;
+    const W=rect.width, H=rect.height;
+    const range=5.5;
+    const cx=rect.left, cy=rect.top;
+    const z1=((e.clientX-cx)-W/2)/(W/(range*2));
+    const z2=-(((e.clientY-cy)-H/2))/(H/(range*2));
+    const {cls,dist}=classify(z1,z2,pts);
+    let valid,desc;
+    if(isKL){
+      valid=true;
+      desc=`Точка (${z1.toFixed(2)}, ${z2.toFixed(2)}) — класс <b>${cls} «${DIGITS[cls]}»</b>. ✅ Декодируется корректно.`;
+    } else {
+      valid=dist<0.9;
+      desc=valid
+        ? `Точка (${z1.toFixed(2)}, ${z2.toFixed(2)}) — класс <b>${cls} «${DIGITS[cls]}»</b>. ✅ В кластере — декодируется.`
+        : `Точка (${z1.toFixed(2)}, ${z2.toFixed(2)}) — <b>«дыра»</b>. ❌ Декодер выдаёт бессмыслицу. (dist=${dist.toFixed(2)})`;
+    }
+    const samp={x:z1,y:z2,cls,valid,desc};
+    if(isKL){sampKL=samp;document.getElementById('dKL').innerHTML=desc;}
+    else{sampNoKL=samp;document.getElementById('dNoKL').innerHTML=desc;}
+    drawBoth();
+  });
+});
+
+// sliders
+document.getElementById('slBeta').addEventListener('input',function(){
+  document.getElementById('vBeta').textContent=(+this.value).toFixed(2);
+  sampNoKL=null;sampKL=null;
+  document.getElementById('dNoKL').textContent='Нажмите «Случайная точка» или кликните на график.';
+  document.getElementById('dKL').textContent  ='Нажмите «Случайная точка» или кликните на график.';
+  drawBoth();
+});
+document.getElementById('slEpoch').addEventListener('input',function(){
+  document.getElementById('vEpoch').textContent=this.value;
+  sampNoKL=null;sampKL=null;
+  document.getElementById('dNoKL').textContent='Нажмите «Случайная точка» или кликните на график.';
+  document.getElementById('dKL').textContent  ='Нажмите «Случайная точка» или кликните на график.';
+  drawBoth();
+});
+
+// legend
+function buildLegend(){
+  const row=document.getElementById('legRow');
+  DIGITS.forEach((d,i)=>{
+    const el=document.createElement('div');
+    el.className='leg';
+    el.innerHTML=`<div class="legdot" style="background:${PALETTE[i]}"></div>${d}`;
+    row.appendChild(el);
+  });
+}
+
+buildLegend();
+drawBoth();
+window.addEventListener('resize',drawBoth);
+</script>

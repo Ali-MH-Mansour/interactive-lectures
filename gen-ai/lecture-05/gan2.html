@@ -1,0 +1,742 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Interactive GAN Demo (1D)</title>
+  <style>
+    :root{
+      --bg:#0b1020; --panel:#101a35; --panel2:#0f1830;
+      --text:#e8ecff; --muted:#b9c2ff; --border:rgba(255,255,255,.12);
+      --blue:#60a5fa; --teal:#5eead4; --orange:#fbbf24; --red:#fb7185; --green:#86efac;
+      --grid:rgba(255,255,255,.08);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      background:
+        radial-gradient(1100px 700px at 15% 0%, rgba(96,165,250,.18), transparent),
+        radial-gradient(1100px 700px at 85% 0%, rgba(94,234,212,.10), transparent),
+        var(--bg);
+      color:var(--text);
+    }
+    header{
+      padding:14px 18px;
+      border-bottom:1px solid var(--border);
+      background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      display:flex; align-items:center; justify-content:space-between; gap:14px;
+    }
+    header h1{margin:0; font-size:15px; letter-spacing:.2px}
+    header .hint{color:var(--muted); font-size:12px}
+    .wrap{max-width:1080px; margin:0 auto; padding:16px;}
+    .grid{
+      display:grid; gap:12px;
+      grid-template-columns: 1.05fr .95fr;
+    }
+    @media (max-width: 980px){
+      .grid{grid-template-columns:1fr}
+    }
+    .card{
+      border:1px solid var(--border);
+      border-radius:14px;
+      background:rgba(16,26,53,.55);
+      overflow:hidden;
+    }
+    .card .hd{
+      padding:10px 12px;
+      border-bottom:1px solid var(--border);
+      background:rgba(255,255,255,.03);
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+    }
+    .card .hd .t{font-weight:700; font-size:12.5px; color:var(--muted); text-transform:uppercase; letter-spacing:.08em}
+    .card .bd{padding:12px}
+    canvas{width:100%; height:320px; display:block; background:rgba(0,0,0,.16); border:1px solid var(--border); border-radius:12px}
+    .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+    .btn{
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.06);
+      color:var(--text);
+      padding:8px 10px; border-radius:10px;
+      cursor:pointer; font-weight:650; font-size:13px;
+    }
+    .btn:hover{background:rgba(255,255,255,.10)}
+    .btn.primary{border-color:rgba(96,165,250,.55); background:rgba(96,165,250,.18)}
+    .btn.primary:hover{background:rgba(96,165,250,.28)}
+    .btn.danger{border-color:rgba(251,113,133,.55); background:rgba(251,113,133,.14)}
+    .btn.danger:hover{background:rgba(251,113,133,.22)}
+    .kv{display:grid; grid-template-columns: 1fr auto; gap:10px; align-items:center; padding:7px 0; border-bottom:1px dashed rgba(255,255,255,.10)}
+    .kv:last-child{border-bottom:none}
+    .kv label{font-size:12.5px; color:var(--muted)}
+    .kv input[type="range"]{width:260px}
+    .kv .val{font-variant-numeric:tabular-nums; font-size:12.5px; color:var(--text)}
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:6px 10px; border-radius:999px; font-size:12px; border:1px solid var(--border);
+      background:rgba(255,255,255,.04); color:var(--muted);
+    }
+    .dot{width:10px; height:10px; border-radius:99px; display:inline-block}
+    .legend{display:flex; gap:8px; flex-wrap:wrap}
+    .mono{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}
+    .small{font-size:12px; color:var(--muted); line-height:1.5}
+    .twoCols{display:grid; grid-template-columns: 1fr 1fr; gap:10px}
+    @media (max-width: 520px){ .twoCols{grid-template-columns:1fr} }
+    .stat{
+      border:1px solid var(--border);
+      background:rgba(0,0,0,.10);
+      border-radius:12px;
+      padding:10px;
+    }
+    .stat .k{font-size:11.5px; color:var(--muted); text-transform:uppercase; letter-spacing:.08em}
+    .stat .v{margin-top:4px; font-size:14px; font-weight:750; font-variant-numeric:tabular-nums}
+    .note{
+      margin-top:10px;
+      border:1px dashed rgba(255,255,255,.18);
+      border-radius:12px;
+      padding:10px;
+      background:rgba(255,255,255,.03);
+      color:var(--muted);
+      font-size:12.5px;
+      line-height:1.5;
+    }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Interactive GAN Demo (1D) — generator vs discriminator</h1>
+  <div class="hint">Use <span class="mono">Train step</span> or <span class="mono">Auto-train</span>. This is a toy GAN to visualize the dynamics.</div>
+</header>
+
+<div class="wrap">
+  <div class="grid">
+    <div class="card">
+      <div class="hd">
+        <div class="t">Visualization</div>
+        <div class="legend">
+          <span class="pill"><span class="dot" style="background:var(--teal)"></span>Real data</span>
+          <span class="pill"><span class="dot" style="background:var(--orange)"></span>Fake (G)</span>
+          <span class="pill"><span class="dot" style="background:var(--blue)"></span>D(x) (prob real)</span>
+        </div>
+      </div>
+      <div class="bd">
+        <canvas id="cv" width="980" height="420"></canvas>
+        <div class="note">
+          <b>What you’re seeing:</b> real samples come from a fixed mixture of Gaussians (teal histogram).
+          The generator produces samples by transforming noise <span class="mono">z</span> into <span class="mono">x~</span> (orange histogram).
+          The discriminator learns a curve <span class="mono">D(x)</span> estimating “realness” (blue curve).
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="hd">
+        <div class="t">Controls</div>
+        <div class="row">
+          <button class="btn primary" id="stepBtn">Train step</button>
+          <button class="btn" id="autoBtn">Auto-train</button>
+          <button class="btn danger" id="resetBtn">Reset</button>
+        </div>
+      </div>
+      <div class="bd">
+        <div class="twoCols">
+          <div class="stat">
+            <div class="k">Step</div>
+            <div class="v" id="stepOut">0</div>
+          </div>
+          <div class="stat">
+            <div class="k">Mode collapse score</div>
+            <div class="v" id="collapseOut">—</div>
+          </div>
+          <div class="stat">
+            <div class="k">D loss (approx)</div>
+            <div class="v" id="dLossOut">—</div>
+          </div>
+          <div class="stat">
+            <div class="k">G loss (non-sat, approx)</div>
+            <div class="v" id="gLossOut">—</div>
+          </div>
+        </div>
+
+        <div style="height:10px"></div>
+
+        <div class="kv">
+          <label>Batch size</label>
+          <div class="row">
+            <input id="batch" type="range" min="64" max="1024" step="64" value="256" />
+            <span class="val" id="batchVal">256</span>
+          </div>
+        </div>
+
+        <div class="kv">
+          <label>D steps per iteration</label>
+          <div class="row">
+            <input id="kSteps" type="range" min="1" max="8" step="1" value="2" />
+            <span class="val" id="kStepsVal">2</span>
+          </div>
+        </div>
+
+        <div class="kv">
+          <label>Learning rate (D)</label>
+          <div class="row">
+            <input id="lrD" type="range" min="1" max="50" step="1" value="12" />
+            <span class="val" id="lrDVal">0.012</span>
+          </div>
+        </div>
+
+        <div class="kv">
+          <label>Learning rate (G)</label>
+          <div class="row">
+            <input id="lrG" type="range" min="1" max="50" step="1" value="10" />
+            <span class="val" id="lrGVal">0.010</span>
+          </div>
+        </div>
+
+        <div class="kv">
+          <label>Generator “complexity” (basis count)</label>
+          <div class="row">
+            <input id="basis" type="range" min="2" max="10" step="1" value="5" />
+            <span class="val" id="basisVal">5</span>
+          </div>
+        </div>
+
+        <div class="kv">
+          <label>Real data separation</label>
+          <div class="row">
+            <input id="sep" type="range" min="0" max="40" step="1" value="18" />
+            <span class="val" id="sepVal">1.8</span>
+          </div>
+        </div>
+
+        <div class="small" style="margin-top:10px">
+          This is a simplified GAN:
+          <ul style="margin:6px 0 0 18px; color:var(--muted)">
+            <li>D is logistic regression on a set of fixed radial basis functions.</li>
+            <li>G outputs a mixture of Gaussians (learnable means, stds, weights).</li>
+            <li>Training uses basic gradient steps (no tricks), so you can observe instability.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   Interactive 1D GAN Demo
+   - Real data: mixture of 2 Gaussians (fixed)
+   - Generator: mixture of M Gaussians (learnable)
+   - Discriminator: logistic regression on RBF features (learnable)
+   ========================================================= */
+
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+
+const ui = {
+  stepBtn: document.getElementById('stepBtn'),
+  autoBtn: document.getElementById('autoBtn'),
+  resetBtn: document.getElementById('resetBtn'),
+  batch: document.getElementById('batch'),
+  kSteps: document.getElementById('kSteps'),
+  lrD: document.getElementById('lrD'),
+  lrG: document.getElementById('lrG'),
+  basis: document.getElementById('basis'),
+  sep: document.getElementById('sep'),
+
+  batchVal: document.getElementById('batchVal'),
+  kStepsVal: document.getElementById('kStepsVal'),
+  lrDVal: document.getElementById('lrDVal'),
+  lrGVal: document.getElementById('lrGVal'),
+  basisVal: document.getElementById('basisVal'),
+  sepVal: document.getElementById('sepVal'),
+
+  stepOut: document.getElementById('stepOut'),
+  collapseOut: document.getElementById('collapseOut'),
+  dLossOut: document.getElementById('dLossOut'),
+  gLossOut: document.getElementById('gLossOut'),
+};
+
+function fmt(x, d=3){ return (Math.round(x * 10**d)/10**d).toFixed(d); }
+function clamp(x,a,b){ return Math.max(a, Math.min(b, x)); }
+function sigmoid(x){ return 1/(1+Math.exp(-x)); }
+function softmax(arr){
+  const m = Math.max(...arr);
+  const ex = arr.map(v => Math.exp(v-m));
+  const s = ex.reduce((a,b)=>a+b,0);
+  return ex.map(v => v/s);
+}
+function randn(){
+  // Box-Muller
+  let u=0,v=0;
+  while(u===0) u=Math.random();
+  while(v===0) v=Math.random();
+  return Math.sqrt(-2.0*Math.log(u))*Math.cos(2*Math.PI*v);
+}
+function choice(weights){
+  const r = Math.random();
+  let c=0;
+  for(let i=0;i<weights.length;i++){
+    c += weights[i];
+    if(r <= c) return i;
+  }
+  return weights.length-1;
+}
+
+/* ---------------------------
+   Domain for plotting
+----------------------------*/
+const XMIN = -5.0, XMAX = 5.0;
+const BINS = 90;
+
+/* ---------------------------
+   Real data distribution
+----------------------------*/
+function realParams(){
+  const sep = parseInt(ui.sep.value,10)/10; // 0..4
+  return {
+    w: [0.5, 0.5],
+    mu: [-sep, +sep],
+    sig: [0.55, 0.55]
+  };
+}
+function sampleMixture(n, w, mu, sig){
+  const out = new Array(n);
+  for(let i=0;i<n;i++){
+    const k = choice(w);
+    out[i] = mu[k] + sig[k] * randn();
+  }
+  return out;
+}
+
+/* ---------------------------
+   Generator (learnable mixture)
+   params: logits (weights), mu[], logSig[]
+----------------------------*/
+let G = null;
+
+/* ---------------------------
+   Discriminator (logistic on RBF)
+   D(x) = sigmoid( b + sum_j wj * phi_j(x) )
+   phi_j are fixed RBF centered across X range
+----------------------------*/
+let D = null;
+let rbfCenters = [];
+let rbfGamma = 1.2; // larger = narrower
+
+function buildRBF(m){
+  rbfCenters = [];
+  for(let i=0;i<m;i++){
+    const t = i/(m-1);
+    rbfCenters.push(XMIN + t*(XMAX-XMIN));
+  }
+  const spacing = (XMAX-XMIN)/(m-1);
+  rbfGamma = 1/(2*(spacing*spacing)); // reasonable default
+}
+
+function phi(x){
+  // returns feature vector length m
+  const feats = new Array(rbfCenters.length);
+  for(let j=0;j<rbfCenters.length;j++){
+    const d = x - rbfCenters[j];
+    feats[j] = Math.exp(-rbfGamma * d*d);
+  }
+  return feats;
+}
+function D_forward(x){
+  const feats = phi(x);
+  let s = D.b;
+  for(let j=0;j<feats.length;j++) s += D.w[j]*feats[j];
+  return sigmoid(s);
+}
+
+/* ---------------------------
+   Losses (approx)
+   - D maximizes: E[log D(x)] + E[log(1-D(G(z)))]
+   - G maximizes (non-saturating): E[log D(G(z))]
+----------------------------*/
+function safeLog(p){ return Math.log(clamp(p, 1e-6, 1-1e-6)); }
+
+/* ---------------------------
+   Histogram utility
+----------------------------*/
+function histogram(samples){
+  const h = new Array(BINS).fill(0);
+  const dx = (XMAX-XMIN)/BINS;
+  for(const x of samples){
+    const b = Math.floor((x - XMIN)/dx);
+    if(b>=0 && b<BINS) h[b] += 1;
+  }
+  const max = Math.max(...h, 1);
+  return {h, max};
+}
+
+/* ---------------------------
+   Mode collapse score:
+   low diversity => small std dev of fake samples
+----------------------------*/
+function std(arr){
+  const m = arr.reduce((a,b)=>a+b,0)/arr.length;
+  const v = arr.reduce((a,b)=>a+(b-m)*(b-m),0)/arr.length;
+  return Math.sqrt(v);
+}
+
+/* ---------------------------
+   Training steps
+----------------------------*/
+function trainD(batchSize, lr){
+  // sample real and fake
+  const rp = realParams();
+  const xReal = sampleMixture(batchSize, rp.w, rp.mu, rp.sig);
+
+  const xFake = sampleFromG(batchSize);
+
+  // gradients for logistic regression:
+  // maximize sum log D(xReal) + log(1 - D(xFake))
+  // For each sample: d/ds log(sigmoid(s)) = 1 - D
+  // For fake: d/ds log(1 - sigmoid(s)) = -D
+  // where s = b + w·phi
+  const m = D.w.length;
+  let gb = 0;
+  const gw = new Array(m).fill(0);
+
+  let loss = 0;
+
+  for(const x of xReal){
+    const feats = phi(x);
+    let s = D.b;
+    for(let j=0;j<m;j++) s += D.w[j]*feats[j];
+    const p = sigmoid(s);
+    loss += -safeLog(p);
+    const ds = (1 - p); // ascent
+    gb += ds;
+    for(let j=0;j<m;j++) gw[j] += ds*feats[j];
+  }
+  for(const x of xFake){
+    const feats = phi(x);
+    let s = D.b;
+    for(let j=0;j<m;j++) s += D.w[j]*feats[j];
+    const p = sigmoid(s);
+    loss += -safeLog(1-p);
+    const ds = (-p); // ascent
+    gb += ds;
+    for(let j=0;j<m;j++) gw[j] += ds*feats[j];
+  }
+
+  // update
+  D.b += lr * (gb/(2*batchSize));
+  for(let j=0;j<m;j++){
+    D.w[j] += lr * (gw[j]/(2*batchSize));
+  }
+
+  return loss/(2*batchSize);
+}
+
+function sampleFromG(n){
+  const w = softmax(G.logits);
+  const out = new Array(n);
+  for(let i=0;i<n;i++){
+    const k = choice(w);
+    const sig = Math.exp(G.logSig[k]);
+    out[i] = G.mu[k] + sig*randn();
+  }
+  return out;
+}
+
+function trainG(batchSize, lr){
+  // non-saturating: maximize E[log D(xFake)]
+  // xFake depends on G params; approximate gradients with score-function-like
+  // for mixture parameters we use a simple pathwise gradient approximation:
+  // x = mu_k + exp(logSig_k) * eps; eps ~ N(0,1)
+  // and treat k as sampled from softmax(logits) with REINFORCE-like gradient.
+  const w = softmax(G.logits);
+  const M = w.length;
+
+  const gLogits = new Array(M).fill(0);
+  const gMu = new Array(M).fill(0);
+  const gLogSig = new Array(M).fill(0);
+
+  let loss = 0;
+
+  for(let i=0;i<batchSize;i++){
+    const k = choice(w);
+    const eps = randn();
+    const sig = Math.exp(G.logSig[k]);
+    const x = G.mu[k] + sig*eps;
+
+    const p = D_forward(x);
+    const l = -safeLog(p); // we minimize negative log D
+    loss += l;
+
+    // gradient of -log D wrt x:
+    // p = sigmoid(s(x)), d/ds -log p = -(1/p)*p*(1-p)=-(1-p)
+    // ds/dx = sum_j wj * dphi/dx
+    // dphi/dx for RBF: phi * (-2*gamma*(x-c))
+    const feats = phi(x);
+    let ds_dx = 0;
+    for(let j=0;j<feats.length;j++){
+      const dphi = feats[j] * (-2*rbfGamma*(x - rbfCenters[j]));
+      ds_dx += D.w[j]*dphi;
+    }
+    const dL_ds = -(1 - p);     // derivative of -log(sigmoid(s))
+    const dL_dx = dL_ds * ds_dx;
+
+    // pathwise gradients for mu and logSig
+    gMu[k] += dL_dx * 1.0;
+    gLogSig[k] += dL_dx * (sig*eps); // dx/dlogSig = sig*eps
+
+    // REINFORCE-ish for logits via advantage = -log D(x)
+    // grad for logits of softmax: d log w_k / d logits_j = (1{j=k} - w_j)
+    // minimizing loss => add (loss) * (1{j=k} - w_j)
+    for(let j=0;j<M;j++){
+      gLogits[j] += l * ((j===k?1:0) - w[j]);
+    }
+  }
+
+  // update (gradient descent)
+  for(let j=0;j<M;j++){
+    G.logits[j] -= lr * (gLogits[j]/batchSize);
+    G.mu[j] -= lr * (gMu[j]/batchSize);
+    G.logSig[j] -= lr * (gLogSig[j]/batchSize);
+    // keep sigmas in a reasonable range
+    G.logSig[j] = clamp(G.logSig[j], Math.log(0.12), Math.log(1.2));
+    G.mu[j] = clamp(G.mu[j], XMIN+0.2, XMAX-0.2);
+  }
+
+  return loss/batchSize;
+}
+
+/* ---------------------------
+   Rendering
+----------------------------*/
+function draw(){
+  const W = cv.width, H = cv.height;
+
+  // panels
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle = "rgba(0,0,0,.12)";
+  ctx.fillRect(0,0,W,H);
+
+  // plotting area
+  const padL=56, padR=18, padT=18, padB=34;
+  const x0=padL, y0=padT, w=W-padL-padR, h=H-padT-padB;
+
+  // grid
+  ctx.strokeStyle = getCss('--grid');
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for(let i=0;i<=10;i++){
+    const xx = x0 + (i/10)*w;
+    ctx.moveTo(xx,y0); ctx.lineTo(xx,y0+h);
+  }
+  for(let i=0;i<=6;i++){
+    const yy = y0 + (i/6)*h;
+    ctx.moveTo(x0,yy); ctx.lineTo(x0+w,yy);
+  }
+  ctx.stroke();
+
+  // axes labels
+  ctx.fillStyle = "rgba(233,236,255,.85)";
+  ctx.font = "12px ui-sans-serif, system-ui";
+  ctx.fillText("x", x0+w-8, y0+h+22);
+  ctx.fillText("density / D(x)", 10, y0+12);
+
+  // x ticks
+  for(let i=0;i<=10;i++){
+    const x = XMIN + (i/10)*(XMAX-XMIN);
+    const xx = x0 + (i/10)*w;
+    ctx.fillStyle = "rgba(185,194,255,.8)";
+    ctx.font = "11px ui-sans-serif, system-ui";
+    ctx.fillText(x.toFixed(1), xx-10, y0+h+18);
+  }
+
+  // sample distributions
+  const batchSize = parseInt(ui.batch.value,10);
+  const rp = realParams();
+  const real = sampleMixture(batchSize, rp.w, rp.mu, rp.sig);
+  const fake = sampleFromG(batchSize);
+
+  const hr = histogram(real);
+  const hf = histogram(fake);
+
+  // scale for histograms
+  const maxHist = Math.max(hr.max, hf.max, 1);
+
+  function xToPx(x){
+    return x0 + ((x - XMIN)/(XMAX-XMIN))*w;
+  }
+  function yToPx(y){
+    // y in [0,1] roughly
+    return y0 + (1-y)*h;
+  }
+
+  // draw hist bars
+  const dx = (XMAX-XMIN)/BINS;
+  for(let i=0;i<BINS;i++){
+    const x = XMIN + i*dx;
+    const xx = xToPx(x);
+    const barW = w/BINS;
+
+    const yr = hr.h[i]/maxHist; // 0..1
+    const yf = hf.h[i]/maxHist;
+
+    // real
+    ctx.fillStyle = "rgba(94,234,212,.55)";
+    ctx.fillRect(xx, yToPx(yr), barW, h*yr);
+
+    // fake overlay
+    ctx.fillStyle = "rgba(251,191,36,.45)";
+    ctx.fillRect(xx, yToPx(yf), barW, h*yf);
+  }
+
+  // draw D(x) curve
+  ctx.strokeStyle = "rgba(96,165,250,.95)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  for(let i=0;i<=320;i++){
+    const x = XMIN + (i/320)*(XMAX-XMIN);
+    const p = D_forward(x);
+    const xx = xToPx(x);
+    const yy = yToPx(p);
+    if(i===0) ctx.moveTo(xx,yy);
+    else ctx.lineTo(xx,yy);
+  }
+  ctx.stroke();
+
+  // legend labels inside plot
+  ctx.fillStyle = "rgba(233,236,255,.9)";
+  ctx.font = "12px ui-sans-serif, system-ui";
+  ctx.fillText("Real", x0+8, y0+16);
+  ctx.fillStyle = "rgba(94,234,212,.9)";
+  ctx.fillRect(x0+42, y0+8, 12, 12);
+
+  ctx.fillStyle = "rgba(233,236,255,.9)";
+  ctx.fillText("Fake (G)", x0+72, y0+16);
+  ctx.fillStyle = "rgba(251,191,36,.9)";
+  ctx.fillRect(x0+132, y0+8, 12, 12);
+
+  ctx.fillStyle = "rgba(233,236,255,.9)";
+  ctx.fillText("D(x)", x0+160, y0+16);
+  ctx.strokeStyle = "rgba(96,165,250,.95)";
+  ctx.beginPath(); ctx.moveTo(x0+198,y0+14); ctx.lineTo(x0+220,y0+14); ctx.stroke();
+
+  // mode collapse score output
+  const s = std(fake);
+  const collapse = clamp(1 - (s/1.25), 0, 1); // heuristic
+  ui.collapseOut.textContent = fmt(collapse,3);
+}
+
+/* ---------------------------
+   App lifecycle
+----------------------------*/
+let step = 0;
+let auto = false;
+let autoTimer = null;
+let lastDLoss = null;
+let lastGLoss = null;
+
+function getCss(name){
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+function syncUI(){
+  ui.batchVal.textContent = ui.batch.value;
+  ui.kStepsVal.textContent = ui.kSteps.value;
+
+  ui.lrDVal.textContent = (parseInt(ui.lrD.value,10)/1000).toFixed(3);
+  ui.lrGVal.textContent = (parseInt(ui.lrG.value,10)/1000).toFixed(3);
+
+  ui.basisVal.textContent = ui.basis.value;
+  ui.sepVal.textContent = (parseInt(ui.sep.value,10)/10).toFixed(1);
+}
+
+function reset(){
+  step = 0;
+  lastDLoss = null;
+  lastGLoss = null;
+
+  const M = parseInt(ui.basis.value,10);
+  G = {
+    logits: new Array(M).fill(0).map(()=> (Math.random()*0.2 - 0.1)),
+    mu: new Array(M).fill(0).map(()=> (Math.random()*2.6 - 1.3)),
+    logSig: new Array(M).fill(0).map(()=> Math.log(0.55 + Math.random()*0.15)),
+  };
+
+  buildRBF(18); // fixed features for D
+  D = {
+    b: 0,
+    w: new Array(rbfCenters.length).fill(0).map(()=> (Math.random()*0.02 - 0.01))
+  };
+
+  ui.stepOut.textContent = step;
+  ui.dLossOut.textContent = "—";
+  ui.gLossOut.textContent = "—";
+  draw();
+}
+
+function trainIteration(){
+  const batchSize = parseInt(ui.batch.value,10);
+  const k = parseInt(ui.kSteps.value,10);
+  const lrD = parseInt(ui.lrD.value,10)/1000;
+  const lrG = parseInt(ui.lrG.value,10)/1000;
+
+  // D steps
+  let dL = 0;
+  for(let i=0;i<k;i++){
+    dL += trainD(batchSize, lrD);
+  }
+  dL /= k;
+
+  // G step
+  const gL = trainG(batchSize, lrG);
+
+  step += 1;
+  lastDLoss = dL;
+  lastGLoss = gL;
+
+  ui.stepOut.textContent = step;
+  ui.dLossOut.textContent = fmt(dL,4);
+  ui.gLossOut.textContent = fmt(gL,4);
+
+  draw();
+}
+
+function setAuto(on){
+  auto = on;
+  ui.autoBtn.textContent = auto ? "Stop" : "Auto-train";
+  if(auto){
+    autoTimer = setInterval(()=>{ trainIteration(); }, 130);
+  } else {
+    clearInterval(autoTimer);
+    autoTimer = null;
+  }
+}
+
+/* ---------------------------
+   Wire UI events
+----------------------------*/
+[
+  ui.batch, ui.kSteps, ui.lrD, ui.lrG, ui.basis, ui.sep
+].forEach(el => el.addEventListener('input', ()=>{
+  syncUI();
+  // changing basis alters G param size => reset to keep it coherent
+  if(el === ui.basis) reset();
+  else draw();
+}));
+
+ui.stepBtn.addEventListener('click', ()=> trainIteration());
+ui.autoBtn.addEventListener('click', ()=> setAuto(!auto));
+ui.resetBtn.addEventListener('click', ()=>{
+  if(auto) setAuto(false);
+  reset();
+});
+
+window.addEventListener('keydown', (e)=>{
+  if(e.key === ' ') { e.preventDefault(); trainIteration(); }
+  if(e.key.toLowerCase() === 'a') { setAuto(!auto); }
+  if(e.key.toLowerCase() === 'r') { if(auto) setAuto(false); reset(); }
+});
+
+syncUI();
+reset();
+</script>
+</body>
+</html>

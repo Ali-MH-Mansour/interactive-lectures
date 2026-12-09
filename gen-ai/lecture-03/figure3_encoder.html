@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Рисунок 3 — Детальная схема энкодера</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@300;400;600;700;800&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #f0f4fa;
+    font-family: 'Inter', sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 36px 20px;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 1060px;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .hdr { text-align: center; margin-bottom: 22px; }
+  .hdr .kicker {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+    color: #3a7bd5; margin-bottom: 7px;
+  }
+  .hdr h1 { font-size: 20px; font-weight: 800; color: #1a2235; }
+
+  .card {
+    background: #fff;
+    border-radius: 20px;
+    border: 1.5px solid #dce3ef;
+    box-shadow: 0 6px 32px rgba(40,60,130,0.08);
+    padding: 28px 22px 22px;
+    margin-bottom: 16px;
+  }
+
+  svg { display: block; width: 100%; }
+
+  /* bottom annotation row */
+  .ann-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .ann { border-radius: 11px; padding: 12px 13px; border: 1.5px solid; text-align: center; }
+  .ann .alabel { font-size: 11px; font-weight: 700; margin-bottom: 5px; }
+  .ann .anum   { font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; }
+  .ann .adesc  { font-size: 10px; color: #7a8aaa; margin-top: 4px; line-height: 1.4; }
+
+  .a0 { background: #f0f2ff; border-color: #c5ccf5; }
+  .a0 .alabel { color: #4050c0; } .a0 .anum { color: #4050c0; }
+  .a1 { background: #e8f1fc; border-color: #b5cff5; }
+  .a1 .alabel { color: #2860c0; } .a1 .anum { color: #2860c0; }
+  .a2 { background: #e4eefb; border-color: #a8c4f0; }
+  .a2 .alabel { color: #1e55b0; } .a2 .anum { color: #1e55b0; }
+  .a3 { background: #ddeaf8; border-color: #9abce8; }
+  .a3 .alabel { color: #1648a0; } .a3 .anum { color: #1648a0; }
+  .a4 { background: #fff4ee; border-color: #f5c09a; }
+  .a4 .alabel { color: #d05000; } .a4 .anum { color: #d05000; }
+
+  .caption {
+    text-align: center; font-size: 12px; color: #7a8aaa;
+    line-height: 1.65; font-style: italic;
+  }
+  .caption strong { color: #1a2235; font-style: normal; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hdr">
+    <div class="kicker">Рисунок 3 · Тема 5: Автоэнкодеры</div>
+    <h1>Детальная схема энкодера</h1>
+  </div>
+
+  <div class="card">
+  <svg viewBox="0 0 1020 500" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <!-- Dot grid background -->
+      <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+        <circle cx="11" cy="11" r="1" fill="#c8d4e8" opacity="0.4"/>
+      </pattern>
+
+      <!-- Layer gradients -->
+      <linearGradient id="gL0" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#7c8fd4"/>
+        <stop offset="100%" stop-color="#4050c0"/>
+      </linearGradient>
+      <linearGradient id="gL1" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#5b9fe8"/>
+        <stop offset="100%" stop-color="#2860c0"/>
+      </linearGradient>
+      <linearGradient id="gL2" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#4a8edc"/>
+        <stop offset="100%" stop-color="#1e55b0"/>
+      </linearGradient>
+      <linearGradient id="gL3" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#3a80d0"/>
+        <stop offset="100%" stop-color="#1648a0"/>
+      </linearGradient>
+      <linearGradient id="gLat" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#ff9a52"/>
+        <stop offset="100%" stop-color="#e8560a"/>
+      </linearGradient>
+
+      <!-- Arrow markers -->
+      <marker id="arrBlue" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+        <polygon points="0 0, 10 3.5, 0 7" fill="#3a7bd5"/>
+      </marker>
+      <marker id="arrOrange" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+        <polygon points="0 0, 10 3.5, 0 7" fill="#e8560a"/>
+      </marker>
+      <marker id="arrGray" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+        <polygon points="0 0, 8 3, 0 6" fill="#94a3c0"/>
+      </marker>
+
+      <!-- Shadows -->
+      <filter id="sh">
+        <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#3060b0" flood-opacity="0.15"/>
+      </filter>
+      <filter id="shLat">
+        <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#e8560a" flood-opacity="0.28"/>
+      </filter>
+      <filter id="shImg">
+        <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#3060b0" flood-opacity="0.12"/>
+      </filter>
+
+      <!-- Activation highlight gradient -->
+      <linearGradient id="gAct" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#ff9a52" stop-opacity="0"/>
+        <stop offset="50%" stop-color="#ff9a52" stop-opacity="0.18"/>
+        <stop offset="100%" stop-color="#ff9a52" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+
+    <!-- BG -->
+    <rect width="1020" height="500" fill="#f8fafc" rx="12"/>
+    <rect width="1020" height="500" fill="url(#dots)" rx="12"/>
+
+    <!-- ══════════════════════════════════════════════════════
+         SECTION LABELS (top)
+    ══════════════════════════════════════════════════════ -->
+    <!-- Input label -->
+    <rect x="22" y="14" width="130" height="26" rx="8" fill="#eef1fc" stroke="#c5ccf5" stroke-width="1.2"/>
+    <text x="87" y="31" text-anchor="middle" font-size="11" font-weight="700" fill="#4050c0" font-family="Inter">Входной слой</text>
+
+    <!-- Hidden layer labels -->
+    <rect x="232" y="14" width="130" height="26" rx="8" fill="#e8f1fc" stroke="#b5cff5" stroke-width="1.2"/>
+    <text x="297" y="31" text-anchor="middle" font-size="11" font-weight="700" fill="#2860c0" font-family="Inter">Скрытый слой 1</text>
+
+    <rect x="432" y="14" width="130" height="26" rx="8" fill="#e4eefb" stroke="#a8c4f0" stroke-width="1.2"/>
+    <text x="497" y="31" text-anchor="middle" font-size="11" font-weight="700" fill="#1e55b0" font-family="Inter">Скрытый слой 2</text>
+
+    <rect x="622" y="14" width="130" height="26" rx="8" fill="#ddeaf8" stroke="#9abce8" stroke-width="1.2"/>
+    <text x="687" y="31" text-anchor="middle" font-size="11" font-weight="700" fill="#1648a0" font-family="Inter">Скрытый слой 3</text>
+
+    <!-- Latent label -->
+    <rect x="832" y="14" width="162" height="26" rx="8" fill="#fff4ee" stroke="#f5c09a" stroke-width="1.5"/>
+    <text x="913" y="31" text-anchor="middle" font-size="11" font-weight="700" fill="#d05000" font-family="Inter">Латентный вектор z</text>
+
+    <!-- ══════════════════════════════════════════════════════
+         CONNECTION LINES (drawn behind nodes)
+    ══════════════════════════════════════════════════════ -->
+
+    <!-- L0 (16 nodes, y: 58..458, step~26.7) → L1 (12 nodes, y: 98..402, step~27.6) -->
+    <!-- Representative connections: every 4th input to every 3rd hidden1, faint -->
+    <g stroke="#4050c0" stroke-width="0.55" opacity="0.22">
+      <!-- from x=87 to x=297 -->
+      <!-- sample mesh: 6 source nodes × 5 target nodes -->
+      <line x1="87" y1="85"  x2="297" y2="107"/> <line x1="87" y1="85"  x2="297" y2="145"/>
+      <line x1="87" y1="85"  x2="297" y2="183"/> <line x1="87" y1="85"  x2="297" y2="260"/>
+      <line x1="87" y1="85"  x2="297" y2="355"/> <line x1="87" y1="85"  x2="297" y2="393"/>
+
+      <line x1="87" y1="138" x2="297" y2="107"/> <line x1="87" y1="138" x2="297" y2="145"/>
+      <line x1="87" y1="138" x2="297" y2="183"/> <line x1="87" y1="138" x2="297" y2="260"/>
+      <line x1="87" y1="138" x2="297" y2="355"/> <line x1="87" y1="138" x2="297" y2="393"/>
+
+      <line x1="87" y1="190" x2="297" y2="107"/> <line x1="87" y1="190" x2="297" y2="145"/>
+      <line x1="87" y1="190" x2="297" y2="183"/> <line x1="87" y1="190" x2="297" y2="260"/>
+      <line x1="87" y1="190" x2="297" y2="355"/> <line x1="87" y1="190" x2="297" y2="393"/>
+
+      <line x1="87" y1="245" x2="297" y2="107"/> <line x1="87" y1="245" x2="297" y2="145"/>
+      <line x1="87" y1="245" x2="297" y2="183"/> <line x1="87" y1="245" x2="297" y2="260"/>
+      <line x1="87" y1="245" x2="297" y2="355"/> <line x1="87" y1="245" x2="297" y2="393"/>
+
+      <line x1="87" y1="300" x2="297" y2="107"/> <line x1="87" y1="300" x2="297" y2="145"/>
+      <line x1="87" y1="300" x2="297" y2="183"/> <line x1="87" y1="300" x2="297" y2="260"/>
+      <line x1="87" y1="300" x2="297" y2="355"/> <line x1="87" y1="300" x2="297" y2="393"/>
+
+      <line x1="87" y1="355" x2="297" y2="107"/> <line x1="87" y1="355" x2="297" y2="145"/>
+      <line x1="87" y1="355" x2="297" y2="183"/> <line x1="87" y1="355" x2="297" y2="260"/>
+      <line x1="87" y1="355" x2="297" y2="355"/> <line x1="87" y1="355" x2="297" y2="393"/>
+
+      <line x1="87" y1="410" x2="297" y2="107"/> <line x1="87" y1="410" x2="297" y2="183"/>
+      <line x1="87" y1="410" x2="297" y2="260"/> <line x1="87" y1="410" x2="297" y2="355"/>
+    </g>
+
+    <!-- L1 → L2 -->
+    <g stroke="#2860c0" stroke-width="0.6" opacity="0.25">
+      <!-- x=297 → x=497 -->
+      <line x1="297" y1="107" x2="497" y2="145"/> <line x1="297" y1="107" x2="497" y2="215"/>
+      <line x1="297" y1="107" x2="497" y2="285"/> <line x1="297" y1="107" x2="497" y2="355"/>
+      <line x1="297" y1="145" x2="497" y2="145"/> <line x1="297" y1="145" x2="497" y2="215"/>
+      <line x1="297" y1="145" x2="497" y2="285"/> <line x1="297" y1="145" x2="497" y2="355"/>
+      <line x1="297" y1="183" x2="497" y2="145"/> <line x1="297" y1="183" x2="497" y2="215"/>
+      <line x1="297" y1="183" x2="497" y2="285"/> <line x1="297" y1="183" x2="497" y2="355"/>
+      <line x1="297" y1="222" x2="497" y2="145"/> <line x1="297" y1="222" x2="497" y2="215"/>
+      <line x1="297" y1="222" x2="497" y2="285"/> <line x1="297" y1="222" x2="497" y2="355"/>
+      <line x1="297" y1="260" x2="497" y2="145"/> <line x1="297" y1="260" x2="497" y2="215"/>
+      <line x1="297" y1="260" x2="497" y2="285"/> <line x1="297" y1="260" x2="497" y2="355"/>
+      <line x1="297" y1="298" x2="497" y2="145"/> <line x1="297" y1="298" x2="497" y2="215"/>
+      <line x1="297" y1="298" x2="497" y2="285"/> <line x1="297" y1="298" x2="497" y2="355"/>
+      <line x1="297" y1="336" x2="497" y2="145"/> <line x1="297" y1="336" x2="497" y2="215"/>
+      <line x1="297" y1="336" x2="497" y2="285"/> <line x1="297" y1="336" x2="497" y2="355"/>
+      <line x1="297" y1="393" x2="497" y2="215"/> <line x1="297" y1="393" x2="497" y2="285"/>
+    </g>
+
+    <!-- L2 → L3 -->
+    <g stroke="#1e55b0" stroke-width="0.7" opacity="0.28">
+      <!-- x=497 → x=687 -->
+      <line x1="497" y1="145" x2="687" y2="165"/> <line x1="497" y1="145" x2="687" y2="215"/>
+      <line x1="497" y1="145" x2="687" y2="285"/> <line x1="497" y1="145" x2="687" y2="335"/>
+      <line x1="497" y1="215" x2="687" y2="165"/> <line x1="497" y1="215" x2="687" y2="215"/>
+      <line x1="497" y1="215" x2="687" y2="285"/> <line x1="497" y1="215" x2="687" y2="335"/>
+      <line x1="497" y1="285" x2="687" y2="165"/> <line x1="497" y1="285" x2="687" y2="215"/>
+      <line x1="497" y1="285" x2="687" y2="285"/> <line x1="497" y1="285" x2="687" y2="335"/>
+      <line x1="497" y1="355" x2="687" y2="165"/> <line x1="497" y1="355" x2="687" y2="215"/>
+      <line x1="497" y1="355" x2="687" y2="285"/> <line x1="497" y1="355" x2="687" y2="335"/>
+    </g>
+
+    <!-- L3 → Latent -->
+    <g stroke="#e8560a" stroke-width="1" opacity="0.35">
+      <!-- x=687 → x=913 -->
+      <line x1="687" y1="165" x2="913" y2="210"/> <line x1="687" y1="165" x2="913" y2="250"/>
+      <line x1="687" y1="215" x2="913" y2="210"/> <line x1="687" y1="215" x2="913" y2="250"/>
+      <line x1="687" y1="250" x2="913" y2="210"/> <line x1="687" y1="250" x2="913" y2="250"/>
+      <line x1="687" y1="285" x2="913" y2="210"/> <line x1="687" y1="285" x2="913" y2="250"/>
+      <line x1="687" y1="335" x2="913" y2="210"/> <line x1="687" y1="335" x2="913" y2="250"/>
+    </g>
+
+    <!-- ══════════════════════════════════════════════════════
+         FLOW ARROWS (between layers, top rail)
+    ══════════════════════════════════════════════════════ -->
+    <!-- L0 → L1 -->
+    <line x1="142" y1="52" x2="228" y2="52" stroke="#3a7bd5" stroke-width="2.2" marker-end="url(#arrBlue)"/>
+    <rect x="152" y="42" width="66" height="20" rx="6" fill="#eaf1fc"/>
+    <text x="185" y="55" text-anchor="middle" font-size="9.5" fill="#2860c0" font-family="JetBrains Mono">ReLU</text>
+
+    <!-- L1 → L2 -->
+    <line x1="362" y1="52" x2="428" y2="52" stroke="#3a7bd5" stroke-width="2.2" marker-end="url(#arrBlue)"/>
+    <rect x="368" y="42" width="54" height="20" rx="6" fill="#eaf1fc"/>
+    <text x="395" y="55" text-anchor="middle" font-size="9.5" fill="#2860c0" font-family="JetBrains Mono">ReLU</text>
+
+    <!-- L2 → L3 -->
+    <line x1="562" y1="52" x2="618" y2="52" stroke="#3a7bd5" stroke-width="2.2" marker-end="url(#arrBlue)"/>
+    <rect x="567" y="42" width="54" height="20" rx="6" fill="#eaf1fc"/>
+    <text x="594" y="55" text-anchor="middle" font-size="9.5" fill="#2860c0" font-family="JetBrains Mono">ReLU</text>
+
+    <!-- L3 → Latent -->
+    <line x1="752" y1="52" x2="828" y2="52" stroke="#e8560a" stroke-width="2.5" marker-end="url(#arrOrange)"/>
+    <rect x="756" y="42" width="66" height="20" rx="6" fill="#fff4ee"/>
+    <text x="789" y="55" text-anchor="middle" font-size="9.5" fill="#d05000" font-family="JetBrains Mono">Linear</text>
+
+    <!-- ══════════════════════════════════════════════════════
+         LAYER NODES
+    ══════════════════════════════════════════════════════ -->
+
+    <!-- LAYER 0: 16 nodes, x=87, y from 58 to 458, step=26.7 -->
+    <!-- Show 14 visible + "..." -->
+    <g filter="url(#sh)">
+      <circle cx="87" cy="68"  r="11" fill="url(#gL0)" stroke="#fff" stroke-width="1.8"/>
+      <circle cx="87" cy="95"  r="11" fill="url(#gL0)" stroke="#fff" stroke-width="1.8"/>
+      <circle cx="87" cy="122" r="11" fill="url(#gL0)" stroke="#fff" stroke-width="1.8"/>
+      <circle cx="87" cy="149" r="11" fill="url(#gL0)" stroke="#fff" stroke-width="1.8"/>
+      <circle cx="87" cy="176" r="11" fill="url(#gL0)" stroke="#fff" stroke-width="1.8"/>
+      <circle cx="87" cy="203" r="11" fill="url(#gL0)" stroke="#fff" stroke-width="1.8"/>
+      <circle cx="87" cy="230" r="11" fill="url(#gL0)" stroke="#fff" stroke-width="1.8"/>
+      <circle cx="87" cy="257" r="11" fill="url(#gL0)" stroke="#fff" stroke-width="1.8"/>
+      <circle cx="87" cy="284" r="11" fill="url(#gL0)" stroke="#fff" stroke-width="1.8"/>
+      <circle cx="87" cy="311" r="11" fill="url(#gL0)" stroke="#fff" stroke-width="1.8"/>
+      <circle cx="87" cy="338" r="11" fill="url(#gL0)" stroke="#fff" stroke-width="1.8"/>
+      <circle cx="87" cy="365" r="11" fill="url(#gL0)" stroke="#fff" stroke-width="1.8"/>
+    </g>
+    <!-- dots -->
+    <text x="87" y="394" text-anchor="middle" font-size="16" fill="#6070c0" font-family="Inter">⋮</text>
+    <g filter="url(#sh)" opacity="0.5">
+      <circle cx="87" cy="420" r="11" fill="url(#gL0)" stroke="#fff" stroke-width="1.8"/>
+      <circle cx="87" cy="447" r="11" fill="url(#gL0)" stroke="#fff" stroke-width="1.8"/>
+    </g>
+
+    <!-- Brace annotation: 784 neurons -->
+    <line x1="106" y1="64"  x2="114" y2="64"  stroke="#8090d0" stroke-width="1.2"/>
+    <line x1="114" y1="64"  x2="114" y2="451" stroke="#8090d0" stroke-width="1.2"/>
+    <line x1="106" y1="451" x2="114" y2="451" stroke="#8090d0" stroke-width="1.2"/>
+    <line x1="114" y1="258" x2="124" y2="258" stroke="#8090d0" stroke-width="1.2"/>
+    <text x="138" y="262" text-anchor="start" font-size="11" fill="#4050c0" font-family="JetBrains Mono" font-weight="700">784</text>
+    <text x="138" y="276" text-anchor="start" font-size="10" fill="#7080b0" font-family="Inter">нейронов</text>
+
+    <!-- LAYER 1: 10 nodes, x=297, y from 107..393, step~31.8 -->
+    <g filter="url(#sh)">
+      <circle cx="297" cy="107" r="10.5" fill="url(#gL1)" stroke="#fff" stroke-width="1.8"/>
+      <circle cx="297" cy="139" r="10.5" fill="url(#gL1)" stroke="#fff" stroke-width="1.8"/>
+      <circle cx="297" cy="171" r="10.5" fill="url(#gL1)" stroke="#fff" stroke-width="1.8"/>
+      <circle cx="297" cy="203" r="10.5" fill="url(#gL1)" stroke="#fff" stroke-width="1.8"/>
+      <circle cx="297" cy="235" r="10.5" fill="url(#gL1)" stroke="#fff" stroke-width="1.8"/>
+      <circle cx="297" cy="267" r="10.5" fill="url(#gL1)" stroke="#fff" stroke-width="1.8"/>
+      <circle cx="297" cy="299" r="10.5" fill="url(#gL1)" stroke="#fff" stroke-width="1.8"/>
+    </g>
+    <text x="297" y="332" text-anchor="middle" font-size="16" fill="#4070c0" font-family="Inter">⋮</text>
+    <g filter="url(#sh)" opacity="0.5">
+      <circle cx="297" cy="358" r="10.5" fill="url(#gL1)" stroke="#fff" stroke-width="1.8"/>
+      <circle cx="297" cy="390" r="10.5" fill="url(#gL1)" stroke="#fff" stroke-width="1.8"/>
+    </g>
+
+    <!-- brace 256 -->
+    <line x1="316" y1="103" x2="324" y2="103" stroke="#6090d0" stroke-width="1.2"/>
+    <line x1="324" y1="103" x2="324" y2="394" stroke="#6090d0" stroke-width="1.2"/>
+    <line x1="316" y1="394" x2="324" y2="394" stroke="#6090d0" stroke-width="1.2"/>
+    <line x1="324" y1="249" x2="334" y2="249" stroke="#6090d0" stroke-width="1.2"/>
+    <text x="348" y="253" text-anchor="start" font-size="11" fill="#2860c0" font-family="JetBrains Mono" font-weight="700">256</text>
+
+    <!-- LAYER 2: 7 nodes, x=497, y from 145..355, step=35 -->
+    <g filter="url(#sh)">
+      <circle cx="497" cy="145" r="10" fill="url(#gL2)" stroke="#fff" stroke-width="1.8"/>
+      <circle cx="497" cy="180" r="10" fill="url(#gL2)" stroke="#fff" stroke-width="1.8"/>
+      <circle cx="497" cy="215" r="10" fill="url(#gL2)" stroke="#fff" stroke-width="1.8"/>
+      <circle cx="497" cy="250" r="10" fill="url(#gL2)" stroke="#fff" stroke-width="1.8"/>
+      <circle cx="497" cy="285" r="10" fill="url(#gL2)" stroke="#fff" stroke-width="1.8"/>
+    </g>
+    <text x="497" y="322" text-anchor="middle" font-size="16" fill="#3060b0" font-family="Inter">⋮</text>
+    <g filter="url(#sh)" opacity="0.5">
+      <circle cx="497" cy="355" r="10" fill="url(#gL2)" stroke="#fff" stroke-width="1.8"/>
+    </g>
+
+    <!-- brace 128 -->
+    <line x1="515" y1="141" x2="523" y2="141" stroke="#5088cc" stroke-width="1.2"/>
+    <line x1="523" y1="141" x2="523" y2="359" stroke="#5088cc" stroke-width="1.2"/>
+    <line x1="515" y1="359" x2="523" y2="359" stroke="#5088cc" stroke-width="1.2"/>
+    <line x1="523" y1="250" x2="533" y2="250" stroke="#5088cc" stroke-width="1.2"/>
+    <text x="547" y="254" text-anchor="start" font-size="11" fill="#1e55b0" font-family="JetBrains Mono" font-weight="700">128</text>
+
+    <!-- LAYER 3: 5 nodes, x=687, y from 165..335, step=42.5 -->
+    <g filter="url(#sh)">
+      <circle cx="687" cy="165" r="9.5" fill="url(#gL3)" stroke="#fff" stroke-width="1.8"/>
+      <circle cx="687" cy="207" r="9.5" fill="url(#gL3)" stroke="#fff" stroke-width="1.8"/>
+      <circle cx="687" cy="250" r="9.5" fill="url(#gL3)" stroke="#fff" stroke-width="1.8"/>
+      <circle cx="687" cy="293" r="9.5" fill="url(#gL3)" stroke="#fff" stroke-width="1.8"/>
+      <circle cx="687" cy="335" r="9.5" fill="url(#gL3)" stroke="#fff" stroke-width="1.8"/>
+    </g>
+
+    <!-- brace 32 -->
+    <line x1="705" y1="161" x2="713" y2="161" stroke="#3070b8" stroke-width="1.2"/>
+    <line x1="713" y1="161" x2="713" y2="339" stroke="#3070b8" stroke-width="1.2"/>
+    <line x1="705" y1="339" x2="713" y2="339" stroke="#3070b8" stroke-width="1.2"/>
+    <line x1="713" y1="250" x2="723" y2="250" stroke="#3070b8" stroke-width="1.2"/>
+    <text x="737" y="254" text-anchor="start" font-size="11" fill="#1648a0" font-family="JetBrains Mono" font-weight="700">32</text>
+
+    <!-- LATENT: 2 nodes, x=913 -->
+    <g filter="url(#shLat)">
+      <circle cx="913" cy="210" r="17" fill="url(#gLat)" stroke="#fff" stroke-width="2.5"/>
+      <circle cx="913" cy="250" r="17" fill="url(#gLat)" stroke="#fff" stroke-width="2.5"/>
+    </g>
+    <!-- z labels inside -->
+    <text x="913" y="214" text-anchor="middle" font-size="10" fill="#fff" font-family="JetBrains Mono" font-weight="700">z₁</text>
+    <text x="913" y="254" text-anchor="middle" font-size="10" fill="#fff" font-family="JetBrains Mono" font-weight="700">z₂</text>
+
+    <!-- brace k=2 -->
+    <line x1="933" y1="193" x2="941" y2="193" stroke="#e8560a" stroke-width="1.5"/>
+    <line x1="941" y1="193" x2="941" y2="267" stroke="#e8560a" stroke-width="1.5"/>
+    <line x1="933" y1="267" x2="941" y2="267" stroke="#e8560a" stroke-width="1.5"/>
+    <line x1="941" y1="230" x2="951" y2="230" stroke="#e8560a" stroke-width="1.5"/>
+    <text x="957" y="226" text-anchor="start" font-size="12" fill="#d05000" font-family="JetBrains Mono" font-weight="700">k = 2</text>
+    <text x="957" y="241" text-anchor="start" font-size="10" fill="#c06030" font-family="Inter">(или 8)</text>
+
+    <!-- Bottleneck label -->
+    <rect x="840" y="288" width="145" height="42" rx="10" fill="#fff4ee" stroke="#f5c09a" stroke-width="1.5"/>
+    <text x="913" y="306" text-anchor="middle" font-size="10" fill="#d05000" font-family="Inter" font-weight="700">«Узкое горло»</text>
+    <text x="913" y="319" text-anchor="middle" font-size="9" fill="#c06030" font-family="JetBrains Mono">bottleneck · k ≪ n</text>
+
+    <!-- ══════════════════════════════════════════════════════
+         INPUT IMAGE (28×28 pixel grid, left side)
+    ══════════════════════════════════════════════════════ -->
+
+    <!-- Frame -->
+    <rect x="22" y="76" width="44" height="44" rx="5" fill="#fff" stroke="#4050c0" stroke-width="2" filter="url(#shImg)"/>
+
+    <!-- Pixel grid: 7×7 sampled representation of "5" digit -->
+    <!-- Row 1 -->
+    <rect x="23" y="77" width="6" height="6" fill="#c5ccf5" opacity="0.4"/>
+    <rect x="29" y="77" width="6" height="6" fill="#4050c0" opacity="0.85"/>
+    <rect x="35" y="77" width="6" height="6" fill="#4050c0" opacity="0.9"/>
+    <rect x="41" y="77" width="6" height="6" fill="#4050c0" opacity="0.8"/>
+    <rect x="47" y="77" width="6" height="6" fill="#4050c0" opacity="0.75"/>
+    <rect x="53" y="77" width="6" height="6" fill="#c5ccf5" opacity="0.4"/>
+    <!-- Row 2 -->
+    <rect x="23" y="83" width="6" height="6" fill="#4050c0" opacity="0.9"/>
+    <rect x="29" y="83" width="6" height="6" fill="#c5ccf5" opacity="0.3"/>
+    <rect x="35" y="83" width="6" height="6" fill="#c5ccf5" opacity="0.2"/>
+    <rect x="41" y="83" width="6" height="6" fill="#c5ccf5" opacity="0.2"/>
+    <rect x="47" y="83" width="6" height="6" fill="#c5ccf5" opacity="0.3"/>
+    <rect x="53" y="83" width="6" height="6" fill="#c5ccf5" opacity="0.2"/>
+    <!-- Row 3 -->
+    <rect x="23" y="89" width="6" height="6" fill="#4050c0" opacity="0.85"/>
+    <rect x="29" y="89" width="6" height="6" fill="#4050c0" opacity="0.9"/>
+    <rect x="35" y="89" width="6" height="6" fill="#4050c0" opacity="0.85"/>
+    <rect x="41" y="89" width="6" height="6" fill="#4050c0" opacity="0.8"/>
+    <rect x="47" y="89" width="6" height="6" fill="#c5ccf5" opacity="0.3"/>
+    <rect x="53" y="89" width="6" height="6" fill="#c5ccf5" opacity="0.2"/>
+    <!-- Row 4 -->
+    <rect x="23" y="95" width="6" height="6" fill="#c5ccf5" opacity="0.2"/>
+    <rect x="29" y="95" width="6" height="6" fill="#c5ccf5" opacity="0.2"/>
+    <rect x="35" y="95" width="6" height="6" fill="#c5ccf5" opacity="0.2"/>
+    <rect x="41" y="95" width="6" height="6" fill="#c5ccf5" opacity="0.3"/>
+    <rect x="47" y="95" width="6" height="6" fill="#4050c0" opacity="0.9"/>
+    <rect x="53" y="95" width="6" height="6" fill="#c5ccf5" opacity="0.3"/>
+    <!-- Row 5 -->
+    <rect x="23" y="101" width="6" height="6" fill="#c5ccf5" opacity="0.2"/>
+    <rect x="29" y="101" width="6" height="6" fill="#c5ccf5" opacity="0.2"/>
+    <rect x="35" y="101" width="6" height="6" fill="#c5ccf5" opacity="0.3"/>
+    <rect x="41" y="101" width="6" height="6" fill="#c5ccf5" opacity="0.2"/>
+    <rect x="47" y="101" width="6" height="6" fill="#4050c0" opacity="0.85"/>
+    <rect x="53" y="101" width="6" height="6" fill="#c5ccf5" opacity="0.2"/>
+    <!-- Row 6 -->
+    <rect x="23" y="107" width="6" height="6" fill="#4050c0" opacity="0.75"/>
+    <rect x="29" y="107" width="6" height="6" fill="#c5ccf5" opacity="0.3"/>
+    <rect x="35" y="107" width="6" height="6" fill="#c5ccf5" opacity="0.2"/>
+    <rect x="41" y="107" width="6" height="6" fill="#c5ccf5" opacity="0.2"/>
+    <rect x="47" y="107" width="6" height="6" fill="#4050c0" opacity="0.8"/>
+    <rect x="53" y="107" width="6" height="6" fill="#c5ccf5" opacity="0.2"/>
+    <!-- Row 7 -->
+    <rect x="23" y="113" width="6" height="6" fill="#c5ccf5" opacity="0.3"/>
+    <rect x="29" y="113" width="6" height="6" fill="#4050c0" opacity="0.85"/>
+    <rect x="35" y="113" width="6" height="6" fill="#4050c0" opacity="0.9"/>
+    <rect x="41" y="113" width="6" height="6" fill="#4050c0" opacity="0.85"/>
+    <rect x="47" y="113" width="6" height="6" fill="#4050c0" opacity="0.8"/>
+    <rect x="53" y="113" width="6" height="6" fill="#c5ccf5" opacity="0.3"/>
+
+    <!-- Image caption -->
+    <text x="44" y="132" text-anchor="middle" font-size="9.5" fill="#4050c0" font-family="JetBrains Mono" font-weight="600">28×28</text>
+
+    <!-- arrow from image to first layer node -->
+    <line x1="66" y1="98" x2="74" y2="203" stroke="#4050c0" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrBlue)" opacity="0.6"/>
+    <text x="60" y="160" text-anchor="middle" font-size="9" fill="#7080b0" font-family="Inter" font-style="italic" transform="rotate(-80,60,160)">flatten →</text>
+
+    <!-- ══════════════════════════════════════════════════════
+         DIMENSION REDUCTION ANNOTATION (bottom trapezoid)
+    ══════════════════════════════════════════════════════ -->
+    <path d="M 22 472 L 152 464 L 352 464 L 452 472 L 452 480 L 22 480 Z"
+          fill="none" stroke="#dce3ef" stroke-width="1.2"/>
+
+    <!-- Narrowing funnel indicator (grey) -->
+    <path d="M 87 460 L 297 456 L 497 458 L 687 460 L 913 462"
+          fill="none" stroke="#c8d4e8" stroke-width="1.5" stroke-dasharray="5,4"/>
+
+    <!-- Compression ratio annotation -->
+    <rect x="365" y="462" width="148" height="28" rx="8" fill="#fff4ee" stroke="#f5c09a" stroke-width="1.2"/>
+    <text x="439" y="476" text-anchor="middle" font-size="10" fill="#d05000" font-family="JetBrains Mono" font-weight="600">сжатие: 784 → 2</text>
+    <text x="439" y="488" text-anchor="middle" font-size="9" fill="#c06030" font-family="Inter">коэффициент: ×392</text>
+
+    <!-- ══════════════════════════════════════════════════════
+         ACTIVATION FUNCTION CALLOUT
+    ══════════════════════════════════════════════════════ -->
+    <!-- Highlight one node with activation annotation -->
+    <!-- Arrow from ReLU label to a node -->
+    <circle cx="297" cy="235" r="13" fill="none" stroke="#ffb74d" stroke-width="2" stroke-dasharray="3,2"/>
+    <line x1="340" y1="220" x2="312" y2="232" stroke="#ffb74d" stroke-width="1.5" stroke-dasharray="3,2" marker-end="url(#arrGray)"/>
+    <rect x="342" y="208" width="130" height="32" rx="8" fill="#fff9ee" stroke="#ffb74d" stroke-width="1.2"/>
+    <text x="407" y="222" text-anchor="middle" font-size="10" fill="#c07000" font-family="Inter" font-weight="700">Активация: ReLU</text>
+    <text x="407" y="234" text-anchor="middle" font-size="9" fill="#c07000" font-family="JetBrains Mono">max(0, x)</text>
+
+    <!-- ══════════════════════════════════════════════════════
+         WEIGHT MATRIX CALLOUT
+    ══════════════════════════════════════════════════════ -->
+    <line x1="192" y1="350" x2="192" y2="375" stroke="#94a3c0" stroke-width="1.2" stroke-dasharray="3,2"/>
+    <rect x="138" y="375" width="108" height="32" rx="8" fill="#f0f4fc" stroke="#b0c4e8" stroke-width="1.2"/>
+    <text x="192" y="389" text-anchor="middle" font-size="10" fill="#4060a0" font-family="Inter" font-weight="700">Матрица весов W</text>
+    <text x="192" y="401" text-anchor="middle" font-size="9" fill="#6070a0" font-family="JetBrains Mono">784 × 256</text>
+
+    <line x1="392" y1="350" x2="392" y2="375" stroke="#94a3c0" stroke-width="1.2" stroke-dasharray="3,2"/>
+    <rect x="346" y="375" width="92" height="32" rx="8" fill="#f0f4fc" stroke="#b0c4e8" stroke-width="1.2"/>
+    <text x="392" y="389" text-anchor="middle" font-size="10" fill="#4060a0" font-family="Inter" font-weight="700">W₂ · x + b₂</text>
+    <text x="392" y="401" text-anchor="middle" font-size="9" fill="#6070a0" font-family="JetBrains Mono">256 × 128</text>
+
+  </svg>
+  </div><!-- /card -->
+
+  <!-- Bottom annotation row -->
+  <div class="ann-row">
+    <div class="ann a0">
+      <div class="alabel">Входной слой</div>
+      <div class="anum">784</div>
+      <div class="adesc">28×28 пикселей<br>flatten → вектор</div>
+    </div>
+    <div class="ann a1">
+      <div class="alabel">Скрытый слой 1</div>
+      <div class="anum">256</div>
+      <div class="adesc">W₁ (784×256)<br>+ ReLU</div>
+    </div>
+    <div class="ann a2">
+      <div class="alabel">Скрытый слой 2</div>
+      <div class="anum">128</div>
+      <div class="adesc">W₂ (256×128)<br>+ ReLU</div>
+    </div>
+    <div class="ann a3">
+      <div class="alabel">Скрытый слой 3</div>
+      <div class="anum">32</div>
+      <div class="adesc">W₃ (128×32)<br>+ ReLU</div>
+    </div>
+    <div class="ann a4">
+      <div class="alabel">Латентный вектор</div>
+      <div class="anum">k = 2–8</div>
+      <div class="adesc">W₄ (32×k)<br>Linear (no activation)</div>
+    </div>
+  </div>
+
+  <div class="caption">
+    <strong>Рисунок 3.</strong>
+    Детальная схема энкодера. Входное изображение 28×28 пикселей разворачивается в вектор из 784 чисел.
+    Каждый скрытый слой применяет линейное преобразование (матрица весов <em>W</em> и смещение <em>b</em>)
+    и нелинейную активацию ReLU, постепенно сжимая представление: 784 → 256 → 128 → 32 → <em>z</em> (k = 2 или 8).
+    Последний слой — линейный, без активации. Размер k задаёт размерность латентного пространства.
+  </div>
+
+</div>
+</body>
+</html>

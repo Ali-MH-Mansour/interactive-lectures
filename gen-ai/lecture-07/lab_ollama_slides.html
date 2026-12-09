@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Практическая работа · Ollama · Локальные LLM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Geologica:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d1117;
+  --bg2: #161b22;
+  --bg3: #1c2333;
+  --border: #30363d;
+  --border2: #3d444d;
+  --text: #e6edf3;
+  --text2: #8b949e;
+  --text3: #6e7681;
+  --accent: #58a6ff;
+  --accent2: #79c0ff;
+  --green: #3fb950;
+  --green2: #238636;
+  --green-bg: #0d2818;
+  --orange: #f0883e;
+  --orange-bg: #2a1800;
+  --red: #f85149;
+  --red-bg: #2d0f0f;
+  --yellow: #d29922;
+  --yellow-bg: #2a1f00;
+  --purple: #a371f7;
+  --r: 8px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Geologica', sans-serif;
+  font-size: 15px;
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+/* ── NAV ── */
+.nav {
+  position: fixed; top: 0; left: 0; right: 0; height: 52px;
+  background: rgba(13,17,23,.95);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 0;
+  padding: 0 16px;
+  z-index: 100;
+  backdrop-filter: blur(12px);
+}
+.nav-brand {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px; font-weight: 700;
+  color: var(--accent); letter-spacing: 1px;
+  border: 1px solid var(--accent);
+  padding: 3px 10px; border-radius: 4px;
+  margin-right: 16px; white-space: nowrap;
+}
+.nav-btns { display: flex; gap: 2px; flex: 1; overflow-x: auto; }
+.nav-btn {
+  background: transparent; border: none;
+  color: var(--text3); font-size: 12px;
+  padding: 5px 10px; border-radius: 4px;
+  cursor: pointer; white-space: nowrap;
+  font-family: 'Geologica', sans-serif;
+  transition: all .15s;
+}
+.nav-btn:hover { color: var(--text); background: var(--bg3); }
+.nav-btn.active { color: var(--accent); background: rgba(88,166,255,.1); }
+.nav-controls {
+  display: flex; gap: 6px; margin-left: 12px;
+}
+.nav-ctrl {
+  width: 28px; height: 28px; border-radius: 6px;
+  border: 1px solid var(--border2);
+  background: transparent; color: var(--text2);
+  cursor: pointer; font-size: 14px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .15s;
+}
+.nav-ctrl:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ── PROGRESS BAR ── */
+.progress {
+  position: fixed; top: 52px; left: 0; right: 0; height: 2px;
+  background: var(--border);
+}
+.progress-fill {
+  height: 100%; background: linear-gradient(90deg, var(--accent), var(--purple));
+  transition: width .3s ease;
+}
+
+/* ── SLIDES ── */
+.slides-wrap {
+  position: fixed; top: 54px; left: 0; right: 0; bottom: 0;
+  overflow: hidden;
+}
+.slide {
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  padding: 32px 48px 28px;
+  overflow-y: auto;
+  display: none;
+  opacity: 0;
+  transition: opacity .2s ease;
+}
+.slide.active {
+  display: block;
+  opacity: 1;
+}
+.slide::-webkit-scrollbar { width: 4px; }
+.slide::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+/* ── SLIDE TYPES ── */
+.slide-title { /* cover slide */
+  display: flex !important;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  background: radial-gradient(ellipse at 70% 50%, rgba(88,166,255,.06) 0%, transparent 60%),
+              radial-gradient(ellipse at 20% 80%, rgba(163,113,247,.05) 0%, transparent 50%);
+}
+
+/* ── TYPOGRAPHY ── */
+.slide-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; font-weight: 700; letter-spacing: 2px;
+  text-transform: uppercase; color: var(--accent);
+  margin-bottom: 16px;
+}
+.slide-heading {
+  font-size: clamp(28px, 5vw, 52px);
+  font-weight: 900; line-height: 1.08;
+  color: var(--text); margin-bottom: 20px;
+}
+.slide-heading em { color: var(--accent); font-style: normal; }
+.slide-sub {
+  font-size: 16px; color: var(--text2); line-height: 1.6;
+  max-width: 620px; margin-bottom: 28px;
+}
+h2.sh { font-size: 22px; font-weight: 700; color: var(--text); margin: 24px 0 12px; }
+h3.sh { font-size: 16px; font-weight: 600; color: var(--accent); margin: 18px 0 8px; }
+p.sp { color: var(--text2); line-height: 1.7; margin-bottom: 10px; }
+
+/* ── CHIPS ── */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+.chip {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; padding: 5px 12px; border-radius: 20px;
+  border: 1px solid var(--border2); color: var(--text2);
+}
+.chip.blue { border-color: var(--accent); color: var(--accent); background: rgba(88,166,255,.08); }
+.chip.green { border-color: var(--green); color: var(--green); background: rgba(63,185,80,.08); }
+.chip.purple { border-color: var(--purple); color: var(--purple); background: rgba(163,113,247,.08); }
+
+/* ── CODE ── */
+.code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px; line-height: 1.7;
+  background: var(--bg2); border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--r) var(--r) 0;
+  padding: 16px 20px; margin: 12px 0;
+  color: #7dd3fc; overflow-x: auto;
+  white-space: pre;
+}
+.code .cmt { color: var(--text3); }
+.code .kw  { color: var(--purple); }
+.code .str { color: var(--green); }
+.code .fn  { color: var(--orange); }
+.code .num { color: var(--orange); }
+.code .out { color: var(--green2); }
+
+/* ── CARDS ── */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 16px 0; }
+.card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 16px;
+  transition: border-color .15s;
+}
+.card:hover { border-color: var(--border2); }
+.card-icon { font-size: 24px; margin-bottom: 8px; }
+.card-title { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.card-body { font-size: 13px; color: var(--text2); line-height: 1.6; }
+.card.blue { border-color: rgba(88,166,255,.3); }
+.card.green { border-color: rgba(63,185,80,.3); }
+.card.purple { border-color: rgba(163,113,247,.3); }
+.card.orange { border-color: rgba(240,136,62,.3); }
+
+/* ── INFO BOXES ── */
+.box {
+  border-radius: var(--r); padding: 14px 16px; margin: 12px 0;
+  border-left: 3px solid;
+}
+.box .box-t { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+.box p, .box li { font-size: 13.5px; color: var(--text2); line-height: 1.65; }
+.box ul { padding-left: 18px; }
+.box.blue  { border-color: var(--accent);  background: rgba(88,166,255,.07); }
+.box.blue  .box-t { color: var(--accent); }
+.box.green { border-color: var(--green);   background: rgba(63,185,80,.07); }
+.box.green .box-t { color: var(--green); }
+.box.orange{ border-color: var(--orange);  background: rgba(240,136,62,.07); }
+.box.orange .box-t { color: var(--orange); }
+.box.red   { border-color: var(--red);     background: rgba(248,81,73,.07); }
+.box.red   .box-t { color: var(--red); }
+
+/* ── OS TABS ── */
+.os-tabs { display: flex; gap: 0; margin-bottom: 0; }
+.os-tab {
+  padding: 8px 18px; font-size: 13px; font-weight: 600;
+  cursor: pointer; border: 1px solid var(--border); background: var(--bg2);
+  color: var(--text3); transition: all .15s;
+  border-radius: var(--r) var(--r) 0 0; margin-right: 4px;
+}
+.os-tab.active.win { border-color: var(--accent); color: var(--accent); background: rgba(88,166,255,.08); }
+.os-tab.active.mac { border-color: var(--green); color: var(--green); background: rgba(63,185,80,.08); }
+.os-panel { display: none; }
+.os-panel.active { display: block; }
+.os-panel .code { margin-top: 0; border-radius: 0 var(--r) var(--r) var(--r); }
+
+/* ── TABLE ── */
+.tbl { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13.5px; }
+.tbl thead tr { background: rgba(88,166,255,.12); }
+.tbl th { color: var(--text); font-weight: 600; padding: 10px 14px; border: 1px solid var(--border); text-align: left; }
+.tbl td { padding: 9px 14px; border: 1px solid var(--border); color: var(--text2); }
+.tbl tbody tr:hover { background: var(--bg3); }
+.badge { font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 2px 8px; border-radius: 4px; }
+.badge.g { background: var(--green-bg); color: var(--green); border: 1px solid var(--green2); }
+.badge.b { background: rgba(88,166,255,.1); color: var(--accent); border: 1px solid rgba(88,166,255,.3); }
+
+/* ── STEPS ── */
+.steps { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+.step { display: flex; gap: 12px; align-items: flex-start; }
+.step-n {
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--accent); color: #000;
+  font-size: 12px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.step-b { flex: 1; padding-top: 3px; font-size: 14px; color: var(--text2); }
+.step-b strong { color: var(--text); }
+
+/* ── DIAGRAM PLACEHOLDER ── */
+.diagram {
+  border: 1px dashed var(--border2);
+  border-radius: var(--r); padding: 28px 20px;
+  text-align: center; margin: 16px 0;
+  background: var(--bg2);
+}
+.diagram-title { font-size: 12px; font-family: 'JetBrains Mono', monospace; color: var(--accent); margin-bottom: 8px; }
+.diagram-desc { font-size: 13px; color: var(--text3); line-height: 1.6; max-width: 500px; margin: 0 auto; }
+.ext-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; color: var(--accent);
+  border: 1px solid rgba(88,166,255,.3);
+  border-radius: 4px; padding: 4px 10px; margin-top: 10px;
+  text-decoration: none; transition: background .15s;
+}
+.ext-link:hover { background: rgba(88,166,255,.1); }
+
+/* ── TASK BOX ── */
+.task-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+.task-card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 14px;
+}
+.task-num { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--orange); margin-bottom: 6px; }
+.task-title { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 5px; }
+.task-desc { font-size: 12.5px; color: var(--text2); line-height: 1.6; }
+.stars { color: var(--yellow); font-size: 12px; }
+
+/* ── SLIDE COUNTER ── */
+.slide-counter {
+  position: fixed; bottom: 16px; right: 20px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; color: var(--text3);
+}
+
+/* ── COVER DECORATIONS ── */
+.cover-grid {
+  position: absolute; top: 0; right: 0; bottom: 0; width: 45%;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden; pointer-events: none;
+}
+.cover-ascii {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; line-height: 1.5;
+  color: rgba(88,166,255,.15);
+  white-space: pre; transform: rotate(-3deg);
+}
+
+/* ── SCROLLBAR for code inside slides ── */
+.code::-webkit-scrollbar { height: 4px; }
+.code::-webkit-scrollbar-thumb { background: var(--border2); }
+
+@media (max-width: 700px) {
+  .slide { padding: 20px 16px 20px; }
+  .task-grid { grid-template-columns: 1fr; }
+  .cards { grid-template-columns: 1fr; }
+  .cover-grid { display: none; }
+  .nav-btns { display: none; }
+  .slide-heading { font-size: 26px; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-brand">ОЛЛАМA · ЛР</div>
+  <div class="nav-btns" id="navBtns"></div>
+  <div class="nav-controls">
+    <button class="nav-ctrl" onclick="prev()" title="Назад">‹</button>
+    <button class="nav-ctrl" onclick="next()" title="Вперёд">›</button>
+  </div>
+</nav>
+<div class="progress"><div class="progress-fill" id="prog"></div></div>
+
+<!-- SLIDES WRAPPER -->
+<div class="slides-wrap" id="slidesWrap"></div>
+<div class="slide-counter" id="counter">1 / 14</div>
+
+<script>
+const SLIDES = [
+  // ──────────────────────────── 0 TITLE ────────────────────────────
+  {
+    label: "Тема 13 · Практическая работа",
+    nav: "Обложка",
+    type: "title",
+    html: `
+      <div class="slide-label">Тема 13 · LLM и генерация текста</div>
+      <div class="slide-heading">Локальные языковые<br>модели через <em>API</em></div>
+      <p class="slide-sub">Установка Ollama, запуск модели mistral, подключение из Python/PyCharm и исследование параметров генерации.</p>
+      <div class="chips">
+        <span class="chip blue">Ollama · mistral</span>
+        <span class="chip green">Python + requests</span>
+        <span class="chip purple">temperature · top_p</span>
+        <span class="chip">2 занятия × 90 мин</span>
+      </div>
+      <div class="cover-grid">
+        <pre class="cover-ascii">┌──────────────────────┐
+│  Python Script       │
+│  ask_model(prompt)   │
+└──────────┬───────────┘
+           │ HTTP POST
+           ▼
+┌──────────────────────┐
+│  Ollama Server       │
+│  localhost:11434     │
+└──────────┬───────────┘
+           │
+           ▼
+┌──────────────────────┐
+│  mistral 7B          │
+│  4 GB · local        │
+└──────────────────────┘</pre>
+      </div>
+    `
+  },
+
+  // ──────────────────────────── 1 CONTEXT ────────────────────────────
+  {
+    label: "Контекст",
+    nav: "Контекст",
+    html: `
+      <div class="slide-label">Введение</div>
+      <h2 class="sh">Что мы уже знаем → что сделаем сегодня</h2>
+      <div class="cards">
+        <div class="card blue">
+          <div class="card-icon">📚</div>
+          <div class="card-title">Уже изучили</div>
+          <div class="card-body">Архитектура Transformer, механизм Attention, принцип «предскажи следующий токен», пре-тренинг и fine-tuning.</div>
+        </div>
+        <div class="card green">
+          <div class="card-icon">🛠️</div>
+          <div class="card-title">Сделаем сегодня</div>
+          <div class="card-body">Установим локальную LLM (Ollama + mistral), запустим через командную строку, подключим из Python и проведём эксперимент с параметрами.</div>
+        </div>
+      </div>
+      <div class="diagram" style="margin-top:20px">
+        <div class="diagram-title">ЛОКАЛЬНАЯ vs ОБЛАЧНАЯ LLM</div>
+        <div class="diagram-desc">
+          Облако: Пользователь → Интернет → Серверы OpenAI/Google → Ответ<br><br>
+          Локально: Пользователь → Ноутбук (Ollama + mistral) → Ответ<br><br>
+          ✅ Конфиденциально &nbsp; ✅ Бесплатно &nbsp; ✅ Offline &nbsp; ✅ Полный контроль
+        </div>
+      </div>
+    `
+  },
+
+  // ──────────────────────────── 2 INSTALL ────────────────────────────
+  {
+    label: "Установка Ollama",
+    nav: "① Установка",
+    html: `
+      <div class="slide-label">Занятие 1 · Шаг 1</div>
+      <h2 class="sh">Установка Ollama</h2>
+      <p class="sp">Перейдите на <strong>https://ollama.com</strong> и скачайте установщик.</p>
+
+      <div class="os-tabs">
+        <button class="os-tab active win" onclick="switchOS(this,'win')">🪟 Windows</button>
+        <button class="os-tab mac" onclick="switchOS(this,'mac')">🍎 macOS</button>
+      </div>
+      <div class="os-panel active" id="os-win">
+        <div class="code"><span class="cmt"># Windows: скачайте OllamaSetup.exe и запустите</span>
+<span class="cmt"># Ollama установится как системная служба (запускается автоматически)</span>
+
+<span class="cmt"># Откройте командную строку (Win+R → cmd) и проверьте:</span>
+ollama --version
+
+<span class="cmt"># Ожидаемый вывод:</span>
+<span class="out">ollama version is 0.x.x</span></div>
+      </div>
+      <div class="os-panel" id="os-mac">
+        <div class="code"><span class="cmt"># macOS: скачайте Ollama-darwin.zip → перетащите в /Applications</span>
+<span class="cmt"># Запустите Ollama.app — иконка появится в строке меню</span>
+
+<span class="cmt"># Откройте Terminal (Cmd+Пробел → Terminal) и проверьте:</span>
+ollama --version
+
+<span class="cmt"># Ожидаемый вывод:</span>
+<span class="out">ollama version is 0.x.x</span></div>
+      </div>
+      <div class="box orange">
+        <div class="box-t">⚠️ Если команда не найдена</div>
+        <p>Закройте терминал и откройте заново. Если не помогает — перезагрузите компьютер.</p>
+      </div>
+    `
+  },
+
+  // ──────────────────────────── 3 PULL MODEL ─────────────────────────
+  {
+    label: "Скачивание модели",
+    nav: "② Модель",
+    html: `
+      <div class="slide-label">Занятие 1 · Шаг 2</div>
+      <h2 class="sh">Скачать языковую модель</h2>
+      <table class="tbl">
+        <thead><tr><th>Модель</th><th>Размер</th><th>Мин. RAM</th><th>Рекомендация</th></tr></thead>
+        <tbody>
+          <tr><td><code style="font-family:'JetBrains Mono',monospace;color:var(--accent)">mistral</code></td><td>~4 ГБ · 7B</td><td>8 ГБ</td><td><span class="badge g">✅ Рекомендуем</span></td></tr>
+          <tr><td><code style="font-family:'JetBrains Mono',monospace;color:var(--accent)">llama3.2:3b</code></td><td>~2 ГБ · 3B</td><td>6 ГБ</td><td><span class="badge b">Слабый ПК</span></td></tr>
+          <tr><td><code style="font-family:'JetBrains Mono',monospace;color:var(--accent)">llama3.1:8b</code></td><td>~5 ГБ · 8B</td><td>16 ГБ</td><td><span class="badge b">Мощный ПК</span></td></tr>
+        </tbody>
+      </table>
+      <div class="code"><span class="cmt"># Скачать рекомендуемую модель (~10 мин при хорошем интернете)</span>
+ollama pull mistral
+
+<span class="cmt"># Процесс скачивания:</span>
+<span class="out">pulling manifest
+pulling 8934d96d3f08... 100% ▕████████████████▏  4.1 GB
+verifying sha256 digest
+writing manifest
+success</span>
+
+<span class="cmt"># Проверить список скачанных моделей:</span>
+ollama list</div>
+      <div class="box blue">
+        <div class="box-t">💡 Что происходит?</div>
+        <p>Ollama скачивает веса модели (квантованные до 4-бит) — это сжатая версия нейронной сети с 7 миллиардами параметров.</p>
+      </div>
+    `
+  },
+
+  // ──────────────────────────── 4 CLI CHAT ───────────────────────────
+  {
+    label: "Командная строка",
+    nav: "③ CLI",
+    html: `
+      <div class="slide-label">Занятие 1 · Шаг 3</div>
+      <h2 class="sh">Первое общение с моделью через терминал</h2>
+      <h3 class="sh">Интерактивный режим (chat)</h3>
+      <div class="code">ollama run mistral
+
+<span class="cmt">>>> Привет! Объясни, что такое нейронная сеть, в двух предложениях.</span>
+
+<span class="out">Нейронная сеть — это математическая модель, вдохновлённая работой
+биологических нейронов. Она состоит из слоёв взаимосвязанных узлов,
+которые обучаются распознавать закономерности в данных.</span>
+
+<span class="cmt">>>> /bye</span>    <span class="cmt"># выйти из чата</span></div>
+
+      <h3 class="sh">Одиночный запрос (без входа в чат)</h3>
+      <div class="os-tabs">
+        <button class="os-tab active win" onclick="switchOS(this,'cli-win')">🪟 Windows (cmd)</button>
+        <button class="os-tab mac" onclick="switchOS(this,'cli-mac')">🍎 macOS (bash)</button>
+      </div>
+      <div class="os-panel active" id="os-cli-win">
+        <div class="code"><span class="cmt"># Windows — двойные кавычки</span>
+ollama run mistral "Напиши функцию Python для подсчёта слов"</div>
+      </div>
+      <div class="os-panel" id="os-cli-mac">
+        <div class="code"><span class="cmt"># macOS — одинарные кавычки</span>
+ollama run mistral 'Напиши функцию Python для подсчёта слов'</div>
+      </div>
+      <div class="box green">
+        <div class="box-t">🏃 Попробуйте сами</div>
+        <ul>
+          <li>Задайте вопрос про Transformer в интерактивном режиме</li>
+          <li>Попросите перевести фразу с русского на английский</li>
+          <li>Попросите написать функцию на Python</li>
+        </ul>
+      </div>
+    `
+  },
+
+  // ──────────────────────────── 5 API CONCEPT ────────────────────────
+  {
+    label: "Что такое API",
+    nav: "④ API",
+    html: `
+      <div class="slide-label">Ключевая концепция</div>
+      <h2 class="sh">API: как программы общаются с моделью</h2>
+      <div class="diagram">
+        <div class="diagram-title">СХЕМА ВЗАИМОДЕЙСТВИЯ</div>
+        <pre style="font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--text2); text-align:left; display:inline-block; line-height:1.8">
+Ваш Python-скрипт
+        │
+        │  HTTP POST /api/generate
+        │  { "model": "mistral",
+        │    "prompt": "Вопрос..." }
+        ▼
+Ollama (localhost:11434)
+        │
+        │  Передаёт токены в модель
+        ▼
+mistral 7B (на GPU/CPU)
+        │
+        │  Генерирует токены
+        ▼
+Ollama (сервер)
+        │
+        │  HTTP Response
+        │  { "response": "Ответ..." }
+        ▼
+Ваш Python-скрипт
+        </pre>
+        <div class="diagram-desc">Всё происходит внутри вашего компьютера. Интернет не нужен.</div>
+      </div>
+      <div class="cards" style="grid-template-columns:1fr 1fr; margin-top:12px">
+        <div class="card blue">
+          <div class="card-title">Запрос (POST)</div>
+          <div class="card-body" style="font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--text3)">model: "mistral"<br>prompt: "Вопрос"<br>temperature: 0.7<br>num_predict: 200</div>
+        </div>
+        <div class="card green">
+          <div class="card-title">Ответ (JSON)</div>
+          <div class="card-body" style="font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--text3)">response: "Текст..."<br>done: true<br>total_duration: ...<br>eval_count: ...</div>
+        </div>
+      </div>
+    `
+  },
+
+  // ──────────────────────────── 6 PYCHARM ────────────────────────────
+  {
+    label: "PyCharm / VS Code",
+    nav: "⑤ PyCharm",
+    html: `
+      <div class="slide-label">Занятие 1 · Шаг 4</div>
+      <h2 class="sh">Настройка проекта в PyCharm / VS Code</h2>
+
+      <div class="os-tabs">
+        <button class="os-tab active win" onclick="switchOS(this,'ide-pc')">🧡 PyCharm</button>
+        <button class="os-tab mac" onclick="switchOS(this,'ide-vs')">💙 VS Code</button>
+      </div>
+      <div class="os-panel active" id="os-ide-pc">
+        <div class="steps" style="margin-top:12px">
+          <div class="step"><div class="step-n">1</div><div class="step-b"><strong>File → New Project</strong> → выберите папку (например, <code style="font-family:'JetBrains Mono',monospace">ollama_lab</code>)</div></div>
+          <div class="step"><div class="step-n">2</div><div class="step-b">Убедитесь, что Python-интерпретатор <strong>3.8 или выше</strong></div></div>
+          <div class="step"><div class="step-n">3</div><div class="step-b">Нажмите <strong>Create</strong></div></div>
+          <div class="step"><div class="step-n">4</div><div class="step-b">Создайте файл <code style="font-family:'JetBrains Mono',monospace;color:var(--accent)">lab1_intro.py</code></div></div>
+          <div class="step"><div class="step-n">5</div><div class="step-b">Запуск: <strong>Shift+F10</strong> или правая кнопка → Run</div></div>
+        </div>
+      </div>
+      <div class="os-panel" id="os-ide-vs">
+        <div class="steps" style="margin-top:12px">
+          <div class="step"><div class="step-n">1</div><div class="step-b"><strong>File → Open Folder</strong> → выберите или создайте папку</div></div>
+          <div class="step"><div class="step-n">2</div><div class="step-b">Откройте терминал: <strong>Ctrl+Shift+`</strong></div></div>
+          <div class="step"><div class="step-n">3</div><div class="step-b">Проверьте Python: <code style="font-family:'JetBrains Mono',monospace">python --version</code></div></div>
+          <div class="step"><div class="step-n">4</div><div class="step-b">Создайте файл <code style="font-family:'JetBrains Mono',monospace;color:var(--accent)">lab1_intro.py</code></div></div>
+          <div class="step"><div class="step-n">5</div><div class="step-b">Запуск: <strong>F5</strong> или кнопка ▶ в правом верхнем углу</div></div>
+        </div>
+      </div>
+      <div class="box blue" style="margin-top:14px">
+        <div class="box-t">💡 Библиотеки не нужно устанавливать</div>
+        <p>Для базовой работы с Ollama используется <code style="font-family:'JetBrains Mono',monospace">requests</code> — она уже входит в Python. Дополнительная установка не требуется.</p>
+      </div>
+    `
+  },
+
+  // ──────────────────────────── 7 FIRST SCRIPT ───────────────────────
+  {
+    label: "Первый скрипт",
+    nav: "⑥ Скрипт",
+    html: `
+      <div class="slide-label">Занятие 1 · Шаг 5</div>
+      <h2 class="sh">lab1_intro.py — первый запрос из Python</h2>
+      <div class="code"><span class="cmt"># lab1_intro.py</span>
+<span class="kw">import</span> requests
+<span class="kw">import</span> json
+
+OLLAMA_URL = <span class="str">'http://localhost:11434/api/generate'</span>
+
+<span class="kw">def</span> <span class="fn">ask_model</span>(prompt, model=<span class="str">'mistral'</span>, temperature=<span class="num">0.7</span>, max_tokens=<span class="num">200</span>):
+    payload = {
+        <span class="str">'model'</span>:   model,
+        <span class="str">'prompt'</span>:  prompt,
+        <span class="str">'stream'</span>:  <span class="kw">False</span>,
+        <span class="str">'options'</span>: {
+            <span class="str">'temperature'</span>: temperature,
+            <span class="str">'num_predict'</span>: max_tokens
+        }
+    }
+    r = requests.<span class="fn">post</span>(OLLAMA_URL, json=payload)
+    <span class="kw">if</span> r.status_code == <span class="num">200</span>:
+        <span class="kw">return</span> r.<span class="fn">json</span>()[<span class="str">'response'</span>]
+    <span class="kw">return</span> <span class="str">f'Ошибка: {r.status_code}'</span>
+
+<span class="kw">if</span> __name__ == <span class="str">'__main__'</span>:
+    q = <span class="str">'Что такое LLM? Объясни за 3 предложения.'</span>
+    <span class="fn">print</span>(ask_model(q))</div>
+      <div class="box green" style="margin-top:8px">
+        <div class="box-t">🔍 Ключевые строки</div>
+        <ul>
+          <li><code style="font-family:'JetBrains Mono',monospace">'stream': False</code> — ждём полный ответ перед выводом</li>
+          <li><code style="font-family:'JetBrains Mono',monospace">r.json()['response']</code> — извлекаем текст ответа из словаря</li>
+          <li><code style="font-family:'JetBrains Mono',monospace">num_predict</code> — максимальное число токенов (1 токен ≈ 0.75 слова)</li>
+        </ul>
+      </div>
+    `
+  },
+
+  // ──────────────────────────── 8 TASKS 1 ────────────────────────────
+  {
+    label: "Задания — занятие 1",
+    nav: "⑦ Задания-1",
+    html: `
+      <div class="slide-label">Занятие 1 · Практика</div>
+      <h2 class="sh">Практические задания — Занятие 1</h2>
+      <div class="task-grid">
+        <div class="task-card">
+          <div class="task-num">ЗАДАНИЕ 1.1 <span class="stars">⭐</span></div>
+          <div class="task-title">Запустить базовый скрипт</div>
+          <div class="task-desc">Запустите lab1_intro.py. Убедитесь, что модель отвечает. Скопируйте ответ в тетрадь.</div>
+        </div>
+        <div class="task-card">
+          <div class="task-num">ЗАДАНИЕ 1.2 <span class="stars">⭐</span></div>
+          <div class="task-title">Изменить вопрос</div>
+          <div class="task-desc">Задайте другой вопрос (например, про Transformer). Что изменилось в ответе?</div>
+        </div>
+        <div class="task-card">
+          <div class="task-num">ЗАДАНИЕ 1.3 <span class="stars">⭐⭐</span></div>
+          <div class="task-title">3 задачи из командной строки</div>
+          <div class="task-desc">Через <code>ollama run</code>: суммаризация текста, вопрос-ответ, написание кода. Запишите результаты.</div>
+        </div>
+        <div class="task-card">
+          <div class="task-num">ЗАДАНИЕ 1.4 <span class="stars">⭐⭐</span></div>
+          <div class="task-title">Изменить max_tokens</div>
+          <div class="task-desc">Установите max_tokens=50, затем 500. Как меняется длина ответа? Запишите наблюдения.</div>
+        </div>
+      </div>
+      <div class="box blue" style="margin-top:14px">
+        <div class="box-t">📋 Что сдать в конце занятия</div>
+        <ul>
+          <li>Снимок экрана с работающим скриптом</li>
+          <li>Конспект с 3 ответами из командной строки</li>
+          <li>Наблюдения по влиянию max_tokens</li>
+        </ul>
+      </div>
+    `
+  },
+
+  // ──────────────────────────── 9 SESSION 2 / PROMPTS ────────────────
+  {
+    label: "Промпты",
+    nav: "⑧ Промпты",
+    html: `
+      <div class="slide-label">Занятие 2 · Шаг 1</div>
+      <h2 class="sh">Промпт-инжиниринг: как формулировать запросы</h2>
+      <div class="cards" style="grid-template-columns:1fr 1fr 1fr">
+        <div class="card blue">
+          <div class="card-title">Zero-Shot</div>
+          <div class="card-body">Прямой вопрос без примеров.<br><br><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text3)">«Переведи: Hello world»</span></div>
+        </div>
+        <div class="card green">
+          <div class="card-title">Few-Shot</div>
+          <div class="card-body">Вопрос + 2-3 примера ответов.<br><br><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text3)">«Пример: A→1; B→2; C→?»</span></div>
+        </div>
+        <div class="card purple">
+          <div class="card-title">Chain-of-Thought</div>
+          <div class="card-body">Инструкция думать по шагам.<br><br><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text3)">«Реши задачу пошагово: …»</span></div>
+        </div>
+      </div>
+      <h3 class="sh">Структура хорошего промпта</h3>
+      <div class="code"><span class="cmt"># Компоненты эффективного промпта</span>
+
+role    = <span class="str">"Ты — опытный преподаватель информатики."</span>
+task    = <span class="str">"Объясни, что такое нейронная сеть."</span>
+context = <span class="str">"Студенты знают алгебру, но не знают программирования."</span>
+format  = <span class="str">"Используй аналогию, не более 100 слов."</span>
+
+prompt = <span class="str">f"{role} {task} {context} {format}"</span></div>
+      <div class="box orange">
+        <div class="box-t">🎯 Общий принцип</div>
+        <p>Чем точнее промпт, тем точнее ответ. Указывайте роль, задачу, формат. Без указания формата модель выдаёт длинные, неструктурированные ответы.</p>
+      </div>
+    `
+  },
+
+  // ──────────────────────────── 10 PARAMETERS ────────────────────────
+  {
+    label: "Параметры генерации",
+    nav: "⑨ Параметры",
+    html: `
+      <div class="slide-label">Занятие 2 · Ключевая концепция</div>
+      <h2 class="sh">Параметры генерации: temperature, top_p, num_predict</h2>
+      <table class="tbl">
+        <thead><tr><th>Параметр</th><th>Диапазон</th><th>Что означает</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><code style="font-family:'JetBrains Mono',monospace;color:var(--accent)">temperature</code></td>
+            <td>0.0 – 2.0</td>
+            <td>
+              <strong>0.1</strong> — почти детерминированный ответ<br>
+              <strong>0.7</strong> — баланс точности и вариативности<br>
+              <strong>1.0+</strong> — максимальная «творческость»
+            </td>
+          </tr>
+          <tr>
+            <td><code style="font-family:'JetBrains Mono',monospace;color:var(--accent)">top_p</code></td>
+            <td>0.0 – 1.0</td>
+            <td>Выбирать из топ-P% вероятных токенов. 0.9 = хороший баланс</td>
+          </tr>
+          <tr>
+            <td><code style="font-family:'JetBrains Mono',monospace;color:var(--accent)">num_predict</code></td>
+            <td>1 – ∞</td>
+            <td>Макс. число токенов в ответе (1 токен ≈ 0.75 слова)</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="diagram">
+        <div class="diagram-title">ВЛИЯНИЕ TEMPERATURE НА ОТВЕТ</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; text-align:left; margin-top:12px">
+          <div>
+            <div style="font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--green); margin-bottom:6px">temp = 0.1 (точный)</div>
+            <div style="font-size:12px; color:var(--text3); line-height:1.6">Нейронная сеть — это модель, состоящая из слоёв нейронов...</div>
+          </div>
+          <div>
+            <div style="font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--accent); margin-bottom:6px">temp = 0.5 (баланс)</div>
+            <div style="font-size:12px; color:var(--text3); line-height:1.6">Нейросеть — биологически вдохновлённая архитектура, которая учится...</div>
+          </div>
+          <div>
+            <div style="font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--orange); margin-bottom:6px">temp = 1.0 (творческий)</div>
+            <div style="font-size:12px; color:var(--text3); line-height:1.6">Представьте электрическую паутину мыслей, где каждый узел...</div>
+          </div>
+        </div>
+      </div>
+    `
+  },
+
+  // ──────────────────────────── 11 EXPERIMENT ────────────────────────
+  {
+    label: "Эксперимент",
+    nav: "⑩ Эксперимент",
+    html: `
+      <div class="slide-label">Занятие 2 · Шаг 2</div>
+      <h2 class="sh">lab2_temperature.py — сравнительный эксперимент</h2>
+      <div class="code"><span class="cmt"># lab2_temperature.py</span>
+<span class="kw">import</span> requests
+
+OLLAMA_URL = <span class="str">'http://localhost:11434/api/generate'</span>
+
+<span class="kw">def</span> <span class="fn">ask</span>(prompt, temperature, top_p=<span class="num">0.9</span>, max_tokens=<span class="num">150</span>):
+    payload = {
+        <span class="str">'model'</span>: <span class="str">'mistral'</span>, <span class="str">'prompt'</span>: prompt, <span class="str">'stream'</span>: <span class="kw">False</span>,
+        <span class="str">'options'</span>: {<span class="str">'temperature'</span>: temperature,
+                    <span class="str">'top_p'</span>: top_p,
+                    <span class="str">'num_predict'</span>: max_tokens}
+    }
+    r = requests.<span class="fn">post</span>(OLLAMA_URL, json=payload)
+    <span class="kw">return</span> r.<span class="fn">json</span>()[<span class="str">'response'</span>] <span class="kw">if</span> r.status_code == <span class="num">200</span> <span class="kw">else</span> <span class="str">'Ошибка'</span>
+
+PROMPT = <span class="str">'Придумай оригинальное начало истории про робота-учёного.'</span>
+
+<span class="kw">for</span> temp <span class="kw">in</span> [<span class="num">0.1</span>, <span class="num">0.5</span>, <span class="num">1.0</span>]:
+    <span class="fn">print</span>(<span class="str">f"\\n>>> temperature = {temp}"</span>)
+    <span class="fn">print</span>(<span class="fn">ask</span>(PROMPT, temperature=temp))</div>
+      <div class="box green">
+        <div class="box-t">📊 Что записать в отчёт</div>
+        <ul>
+          <li>Запустите скрипт 3 раза для каждого значения temperature</li>
+          <li>Заполните таблицу в методичке: промпт → ответ → наблюдение</li>
+          <li>Сравните: где ответ повторяется? Где каждый раз разный?</li>
+        </ul>
+      </div>
+    `
+  },
+
+  // ──────────────────────────── 12 TASKS 2 ───────────────────────────
+  {
+    label: "Серия задач",
+    nav: "⑪ Задачи",
+    html: `
+      <div class="slide-label">Занятие 2 · Практика</div>
+      <h2 class="sh">lab2_tasks.py — серия практических запросов</h2>
+      <div class="code"><span class="kw">def</span> <span class="fn">ask</span>(prompt, temperature=<span class="num">0.5</span>, max_tokens=<span class="num">300</span>):
+    <span class="cmt"># ... (та же функция из предыдущего слайда)</span>
+
+<span class="cmt"># ── ЗАДАЧА 1: Суммаризация ─────────────────────────────</span>
+text = <span class="str">"""Transformer — архитектура, предложенная в 2017 году.
+В её основе механизм Attention..."""</span>
+<span class="fn">print</span>(<span class="fn">ask</span>(<span class="str">f"Суммаризируй в одном предложении:\\n{text}"</span>, temperature=<span class="num">0.1</span>))
+
+<span class="cmt"># ── ЗАДАЧА 2: Вопрос-ответ ────────────────────────────</span>
+<span class="fn">print</span>(<span class="fn">ask</span>(<span class="str">"Кто предложил Transformer и когда?"</span>, temperature=<span class="num">0.1</span>))
+
+<span class="cmt"># ── ЗАДАЧА 3: Написание кода ──────────────────────────</span>
+<span class="fn">print</span>(<span class="fn">ask</span>(<span class="str">"Напиши функцию Python: принять список чисел, вернуть чётные."</span>,
+           temperature=<span class="num">0.3</span>))</div>
+      <div class="task-grid" style="margin-top:14px">
+        <div class="task-card">
+          <div class="task-num">ЗАДАНИЕ 2.2 <span class="stars">⭐⭐</span></div>
+          <div class="task-title">Оцените качество</div>
+          <div class="task-desc">Для каждой задачи оцените ответ по шкале 1–5. Запишите, что не так.</div>
+        </div>
+        <div class="task-card">
+          <div class="task-num">ЗАДАНИЕ 2.3 <span class="stars">⭐⭐</span></div>
+          <div class="task-title">Изменить top_p</div>
+          <div class="task-desc">Попробуйте top_p=0.5 и top_p=0.95. Как меняется разнообразие ответов?</div>
+        </div>
+      </div>
+    `
+  },
+
+  // ──────────────────────────── 13 SUMMARY ───────────────────────────
+  {
+    label: "Итоги",
+    nav: "Итоги",
+    html: `
+      <div class="slide-label">Итоги практической работы</div>
+      <h2 class="sh">Что освоили</h2>
+      <table class="tbl">
+        <thead><tr><th>Навык</th><th>Результат</th></tr></thead>
+        <tbody>
+          <tr><td>🖥️ Установка Ollama</td><td>Локальный сервер LLM на Windows / macOS</td></tr>
+          <tr><td>⌨️ Командная строка</td><td>Интерактивный режим и одиночные запросы</td></tr>
+          <tr><td>🔌 HTTP API</td><td>Запрос JSON → Ответ JSON (localhost:11434)</td></tr>
+          <tr><td>🐍 Python + IDE</td><td>Скрипт для отправки запросов к модели</td></tr>
+          <tr><td>🎛️ Параметры</td><td>temperature, top_p, num_predict — влияние на результат</td></tr>
+          <tr><td>📝 Промпты</td><td>Zero-Shot, Few-Shot, Chain-of-Thought</td></tr>
+          <tr><td>🧪 Эксперимент</td><td>Сравнение ответов при разных temperature</td></tr>
+        </tbody>
+      </table>
+      <div class="box blue" style="margin-top:16px">
+        <div class="box-t">📚 Следующая тема</div>
+        <p>Тема 15: Генерация изображений — GAN и диффузионные модели.<br>
+        <em>Вопрос для размышления: чем LLM, генерирующая текст, отличается от модели, генерирующей изображения?</em></p>
+      </div>
+      <div class="chips" style="margin-top:16px">
+        <span class="chip blue">Тема 13 завершена</span>
+        <span class="chip">1-й курс бакалавриата</span>
+        <span class="chip">Генеративный ИИ</span>
+      </div>
+    `
+  }
+];
+
+// ── Slide Engine ──────────────────────────────────────────────────────────
+let current = 0;
+const total = SLIDES.length;
+
+function buildNav() {
+  const nb = document.getElementById('navBtns');
+  SLIDES.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.className = 'nav-btn' + (i === 0 ? ' active' : '');
+    b.textContent = s.nav;
+    b.onclick = () => go(i);
+    nb.appendChild(b);
+  });
+}
+
+function buildSlides() {
+  const wrap = document.getElementById('slidesWrap');
+  SLIDES.forEach((s, i) => {
+    const div = document.createElement('div');
+    div.className = 'slide' + (s.type === 'title' ? ' slide-title' : '') + (i === 0 ? ' active' : '');
+    div.id = `slide-${i}`;
+    div.innerHTML = s.html;
+    wrap.appendChild(div);
+  });
+}
+
+function go(n) {
+  if (n < 0) n = total - 1;
+  if (n >= total) n = 0;
+  // hide current
+  const oldSlide = document.getElementById(`slide-${current}`);
+  oldSlide.classList.remove('active');
+  // show new
+  current = n;
+  const newSlide = document.getElementById(`slide-${current}`);
+  newSlide.classList.add('active');
+  newSlide.scrollTop = 0;
+  // update nav
+  document.querySelectorAll('.nav-btn').forEach((b, i) => {
+    b.classList.toggle('active', i === current);
+  });
+  // progress
+  document.getElementById('prog').style.width = ((current + 1) / total * 100) + '%';
+  document.getElementById('counter').textContent = `${current + 1} / ${total}`;
+}
+
+function next() { go(current + 1); }
+function prev() { go(current - 1); }
+
+// OS tab switcher — global
+function switchOS(btn, group) {
+  const siblings = btn.parentElement.querySelectorAll('.os-tab');
+  const panels = btn.closest('.slide').querySelectorAll('.os-panel');
+  siblings.forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  panels.forEach(p => {
+    if (p.id.includes(group)) {
+      p.classList.add('active');
+    } else {
+      const groupMatch = p.id === 'os-' + group || p.id.endsWith('-' + group.split('-').pop());
+      if (!groupMatch) p.classList.remove('active');
+    }
+  });
+  // simpler: hide all panels in this slide, show the matching one
+  panels.forEach(p => { p.classList.remove('active'); });
+  const target = btn.closest('.slide').querySelector('#os-' + group);
+  if (target) target.classList.add('active');
+}
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') { e.preventDefault(); next(); }
+  if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp') { e.preventDefault(); prev(); }
+});
+
+// Init
+buildNav();
+buildSlides();
+document.getElementById('prog').style.width = (1 / total * 100) + '%';
+</script>
+</body>
+</html>

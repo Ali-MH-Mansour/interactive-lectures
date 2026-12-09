@@ -1,0 +1,388 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.root{font-family:var(--font-sans,system-ui,sans-serif);padding:.75rem .6rem 1rem}
+.instruction{text-align:center;font-size:13px;color:var(--color-text-secondary);margin-bottom:.7rem;line-height:1.5}
+.instruction span{color:var(--color-text-primary);font-weight:500}
+.chips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:.75rem}
+.chip{font-size:12.5px;padding:5px 13px;border-radius:20px;border:1.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-secondary);cursor:pointer;transition:all .18s;font-family:inherit;font-weight:500}
+.chip:hover{border-color:#378ADD;color:#185FA5;background:rgba(55,138,221,.07)}
+.chip.src{border-color:#185FA5;background:#185FA5;color:#fff}
+.chip.dst{border-color:#C0290D;background:#E24B4A;color:#fff}
+.diagrams{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:.7rem}
+.panel{border:1px solid var(--color-border-tertiary);border-radius:10px;overflow:hidden;background:var(--color-background-secondary)}
+.panel-hd{padding:7px 11px;border-bottom:1px solid var(--color-border-tertiary);background:var(--color-background-primary);display:flex;justify-content:space-between;align-items:center}
+.panel-hd .name{font-size:12px;font-weight:500;color:var(--color-text-primary)}
+.panel-hd .badge{font-size:10px;padding:2px 8px;border-radius:20px;border:1px solid}
+.b-rnn{border-color:rgba(226,75,74,.4);color:#A32D2D;background:rgba(226,75,74,.08)}
+.b-tr{border-color:rgba(55,138,221,.4);color:#0C447C;background:rgba(55,138,221,.08)}
+.cv-wrap{position:relative}
+canvas{display:block;width:100%}
+.step-count{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:500;white-space:nowrap;pointer-events:none;transition:opacity .3s;opacity:0}
+.step-count.vis{opacity:1}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:.6rem}
+.card{border:1px solid var(--color-border-tertiary);border-radius:8px;padding:.5rem .75rem;text-align:center;background:var(--color-background-secondary)}
+.card-lbl{font-size:11px;color:var(--color-text-secondary);margin-bottom:2px}
+.card-val{font-size:20px;font-weight:500}
+.card-val.r{color:#A32D2D}.card-val.b{color:#0C447C}.card-val.dim{color:var(--color-text-tertiary)}
+.insight{min-height:18px;text-align:center;font-size:12.5px;color:var(--color-text-secondary);line-height:1.5;transition:opacity .25s}
+.insight b{color:var(--color-text-primary);font-weight:500}
+.reset{display:block;margin:.55rem auto 0;font-size:12px;padding:5px 16px;border-radius:7px;border:1px solid var(--color-border-secondary);background:transparent;color:var(--color-text-secondary);cursor:pointer;font-family:inherit;transition:all .15s}
+.reset:hover{background:var(--color-background-secondary);color:var(--color-text-primary)}
+</style>
+
+<div class="root">
+<div class="instruction">Выберите <span>исходный токен</span> (синий), затем <span>целевой</span> (красный) — и увидите разницу</div>
+
+<div class="chips" id="chips"></div>
+
+<div class="diagrams">
+  <div class="panel">
+    <div class="panel-hd"><span class="name">RNN</span><span class="badge b-rnn">последовательно</span></div>
+    <div class="cv-wrap">
+      <canvas id="cv-rnn" height="170"></canvas>
+      <div class="step-count" id="sc-rnn" style="color:#A32D2D"></div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-hd"><span class="name">Transformer</span><span class="badge b-tr">напрямую</span></div>
+    <div class="cv-wrap">
+      <canvas id="cv-tr" height="170"></canvas>
+      <div class="step-count" id="sc-tr" style="color:#0C447C"></div>
+    </div>
+  </div>
+</div>
+
+<div class="cards">
+  <div class="card">
+    <div class="card-lbl">Шагов в RNN</div>
+    <div class="card-val r" id="cv-steps-rnn">—</div>
+  </div>
+  <div class="card">
+    <div class="card-lbl">Шагов в Transformer</div>
+    <div class="card-val b" id="cv-steps-tr">—</div>
+  </div>
+</div>
+<div class="insight" id="insight">Нажмите на любой токен, чтобы начать</div>
+<button class="reset" onclick="doReset()">↺ Сбросить</button>
+</div>
+
+<script>
+const WORDS = ['Студент','который','съел','яблоко','потому','что','он','наелся'];
+const N = WORDS.length;
+const DPR = Math.min(window.devicePixelRatio||1,2);
+
+const MSGS = {
+  src: w=>`<b>${w}</b> — источник сигнала. Теперь выберите целевой токен.`,
+  path: (src,dst,d)=>{
+    const rnnS=Math.abs(dst-src);
+    const fade=(0.9**rnnS*100).toFixed(0);
+    const dir=dst>src?'вправо':'влево';
+    if(rnnS===0) return `Тот же токен — расстояние 0.`;
+    return `<b>${WORDS[src]}</b> → <b>${WORDS[dst]}</b>: RNN проходит <b>${rnnS} ${rnnS===1?'шаг':'шагов'}</b> ${dir}, сигнал ≈ <b>${fade}%</b>. Transformer: всегда <b>1 шаг</b>.`;
+  }
+};
+
+let srcIdx=null, dstIdx=null;
+let raf=null;
+let prog={rnn:0,tr:0};
+
+function chips(){
+  const c=document.getElementById('chips');
+  WORDS.forEach((w,i)=>{
+    const b=document.createElement('button');
+    b.className='chip'; b.textContent=w; b.id='chip-'+i;
+    b.onclick=()=>clickChip(i);
+    c.appendChild(b);
+  });
+}
+
+function clickChip(i){
+  if(srcIdx===null){
+    srcIdx=i; updateChips();
+    setInsight(MSGS.src(WORDS[i]));
+    cancelAnimationFrame(raf);
+    prog={rnn:0,tr:0};
+    render(0,0);
+    return;
+  }
+  if(i===srcIdx){doReset();return;}
+  dstIdx=i; updateChips();
+  const d=Math.abs(dstIdx-srcIdx);
+  setInsight(MSGS.path(srcIdx,dstIdx,d));
+  document.getElementById('cv-steps-rnn').textContent = d===0?'0':String(d);
+  document.getElementById('cv-steps-tr').textContent = d===0?'0':'1';
+  cancelAnimationFrame(raf); prog={rnn:0,tr:0};
+  animate();
+}
+
+function updateChips(){
+  WORDS.forEach((_,i)=>{
+    const el=document.getElementById('chip-'+i);
+    el.className='chip'+(i===srcIdx?' src':i===dstIdx?' dst':'');
+  });
+}
+
+function doReset(){
+  srcIdx=null; dstIdx=null;
+  updateChips();
+  cancelAnimationFrame(raf); prog={rnn:0,tr:0};
+  render(0,0);
+  document.getElementById('cv-steps-rnn').textContent='—';
+  document.getElementById('cv-steps-tr').textContent='—';
+  setInsight('Нажмите на любой токен, чтобы начать');
+  setSC('sc-rnn',''); setSC('sc-tr','');
+}
+
+function setInsight(html){document.getElementById('insight').innerHTML=html}
+function setSC(id,txt){
+  const el=document.getElementById(id);
+  el.textContent=txt; el.className='step-count'+(txt?' vis':'');
+}
+
+function animate(){
+  const sp=0.022, tsp=0.04;
+  let done=true;
+  if(prog.rnn<1){prog.rnn=Math.min(1,prog.rnn+sp);done=false;}
+  if(prog.rnn>0.15&&prog.tr<1){prog.tr=Math.min(1,prog.tr+tsp);done=false;}
+  render(prog.rnn,prog.tr);
+  if(!done) raf=requestAnimationFrame(animate);
+}
+
+function render(rP,tP){
+  drawRNN(rP); drawTR(tP);
+}
+
+function isDark(){return matchMedia('(prefers-color-scheme:dark)').matches}
+function clr(){
+  const dk=isDark();
+  return{
+    nodeBg:   dk?'#1e2d52':'#dbeafe',
+    nodeStr:  dk?'#4070d0':'#2563eb',
+    nodeTxt:  dk?'#93c5fd':'#1e3a8a',
+    src:      '#185FA5', srcT:'#fff',
+    dst:      '#E24B4A', dstT:'#fff',
+    pathNode: '#2E75B6', pathNodeT:'#fff',
+    dim:      dk?'#1a1e28':'#f0f4f8',
+    dimStr:   dk?'rgba(255,255,255,.06)':'rgba(0,0,0,.07)',
+    dimTxt:   dk?'rgba(255,255,255,.18)':'rgba(0,0,0,.18)',
+    edge:     dk?'rgba(255,255,255,.12)':'rgba(0,0,0,.1)',
+    lbl:      dk?'rgba(255,255,255,.35)':'rgba(0,0,0,.35)',
+  };
+}
+
+function setupCV(id){
+  const cv=document.getElementById(id);
+  const W=cv.parentElement.clientWidth, H=170;
+  cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR);
+  cv.style.width=W+'px'; cv.style.height=H+'px';
+  const ctx=cv.getContext('2d'); ctx.scale(DPR,DPR);
+  return{ctx,W,H};
+}
+
+function rr(ctx,x,y,w,h,r=5){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.arcTo(x+w,y,x+w,y+r,r);
+  ctx.lineTo(x+w,y+h-r); ctx.arcTo(x+w,y+h,x+w-r,y+h,r);
+  ctx.lineTo(x+r,y+h); ctx.arcTo(x,y+h,x,y+h-r,r);
+  ctx.lineTo(x,y+r); ctx.arcTo(x,y,x+r,y,r);
+  ctx.closePath();
+}
+
+function arrowHead(ctx,x,y,angle,color,size=5){
+  ctx.save(); ctx.translate(x,y); ctx.rotate(angle);
+  ctx.beginPath();
+  ctx.moveTo(0,0); ctx.lineTo(-size,-size*.55); ctx.lineTo(-size,size*.55);
+  ctx.closePath(); ctx.fillStyle=color; ctx.fill(); ctx.restore();
+}
+
+function drawRNN(progress){
+  const{ctx,W,H}=setupCV('cv-rnn');
+  const C=clr();
+  ctx.clearRect(0,0,W,H);
+
+  const pad=14, nw=Math.max(28,Math.min(48,Math.floor((W-pad*2-(N-1)*5)/N)));
+  const nh=32, gap=(W-pad*2-N*nw)/(N-1);
+  const ny=H/2-nh/2-4;
+
+  function nx(i){return pad+i*(nw+gap)}
+
+  const hasSrc=srcIdx!==null, hasDst=dstIdx!==null;
+  const lo=hasDst?Math.min(srcIdx,dstIdx):srcIdx;
+  const hi=hasDst?Math.max(srcIdx,dstIdx):srcIdx;
+  const steps=hasDst?Math.abs(dstIdx-srcIdx):0;
+  const dir=hasDst?(dstIdx>srcIdx?1:-1):1;
+
+  for(let e=0;e<N-1;e++){
+    const forward=hasDst&&e>=lo&&e<hi&&dir===1;
+    const backward=hasDst&&e>=lo&&e<hi&&dir===-1;
+    const isPath=forward||backward;
+    const isDim=hasDst&&!isPath;
+
+    const x1=nx(e)+nw, x2=nx(e+1), y=ny+nh/2;
+
+    ctx.beginPath(); ctx.moveTo(x1,y); ctx.lineTo(x2,y);
+    ctx.strokeStyle=isDim?C.dimStr:C.edge; ctx.lineWidth=isDim?.5:1;
+    ctx.setLineDash([]); ctx.stroke();
+  }
+
+  if(hasDst&&steps>0&&progress>0){
+    const segCount=steps;
+    const segProg=progress*segCount;
+    const fullSegs=Math.floor(segProg);
+    const partSeg=segProg-fullSegs;
+
+    for(let s=0;s<segCount;s++){
+      const i=srcIdx+dir*s;
+      const ni=i+dir;
+      const x1=dir===1?nx(i)+nw:nx(ni)+nw;
+      const x2=dir===1?nx(ni):nx(i);
+      const y=ny+nh/2;
+      const alpha=Math.max(0.15,1-s*0.11);
+      const thick=Math.max(0.8,3-s*0.28);
+
+      if(s<fullSegs){
+        ctx.beginPath(); ctx.moveTo(x1,y); ctx.lineTo(x2,y);
+        ctx.strokeStyle=`rgba(226,75,74,${alpha})`; ctx.lineWidth=thick;
+        ctx.setLineDash([]); ctx.stroke();
+        if(s===segCount-1) arrowHead(ctx,x2,y,dir===1?0:Math.PI,`rgba(226,75,74,${alpha})`,5);
+      } else if(s===fullSegs&&partSeg>0){
+        const ex=x1+(x2-x1)*partSeg;
+        ctx.beginPath(); ctx.moveTo(x1,y); ctx.lineTo(ex,y);
+        ctx.strokeStyle=`rgba(226,75,74,${alpha})`; ctx.lineWidth=thick;
+        ctx.setLineDash([]); ctx.stroke();
+      }
+    }
+
+    const done=progress>=1;
+    setSC('sc-rnn', done?`${steps} шаг${steps===1?'':'ов'}`:'');
+  } else if(!hasDst){
+    setSC('sc-rnn','');
+  }
+
+  ctx.setLineDash([]);
+  for(let i=0;i<N;i++){
+    const x=nx(i);
+    const isSrc=hasSrc&&i===srcIdx;
+    const isDst=hasDst&&i===dstIdx;
+    const segIdx=hasDst?Math.abs(i-srcIdx):0;
+    const isPath=hasDst&&i>=lo&&i<=hi&&!isSrc&&!isDst;
+    const segDone=hasDst&&isPath&&progress*steps>=segIdx;
+    const isDim=hasDst&&!isSrc&&!isDst&&!isPath;
+
+    rr(ctx,x,ny,nw,nh,5);
+    ctx.fillStyle=isSrc?C.src:isDst?C.dst:segDone?C.pathNode:isDim?C.dim:C.nodeBg;
+    ctx.fill();
+    ctx.strokeStyle=isSrc?C.src:isDst?C.dst:isDim?C.dimStr:C.nodeStr;
+    ctx.lineWidth=isDim?.4:1; ctx.stroke();
+
+    ctx.font=`500 9.5px system-ui,sans-serif`;
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillStyle=isSrc||isDst||segDone?'#fff':isDim?C.dimTxt:C.nodeTxt;
+    const lbl=WORDS[i].length>5?WORDS[i].slice(0,4)+'…':WORDS[i];
+    ctx.fillText(lbl,x+nw/2,ny+nh/2);
+
+    ctx.font=`10px system-ui,sans-serif`;
+    ctx.fillStyle=C.lbl;
+    ctx.fillText(String(i+1),x+nw/2,ny+nh+13);
+  }
+}
+
+function drawTR(progress){
+  const{ctx,W,H}=setupCV('cv-tr');
+  const C=clr();
+  ctx.clearRect(0,0,W,H);
+
+  const pad=14, nw=Math.max(28,Math.min(48,Math.floor((W-pad*2-(N-1)*5)/N)));
+  const nh=32, gap=(W-pad*2-N*nw)/(N-1);
+  const ny=H/2-nh/2+10;
+
+  function nx(i){return pad+i*(nw+gap)}
+
+  const hasSrc=srcIdx!==null, hasDst=dstIdx!==null;
+  const steps=hasDst?Math.abs(dstIdx-srcIdx):0;
+
+  for(let e=0;e<N-1;e++){
+    const x1=nx(e)+nw, x2=nx(e+1), y=ny+nh/2;
+    ctx.beginPath(); ctx.moveTo(x1,y); ctx.lineTo(x2,y);
+    ctx.strokeStyle=hasDst?C.dimStr:C.edge; ctx.lineWidth=hasDst?.4:1;
+    ctx.setLineDash([]); ctx.stroke();
+  }
+
+  if(hasDst&&steps>0&&progress>0){
+    const sx=nx(srcIdx)+nw/2, dx=nx(dstIdx)+nw/2;
+    const sy=ny, dy=ny;
+    const dist=Math.abs(dx-sx);
+    const arcH=Math.min(55,20+dist*0.28);
+    const midX=(sx+dx)/2, cpY=sy-arcH;
+    const t=Math.min(1,progress);
+
+    const bx=(1-t)*(1-t)*sx+2*(1-t)*t*midX+t*t*dx;
+    const by=(1-t)*(1-t)*sy+2*(1-t)*t*cpY+t*t*dy;
+    const tbx1=2*(1-t)*(midX-sx)+2*t*(dx-midX);
+    const tby1=2*(1-t)*(cpY-sy)+2*t*(dy-cpY);
+
+    ctx.beginPath(); ctx.moveTo(sx,sy);
+    ctx.quadraticCurveTo(midX,cpY,bx,by);
+    ctx.strokeStyle='#185FA5'; ctx.lineWidth=2.5;
+    ctx.setLineDash([]); ctx.stroke();
+
+    if(t===1){
+      const angle=Math.atan2(tby1,tbx1);
+      arrowHead(ctx,bx,by,angle,'#E24B4A',6);
+    }
+
+    if(progress>=1) setSC('sc-tr','1 шаг');
+
+    ctx.fillStyle='rgba(55,138,221,.07)';
+    const bCtrlH=arcH*0.65;
+    ctx.beginPath();
+    ctx.moveTo(sx,sy);
+    ctx.quadraticCurveTo(midX,cpY,dx,dy);
+    ctx.quadraticCurveTo(midX,cpY+bCtrlH*2,sx,sy);
+    ctx.closePath(); ctx.fill();
+
+    ctx.font=`500 10px system-ui,sans-serif`;
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillStyle='#185FA5';
+    ctx.fillText('1 шаг',midX,cpY-10);
+  } else if(!hasDst){
+    setSC('sc-tr','');
+  }
+
+  ctx.setLineDash([]);
+  for(let i=0;i<N;i++){
+    const x=nx(i);
+    const isSrc=hasSrc&&i===srcIdx;
+    const isDst=hasDst&&i===dstIdx;
+    const isDim=hasDst&&!isSrc&&!isDst;
+
+    rr(ctx,x,ny,nw,nh,5);
+    ctx.fillStyle=isSrc?C.src:isDst?C.dst:isDim?C.dim:C.nodeBg;
+    ctx.fill();
+    ctx.strokeStyle=isSrc?C.src:isDst?C.dst:isDim?C.dimStr:C.nodeStr;
+    ctx.lineWidth=isDim?.4:1; ctx.stroke();
+
+    ctx.font=`500 9.5px system-ui,sans-serif`;
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillStyle=isSrc||isDst?'#fff':isDim?C.dimTxt:C.nodeTxt;
+    const lbl=WORDS[i].length>5?WORDS[i].slice(0,4)+'…':WORDS[i];
+    ctx.fillText(lbl,x+nw/2,ny+nh/2);
+
+    ctx.font=`10px system-ui,sans-serif`;
+    ctx.fillStyle=C.lbl;
+    ctx.fillText(String(i+1),x+nw/2,ny+nh+13);
+  }
+}
+
+let rsz;
+window.addEventListener('resize',()=>{
+  clearTimeout(rsz); rsz=setTimeout(()=>{
+    render(prog.rnn||0,prog.tr||0);
+  },80);
+});
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>render(prog.rnn||0,prog.tr||0));
+
+chips();
+setTimeout(()=>render(0,0),50);
+</script>

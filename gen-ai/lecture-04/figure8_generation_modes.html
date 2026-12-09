@@ -1,0 +1,169 @@
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans,sans-serif)}
+.root{padding:14px 8px 8px;display:flex;flex-direction:column;gap:12px}
+.tabs{display:flex;gap:0;border:0.5px solid var(--color-border-secondary);border-radius:8px;overflow:hidden}
+.tab{flex:1;padding:7px 0;font-size:12px;font-weight:500;text-align:center;cursor:pointer;border:none;background:var(--color-background-secondary);color:var(--color-text-secondary)}
+.tab.active{background:var(--color-background-primary);color:var(--color-text-primary)}
+canvas{display:block;width:100%;border-radius:8px;border:0.5px solid var(--color-border-tertiary)}
+.controls{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.ctrl{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--color-text-secondary)}
+.ctrl span{min-width:52px}
+input[type=range]{width:110px}
+.val{font-size:12px;font-weight:500;color:var(--color-text-primary);min-width:26px}
+button{padding:6px 14px;font-size:12px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-primary);cursor:pointer}
+button:hover{background:var(--color-background-tertiary)}
+.desc{font-size:12px;color:var(--color-text-secondary);text-align:center;line-height:1.5;min-height:32px}
+.caption{font-size:12px;color:var(--color-text-secondary);text-align:center;line-height:1.5}
+</style>
+<div class="root">
+  <div class="tabs">
+    <button class="tab active" onclick="setMode(0)">Случайная генерация</button>
+    <button class="tab" onclick="setMode(1)">Интерполяция</button>
+    <button class="tab" onclick="setMode(2)">Управление σ</button>
+  </div>
+  <canvas id="cv" height="260"></canvas>
+  <div class="controls" id="ctrlRow"></div>
+  <div class="desc" id="desc"></div>
+  <div class="controls">
+    <button onclick="generate()">⟳ Генерировать</button>
+  </div>
+  <div class="caption">После обучения VAE для генерации нужен только Decoder. Encoder не используется.</div>
+</div>
+<script>
+const isDark=matchMedia('(prefers-color-scheme:dark)').matches;
+const dpr=devicePixelRatio||1;
+let mode=0, sigma=0.8, alpha=0.5, items=[];
+
+const DIGIT_PAT = [
+  [[0,1,1,1,0],[1,0,0,0,1],[1,0,0,1,1],[1,0,1,0,1],[1,1,0,0,1],[1,0,0,0,1],[0,1,1,1,0]],
+  [[0,0,1,0,0],[0,1,1,0,0],[0,0,1,0,0],[0,0,1,0,0],[0,0,1,0,0],[0,0,1,0,0],[0,1,1,1,0]],
+  [[0,1,1,1,0],[1,0,0,0,1],[0,0,0,0,1],[0,0,0,1,0],[0,0,1,0,0],[0,1,0,0,0],[1,1,1,1,1]],
+  [[1,1,1,1,0],[0,0,0,0,1],[0,0,0,0,1],[0,1,1,1,0],[0,0,0,0,1],[0,0,0,0,1],[1,1,1,1,0]],
+  [[1,0,0,1,0],[1,0,0,1,0],[1,0,0,1,0],[1,1,1,1,1],[0,0,0,1,0],[0,0,0,1,0],[0,0,0,1,0]],
+  [[1,1,1,1,1],[1,0,0,0,0],[1,0,0,0,0],[1,1,1,1,0],[0,0,0,0,1],[0,0,0,0,1],[1,1,1,1,0]],
+  [[0,1,1,1,0],[1,0,0,0,0],[1,0,0,0,0],[1,1,1,1,0],[1,0,0,0,1],[1,0,0,0,1],[0,1,1,1,0]],
+  [[1,1,1,1,1],[0,0,0,0,1],[0,0,0,1,0],[0,0,1,0,0],[0,1,0,0,0],[0,1,0,0,0],[0,1,0,0,0]],
+  [[0,1,1,1,0],[1,0,0,0,1],[1,0,0,0,1],[0,1,1,1,0],[1,0,0,0,1],[1,0,0,0,1],[0,1,1,1,0]],
+  [[0,1,1,1,0],[1,0,0,0,1],[1,0,0,0,1],[0,1,1,1,1],[0,0,0,0,1],[0,0,0,0,1],[0,1,1,1,0]],
+];
+const COLORS=['#E24B4A','#378ADD','#1D9E75','#BA7517','#D4537E','#7F77DD','#639922','#D85A30','#185FA5','#0F6E56'];
+
+function gauss(){const u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+
+function blendPat(p1,p2,a){
+  return p1.map((row,r)=>row.map((v,c)=>Math.round(v*(1-a)+p2[r][c]*a)));
+}
+function noisePat(idx,s){
+  return DIGIT_PAT[idx].map(row=>row.map(v=>Math.max(0,Math.min(1,v+gauss()*s*0.4))));
+}
+
+function generate(){
+  items=[];
+  if(mode===0){
+    const N=12;
+    for(let i=0;i<N;i++){
+      const cls=Math.floor(Math.random()*10);
+      items.push({pat:noisePat(cls,sigma),col:COLORS[cls],label:String(cls)});
+    }
+  } else if(mode===1){
+    const c1=4,c2=9,N=9;
+    for(let i=0;i<N;i++){
+      const a=i/(N-1);
+      const pat=blendPat(DIGIT_PAT[c1],DIGIT_PAT[c2],a);
+      const col=`hsl(${200+a*80},60%,45%)`;
+      items.push({pat,col,label:a<0.1?'4':a>0.9?'9':'...'});
+    }
+  } else {
+    for(let s=0;s<=1.0;s+=0.25){
+      const cls=3;
+      items.push({pat:noisePat(cls,s),col:COLORS[cls],label:`σ=${s.toFixed(2)}`});
+    }
+  }
+  draw();
+}
+
+function draw(){
+  const cv=document.getElementById('cv');
+  const W=cv.parentElement.clientWidth-16||580;
+  const H=260;
+  cv.width=W*dpr;cv.height=H*dpr;
+  cv.style.width=W+'px';cv.style.height=H+'px';
+  const ctx=cv.getContext('2d');ctx.scale(dpr,dpr);
+  ctx.fillStyle=isDark?'#181818':'#fafafa';ctx.fillRect(0,0,W,H);
+
+  if(!items.length){generate();return;}
+
+  const N=items.length;
+  const cellW=Math.floor((W-20)/N);
+  const ps=Math.floor(Math.min(cellW-8,(H-50)/7));
+  const totalW=N*cellW;
+  const startX=(W-totalW)/2;
+
+  items.forEach((item,i)=>{
+    const cx=startX+i*cellW+cellW/2;
+    const imgW=ps*5, imgH=ps*7;
+    const ix=cx-imgW/2, iy=(H-imgH-30)/2;
+
+    item.pat.forEach((row,r)=>row.forEach((v,c)=>{
+      if(v>0.05){
+        ctx.fillStyle=item.col;
+        ctx.globalAlpha=Math.max(0,Math.min(1,v));
+        ctx.fillRect(ix+c*ps,iy+r*ps,ps-0.5,ps-0.5);
+        ctx.globalAlpha=1;
+      }
+    }));
+
+    ctx.font=`10px var(--font-sans,sans-serif)`;
+    ctx.fillStyle=item.col;ctx.textAlign='center';ctx.textBaseline='top';
+    ctx.fillText(item.label,cx,iy+imgH+6);
+  });
+
+  // mode-specific annotation
+  if(mode===1){
+    ctx.font=`11px var(--font-sans,sans-serif)`;
+    ctx.fillStyle=isDark?'rgba(255,255,255,0.4)':'rgba(0,0,0,0.35)';
+    ctx.textAlign='center';ctx.textBaseline='top';
+    ctx.fillText('z(α) = (1−α)·μ₄  +  α·μ₉',W/2,H-18);
+  } else if(mode===2){
+    ctx.font=`11px var(--font-sans,sans-serif)`;
+    ctx.fillStyle=isDark?'rgba(255,255,255,0.4)':'rgba(0,0,0,0.35)';
+    ctx.textAlign='center';ctx.textBaseline='top';
+    ctx.fillText('σ растёт → больше разнообразия',W/2,H-18);
+  } else {
+    ctx.font=`11px var(--font-sans,sans-serif)`;
+    ctx.fillStyle=isDark?'rgba(255,255,255,0.4)':'rgba(0,0,0,0.35)';
+    ctx.textAlign='center';ctx.textBaseline='top';
+    ctx.fillText('z ~ N(0,I)  →  Decoder  →  новые объекты',W/2,H-18);
+  }
+}
+
+function buildControls(){
+  const row=document.getElementById('ctrlRow');
+  row.innerHTML='';
+  const descs=['Сэмплируем z ~ N(0,I) → Decoder. Encoder не нужен. Каждый z → новый объект.',
+    'Кодируем цифры «4» и «9», движемся по прямой между μ₄ и μ₉. Плавный переход.',
+    'Фиксируем μ, варьируем σ. Больший σ → больше вариаций вокруг одного «смысла».'];
+  document.getElementById('desc').textContent=descs[mode];
+
+  if(mode===0||mode===2){
+    const d=document.createElement('div');d.className='ctrl';
+    d.innerHTML=`<span>σ разброс</span><input type="range" id="slSig" min="0" max="1.5" step="0.05" value="${sigma}"><span class="val" id="vSig">${sigma.toFixed(2)}</span>`;
+    row.appendChild(d);
+    setTimeout(()=>{
+      const sl=document.getElementById('slSig');
+      if(sl)sl.addEventListener('input',function(){sigma=+this.value;document.getElementById('vSig').textContent=(+this.value).toFixed(2);generate();});
+    },0);
+  }
+}
+
+function setMode(m){
+  mode=m;
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',i===m));
+  buildControls();
+  generate();
+}
+
+setMode(0);
+window.addEventListener('resize',draw);
+</script>

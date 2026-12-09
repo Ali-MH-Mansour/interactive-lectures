@@ -1,0 +1,321 @@
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.root{display:flex;flex-direction:column;gap:0;font-family:var(--font-sans,sans-serif);padding:16px 8px 8px}
+.panels{display:flex;gap:12px}
+.panel{flex:1;border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:14px 12px 10px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.ptitle{font-size:14px;font-weight:500;color:var(--color-text-primary);text-align:center}
+.psub{font-size:11px;color:var(--color-text-secondary);text-align:center;margin-top:-6px}
+canvas{display:block;width:100%;border-radius:8px;border:0.5px solid var(--color-border-tertiary)}
+.controls{display:flex;flex-direction:column;gap:6px;padding:0 2px}
+.row{display:flex;align-items:center;gap:8px}
+.lbl{font-size:12px;color:var(--color-text-secondary);min-width:52px}
+input[type=range]{flex:1}
+.val{font-size:12px;font-weight:500;color:var(--color-text-primary);min-width:28px;text-align:right}
+.btn{flex:1;padding:6px 0;font-size:12px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-primary);cursor:pointer}
+.btn:hover{background:var(--color-background-tertiary)}
+.caption{font-size:12px;color:var(--color-text-secondary);text-align:center;line-height:1.5;padding:4px 8px 0}
+.badge{display:inline-block;font-size:11px;font-weight:500;border-radius:4px;padding:1px 7px;margin-left:4px}
+.bdetermin{background:#FCE4CC;color:#7F3F00}
+.bstochast{background:#DEEAF1;color:#185FA5}
+@media(prefers-color-scheme:dark){
+  .bdetermin{background:#412402;color:#FAC775}
+  .bstochast{background:#042C53;color:#85B7EB}
+}
+</style>
+
+<div class="root">
+<div class="panels">
+
+<!-- LEFT: AE -->
+<div class="panel">
+  <div class="ptitle">Обычный AE <span class="badge bdetermin">детерм.</span></div>
+  <div class="psub">x → Encoder → одна точка z</div>
+  <canvas id="cAE" height="220"></canvas>
+  <div class="controls">
+    <div class="row">
+      <span class="lbl">x вход</span>
+      <input type="range" id="aeX" min="-2.5" max="2.5" step="0.05" value="0.8">
+      <span class="val" id="aeXv">0.8</span>
+    </div>
+    <div class="row">
+      <button class="btn" onclick="encodeAE()">▶ Закодировать x</button>
+    </div>
+  </div>
+</div>
+
+<!-- RIGHT: VAE -->
+<div class="panel">
+  <div class="ptitle">Вариационный AE (VAE) <span class="badge bstochast">стохаст.</span></div>
+  <div class="psub">x → VAE Encoder → μ, σ → z~N(μ,σ²)</div>
+  <canvas id="cVAE" height="220"></canvas>
+  <div class="controls">
+    <div class="row">
+      <span class="lbl">x вход</span>
+      <input type="range" id="vaeX" min="-2.5" max="2.5" step="0.05" value="0.8">
+      <span class="val" id="vaeXv">0.8</span>
+    </div>
+    <div class="row">
+      <span class="lbl">σ разброс</span>
+      <input type="range" id="vaeS" min="0.1" max="1.5" step="0.05" value="0.6">
+      <span class="val" id="vaeSv">0.6</span>
+    </div>
+    <div class="row">
+      <button class="btn" onclick="sampleVAE()">⟳ Сэмплировать ε~N(0,I)</button>
+    </div>
+  </div>
+</div>
+
+</div>
+<div class="caption">Обычный AE кодирует точку — одному x всегда соответствует одно z.&nbsp;&nbsp;VAE кодирует распределение: каждый сэмпл даёт новое z внутри облака.</div>
+</div>
+
+<script>
+const isDark = matchMedia('(prefers-color-scheme:dark)').matches;
+const dpr = devicePixelRatio||1;
+
+// colours
+const col = {
+  grid:  isDark?'rgba(255,255,255,0.07)':'rgba(0,0,0,0.07)',
+  axis:  isDark?'rgba(255,255,255,0.22)':'rgba(0,0,0,0.22)',
+  dot:   '#D85A30',
+  mu:    '#185FA5',
+  cloud: isDark?'rgba(55,138,221,0.18)':'rgba(55,138,221,0.12)',
+  cloudStroke:'#378ADD',
+  sigma: isDark?'#85B7EB':'#185FA5',
+  sample:'#D85A30',
+  text:  isDark?'rgba(255,255,255,0.7)':'rgba(0,0,0,0.55)',
+  textP: isDark?'#e8e6dc':'#1a1a1a',
+  bg:    isDark?'#1c1c1c':'#ffffff',
+};
+
+function initCanvas(id){
+  const cv=document.getElementById(id);
+  const W=cv.parentElement.clientWidth-26||280;
+  const H=220;
+  cv.width=W*dpr; cv.height=H*dpr;
+  cv.style.width=W+'px'; cv.style.height=H+'px';
+  const ctx=cv.getContext('2d'); ctx.scale(dpr,dpr);
+  return {ctx,W,H};
+}
+
+function drawBase(ctx,W,H){
+  ctx.fillStyle=col.bg; ctx.fillRect(0,0,W,H);
+  // grid
+  ctx.strokeStyle=col.grid; ctx.lineWidth=0.5;
+  for(let i=1;i<8;i++){
+    ctx.beginPath();ctx.moveTo(i*W/8,0);ctx.lineTo(i*W/8,H);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(0,i*H/8);ctx.lineTo(W,i*H/8);ctx.stroke();
+  }
+  // axes
+  ctx.strokeStyle=col.axis; ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(W/2,8);ctx.lineTo(W/2,H-14);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(8,H/2);ctx.lineTo(W-8,H/2);ctx.stroke();
+  // axis labels
+  ctx.font=`11px var(--font-sans,sans-serif)`;
+  ctx.fillStyle=col.text; ctx.textAlign='center';
+  ctx.fillText('z₁',W/2,H-3);
+  ctx.textAlign='left'; ctx.textBaseline='middle';
+  ctx.fillText('z₂',4,H/2);
+}
+
+// map data coords [-3,3] → canvas
+function tX(v,W){return W/2+v*(W/7)}
+function tY(v,H){return H/2-v*(H/7)}
+
+// gaussian box-muller
+function gauss(){
+  const u=1-Math.random(),v=Math.random();
+  return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);
+}
+
+// ── AE state ──────────────────────────────────────────────
+let ae={z1:0.8,z2:0.3,encoded:false};
+
+function encodeAE(){
+  const x=+document.getElementById('aeX').value;
+  // deterministic mapping: z = tanh(x) * scale
+  ae.z1=+(Math.tanh(x)*1.2).toFixed(3);
+  ae.z2=+(Math.tanh(x*0.6-0.2)*0.8).toFixed(3);
+  ae.encoded=true;
+  drawAE();
+}
+
+function drawAE(){
+  const {ctx,W,H}=initCanvas('cAE');
+  drawBase(ctx,W,H);
+
+  // encoder label (top)
+  ctx.font='500 12px var(--font-sans,sans-serif)';
+  ctx.fillStyle=col.text; ctx.textAlign='center'; ctx.textBaseline='top';
+  ctx.fillText('пространство z',W/2,6);
+
+  if(!ae.encoded){
+    ctx.font='12px var(--font-sans,sans-serif)';
+    ctx.fillStyle=col.text; ctx.textBaseline='middle';
+    ctx.textAlign='center';
+    ctx.fillText('Нажмите «Закодировать x»',W/2,H/2);
+    return;
+  }
+
+  const px=tX(ae.z1,W), py=tY(ae.z2,H);
+
+  // crosshair
+  ctx.strokeStyle=col.dot; ctx.lineWidth=0.7; ctx.setLineDash([3,3]);
+  ctx.beginPath();ctx.moveTo(px,H/2);ctx.lineTo(px,py);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(W/2,py);ctx.lineTo(px,py);ctx.stroke();
+  ctx.setLineDash([]);
+
+  // z dot
+  ctx.beginPath();ctx.arc(px,py,9,0,Math.PI*2);
+  ctx.fillStyle='rgba(216,90,48,0.15)';ctx.fill();
+  ctx.beginPath();ctx.arc(px,py,6,0,Math.PI*2);
+  ctx.fillStyle=col.dot;ctx.fill();
+  ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke();
+
+  // label z*
+  ctx.font='bold 12px var(--font-sans,sans-serif)';
+  ctx.fillStyle=col.dot; ctx.textAlign='left'; ctx.textBaseline='bottom';
+  ctx.fillText(`z* = (${ae.z1.toFixed(2)}, ${ae.z2.toFixed(2)})`,px+10,py-4);
+
+  // annotation
+  ctx.font='11px var(--font-sans,sans-serif)';
+  ctx.fillStyle=col.text; ctx.textAlign='center'; ctx.textBaseline='bottom';
+  ctx.fillText('одному x → всегда одна точка',W/2,H-4);
+}
+
+// ── VAE state ─────────────────────────────────────────────
+let vae={mu1:0.8,mu2:0.3,sig:0.6,samples:[],maxSamples:30};
+
+function sampleVAE(){
+  const x=+document.getElementById('vaeX').value;
+  const sig=+document.getElementById('vaeS').value;
+  vae.mu1=+(Math.tanh(x)*1.2).toFixed(3);
+  vae.mu2=+(Math.tanh(x*0.6-0.2)*0.8).toFixed(3);
+  vae.sig=sig;
+  // sample new z
+  const eps1=gauss(), eps2=gauss();
+  const z1=+(vae.mu1+sig*eps1).toFixed(3);
+  const z2=+(vae.mu2+sig*eps2*0.65).toFixed(3);
+  vae.samples.push({z1,z2,alpha:1.0});
+  if(vae.samples.length>vae.maxSamples) vae.samples.shift();
+  // fade older
+  vae.samples.forEach((s,i)=>{s.alpha=0.25+(i/vae.samples.length)*0.75});
+  drawVAE();
+}
+
+function drawVAE(){
+  const {ctx,W,H}=initCanvas('cVAE');
+  drawBase(ctx,W,H);
+
+  ctx.font='500 12px var(--font-sans,sans-serif)';
+  ctx.fillStyle=col.text; ctx.textAlign='center'; ctx.textBaseline='top';
+  ctx.fillText('пространство z',W/2,6);
+
+  if(vae.samples.length===0){
+    ctx.font='12px var(--font-sans,sans-serif)';
+    ctx.fillStyle=col.text; ctx.textBaseline='middle';
+    ctx.fillText('Нажмите «Сэмплировать»',W/2,H/2);
+    return;
+  }
+
+  const mx=tX(vae.mu1,W), my=tY(vae.mu2,H);
+  const rx=vae.sig*(W/7)*1.0;
+  const ry=vae.sig*(H/7)*0.65;
+
+  // cloud fill
+  const grd=ctx.createRadialGradient(mx,my,0,mx,my,Math.max(rx,ry));
+  grd.addColorStop(0,  isDark?'rgba(55,138,221,0.22)':'rgba(55,138,221,0.15)');
+  grd.addColorStop(0.6,isDark?'rgba(55,138,221,0.10)':'rgba(55,138,221,0.06)');
+  grd.addColorStop(1,  'rgba(55,138,221,0)');
+  ctx.beginPath();ctx.ellipse(mx,my,rx*1.4,ry*1.4,0,0,Math.PI*2);
+  ctx.fillStyle=grd;ctx.fill();
+
+  // 1σ ellipse
+  ctx.beginPath();ctx.ellipse(mx,my,rx,ry,0,0,Math.PI*2);
+  ctx.strokeStyle=col.cloudStroke;ctx.lineWidth=1.2;
+  ctx.setLineDash([5,3]);ctx.stroke();ctx.setLineDash([]);
+
+  // 2σ ellipse faint
+  ctx.beginPath();ctx.ellipse(mx,my,rx*2,ry*2,0,0,Math.PI*2);
+  ctx.strokeStyle=col.cloudStroke;ctx.lineWidth=0.6;ctx.globalAlpha=0.3;
+  ctx.setLineDash([3,4]);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+
+  // σ radius lines
+  ctx.strokeStyle=col.sigma;ctx.lineWidth=0.9;ctx.setLineDash([3,2]);
+  ctx.beginPath();ctx.moveTo(mx,my);ctx.lineTo(mx+rx,my);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(mx,my);ctx.lineTo(mx,my-ry);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.font='bold 11px var(--font-sans,sans-serif)';
+  ctx.fillStyle=col.sigma;ctx.textAlign='center';ctx.textBaseline='bottom';
+  ctx.fillText('σ₁',mx+rx/2,my-3);
+  ctx.textAlign='left';ctx.textBaseline='middle';
+  ctx.fillText('σ₂',mx+4,my-ry/2);
+
+  // past samples (faded)
+  vae.samples.slice(0,-1).forEach(s=>{
+    const px=tX(s.z1,W),py=tY(s.z2,H);
+    ctx.beginPath();ctx.arc(px,py,3.5,0,Math.PI*2);
+    ctx.fillStyle=`rgba(216,90,48,${s.alpha*0.45})`;ctx.fill();
+  });
+
+  // latest sample (bright)
+  const last=vae.samples[vae.samples.length-1];
+  const lx=tX(last.z1,W),ly=tY(last.z2,H);
+
+  // line μ → z_new
+  ctx.strokeStyle=col.sample;ctx.lineWidth=1;ctx.setLineDash([3,2]);ctx.globalAlpha=0.6;
+  ctx.beginPath();ctx.moveTo(mx,my);ctx.lineTo(lx,ly);ctx.stroke();
+  ctx.setLineDash([]);ctx.globalAlpha=1;
+
+  ctx.beginPath();ctx.arc(lx,ly,7,0,Math.PI*2);
+  ctx.fillStyle='rgba(216,90,48,0.18)';ctx.fill();
+  ctx.beginPath();ctx.arc(lx,ly,5,0,Math.PI*2);
+  ctx.fillStyle=col.sample;ctx.fill();
+  ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke();
+
+  // μ center
+  ctx.beginPath();ctx.arc(mx,my,6,0,Math.PI*2);
+  ctx.fillStyle=col.mu;ctx.fill();
+  ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke();
+
+  // labels
+  ctx.font='bold 12px var(--font-sans,sans-serif)';
+  ctx.fillStyle=col.mu;ctx.textAlign='right';ctx.textBaseline='bottom';
+  ctx.fillText(`μ=(${vae.mu1.toFixed(2)},${vae.mu2.toFixed(2)})`,mx-8,my-2);
+
+  ctx.fillStyle=col.sample;ctx.textAlign='left';ctx.textBaseline='bottom';
+  ctx.fillText(`z=(${last.z1.toFixed(2)},${last.z2.toFixed(2)})`,lx+8,ly-4);
+
+  // sample count
+  ctx.font='11px var(--font-sans,sans-serif)';
+  ctx.fillStyle=col.text;ctx.textAlign='center';ctx.textBaseline='bottom';
+  ctx.fillText(`сэмплов: ${vae.samples.length}  (μ фиксирован, z каждый раз разный)`,W/2,H-4);
+}
+
+// ── slider listeners ──────────────────────────────────────
+document.getElementById('aeX').addEventListener('input',function(){
+  document.getElementById('aeXv').textContent=(+this.value).toFixed(2);
+  ae.encoded=false; drawAE();
+});
+document.getElementById('vaeX').addEventListener('input',function(){
+  document.getElementById('vaeXv').textContent=(+this.value).toFixed(2);
+  vae.samples=[];
+  const x=+this.value;
+  vae.mu1=+(Math.tanh(x)*1.2).toFixed(3);
+  vae.mu2=+(Math.tanh(x*0.6-0.2)*0.8).toFixed(3);
+  drawVAE();
+});
+document.getElementById('vaeS').addEventListener('input',function(){
+  document.getElementById('vaeSv').textContent=(+this.value).toFixed(2);
+  vae.sig=+this.value;vae.samples=[];drawVAE();
+});
+
+// ── init ──────────────────────────────────────────────────
+function init(){
+  drawAE();
+  // pre-populate VAE with a few samples
+  for(let i=0;i<8;i++) sampleVAE();
+}
+init();
+window.addEventListener('resize',()=>{ae.encoded&&drawAE();vae.samples.length&&drawVAE();});
+</script>

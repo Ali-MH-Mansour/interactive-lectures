@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Рисунок 4 — Визуализация латентного пространства MNIST</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@300;400;600;700;800&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #f0f4fa;
+    font-family: 'Inter', sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 36px 20px;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 1060px;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .hdr { text-align: center; margin-bottom: 22px; }
+  .hdr .kicker {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+    color: #3a7bd5; margin-bottom: 7px;
+  }
+  .hdr h1 { font-size: 20px; font-weight: 800; color: #1a2235; line-height: 1.3; }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 260px;
+    gap: 16px;
+    margin-bottom: 14px;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 20px;
+    border: 1.5px solid #dce3ef;
+    box-shadow: 0 6px 32px rgba(40,60,130,0.08);
+    padding: 22px 18px 16px;
+  }
+
+  /* Right panel */
+  .side-panel { display: flex; flex-direction: column; gap: 12px; }
+
+  .legend-card {
+    background: #fff;
+    border-radius: 16px;
+    border: 1.5px solid #dce3ef;
+    box-shadow: 0 4px 18px rgba(40,60,130,0.07);
+    padding: 16px;
+  }
+
+  .legend-title {
+    font-size: 12px; font-weight: 700; color: #1a2235;
+    margin-bottom: 12px; letter-spacing: 0.3px;
+  }
+
+  .leg-item {
+    display: flex; align-items: center; gap: 9px;
+    padding: 5px 0;
+    border-bottom: 1px solid #f0f4fa;
+    cursor: pointer;
+    transition: background 0.15s;
+    border-radius: 6px;
+    padding: 5px 6px;
+  }
+  .leg-item:last-child { border-bottom: none; }
+  .leg-item:hover { background: #f5f8ff; }
+
+  .leg-dot {
+    width: 13px; height: 13px; border-radius: 50%;
+    flex-shrink: 0;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  }
+
+  .leg-name { font-size: 13px; font-weight: 600; color: #1a2235; min-width: 28px; }
+  .leg-desc { font-size: 11px; color: #7a8aaa; }
+  .leg-count { margin-left: auto; font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #94a3c0; }
+
+  /* Info card */
+  .info-card {
+    background: #fff;
+    border-radius: 14px;
+    border: 1.5px solid #dce3ef;
+    box-shadow: 0 4px 18px rgba(40,60,130,0.07);
+    padding: 14px 16px;
+    flex: 1;
+  }
+  .info-card .ititle { font-size: 12px; font-weight: 700; color: #1a2235; margin-bottom: 8px; }
+  .info-card .irow {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 4px 0; border-bottom: 1px solid #f0f4fa; font-size: 11px;
+  }
+  .info-card .irow:last-child { border-bottom: none; }
+  .info-card .ikey { color: #7a8aaa; }
+  .info-card .ival { font-family: 'JetBrains Mono', monospace; font-weight: 700; color: #1a2235; font-size: 11px; }
+
+  /* Tooltip */
+  .tooltip {
+    position: fixed;
+    background: #1a2235;
+    color: #fff;
+    padding: 7px 11px;
+    border-radius: 8px;
+    font-size: 11px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s;
+    z-index: 100;
+    white-space: nowrap;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+  }
+  .tooltip.show { opacity: 1; }
+  .tooltip .tt-digit { font-weight: 700; font-size: 13px; }
+  .tooltip .tt-coord { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #94a3c0; margin-top: 2px; }
+
+  /* Callout boxes on SVG */
+  .caption {
+    text-align: center; font-size: 12px; color: #7a8aaa;
+    line-height: 1.65; font-style: italic;
+    margin-top: 12px;
+  }
+  .caption strong { color: #1a2235; font-style: normal; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hdr">
+    <div class="kicker">Рисунок 4 · Тема 5: Автоэнкодеры</div>
+    <h1>Визуализация латентного пространства автоэнкодера<br>
+      <span style="font-size:15px;font-weight:400;color:#6b7a99">Датасет MNIST · 2D латентный вектор z · ~10 000 точек</span>
+    </h1>
+  </div>
+
+  <div class="layout">
+
+    <!-- Main scatter plot -->
+    <div class="card">
+      <canvas id="scatter" width="740" height="520" style="width:100%;border-radius:10px;cursor:crosshair"></canvas>
+    </div>
+
+    <!-- Right panel -->
+    <div class="side-panel">
+
+      <div class="legend-card">
+        <div class="legend-title">📍 Классы цифр MNIST</div>
+
+        <div class="leg-item" data-digit="0" onclick="highlightDigit(0)">
+          <div class="leg-dot" style="background:#e74c3c"></div>
+          <span class="leg-name">«0»</span>
+          <span class="leg-desc">округлые</span>
+          <span class="leg-count">~1000</span>
+        </div>
+        <div class="leg-item" data-digit="1" onclick="highlightDigit(1)">
+          <div class="leg-dot" style="background:#e67e22"></div>
+          <span class="leg-name">«1»</span>
+          <span class="leg-desc">вертикальные</span>
+          <span class="leg-count">~1135</span>
+        </div>
+        <div class="leg-item" data-digit="2" onclick="highlightDigit(2)">
+          <div class="leg-dot" style="background:#c8a000"></div>
+          <span class="leg-name">«2»</span>
+          <span class="leg-desc">S-образные</span>
+          <span class="leg-count">~1032</span>
+        </div>
+        <div class="leg-item" data-digit="3" onclick="highlightDigit(3)">
+          <div class="leg-dot" style="background:#27ae60"></div>
+          <span class="leg-name">«3»</span>
+          <span class="leg-desc">похожи на «8»</span>
+          <span class="leg-count">~1010</span>
+        </div>
+        <div class="leg-item" data-digit="4" onclick="highlightDigit(4)">
+          <div class="leg-dot" style="background:#3498db"></div>
+          <span class="leg-name">«4»</span>
+          <span class="leg-desc">угловые</span>
+          <span class="leg-count">~982</span>
+        </div>
+        <div class="leg-item" data-digit="5" onclick="highlightDigit(5)">
+          <div class="leg-dot" style="background:#8e44ad"></div>
+          <span class="leg-name">«5»</span>
+          <span class="leg-desc">похожи на «6»</span>
+          <span class="leg-count">~892</span>
+        </div>
+        <div class="leg-item" data-digit="6" onclick="highlightDigit(6)">
+          <div class="leg-dot" style="background:#16a085"></div>
+          <span class="leg-name">«6»</span>
+          <span class="leg-desc">схожи с «5»</span>
+          <span class="leg-count">~958</span>
+        </div>
+        <div class="leg-item" data-digit="7" onclick="highlightDigit(7)">
+          <div class="leg-dot" style="background:#c0392b"></div>
+          <span class="leg-name">«7»</span>
+          <span class="leg-desc">угловые</span>
+          <span class="leg-count">~1028</span>
+        </div>
+        <div class="leg-item" data-digit="8" onclick="highlightDigit(8)">
+          <div class="leg-dot" style="background:#7f8c8d"></div>
+          <span class="leg-name">«8»</span>
+          <span class="leg-desc">двойные петли</span>
+          <span class="leg-count">~974</span>
+        </div>
+        <div class="leg-item" data-digit="9" onclick="highlightDigit(9)">
+          <div class="leg-dot" style="background:#2c3e50"></div>
+          <span class="leg-name">«9»</span>
+          <span class="leg-desc">схожи с «4»</span>
+          <span class="leg-count">~1009</span>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <div class="ititle">📊 Параметры модели</div>
+        <div class="irow"><span class="ikey">Датасет</span><span class="ival">MNIST</span></div>
+        <div class="irow"><span class="ikey">Вход n</span><span class="ival">784</span></div>
+        <div class="irow"><span class="ikey">Латент. k</span><span class="ival">2</span></div>
+        <div class="irow"><span class="ikey">Архитектура</span><span class="ival">784→256→2</span></div>
+        <div class="irow"><span class="ikey">Loss</span><span class="ival">BCE</span></div>
+        <div class="irow"><span class="ikey">Точек</span><span class="ival">~10 000</span></div>
+        <div class="irow"><span class="ikey">Выбрать класс</span><span class="ival" style="color:#3a7bd5;font-size:10px;font-family:Inter">← нажмите</span></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="caption">
+    <strong>Рисунок 4.</strong>
+    Каждая точка — одно изображение цифры из MNIST, закодированное энкодером в 2D-вектор z = (z₁, z₂).
+    Видно, что похожие цифры образуют плотные кластеры: «1» (вертикальные штрихи) хорошо отделены от «0» (округлые).
+    «5» и «6» перекрываются, поскольку эти цифры визуально схожи.
+    Нажмите на класс в легенде, чтобы выделить его.
+  </div>
+
+</div>
+
+<div class="tooltip" id="tooltip">
+  <div class="tt-digit" id="tt-digit"></div>
+  <div class="tt-coord" id="tt-coord"></div>
+</div>
+
+<script>
+// ─── Color palette ───────────────────────────────────────────
+const COLORS = [
+  '#e74c3c', // 0 red
+  '#e67e22', // 1 orange
+  '#c8a000', // 2 gold
+  '#27ae60', // 3 green
+  '#3498db', // 4 blue
+  '#8e44ad', // 5 purple
+  '#16a085', // 6 teal
+  '#c0392b', // 7 dark red
+  '#7f8c8d', // 8 grey
+  '#2c3e50', // 9 dark blue
+];
+
+// ─── Cluster centers (z1, z2) in data space [-4, 4] ─────────
+// Realistic layout: 1 is isolated, 3&8 overlap, 5&6 overlap
+const CENTERS = [
+  [-2.8,  1.4],   // 0 — upper left
+  [ 3.2,  2.8],   // 1 — far upper right (isolated)
+  [-1.2, -2.6],   // 2 — lower center
+  [ 1.0, -1.4],   // 3 — center-right lower (near 8)
+  [ 2.4, -2.2],   // 4 — lower right
+  [-0.4,  1.8],   // 5 — center upper (near 6)
+  [-1.6,  2.8],   // 6 — upper center (near 5)
+  [ 1.8,  2.2],   // 7 — upper right (near 1 a bit)
+  [ 0.6, -0.4],   // 8 — center (overlaps 3)
+  [ 2.8, -0.6],   // 9 — right center (near 4)
+];
+
+// ─── Spread (sigma) per class ────────────────────────────────
+const SIGMA = [
+  [0.55, 0.45],  // 0
+  [0.30, 0.55],  // 1 — elongated vertically (strokes)
+  [0.55, 0.45],  // 2
+  [0.50, 0.48],  // 3
+  [0.52, 0.50],  // 4
+  [0.58, 0.52],  // 5 — wider (overlaps 6)
+  [0.58, 0.52],  // 6 — wider (overlaps 5)
+  [0.45, 0.50],  // 7
+  [0.55, 0.55],  // 8 — round (overlaps 3)
+  [0.52, 0.48],  // 9
+];
+
+const N_PER_CLASS = [200, 220, 200, 200, 195, 178, 190, 205, 192, 202];
+
+// ─── Seeded random (for reproducibility) ────────────────────
+function mulberry32(a) {
+  return function() {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  }
+}
+const rng = mulberry32(42);
+
+function randn() {
+  // Box-Muller
+  let u = 0, v = 0;
+  while (u === 0) u = rng();
+  while (v === 0) v = rng();
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+}
+
+// ─── Generate points ─────────────────────────────────────────
+const points = []; // {x, y, digit}
+
+for (let d = 0; d < 10; d++) {
+  const n = N_PER_CLASS[d];
+  const [cx, cy] = CENTERS[d];
+  const [sx, sy] = SIGMA[d];
+  // slight rotation per class for more natural shape
+  const angle = [0.3, 0.1, -0.2, 0.1, 0.2, -0.1, 0.3, 0.15, 0, 0.25][d];
+  const cosA = Math.cos(angle), sinA = Math.sin(angle);
+
+  for (let i = 0; i < n; i++) {
+    let rx = randn() * sx;
+    let ry = randn() * sy;
+    // rotate
+    const rx2 = rx * cosA - ry * sinA;
+    const ry2 = rx * sinA + ry * cosA;
+    points.push({ x: cx + rx2, y: cy + ry2, digit: d });
+  }
+}
+
+// ─── Canvas setup ────────────────────────────────────────────
+const canvas = document.getElementById('scatter');
+const ctx = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height;
+
+// Map data coords → canvas coords
+const DATA_MIN = -4.5, DATA_MAX = 4.5;
+const PAD = { left: 54, right: 24, top: 20, bottom: 50 };
+
+function toCanvasX(x) {
+  return PAD.left + (x - DATA_MIN) / (DATA_MAX - DATA_MIN) * (W - PAD.left - PAD.right);
+}
+function toCanvasY(y) {
+  // flip y
+  return PAD.top + (1 - (y - DATA_MIN) / (DATA_MAX - DATA_MIN)) * (H - PAD.top - PAD.bottom);
+}
+function toDataX(cx) {
+  return (cx - PAD.left) / (W - PAD.left - PAD.right) * (DATA_MAX - DATA_MIN) + DATA_MIN;
+}
+function toDataY(cy) {
+  return (1 - (cy - PAD.top) / (H - PAD.top - PAD.bottom)) * (DATA_MAX - DATA_MIN) + DATA_MIN;
+}
+
+// ─── State ───────────────────────────────────────────────────
+let highlightedDigit = null;
+
+// ─── Draw ─────────────────────────────────────────────────────
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+
+  // Background
+  ctx.fillStyle = '#f8fafc';
+  ctx.beginPath();
+  ctx.roundRect(0, 0, W, H, 12);
+  ctx.fill();
+
+  // Grid
+  ctx.strokeStyle = '#e4eaf5';
+  ctx.lineWidth = 1;
+  const gridStep = 1;
+  for (let v = Math.ceil(DATA_MIN); v <= Math.floor(DATA_MAX); v += gridStep) {
+    const cx = toCanvasX(v);
+    const cy = toCanvasY(v);
+    // vertical
+    ctx.beginPath(); ctx.moveTo(cx, PAD.top); ctx.lineTo(cx, H - PAD.bottom); ctx.stroke();
+    // horizontal
+    ctx.beginPath(); ctx.moveTo(PAD.left, cy); ctx.lineTo(W - PAD.right, cy); ctx.stroke();
+  }
+
+  // Zero axes (darker)
+  ctx.strokeStyle = '#b0c0d8';
+  ctx.lineWidth = 1.4;
+  const cx0 = toCanvasX(0), cy0 = toCanvasY(0);
+  ctx.beginPath(); ctx.moveTo(cx0, PAD.top); ctx.lineTo(cx0, H - PAD.bottom); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(PAD.left, cy0); ctx.lineTo(W - PAD.right, cy0); ctx.stroke();
+
+  // Axis labels
+  ctx.fillStyle = '#94a3c0';
+  ctx.font = '12px JetBrains Mono';
+  ctx.textAlign = 'center';
+  for (let v = -4; v <= 4; v += 2) {
+    if (v === 0) continue;
+    ctx.fillText(v, toCanvasX(v), H - PAD.bottom + 18);
+    ctx.fillText(v, PAD.left - 14, toCanvasY(v) + 4);
+  }
+  ctx.fillText('0', PAD.left - 14, cy0 + 4);
+  ctx.fillText('0', cx0, H - PAD.bottom + 18);
+
+  // Axis titles
+  ctx.fillStyle = '#6b7a99';
+  ctx.font = '600 12px Inter';
+  ctx.textAlign = 'center';
+  ctx.fillText('z₁  (Латентное измерение 1)', W / 2, H - 10);
+  ctx.save();
+  ctx.translate(14, H / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillText('z₂  (Латентное измерение 2)', 0, 0);
+  ctx.restore();
+
+  // Draw cluster glow halos (soft blobs under points)
+  for (let d = 0; d < 10; d++) {
+    const isHL = highlightedDigit !== null;
+    const active = !isHL || highlightedDigit === d;
+    if (!active) continue;
+
+    const [cx, cy] = CENTERS[d];
+    const canX = toCanvasX(cx), canY = toCanvasY(cy);
+    const color = COLORS[d];
+
+    // Parse hex color to rgb
+    const r = parseInt(color.slice(1,3),16);
+    const g = parseInt(color.slice(3,5),16);
+    const b = parseInt(color.slice(5,7),16);
+
+    const grd = ctx.createRadialGradient(canX, canY, 0, canX, canY, 90);
+    grd.addColorStop(0, `rgba(${r},${g},${b},0.10)`);
+    grd.addColorStop(1, `rgba(${r},${g},${b},0.00)`);
+    ctx.fillStyle = grd;
+    ctx.beginPath();
+    ctx.arc(canX, canY, 90, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Draw points (dimmed first, then active on top)
+  // Two passes: dimmed, then active
+  for (const p of points) {
+    const isHL = highlightedDigit !== null;
+    const active = !isHL || highlightedDigit === p.digit;
+    if (active) continue; // draw dimmed first
+    const px = toCanvasX(p.x), py = toCanvasY(p.y);
+    ctx.globalAlpha = 0.08;
+    ctx.fillStyle = COLORS[p.digit];
+    ctx.beginPath();
+    ctx.arc(px, py, 2.8, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.globalAlpha = 1;
+  for (const p of points) {
+    const isHL = highlightedDigit !== null;
+    const active = !isHL || highlightedDigit === p.digit;
+    if (!active) continue;
+    const px = toCanvasX(p.x), py = toCanvasY(p.y);
+    ctx.globalAlpha = isHL ? 0.88 : 0.72;
+    ctx.fillStyle = COLORS[p.digit];
+    ctx.beginPath();
+    ctx.arc(px, py, isHL ? 3.5 : 2.8, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // Cluster labels (center of each cluster)
+  for (let d = 0; d < 10; d++) {
+    const isHL = highlightedDigit !== null;
+    const active = !isHL || highlightedDigit === d;
+    if (!active) continue;
+
+    const [cx, cy] = CENTERS[d];
+    const canX = toCanvasX(cx), canY = toCanvasY(cy);
+    const color = COLORS[d];
+
+    // Label badge
+    ctx.fillStyle = color;
+    ctx.globalAlpha = isHL ? 1 : 0.88;
+    ctx.beginPath();
+    ctx.roundRect(canX - 13, canY - 13, 26, 20, 6);
+    ctx.fill();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 12px Inter';
+    ctx.textAlign = 'center';
+    ctx.fillText(`«${d}»`, canX, canY + 1);
+    ctx.globalAlpha = 1;
+  }
+
+  // ── Annotation callouts ───────────────────────────────────
+  if (highlightedDigit === null) {
+    drawCallout(
+      toCanvasX(CENTERS[1][0]), toCanvasY(CENTERS[1][1]) - 40,
+      'Чётко отделён:\n«1» — вертикальные штрихи',
+      '#e67e22', 'right', -120, -20
+    );
+    drawCallout(
+      toCanvasX(-1.0), toCanvasY(2.2),
+      '«5» и «6» перекрываются:\nвизуально похожи',
+      '#8e44ad', 'left', 20, -30
+    );
+    drawCallout(
+      toCanvasX(0.8), toCanvasY(-1.0),
+      '«3» и «8» рядом:\nобе имеют петли',
+      '#27ae60', 'left', 25, 20
+    );
+  }
+
+  // Border
+  ctx.strokeStyle = '#dce3ef';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.roundRect(0, 0, W, H, 12);
+  ctx.stroke();
+}
+
+function drawCallout(x, y, text, color, side, dx, dy) {
+  const lines = text.split('\n');
+  const lw = Math.max(...lines.map(l => l.length)) * 6.8 + 20;
+  const lh = lines.length * 16 + 14;
+  const bx = side === 'right' ? x + dx - lw : x + dx;
+  const by = y + dy;
+
+  // Box
+  ctx.fillStyle = '#ffffff';
+  ctx.shadowColor = 'rgba(40,60,130,0.12)';
+  ctx.shadowBlur = 10;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.roundRect(bx, by, lw, lh, 8);
+  ctx.fill();
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // Connector line
+  const connX = side === 'right' ? bx + lw : bx;
+  const connY = by + lh / 2;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([4, 3]);
+  ctx.beginPath();
+  ctx.moveTo(connX, connY);
+  ctx.lineTo(x, y);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Dot at annotation target
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(x, y, 4, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Text
+  ctx.fillStyle = '#1a2235';
+  ctx.font = `600 10.5px Inter`;
+  ctx.textAlign = 'left';
+  lines.forEach((line, i) => {
+    ctx.fillText(line, bx + 10, by + 17 + i * 16);
+  });
+}
+
+draw();
+
+// ─── Highlight on legend click ────────────────────────────────
+function highlightDigit(d) {
+  if (highlightedDigit === d) {
+    highlightedDigit = null;
+    document.querySelectorAll('.leg-item').forEach(el => el.style.background = '');
+  } else {
+    highlightedDigit = d;
+    document.querySelectorAll('.leg-item').forEach(el => {
+      el.style.background = parseInt(el.dataset.digit) === d ? '#f0f6ff' : '';
+    });
+  }
+  draw();
+}
+
+// ─── Tooltip on hover ────────────────────────────────────────
+const tooltip = document.getElementById('tooltip');
+const ttDigit = document.getElementById('tt-digit');
+const ttCoord = document.getElementById('tt-coord');
+
+canvas.addEventListener('mousemove', (e) => {
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  const mx = (e.clientX - rect.left) * scaleX;
+  const my = (e.clientY - rect.top) * scaleY;
+
+  const dx = toDataX(mx);
+  const dy = toDataY(my);
+
+  // Find nearest point
+  let nearest = null, minDist = Infinity;
+  for (const p of points) {
+    const px = toCanvasX(p.x), py = toCanvasY(p.y);
+    const d = Math.hypot(px - mx, py - my);
+    if (d < minDist) { minDist = d; nearest = p; }
+  }
+
+  if (nearest && minDist < 20) {
+    ttDigit.textContent = `Цифра «${nearest.digit}»`;
+    ttDigit.style.color = COLORS[nearest.digit];
+    ttCoord.textContent = `z = (${nearest.x.toFixed(2)}, ${nearest.y.toFixed(2)})`;
+    tooltip.classList.add('show');
+    tooltip.style.left = (e.clientX + 14) + 'px';
+    tooltip.style.top  = (e.clientY - 10) + 'px';
+  } else {
+    tooltip.classList.remove('show');
+  }
+});
+
+canvas.addEventListener('mouseleave', () => tooltip.classList.remove('show'));
+
+// Reset on canvas click (deselect)
+canvas.addEventListener('click', (e) => {
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  const mx = (e.clientX - rect.left) * scaleX;
+  const my = (e.clientY - rect.top) * scaleY;
+
+  const dx = toDataX(mx);
+  const dy = toDataY(my);
+
+  // Find nearest point
+  let nearest = null, minDist = Infinity;
+  for (const p of points) {
+    const px = toCanvasX(p.x), py = toCanvasY(p.y);
+    const d = Math.hypot(px - mx, py - my);
+    if (d < minDist) { minDist = d; nearest = p; }
+  }
+
+  if (nearest && minDist < 25) {
+    highlightDigit(nearest.digit);
+  } else {
+    highlightedDigit = null;
+    document.querySelectorAll('.leg-item').forEach(el => el.style.background = '');
+    draw();
+  }
+});
+</script>
+
+</body>
+</html>

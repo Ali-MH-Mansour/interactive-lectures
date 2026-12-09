@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Диффузионный процесс: интерактивная визуализация</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono&display=swap');
+  :root { --bg:#0f1117;--surface:#161b2e;--surface2:#1e2540;--border:#2a3255;--text:#e8eaf0;--text2:#9aa3c2;--accent:#4f8ef7;--green:#3da86a; }
+  * { box-sizing:border-box;margin:0;padding:0; }
+  body { font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:32px; }
+  h1 { font-size:28px;font-weight:800;margin-bottom:8px; }
+  .sub { color:var(--text2);font-size:15px;margin-bottom:32px; }
+  .container { max-width:900px;margin:0 auto; }
+
+  .row-label { font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text2);margin-bottom:10px; }
+  .process-row { display:flex;gap:8px;align-items:center;margin-bottom:24px; }
+  .frame {
+    flex:1;border-radius:8px;overflow:hidden;
+    border:1px solid var(--border);
+    display:flex;align-items:center;justify-content:center;
+    height:90px;position:relative;
+    cursor:pointer;transition:border-color .15s;
+  }
+  .frame:hover { border-color:var(--accent); }
+  .frame canvas { width:100%;height:100%;display:block; }
+  .frame-label { position:absolute;bottom:4px;left:0;right:0;text-align:center;font-size:10px;color:rgba(255,255,255,.6); }
+  .arrow { color:var(--text2);font-size:20px;flex-shrink:0; }
+  .arrow.rev { color:var(--accent); }
+
+  .controls { background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px 24px;margin-top:20px; }
+  .ctrl-row { display:flex;gap:20px;align-items:center;margin-bottom:14px; }
+  label { font-size:13px;color:var(--text2);min-width:120px; }
+  input[type=range] { flex:1;accent-color:var(--accent); }
+  .val { font-family:'JetBrains Mono';font-size:13px;color:var(--accent);min-width:40px; }
+
+  .formula-box { background:rgba(79,142,247,.07);border:1px solid rgba(79,142,247,.2);border-left:4px solid var(--accent);border-radius:8px;padding:14px 18px;margin-top:20px; }
+  .formula { font-family:'JetBrains Mono';font-size:14px;color:#7dd3fc;margin-bottom:6px; }
+  .formula-desc { font-size:12.5px;color:var(--text2);line-height:1.6; }
+
+  .info-row { display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px; }
+  .info-card { background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px; }
+  .info-title { font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--accent);margin-bottom:8px; }
+  .info-body { font-size:13px;color:var(--text2);line-height:1.65; }
+
+  .step-info { background:var(--surface2);border-radius:8px;padding:14px 18px;margin-top:16px;font-size:14px;color:var(--text2);line-height:1.7; }
+  .step-info strong { color:var(--text); }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Диффузионный процесс: прямой и обратный</h1>
+  <div class="sub">Интерактивная визуализация: как шум разрушает и восстанавливает изображение</div>
+
+  <div class="row-label">→ Прямой процесс q: x₀ → xₜ (добавление шума)</div>
+  <div class="process-row" id="fwd-row"></div>
+
+  <div class="row-label" style="color:var(--accent)">← Обратный процесс p_θ: xₜ → x₀ (нейросеть убирает шум)</div>
+  <div class="process-row" id="rev-row"></div>
+
+  <div class="controls">
+    <div class="ctrl-row">
+      <label>Шаг t =</label>
+      <input type="range" id="tSlider" min="0" max="100" value="50">
+      <span class="val" id="tVal">50</span>
+    </div>
+    <div class="ctrl-row">
+      <label>β расписание</label>
+      <select id="schedSelect" style="font-family:Inter;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:6px 12px;border-radius:6px;font-size:13px;">
+        <option value="linear">Линейное (DDPM)</option>
+        <option value="cosine">Косинусное (Improved)</option>
+      </select>
+    </div>
+    <div class="step-info" id="stepInfo"></div>
+  </div>
+
+  <div class="formula-box">
+    <div class="formula">q(xₜ|x₀) = N(xₜ ; √ᾱₜ·x₀ , (1−ᾱₜ)·I)</div>
+    <div class="formula-desc">Прямой процесс: xₜ = √ᾱₜ·x₀ + √(1−ᾱₜ)·ε, ε~N(0,I). Обратный: нейросеть ε_θ(xₜ,t) предсказывает ε → восстанавливает x₀.</div>
+  </div>
+
+  <div class="info-row">
+    <div class="info-card">
+      <div class="info-title">Прямой процесс (не обучается)</div>
+      <div class="info-body">Марковская цепь, добавляющая гауссовский шум. Параметры β_t фиксированы. При t=T изображение практически неотличимо от чистого шума N(0,I).</div>
+    </div>
+    <div class="info-card">
+      <div class="info-title">Обратный процесс (обучается)</div>
+      <div class="info-body">Нейросеть ε_θ(xₜ,t) учится предсказывать добавленный шум. На каждом шаге: простая задача регрессии. Нет adversarial-нестабильности GAN.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const STEPS = 11;
+const W = 80, H = 80;
+
+// Simple noise pattern seeded
+function pxNoise(x,y,t,seed=42) {
+  const mix = t/100;
+  // Structured "image" pattern
+  const imgVal = Math.sin(x*0.3)*Math.cos(y*0.3)*0.5+0.5;
+  // Pseudo-random noise
+  let n = (x*1234+y*5678+seed*91011) % 1;
+  n = Math.abs(Math.sin(n*127.1+0.5)*43758.5453) % 1;
+  return imgVal*(1-mix) + n*mix;
+}
+
+function alphaBar(t, sched) {
+  const frac = t/100;
+  if (sched === 'cosine') {
+    const s = 0.008;
+    const f = t => Math.cos(((t/100 + s)/(1+s)) * Math.PI/2)**2;
+    return f(t)/f(0);
+  } else {
+    return Math.exp(-5*frac*frac);
+  }
+}
+
+function drawFrame(canvas, t, sched) {
+  const ctx = canvas.getContext('2d');
+  const img = ctx.createImageData(W, H);
+  const ab = alphaBar(t, sched);
+  for (let y=0;y<H;y++) for (let x=0;x<W;x++) {
+    const v = pxNoise(x,y,t);
+    // Color: warm → cool as noise increases
+    const r = Math.floor(v*(100+ab*120));
+    const g = Math.floor(v*(80+ab*100));
+    const b = Math.floor(v*(200+ab*55));
+    const idx=(y*W+x)*4;
+    img.data[idx]=r;img.data[idx+1]=g;img.data[idx+2]=b;img.data[idx+3]=255;
+  }
+  ctx.putImageData(img,0,0);
+}
+
+function buildRow(rowId, steps, dir, sched) {
+  const row = document.getElementById(rowId);
+  row.innerHTML='';
+  steps.forEach((t,i) => {
+    if(i>0) {
+      const arr = document.createElement('span');
+      arr.className='arrow'+(dir==='rev'?' rev':'');
+      arr.textContent = dir==='fwd'?'→':'←';
+      row.appendChild(arr);
+    }
+    const frame = document.createElement('div');
+    frame.className='frame';
+    const canvas = document.createElement('canvas');
+    canvas.width=W; canvas.height=H;
+    drawFrame(canvas,t,sched);
+    frame.appendChild(canvas);
+    const lbl = document.createElement('div');
+    lbl.className='frame-label';
+    lbl.textContent = 't='+t;
+    frame.appendChild(lbl);
+    row.appendChild(frame);
+  });
+}
+
+function updateInfo(t, sched) {
+  const ab = alphaBar(t, sched);
+  document.getElementById('stepInfo').innerHTML =
+    `<strong>t = ${t}</strong> · ᾱₜ = ${ab.toFixed(4)} · signal = ${(ab*100).toFixed(1)}% · noise = ${((1-ab)*100).toFixed(1)}%<br>
+    ${t===0?'<strong>x₀</strong> — исходное изображение, шума нет':
+    t===100?'<strong>xₜ</strong> — чистый гауссовский шум, исходное изображение полностью разрушено':
+    `Изображение содержит ${(ab*100).toFixed(0)}% исходного сигнала и ${((1-ab)*100).toFixed(0)}% шума`}`;
+}
+
+function rebuild() {
+  const sched = document.getElementById('schedSelect').value;
+  const ts = [0,10,20,35,50,65,80,90,100];
+  buildRow('fwd-row', ts, 'fwd', sched);
+  buildRow('rev-row', [...ts].reverse(), 'rev', sched);
+  updateInfo(parseInt(document.getElementById('tSlider').value), sched);
+}
+
+document.getElementById('tSlider').addEventListener('input', function() {
+  document.getElementById('tVal').textContent=this.value;
+  updateInfo(parseInt(this.value), document.getElementById('schedSelect').value);
+});
+document.getElementById('schedSelect').addEventListener('change', rebuild);
+
+rebuild();
+</script>
+</body>
+</html>

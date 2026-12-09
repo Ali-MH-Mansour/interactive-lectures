@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лекция 9 — Код GAN с объяснениями</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --bg2: #161b22;
+    --bg3: #1c2128;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text-muted: #8b949e;
+    --accent: #58a6ff;
+    --accent2: #3fb950;
+    --accent3: #f78166;
+    --accent4: #d2a8ff;
+    --accent5: #ffa657;
+    --yellow: #e3b341;
+    --red: #ff7b72;
+    --cyan: #79c0ff;
+    --pink: #ff6eb4;
+    --g-color: #3fb950;
+    --d-color: #58a6ff;
+    --loss-color: #f78166;
+    --arch-color: #d2a8ff;
+    --train-color: #ffa657;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Manrope', sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* ─── HEADER ─── */
+  .page-header {
+    background: linear-gradient(135deg, #0d1117 0%, #161b22 50%, #0d1117 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 48px 40px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  .page-header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 70% 60% at 80% 50%, rgba(88,166,255,0.08), transparent);
+  }
+  .header-tag {
+    display: inline-block;
+    background: rgba(88,166,255,0.1);
+    border: 1px solid rgba(88,166,255,0.3);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 4px;
+    margin-bottom: 16px;
+  }
+  .page-header h1 {
+    font-size: clamp(28px, 4vw, 48px);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 12px;
+    background: linear-gradient(135deg, #e6edf3 0%, #79c0ff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .page-header p {
+    color: var(--text-muted);
+    font-size: 16px;
+    max-width: 600px;
+  }
+  .header-badges {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin-top: 24px;
+  }
+  .badge {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  .badge .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+  }
+
+  /* ─── LAYOUT ─── */
+  .container { max-width: 1100px; margin: 0 auto; padding: 48px 24px; }
+
+  /* ─── SECTION LABELS ─── */
+  .section-label {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 20px;
+    margin-top: 56px;
+  }
+  .section-label:first-child { margin-top: 0; }
+  .section-num {
+    width: 36px; height: 36px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 800;
+    flex-shrink: 0;
+  }
+  .section-label h2 {
+    font-size: 22px; font-weight: 800;
+  }
+  .section-label p {
+    font-size: 13px; color: var(--text-muted); margin-top: 2px;
+  }
+
+  /* ─── CODE BLOCK WRAPPER ─── */
+  .code-section {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .code-file-bar {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 16px;
+    background: var(--bg3);
+    border-bottom: 1px solid var(--border);
+  }
+  .code-file-bar .dots { display: flex; gap: 6px; }
+  .code-file-bar .dots span {
+    width: 12px; height: 12px; border-radius: 50%;
+  }
+  .code-file-bar .filename {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-left: 4px;
+  }
+
+  /* ─── ANNOTATED CODE ─── */
+  .annotated {
+    display: grid;
+    grid-template-columns: 1fr 280px;
+    align-items: start;
+  }
+  @media (max-width: 800px) {
+    .annotated { grid-template-columns: 1fr; }
+    .annotation-col { border-left: none; border-top: 1px solid var(--border); }
+  }
+
+  .code-col { overflow-x: auto; }
+  pre {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.8;
+    padding: 20px 24px;
+    tab-size: 4;
+    counter-reset: line;
+  }
+
+  /* Syntax highlighting */
+  .kw  { color: #ff7b72; font-weight: 600; }   /* keyword */
+  .cl  { color: #ffa657; font-weight: 600; }   /* class name */
+  .fn  { color: #d2a8ff; }                      /* function */
+  .st  { color: #a5d6ff; }                      /* string */
+  .cm  { color: #8b949e; font-style: italic; }  /* comment */
+  .nm  { color: #79c0ff; }                      /* number */
+  .op  { color: #ff7b72; }                      /* operator */
+  .var { color: #e6edf3; }                      /* variable */
+  .dec { color: #3fb950; font-weight: 600; }    /* decorator */
+  .py  { color: #79c0ff; }                      /* python builtin */
+
+  /* Highlighted lines */
+  .hl-g  { display: block; background: rgba(63,185,80,0.07); border-left: 3px solid var(--g-color); padding-left: 5px; margin-left: -5px; }
+  .hl-d  { display: block; background: rgba(88,166,255,0.07); border-left: 3px solid var(--d-color); padding-left: 5px; margin-left: -5px; }
+  .hl-l  { display: block; background: rgba(247,129,102,0.07); border-left: 3px solid var(--loss-color); padding-left: 5px; margin-left: -5px; }
+  .hl-t  { display: block; background: rgba(255,166,87,0.07); border-left: 3px solid var(--train-color); padding-left: 5px; margin-left: -5px; }
+  .hl-a  { display: block; background: rgba(210,168,255,0.07); border-left: 3px solid var(--arch-color); padding-left: 5px; margin-left: -5px; }
+
+  /* Annotation sidebar */
+  .annotation-col {
+    border-left: 1px solid var(--border);
+    padding: 20px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .ann-card {
+    border-radius: 8px;
+    padding: 12px 14px;
+    border: 1px solid;
+    font-size: 12.5px;
+    line-height: 1.6;
+  }
+  .ann-card .ann-title {
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .ann-card.g-card  { border-color: rgba(63,185,80,0.35);  background: rgba(63,185,80,0.06);  }
+  .ann-card.g-card .ann-title  { color: var(--g-color); }
+  .ann-card.d-card  { border-color: rgba(88,166,255,0.35); background: rgba(88,166,255,0.06); }
+  .ann-card.d-card .ann-title  { color: var(--d-color); }
+  .ann-card.l-card  { border-color: rgba(247,129,102,0.35);background: rgba(247,129,102,0.06);}
+  .ann-card.l-card .ann-title  { color: var(--loss-color); }
+  .ann-card.t-card  { border-color: rgba(255,166,87,0.35); background: rgba(255,166,87,0.06); }
+  .ann-card.t-card .ann-title  { color: var(--train-color); }
+  .ann-card.a-card  { border-color: rgba(210,168,255,0.35);background: rgba(210,168,255,0.06);}
+  .ann-card.a-card .ann-title  { color: var(--arch-color); }
+  .ann-card.n-card  { border-color: var(--border); background: var(--bg3); }
+  .ann-card.n-card .ann-title  { color: var(--text-muted); }
+
+  /* ─── EXPLANATION CARDS ─── */
+  .explain-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .explain-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .explain-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .explain-card.green::before  { background: var(--g-color); }
+  .explain-card.blue::before   { background: var(--d-color); }
+  .explain-card.orange::before { background: var(--loss-color); }
+  .explain-card.purple::before { background: var(--arch-color); }
+  .explain-card.yellow::before { background: var(--train-color); }
+
+  .explain-card .card-icon {
+    font-size: 24px; margin-bottom: 10px;
+    display: block;
+  }
+  .explain-card h3 {
+    font-size: 14px; font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .explain-card p { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+  .explain-card code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    background: var(--bg);
+    padding: 1px 5px;
+    border-radius: 3px;
+    color: var(--cyan);
+  }
+
+  /* ─── FLOW DIAGRAM ─── */
+  .flow-diagram {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px 24px;
+    margin-bottom: 24px;
+    overflow-x: auto;
+  }
+  .flow-diagram h3 {
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--text-muted);
+    margin-bottom: 28px;
+  }
+  .flow-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    flex-wrap: nowrap;
+    min-width: 700px;
+  }
+  .flow-box {
+    background: var(--bg3);
+    border: 2px solid;
+    border-radius: 10px;
+    padding: 12px 16px;
+    text-align: center;
+    min-width: 110px;
+    flex-shrink: 0;
+  }
+  .flow-box .fb-title { font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+  .flow-box .fb-sub { font-size: 11px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
+  .flow-box.noise { border-color: var(--text-muted); }
+  .flow-box.gen   { border-color: var(--g-color); background: rgba(63,185,80,0.1); }
+  .flow-box.gen .fb-title { color: var(--g-color); }
+  .flow-box.fake  { border-color: rgba(63,185,80,0.4); }
+  .flow-box.real  { border-color: rgba(88,166,255,0.4); }
+  .flow-box.disc  { border-color: var(--d-color); background: rgba(88,166,255,0.1); }
+  .flow-box.disc .fb-title { color: var(--d-color); }
+  .flow-box.out   { border-color: var(--loss-color); background: rgba(247,129,102,0.1); }
+  .flow-box.out .fb-title { color: var(--loss-color); }
+  .flow-arrow {
+    color: var(--text-muted);
+    font-size: 20px;
+    padding: 0 8px;
+    flex-shrink: 0;
+  }
+  .flow-fork {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* ─── FORMULA ─── */
+  .formula-box {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--loss-color);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 16px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    color: var(--text);
+  }
+  .formula-box .f-label {
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 1px; color: var(--loss-color); margin-bottom: 8px;
+  }
+
+  /* ─── LEGEND ─── */
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 16px;
+    margin-bottom: 20px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+  }
+  .legend-item {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12px; font-weight: 600;
+  }
+  .legend-bar {
+    width: 20px; height: 12px; border-radius: 2px;
+    border-left: 4px solid;
+  }
+
+  /* ─── CALLOUT ─── */
+  .callout {
+    border-radius: 8px; padding: 14px 18px;
+    margin: 16px 0; font-size: 13.5px;
+    display: flex; gap: 12px; align-items: flex-start;
+    border: 1px solid;
+  }
+  .callout.info  { background: rgba(88,166,255,0.08); border-color: rgba(88,166,255,0.3); }
+  .callout.tip   { background: rgba(63,185,80,0.08);  border-color: rgba(63,185,80,0.3); }
+  .callout.warn  { background: rgba(255,166,87,0.08); border-color: rgba(255,166,87,0.3); }
+  .callout.danger{ background: rgba(247,129,102,0.1); border-color: rgba(247,129,102,0.4); }
+  .callout .ci { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+  .callout strong { font-weight: 700; display: block; margin-bottom: 3px; }
+
+  /* ─── STEP BLOCK ─── */
+  .step-block {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .step-header {
+    background: var(--bg3);
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .step-num {
+    background: var(--accent);
+    color: #000;
+    font-size: 11px; font-weight: 800;
+    width: 24px; height: 24px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .step-header h4 { font-size: 14px; font-weight: 700; }
+  .step-content { padding: 16px 20px; }
+
+  hr.divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 48px 0;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg2); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<div class="page-header">
+  <div class="header-tag">Лекция 9 · Генеративный ИИ</div>
+  <h1>Код GAN — разбор по блокам</h1>
+  <p>Построение генеративно-состязательной сети на PyTorch шаг за шагом.
+     Каждый блок кода аннотирован и объяснён отдельно.</p>
+  <div class="header-badges">
+    <div class="badge"><span class="dot" style="background:var(--g-color)"></span>Генератор G</div>
+    <div class="badge"><span class="dot" style="background:var(--d-color)"></span>Дискриминатор D</div>
+    <div class="badge"><span class="dot" style="background:var(--loss-color)"></span>Функция потерь</div>
+    <div class="badge"><span class="dot" style="background:var(--train-color)"></span>Цикл обучения</div>
+    <div class="badge"><span class="dot" style="background:var(--arch-color)"></span>Архитектура</div>
+  </div>
+</div>
+
+<!-- ===== MAIN ===== -->
+<div class="container">
+
+<!-- LEGEND -->
+<div class="legend">
+  <div class="legend-item"><div class="legend-bar" style="border-color:var(--g-color)"></div>Генератор</div>
+  <div class="legend-item"><div class="legend-bar" style="border-color:var(--d-color)"></div>Дискриминатор</div>
+  <div class="legend-item"><div class="legend-bar" style="border-color:var(--loss-color)"></div>Потери / формулы</div>
+  <div class="legend-item"><div class="legend-bar" style="border-color:var(--train-color)"></div>Цикл обучения</div>
+  <div class="legend-item"><div class="legend-bar" style="border-color:var(--arch-color)"></div>Слои / архитектура</div>
+</div>
+
+<!-- ─────────────────────────────────────────
+     BLOCK 0: FLOW DIAGRAM
+──────────────────────────────────────────── -->
+<div class="section-label">
+  <div class="section-num" style="background:rgba(88,166,255,0.15);color:var(--accent)">0</div>
+  <div>
+    <h2>Структура GAN — общая схема потоков данных</h2>
+    <p>Перед кодом — убедитесь, что понимаете, как данные текут через сеть</p>
+  </div>
+</div>
+
+<div class="flow-diagram">
+  <h3>Поток данных в GAN</h3>
+  <div style="overflow-x:auto">
+  <div class="flow-row">
+    <div class="flow-box noise">
+      <div class="fb-title">Шум z</div>
+      <div class="fb-sub">N(0,1) 100d</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box gen">
+      <div class="fb-title">Генератор G</div>
+      <div class="fb-sub">nn.Linear ×4<br>+ BatchNorm<br>+ Tanh</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box fake">
+      <div class="fb-title">G(z)</div>
+      <div class="fb-sub">«Поддельные»<br>данные</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box disc">
+      <div class="fb-title">Дискриминатор D</div>
+      <div class="fb-sub">nn.Linear ×4<br>+ LeakyReLU<br>+ Sigmoid</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box out">
+      <div class="fb-title">D(G(z))</div>
+      <div class="fb-sub">вероятность<br>[0 … 1]</div>
+    </div>
+  </div>
+  <div style="text-align:center; margin:16px 0; color:var(--text-muted); font-size:12px">
+    ↑ параллельно: реальные данные x → D(x) → 1
+  </div>
+  </div>
+</div>
+
+<!-- ─────────────────────────────────────────
+     BLOCK 1: IMPORTS
+──────────────────────────────────────────── -->
+<div class="section-label">
+  <div class="section-num" style="background:rgba(210,168,255,0.15);color:var(--arch-color)">1</div>
+  <div>
+    <h2>Импорты и конфигурация</h2>
+    <p>Подключаем PyTorch и задаём гиперпараметры</p>
+  </div>
+</div>
+
+<div class="explain-grid">
+  <div class="explain-card purple">
+    <span class="card-icon">📦</span>
+    <h3>torch.nn</h3>
+    <p>Модуль для построения нейронных сетей. Содержит <code>Linear</code>, <code>BatchNorm1d</code>, <code>LeakyReLU</code> и другие слои.</p>
+  </div>
+  <div class="explain-card purple">
+    <span class="card-icon">⚙️</span>
+    <h3>Гиперпараметры</h3>
+    <p><code>latent_dim=100</code> — размер вектора шума z.<br>
+       <code>lr=0.0002</code> — скорость обучения (типична для GAN).<br>
+       <code>betas=(0.5,0.999)</code> — параметры Adam, рекомендованы для GAN.</p>
+  </div>
+</div>
+
+<div class="code-section">
+  <div class="code-file-bar">
+    <div class="dots">
+      <span style="background:#ff5f57"></span>
+      <span style="background:#ffbc2c"></span>
+      <span style="background:#28c840"></span>
+    </div>
+    <span class="filename">gan_mnist.py · блок 1: импорты</span>
+  </div>
+  <div class="annotated">
+    <div class="code-col">
+<pre>
+<span class="hl-a"><span class="kw">import</span> torch</span>
+<span class="hl-a"><span class="kw">import</span> torch.nn <span class="kw">as</span> <span class="var">nn</span></span>
+<span class="hl-a"><span class="kw">import</span> torch.optim <span class="kw">as</span> <span class="var">optim</span></span>
+<span class="hl-a"><span class="kw">from</span> torchvision <span class="kw">import</span> datasets, transforms</span>
+<span class="hl-a"><span class="kw">from</span> torch.utils.data <span class="kw">import</span> DataLoader</span>
+
+<span class="cm"># ─── Гиперпараметры ────────────────────────</span>
+<span class="var">latent_dim</span> <span class="op">=</span> <span class="nm">100</span>   <span class="cm"># размерность вектора шума z</span>
+<span class="var">img_dim</span>    <span class="op">=</span> <span class="nm">784</span>   <span class="cm"># 28×28 пикселей (MNIST → flat)</span>
+<span class="var">batch_size</span> <span class="op">=</span> <span class="nm">64</span>    <span class="cm"># размер мини-батча</span>
+<span class="var">lr</span>         <span class="op">=</span> <span class="nm">0.0002</span> <span class="cm"># скорость обучения (типична для GAN)</span>
+<span class="var">epochs</span>     <span class="op">=</span> <span class="nm">50</span>    <span class="cm"># количество эпох</span>
+<span class="var">device</span>     <span class="op">=</span> <span class="st">"cuda"</span> <span class="kw">if</span> torch.cuda.is_available() <span class="kw">else</span> <span class="st">"cpu"</span>
+</pre>
+    </div>
+    <div class="annotation-col">
+      <div class="ann-card a-card">
+        <div class="ann-title">🔧 Архитектура</div>
+        <strong>latent_dim = 100</strong><br>
+        Вектор z из 100 чисел — это «семя» генерации. Разные z → разные изображения.
+      </div>
+      <div class="ann-card n-card">
+        <div class="ann-title">📐 img_dim</div>
+        MNIST: изображение 28×28. Мы «разворачиваем» его в вектор 784 числа (<code>flatten</code>).
+      </div>
+      <div class="ann-card t-card">
+        <div class="ann-title">⏱ lr = 0.0002</div>
+        Маленькая скорость обучения критична для GAN — слишком большая приведёт к нестабильности.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─────────────────────────────────────────
+     BLOCK 2: GENERATOR
+──────────────────────────────────────────── -->
+<div class="section-label">
+  <div class="section-num" style="background:rgba(63,185,80,0.15);color:var(--g-color)">2</div>
+  <div>
+    <h2>Генератор G</h2>
+    <p>Нейронная сеть: шум z → синтетические данные G(z)</p>
+  </div>
+</div>
+
+<div class="explain-grid">
+  <div class="explain-card green">
+    <span class="card-icon">🎲</span>
+    <h3>Вход: вектор шума z</h3>
+    <p>G принимает случайный вектор <code>z ~ N(0, I)</code> размером <code>latent_dim=100</code> и «создаёт» из него изображение.</p>
+  </div>
+  <div class="explain-card green">
+    <span class="card-icon">📈</span>
+    <h3>BatchNorm1d</h3>
+    <p>Нормализует активации внутри батча. Стабилизирует обучение, ускоряет сходимость. Используется в каждом слое G, кроме выходного.</p>
+  </div>
+  <div class="explain-card green">
+    <span class="card-icon">🔚</span>
+    <h3>Tanh на выходе</h3>
+    <p>Выход G нормализован в [-1, 1]. Данные MNIST тоже нормализуются в [-1, 1]. Это важно для сравнения в дискриминаторе.</p>
+  </div>
+</div>
+
+<div class="code-section">
+  <div class="code-file-bar">
+    <div class="dots">
+      <span style="background:#ff5f57"></span>
+      <span style="background:#ffbc2c"></span>
+      <span style="background:#28c840"></span>
+    </div>
+    <span class="filename">gan_mnist.py · блок 2: Generator</span>
+  </div>
+  <div class="annotated">
+    <div class="code-col">
+<pre>
+<span class="hl-g"><span class="kw">class</span> <span class="cl">Generator</span>(nn.Module):</span>
+    <span class="hl-g"><span class="kw">def</span> <span class="fn">__init__</span>(<span class="py">self</span>):</span>
+        <span class="hl-g"><span class="py">super</span>().<span class="fn">__init__</span>()</span>
+
+        <span class="hl-g"><span class="py">self</span>.model <span class="op">=</span> nn.Sequential(</span>
+            <span class="cm">            # Вход: z ∈ ℝ¹⁰⁰</span>
+
+<span class="hl-a">            nn.<span class="fn">Linear</span>(latent_dim, <span class="nm">256</span>),</span>
+<span class="hl-a">            nn.<span class="fn">BatchNorm1d</span>(<span class="nm">256</span>),</span>
+<span class="hl-a">            nn.<span class="fn">ReLU</span>(<span class="py">True</span>),</span>
+
+<span class="hl-a">            nn.<span class="fn">Linear</span>(<span class="nm">256</span>, <span class="nm">512</span>),</span>
+<span class="hl-a">            nn.<span class="fn">BatchNorm1d</span>(<span class="nm">512</span>),</span>
+<span class="hl-a">            nn.<span class="fn">ReLU</span>(<span class="py">True</span>),</span>
+
+<span class="hl-a">            nn.<span class="fn">Linear</span>(<span class="nm">512</span>, <span class="nm">1024</span>),</span>
+<span class="hl-a">            nn.<span class="fn">BatchNorm1d</span>(<span class="nm">1024</span>),</span>
+<span class="hl-a">            nn.<span class="fn">ReLU</span>(<span class="py">True</span>),</span>
+
+<span class="hl-g">            nn.<span class="fn">Linear</span>(<span class="nm">1024</span>, img_dim),</span>
+<span class="hl-g">            nn.<span class="fn">Tanh</span>()  <span class="cm"># выход ∈ [-1, 1]</span></span>
+        <span class="hl-g">)</span>
+
+    <span class="kw">def</span> <span class="fn">forward</span>(<span class="py">self</span>, <span class="var">z</span>):
+        <span class="kw">return</span> <span class="py">self</span>.model(z)
+</pre>
+    </div>
+    <div class="annotation-col">
+      <div class="ann-card g-card">
+        <div class="ann-title">🟢 Генератор</div>
+        Наследуется от <code>nn.Module</code> — стандартный способ определения сетей в PyTorch.
+      </div>
+      <div class="ann-card a-card">
+        <div class="ann-title">📐 100 → 256 → 512 → 1024 → 784</div>
+        Постепенное расширение: каждый слой удваивает нейроны. Так сеть «строит» изображение из абстрактного шума.
+      </div>
+      <div class="ann-card a-card">
+        <div class="ann-title">📐 BatchNorm + ReLU</div>
+        Стандартный блок для скрытых слоёв G. BatchNorm стабилизирует, ReLU добавляет нелинейность.
+      </div>
+      <div class="ann-card g-card">
+        <div class="ann-title">🟢 Tanh на выходе</div>
+        Выход в [-1, 1]. Реальные данные также нормализованы в [-1, 1]. Важно для корректной работы D!
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="callout tip">
+  <span class="ci">💡</span>
+  <div>
+    <strong>Связь с автоэнкодером</strong>
+    Генератор — это <em>точь-в-точь декодер из VAE</em>! Вход z (латентный вектор) → выход изображение. Разница в том, как z создаётся: в VAE энкодер создаёт z из реального x, а в GAN z — просто случайный шум.
+  </div>
+</div>
+
+<!-- ─────────────────────────────────────────
+     BLOCK 3: DISCRIMINATOR
+──────────────────────────────────────────── -->
+<div class="section-label">
+  <div class="section-num" style="background:rgba(88,166,255,0.15);color:var(--d-color)">3</div>
+  <div>
+    <h2>Дискриминатор D</h2>
+    <p>Нейронная сеть-классификатор: данные → вероятность «настоящий»</p>
+  </div>
+</div>
+
+<div class="explain-grid">
+  <div class="explain-card blue">
+    <span class="card-icon">🔍</span>
+    <h3>LeakyReLU вместо ReLU</h3>
+    <p>В D используется <code>LeakyReLU(0.2)</code>. Обычный ReLU создаёт «мёртвые нейроны» в D, что мешает обучению G. LeakyReLU пропускает небольшой градиент при x &lt; 0.</p>
+  </div>
+  <div class="explain-card blue">
+    <span class="card-icon">🚫</span>
+    <h3>Нет BatchNorm во входном слое</h3>
+    <p>BatchNorm в первом слое D искажает статистику реальных данных. Поэтому первый <code>Linear</code> идёт без нормализации — только <code>LeakyReLU</code>.</p>
+  </div>
+  <div class="explain-card blue">
+    <span class="card-icon">📊</span>
+    <h3>Sigmoid на выходе</h3>
+    <p>D — это двоичный классификатор. Sigmoid преобразует выход в вероятность ∈ (0, 1): насколько входные данные похожи на настоящие.</p>
+  </div>
+</div>
+
+<div class="code-section">
+  <div class="code-file-bar">
+    <div class="dots">
+      <span style="background:#ff5f57"></span>
+      <span style="background:#ffbc2c"></span>
+      <span style="background:#28c840"></span>
+    </div>
+    <span class="filename">gan_mnist.py · блок 3: Discriminator</span>
+  </div>
+  <div class="annotated">
+    <div class="code-col">
+<pre>
+<span class="hl-d"><span class="kw">class</span> <span class="cl">Discriminator</span>(nn.Module):</span>
+    <span class="hl-d"><span class="kw">def</span> <span class="fn">__init__</span>(<span class="py">self</span>):</span>
+        <span class="hl-d"><span class="py">super</span>().<span class="fn">__init__</span>()</span>
+
+        <span class="hl-d"><span class="py">self</span>.model <span class="op">=</span> nn.Sequential(</span>
+            <span class="cm">            # Вход: изображение ∈ ℝ⁷⁸⁴</span>
+
+<span class="hl-a">            nn.<span class="fn">Linear</span>(img_dim, <span class="nm">512</span>),</span>
+<span class="hl-a">            nn.<span class="fn">LeakyReLU</span>(<span class="nm">0.2</span>), <span class="cm"># ← без BatchNorm!</span></span>
+
+<span class="hl-a">            nn.<span class="fn">Linear</span>(<span class="nm">512</span>, <span class="nm">256</span>),</span>
+<span class="hl-a">            nn.<span class="fn">LeakyReLU</span>(<span class="nm">0.2</span>),</span>
+
+<span class="hl-a">            nn.<span class="fn">Linear</span>(<span class="nm">256</span>, <span class="nm">128</span>),</span>
+<span class="hl-a">            nn.<span class="fn">LeakyReLU</span>(<span class="nm">0.2</span>),</span>
+
+<span class="hl-d">            nn.<span class="fn">Linear</span>(<span class="nm">128</span>, <span class="nm">1</span>),</span>
+<span class="hl-d">            nn.<span class="fn">Sigmoid</span>()  <span class="cm"># выход: P(настоящий) ∈ (0,1)</span></span>
+        <span class="hl-d">)</span>
+
+    <span class="kw">def</span> <span class="fn">forward</span>(<span class="py">self</span>, <span class="var">x</span>):
+        <span class="kw">return</span> <span class="py">self</span>.model(x)
+</pre>
+    </div>
+    <div class="annotation-col">
+      <div class="ann-card d-card">
+        <div class="ann-title">🔵 Дискриминатор</div>
+        Обычный бинарный классификатор. Похож на «голову» классификатора поверх сети-экстрактора признаков.
+      </div>
+      <div class="ann-card a-card">
+        <div class="ann-title">📐 784 → 512 → 256 → 128 → 1</div>
+        Обратная картина от G: сужение. D «сжимает» изображение до одного числа — вероятности.
+      </div>
+      <div class="ann-card d-card">
+        <div class="ann-title">⚠️ LeakyReLU(0.2)</div>
+        При x &lt; 0: output = 0.2 × x (не ноль!). Это предотвращает «гибель» нейронов и обеспечивает стабильный градиент для G.
+      </div>
+      <div class="ann-card d-card">
+        <div class="ann-title">🔵 Sigmoid → P(real)</div>
+        Выход = 0 → «поддельный», = 1 → «настоящий». D(x) ≈ 0.5 — идеальное состояние равновесия.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─────────────────────────────────────────
+     BLOCK 4: LOSS + OPTIMIZER
+──────────────────────────────────────────── -->
+<div class="section-label">
+  <div class="section-num" style="background:rgba(247,129,102,0.15);color:var(--loss-color)">4</div>
+  <div>
+    <h2>Функции потерь и оптимизаторы</h2>
+    <p>BCE-loss, два отдельных оптимизатора для G и D</p>
+  </div>
+</div>
+
+<div class="formula-box">
+  <div class="f-label">Функция потерь дискриминатора L_D</div>
+  L_D = − [log D(x_real) + log(1 − D(G(z)))]
+</div>
+<div class="formula-box" style="border-left-color:var(--g-color)">
+  <div class="f-label" style="color:var(--g-color)">Функция потерь генератора L_G (несимметричная)</div>
+  L_G = − log D(G(z))
+  &nbsp;&nbsp;← максимизируем вероятность обмануть D
+</div>
+
+<div class="code-section">
+  <div class="code-file-bar">
+    <div class="dots">
+      <span style="background:#ff5f57"></span>
+      <span style="background:#ffbc2c"></span>
+      <span style="background:#28c840"></span>
+    </div>
+    <span class="filename">gan_mnist.py · блок 4: loss + optimizers</span>
+  </div>
+  <div class="annotated">
+    <div class="code-col">
+<pre>
+<span class="cm"># ─── Инициализация моделей ─────────────────</span>
+<span class="var">G</span> <span class="op">=</span> <span class="cl">Generator</span>().<span class="fn">to</span>(device)
+<span class="var">D</span> <span class="op">=</span> <span class="cl">Discriminator</span>().<span class="fn">to</span>(device)
+
+<span class="cm"># ─── Функция потерь ────────────────────────</span>
+<span class="hl-l"><span class="var">criterion</span> <span class="op">=</span> nn.<span class="fn">BCELoss</span>()</span>
+<span class="cm">                      # Binary Cross-Entropy:</span>
+<span class="cm">                      # -[y·log(p) + (1-y)·log(1-p)]</span>
+
+<span class="cm"># ─── Оптимизаторы ──────────────────────────</span>
+<span class="hl-g"><span class="var">opt_G</span> <span class="op">=</span> optim.<span class="fn">Adam</span>(G.parameters(),</span>
+<span class="hl-g">               lr<span class="op">=</span>lr, betas<span class="op">=</span>(<span class="nm">0.5</span>, <span class="nm">0.999</span>))</span>
+<span class="hl-d"><span class="var">opt_D</span> <span class="op">=</span> optim.<span class="fn">Adam</span>(D.parameters(),</span>
+<span class="hl-d">               lr<span class="op">=</span>lr, betas<span class="op">=</span>(<span class="nm">0.5</span>, <span class="nm">0.999</span>))</span>
+</pre>
+    </div>
+    <div class="annotation-col">
+      <div class="ann-card l-card">
+        <div class="ann-title">📉 BCELoss</div>
+        Двоичная кросс-энтропия. D — это просто бинарный классификатор. Метка 1 = реальный, 0 = поддельный.
+      </div>
+      <div class="ann-card g-card">
+        <div class="ann-title">🟢 opt_G — для Генератора</div>
+        <strong>Только параметры G!</strong><br>
+        При обновлении G мы не трогаем D. Два отдельных оптимизатора — ключ к состязательному обучению.
+      </div>
+      <div class="ann-card d-card">
+        <div class="ann-title">🔵 opt_D — для Дискриминатора</div>
+        <strong>Только параметры D!</strong><br>
+        betas=(0.5, 0.999) — рекомендованы в оригинальной статье DCGAN для стабильности.
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="callout warn">
+  <span class="ci">⚠️</span>
+  <div>
+    <strong>Почему два оптимизатора?</strong>
+    G и D — это противники. Нам нужно чередовать их обновление независимо друг от друга.
+    Если бы был один оптимизатор, градиенты смешались бы, и состязание не работало бы.
+  </div>
+</div>
+
+<!-- ─────────────────────────────────────────
+     BLOCK 5: TRAINING LOOP
+──────────────────────────────────────────── -->
+<div class="section-label">
+  <div class="section-num" style="background:rgba(255,166,87,0.15);color:var(--train-color)">5</div>
+  <div>
+    <h2>Цикл обучения — состязание G и D</h2>
+    <p>Самая важная часть: чередование шагов обучения D и G</p>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px">
+  <div class="step-block">
+    <div class="step-header" style="border-bottom-color:var(--d-color)">
+      <div class="step-num" style="background:var(--d-color)">D</div>
+      <h4>Шаг 1: обучение Дискриминатора</h4>
+    </div>
+    <div class="step-content" style="font-size:13px;color:var(--text-muted)">
+      <p>① Пропустить реальный батч → потери на real</p>
+      <p>② Сгенерировать поддельный батч → потери на fake</p>
+      <p>③ L_D = (loss_real + loss_fake) / 2</p>
+      <p>④ Обновить <strong>только D</strong> через <code>opt_D</code></p>
+    </div>
+  </div>
+  <div class="step-block">
+    <div class="step-header" style="border-bottom-color:var(--g-color)">
+      <div class="step-num" style="background:var(--g-color);color:#000">G</div>
+      <h4>Шаг 2: обучение Генератора</h4>
+    </div>
+    <div class="step-content" style="font-size:13px;color:var(--text-muted)">
+      <p>① Сгенерировать новый батч G(z)</p>
+      <p>② Пропустить через D с метками «real»</p>
+      <p>③ L_G = -E[log D(G(z))]</p>
+      <p>④ Обновить <strong>только G</strong> через <code>opt_G</code></p>
+    </div>
+  </div>
+</div>
+
+<div class="code-section">
+  <div class="code-file-bar">
+    <div class="dots">
+      <span style="background:#ff5f57"></span>
+      <span style="background:#ffbc2c"></span>
+      <span style="background:#28c840"></span>
+    </div>
+    <span class="filename">gan_mnist.py · блок 5: training loop</span>
+  </div>
+  <div class="annotated">
+    <div class="code-col">
+<pre>
+<span class="hl-t"><span class="kw">for</span> epoch <span class="kw">in</span> <span class="py">range</span>(epochs):</span>
+<span class="hl-t">  <span class="kw">for</span> real_imgs, _ <span class="kw">in</span> dataloader:</span>
+
+    <span class="cm">    # реальные изображения → flatten → device</span>
+<span class="hl-t">    real <span class="op">=</span> real_imgs.<span class="fn">view</span>(<span class="op">-</span><span class="nm">1</span>, img_dim).<span class="fn">to</span>(device)</span>
+<span class="hl-t">    bs   <span class="op">=</span> real.size(<span class="nm">0</span>)  <span class="cm"># размер текущего батча</span></span>
+
+    <span class="cm">    # метки: 1=настоящий, 0=поддельный</span>
+<span class="hl-l">    real_labels <span class="op">=</span> torch.<span class="fn">ones</span>(bs, <span class="nm">1</span>).<span class="fn">to</span>(device)</span>
+<span class="hl-l">    fake_labels <span class="op">=</span> torch.<span class="fn">zeros</span>(bs, <span class="nm">1</span>).<span class="fn">to</span>(device)</span>
+
+    <span class="cm">    # ════════════════════════════════════</span>
+    <span class="cm">    # ШАГ 1: Обучение Дискриминатора D</span>
+    <span class="cm">    # ════════════════════════════════════</span>
+<span class="hl-d">    opt_D.<span class="fn">zero_grad</span>()</span>
+
+    <span class="cm">    # потери на реальных данных</span>
+<span class="hl-d">    loss_real <span class="op">=</span> <span class="fn">criterion</span>(D(real), real_labels)</span>
+
+    <span class="cm">    # генерируем поддельные данные</span>
+<span class="hl-g">    z    <span class="op">=</span> torch.<span class="fn">randn</span>(bs, latent_dim).<span class="fn">to</span>(device)</span>
+<span class="hl-g">    fake <span class="op">=</span> G(z).<span class="fn">detach</span>()</span>
+    <span class="cm">                 # ↑ .detach() важно!</span>
+    <span class="cm">                 # Не считаем grad через G при обучении D</span>
+
+    <span class="cm">    # потери на поддельных данных</span>
+<span class="hl-d">    loss_fake <span class="op">=</span> <span class="fn">criterion</span>(D(fake), fake_labels)</span>
+
+    <span class="cm">    # суммарные потери D</span>
+<span class="hl-d">    loss_D <span class="op">=</span> (loss_real <span class="op">+</span> loss_fake) <span class="op">/</span> <span class="nm">2</span></span>
+<span class="hl-d">    loss_D.<span class="fn">backward</span>()</span>
+<span class="hl-d">    opt_D.<span class="fn">step</span>()</span>
+
+    <span class="cm">    # ════════════════════════════════════</span>
+    <span class="cm">    # ШАГ 2: Обучение Генератора G</span>
+    <span class="cm">    # ════════════════════════════════════</span>
+<span class="hl-g">    opt_G.<span class="fn">zero_grad</span>()</span>
+
+<span class="hl-g">    z    <span class="op">=</span> torch.<span class="fn">randn</span>(bs, latent_dim).<span class="fn">to</span>(device)</span>
+<span class="hl-g">    fake <span class="op">=</span> G(z)  <span class="cm"># новый батч — без .detach()!</span></span>
+
+    <span class="cm">    # G хочет, чтобы D принял fake за real</span>
+    <span class="cm">    # Поэтому метка = real_labels (не fake!)</span>
+<span class="hl-l">    loss_G <span class="op">=</span> <span class="fn">criterion</span>(D(fake), real_labels)</span>
+<span class="hl-g">    loss_G.<span class="fn">backward</span>()</span>
+<span class="hl-g">    opt_G.<span class="fn">step</span>()</span>
+
+  <span class="kw">print</span>(<span class="fn">f</span><span class="st">"Epoch {epoch} | L_D={loss_D:.4f} | L_G={loss_G:.4f}"</span>)
+</pre>
+    </div>
+    <div class="annotation-col">
+      <div class="ann-card t-card">
+        <div class="ann-title">⏱ Внешний цикл</div>
+        <code>for epoch</code> — эпохи. <code>for batch</code> — мини-батчи. Это стандартная структура обучения PyTorch.
+      </div>
+      <div class="ann-card l-card">
+        <div class="ann-title">🏷 Метки</div>
+        real_labels=<strong>1</strong> → «настоящий»<br>
+        fake_labels=<strong>0</strong> → «поддельный»<br>
+        BCE-loss сравнит выход D с этими метками.
+      </div>
+      <div class="ann-card d-card">
+        <div class="ann-title">🔵 Шаг D: zero_grad()</div>
+        Обнуляем накопленные градиенты только opt_D. Градиенты G не трогаем!
+      </div>
+      <div class="ann-card g-card">
+        <div class="ann-title">⚠️ .detach() — ключевой момент!</div>
+        При обучении D мы <em>не хотим</em> обновлять G. <code>.detach()</code> «отрезает» граф вычислений G, чтобы gradient.backward() не прошёл через него.
+      </div>
+      <div class="ann-card d-card">
+        <div class="ann-title">🔵 loss_D = (real + fake) / 2</div>
+        Усредняем потери на реальных и поддельных. D должен быть одинаково хорош на обоих типах данных.
+      </div>
+      <div class="ann-card g-card">
+        <div class="ann-title">🟢 Шаг G: новый батч!</div>
+        Генерируем новый z. <strong>Без .detach()</strong> — нам нужен полный граф, чтобы gradient прошёл от loss_G через D обратно в G.
+      </div>
+      <div class="ann-card l-card">
+        <div class="ann-title">🔑 Трюк с метками!</div>
+        G хочет обмануть D → подаём <strong>real_labels</strong> вместо fake_labels. BCE тогда штрафует G, если D(G(z)) далеко от 1.
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="callout danger">
+  <span class="ci">🔴</span>
+  <div>
+    <strong>Самая частая ошибка студентов: забыть .detach()</strong><br>
+    Если при обучении D не написать <code>G(z).detach()</code>, то градиент пройдёт через D <em>и обратно через G</em>,
+    обновив веса G одновременно с D. Это разрушит состязательное обучение!
+  </div>
+</div>
+
+<div class="callout info">
+  <span class="ci">ℹ️</span>
+  <div>
+    <strong>Почему при обучении G используем real_labels?</strong><br>
+    Цель G — обмануть D. Обмануть D = сделать так, чтобы D(G(z)) ≈ 1 (вернул «настоящий»).
+    BCE с меткой=1 штрафует G ровно за это: чем дальше D(G(z)) от 1, тем больше потеря.
+    Это и есть несимметричная функция потерь генератора: <code>−log D(G(z))</code>.
+  </div>
+</div>
+
+<!-- ─────────────────────────────────────────
+     BLOCK 6: FULL CODE
+──────────────────────────────────────────── -->
+<hr class="divider">
+
+<div class="section-label">
+  <div class="section-num" style="background:rgba(255,255,255,0.08);color:var(--text)">📋</div>
+  <div>
+    <h2>Полный код — всё вместе</h2>
+    <p>Готовый файл gan_mnist.py для запуска</p>
+  </div>
+</div>
+
+<div class="code-section">
+  <div class="code-file-bar">
+    <div class="dots">
+      <span style="background:#ff5f57"></span>
+      <span style="background:#ffbc2c"></span>
+      <span style="background:#28c840"></span>
+    </div>
+    <span class="filename">gan_mnist.py · полный код</span>
+  </div>
+<pre style="padding:24px 28px">
+<span class="cm">"""
+GAN для генерации рукописных цифр MNIST
+Лекция 9 — Генеративно-состязательные сети
+"""</span>
+
+<span class="kw">import</span> torch
+<span class="kw">import</span> torch.nn <span class="kw">as</span> nn
+<span class="kw">import</span> torch.optim <span class="kw">as</span> optim
+<span class="kw">from</span> torchvision <span class="kw">import</span> datasets, transforms
+<span class="kw">from</span> torch.utils.data <span class="kw">import</span> DataLoader
+<span class="kw">import</span> torchvision.utils <span class="kw">as</span> vutils
+
+<span class="cm"># ──────────────────────────────────────────────
+# Гиперпараметры
+# ──────────────────────────────────────────────</span>
+latent_dim  <span class="op">=</span> <span class="nm">100</span>
+img_dim     <span class="op">=</span> <span class="nm">784</span>
+batch_size  <span class="op">=</span> <span class="nm">64</span>
+lr          <span class="op">=</span> <span class="nm">0.0002</span>
+epochs      <span class="op">=</span> <span class="nm">50</span>
+device      <span class="op">=</span> <span class="st">"cuda"</span> <span class="kw">if</span> torch.cuda.is_available() <span class="kw">else</span> <span class="st">"cpu"</span>
+
+<span class="cm"># ──────────────────────────────────────────────
+# Данные MNIST
+# ──────────────────────────────────────────────</span>
+transform <span class="op">=</span> transforms.Compose([
+    transforms.<span class="fn">ToTensor</span>(),
+    transforms.<span class="fn">Normalize</span>((<span class="nm">0.5</span>,), (<span class="nm">0.5</span>,))  <span class="cm"># → [-1, 1]</span>
+])
+dataset    <span class="op">=</span> datasets.<span class="fn">MNIST</span>(root<span class="op">=</span><span class="st">"./data"</span>, download<span class="op">=</span><span class="py">True</span>, transform<span class="op">=</span>transform)
+dataloader <span class="op">=</span> <span class="fn">DataLoader</span>(dataset, batch_size<span class="op">=</span>batch_size, shuffle<span class="op">=</span><span class="py">True</span>)
+
+<span class="cm"># ──────────────────────────────────────────────
+# Генератор G: z (100d) → изображение (784d)
+# ──────────────────────────────────────────────</span>
+<span class="kw">class</span> <span class="cl">Generator</span>(nn.Module):
+    <span class="kw">def</span> <span class="fn">__init__</span>(self):
+        <span class="py">super</span>().<span class="fn">__init__</span>()
+        self.model <span class="op">=</span> nn.Sequential(
+            nn.<span class="fn">Linear</span>(latent_dim, <span class="nm">256</span>), nn.<span class="fn">BatchNorm1d</span>(<span class="nm">256</span>), nn.<span class="fn">ReLU</span>(<span class="py">True</span>),
+            nn.<span class="fn">Linear</span>(<span class="nm">256</span>, <span class="nm">512</span>),       nn.<span class="fn">BatchNorm1d</span>(<span class="nm">512</span>), nn.<span class="fn">ReLU</span>(<span class="py">True</span>),
+            nn.<span class="fn">Linear</span>(<span class="nm">512</span>, <span class="nm">1024</span>),      nn.<span class="fn">BatchNorm1d</span>(<span class="nm">1024</span>),nn.<span class="fn">ReLU</span>(<span class="py">True</span>),
+            nn.<span class="fn">Linear</span>(<span class="nm">1024</span>, img_dim),  nn.<span class="fn">Tanh</span>()
+        )
+    <span class="kw">def</span> <span class="fn">forward</span>(self, z): <span class="kw">return</span> self.model(z)
+
+<span class="cm"># ──────────────────────────────────────────────
+# Дискриминатор D: изображение (784d) → P(real)
+# ──────────────────────────────────────────────</span>
+<span class="kw">class</span> <span class="cl">Discriminator</span>(nn.Module):
+    <span class="kw">def</span> <span class="fn">__init__</span>(self):
+        <span class="py">super</span>().<span class="fn">__init__</span>()
+        self.model <span class="op">=</span> nn.Sequential(
+            nn.<span class="fn">Linear</span>(img_dim, <span class="nm">512</span>), nn.<span class="fn">LeakyReLU</span>(<span class="nm">0.2</span>),
+            nn.<span class="fn">Linear</span>(<span class="nm">512</span>, <span class="nm">256</span>),    nn.<span class="fn">LeakyReLU</span>(<span class="nm">0.2</span>),
+            nn.<span class="fn">Linear</span>(<span class="nm">256</span>, <span class="nm">128</span>),    nn.<span class="fn">LeakyReLU</span>(<span class="nm">0.2</span>),
+            nn.<span class="fn">Linear</span>(<span class="nm">128</span>, <span class="nm">1</span>),       nn.<span class="fn">Sigmoid</span>()
+        )
+    <span class="kw">def</span> <span class="fn">forward</span>(self, x): <span class="kw">return</span> self.model(x)
+
+<span class="cm"># ──────────────────────────────────────────────
+# Инициализация
+# ──────────────────────────────────────────────</span>
+G         <span class="op">=</span> <span class="fn">Generator</span>().<span class="fn">to</span>(device)
+D         <span class="op">=</span> <span class="fn">Discriminator</span>().<span class="fn">to</span>(device)
+criterion <span class="op">=</span> nn.<span class="fn">BCELoss</span>()
+opt_G     <span class="op">=</span> optim.<span class="fn">Adam</span>(G.parameters(), lr<span class="op">=</span>lr, betas<span class="op">=</span>(<span class="nm">0.5</span>, <span class="nm">0.999</span>))
+opt_D     <span class="op">=</span> optim.<span class="fn">Adam</span>(D.parameters(), lr<span class="op">=</span>lr, betas<span class="op">=</span>(<span class="nm">0.5</span>, <span class="nm">0.999</span>))
+
+<span class="cm"># ──────────────────────────────────────────────
+# Цикл обучения
+# ──────────────────────────────────────────────</span>
+<span class="kw">for</span> epoch <span class="kw">in</span> <span class="py">range</span>(epochs):
+    <span class="kw">for</span> real_imgs, _ <span class="kw">in</span> dataloader:
+        real        <span class="op">=</span> real_imgs.<span class="fn">view</span>(<span class="op">-</span><span class="nm">1</span>, img_dim).<span class="fn">to</span>(device)
+        bs          <span class="op">=</span> real.<span class="fn">size</span>(<span class="nm">0</span>)
+        real_labels <span class="op">=</span> torch.<span class="fn">ones</span>(bs, <span class="nm">1</span>).<span class="fn">to</span>(device)
+        fake_labels <span class="op">=</span> torch.<span class="fn">zeros</span>(bs, <span class="nm">1</span>).<span class="fn">to</span>(device)
+
+        <span class="cm"># ── ШАГ D ──────────────────────────────</span>
+        opt_D.<span class="fn">zero_grad</span>()
+        loss_real <span class="op">=</span> <span class="fn">criterion</span>(D(real), real_labels)
+        z         <span class="op">=</span> torch.<span class="fn">randn</span>(bs, latent_dim).<span class="fn">to</span>(device)
+        loss_fake <span class="op">=</span> <span class="fn">criterion</span>(D(G(z).<span class="fn">detach</span>()), fake_labels)
+        loss_D    <span class="op">=</span> (loss_real <span class="op">+</span> loss_fake) <span class="op">/</span> <span class="nm">2</span>
+        loss_D.<span class="fn">backward</span>()
+        opt_D.<span class="fn">step</span>()
+
+        <span class="cm"># ── ШАГ G ──────────────────────────────</span>
+        opt_G.<span class="fn">zero_grad</span>()
+        z      <span class="op">=</span> torch.<span class="fn">randn</span>(bs, latent_dim).<span class="fn">to</span>(device)
+        loss_G <span class="op">=</span> <span class="fn">criterion</span>(D(G(z)), real_labels)
+        loss_G.<span class="fn">backward</span>()
+        opt_G.<span class="fn">step</span>()
+
+    <span class="py">print</span>(<span class="fn">f</span><span class="st">"Epoch {epoch+1}/{epochs} | D: {loss_D:.4f} | G: {loss_G:.4f}"</span>)
+
+    <span class="cm"># Сохранение примеров каждые 10 эпох</span>
+    <span class="kw">if</span> (epoch <span class="op">+</span> <span class="nm">1</span>) <span class="op">%</span> <span class="nm">10</span> <span class="op">==</span> <span class="nm">0</span>:
+        z_fixed <span class="op">=</span> torch.<span class="fn">randn</span>(<span class="nm">64</span>, latent_dim).<span class="fn">to</span>(device)
+        samples <span class="op">=</span> G(z_fixed).<span class="fn">view</span>(<span class="op">-</span><span class="nm">1</span>, <span class="nm">1</span>, <span class="nm">28</span>, <span class="nm">28</span>)
+        vutils.<span class="fn">save_image</span>(samples, <span class="fn">f</span><span class="st">"samples_epoch_{epoch+1}.png"</span>,
+                         normalize<span class="op">=</span><span class="py">True</span>, nrow<span class="op">=</span><span class="nm">8</span>)
+</pre>
+</div>
+
+<!-- ─────────────────────────────────────────
+     BLOCK 7: SUMMARY TABLE
+──────────────────────────────────────────── -->
+<hr class="divider">
+
+<div class="section-label">
+  <div class="section-num" style="background:rgba(255,255,255,0.08);color:var(--text)">✅</div>
+  <div>
+    <h2>Итоговая сводка по компонентам кода</h2>
+  </div>
+</div>
+
+<div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:24px">
+  <table style="width:100%;border-collapse:collapse;font-size:13px">
+    <thead>
+      <tr style="background:var(--bg3)">
+        <th style="padding:12px 16px;text-align:left;color:var(--text-muted);font-weight:700;font-size:11px;letter-spacing:1px;text-transform:uppercase;border-bottom:1px solid var(--border)">Компонент</th>
+        <th style="padding:12px 16px;text-align:left;color:var(--text-muted);font-weight:700;font-size:11px;letter-spacing:1px;text-transform:uppercase;border-bottom:1px solid var(--border)">Код</th>
+        <th style="padding:12px 16px;text-align:left;color:var(--text-muted);font-weight:700;font-size:11px;letter-spacing:1px;text-transform:uppercase;border-bottom:1px solid var(--border)">Зачем нужно</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr style="border-bottom:1px solid var(--border)">
+        <td style="padding:10px 16px;color:var(--g-color);font-weight:700">Генератор</td>
+        <td style="padding:10px 16px;font-family:JetBrains Mono,monospace;color:var(--cyan)">class Generator(nn.Module)</td>
+        <td style="padding:10px 16px;color:var(--text-muted)">Преобразует случайный шум в реалистичные данные</td>
+      </tr>
+      <tr style="border-bottom:1px solid var(--border);background:rgba(255,255,255,0.02)">
+        <td style="padding:10px 16px;color:var(--d-color);font-weight:700">Дискриминатор</td>
+        <td style="padding:10px 16px;font-family:JetBrains Mono,monospace;color:var(--cyan)">class Discriminator(nn.Module)</td>
+        <td style="padding:10px 16px;color:var(--text-muted)">Классифицирует данные как настоящие или поддельные</td>
+      </tr>
+      <tr style="border-bottom:1px solid var(--border)">
+        <td style="padding:10px 16px;color:var(--loss-color);font-weight:700">Функция потерь</td>
+        <td style="padding:10px 16px;font-family:JetBrains Mono,monospace;color:var(--cyan)">nn.BCELoss()</td>
+        <td style="padding:10px 16px;color:var(--text-muted)">Измеряет ошибку классификации D и «убедительность» G</td>
+      </tr>
+      <tr style="border-bottom:1px solid var(--border);background:rgba(255,255,255,0.02)">
+        <td style="padding:10px 16px;color:var(--g-color);font-weight:700">Оптимизатор G</td>
+        <td style="padding:10px 16px;font-family:JetBrains Mono,monospace;color:var(--cyan)">Adam(G.parameters())</td>
+        <td style="padding:10px 16px;color:var(--text-muted)">Обновляет только G, не трогает D</td>
+      </tr>
+      <tr style="border-bottom:1px solid var(--border)">
+        <td style="padding:10px 16px;color:var(--d-color);font-weight:700">Оптимизатор D</td>
+        <td style="padding:10px 16px;font-family:JetBrains Mono,monospace;color:var(--cyan)">Adam(D.parameters())</td>
+        <td style="padding:10px 16px;color:var(--text-muted)">Обновляет только D, не трогает G</td>
+      </tr>
+      <tr style="border-bottom:1px solid var(--border);background:rgba(255,255,255,0.02)">
+        <td style="padding:10px 16px;color:var(--text-muted);font-weight:700">.detach()</td>
+        <td style="padding:10px 16px;font-family:JetBrains Mono,monospace;color:var(--cyan)">G(z).detach()</td>
+        <td style="padding:10px 16px;color:var(--text-muted)">При обучении D — отрезает граф G, чтобы не обновлять его</td>
+      </tr>
+      <tr style="border-bottom:1px solid var(--border)">
+        <td style="padding:10px 16px;color:var(--yellow);font-weight:700">real_labels для G</td>
+        <td style="padding:10px 16px;font-family:JetBrains Mono,monospace;color:var(--cyan)">criterion(D(G(z)), real_labels)</td>
+        <td style="padding:10px 16px;color:var(--text-muted)">G учится обманывать D — подаём метку «настоящий»</td>
+      </tr>
+      <tr style="background:rgba(255,255,255,0.02)">
+        <td style="padding:10px 16px;color:var(--arch-color);font-weight:700">BatchNorm / LeakyReLU</td>
+        <td style="padding:10px 16px;font-family:JetBrains Mono,monospace;color:var(--cyan)">BatchNorm1d, LeakyReLU(0.2)</td>
+        <td style="padding:10px 16px;color:var(--text-muted)">Стабилизируют обучение G и предотвращают «гибель» нейронов в D</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="callout tip">
+  <span class="ci">🎓</span>
+  <div>
+    <strong>Что наблюдать при обучении</strong><br>
+    Идеальное состояние: <code>L_D ≈ 0.69</code> и <code>L_G ≈ 0.69</code> (это log(2) — значение BCE при вероятности 0.5).
+    Если L_D → 0, D «победил» и нужно снизить lr_D или обучать G чаще.
+    Если L_G → 0 и L_D → высокое, возможен коллапс моды.
+  </div>
+</div>
+
+</div><!-- /container -->
+</body>
+</html>

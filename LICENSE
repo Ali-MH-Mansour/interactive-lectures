@@ -1,0 +1,11 @@
+Copyright (c) 2026 Ali Mansour. All rights reserved.
+
+Everything in this repository - the pages, the interactive widgets (every `component.js`, `lib/`),
+the explanations (`explain.js`) and the lecture materials - is the proprietary work of the copyright
+holder. It is published for viewing and for use in teaching on this site only.
+
+No part of it may be copied, modified, redistributed, embedded in another product or site, or used to
+train a machine-learning model without the prior written permission of the copyright holder.
+
+THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM THE WORK OR ITS USE.

@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Рисунок 7 — Интерполяция в латентном пространстве</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@300;400;600;700;800&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #f0f4fa;
+    font-family: 'Inter', sans-serif;
+    display: flex; align-items: center; justify-content: center;
+    min-height: 100vh;
+    padding: 36px 20px;
+  }
+
+  .wrap {
+    width: 100%; max-width: 1040px;
+    animation: fadeUp 0.5s ease both;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .hdr { text-align: center; margin-bottom: 22px; }
+  .hdr .kicker {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+    color: #3a7bd5; margin-bottom: 7px;
+  }
+  .hdr h1 { font-size: 20px; font-weight: 800; color: #1a2235; line-height: 1.3; }
+
+  .card {
+    background: #fff;
+    border-radius: 20px;
+    border: 1.5px solid #dce3ef;
+    box-shadow: 0 6px 32px rgba(40,60,130,0.08);
+    padding: 30px 28px 24px;
+    margin-bottom: 14px;
+  }
+
+  /* ── Top formula bar ── */
+  .formula-bar {
+    display: flex; align-items: center; justify-content: center;
+    gap: 12px; margin-bottom: 28px; flex-wrap: wrap;
+  }
+  .formula-pill {
+    background: #f0f6ff; border: 1.5px solid #b8d0f5;
+    border-radius: 30px; padding: 7px 18px;
+    font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    color: #2860c0; font-weight: 600;
+  }
+  .formula-pill.orange { background: #fff4ee; border-color: #f5c09a; color: #d05000; }
+  .formula-arrow { font-size: 18px; color: #94a3c0; }
+
+  /* ── Digit strip ── */
+  .digit-strip {
+    display: flex; align-items: flex-end; justify-content: center;
+    gap: 0; margin-bottom: 0;
+  }
+
+  .digit-item {
+    display: flex; flex-direction: column; align-items: center;
+    position: relative;
+  }
+
+  canvas.digit-canvas {
+    border-radius: 10px;
+    display: block;
+  }
+
+  .digit-label {
+    margin-top: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; font-weight: 600;
+    text-align: center; line-height: 1.5;
+  }
+
+  .digit-badge {
+    position: absolute; top: -14px; left: 50%;
+    transform: translateX(-50%);
+    font-size: 11px; font-weight: 700;
+    padding: 2px 8px; border-radius: 10px;
+    white-space: nowrap;
+  }
+
+  /* ── Arrow between digits ── */
+  .strip-arrow {
+    display: flex; align-items: center; padding-bottom: 36px;
+    flex-shrink: 0;
+  }
+
+  /* ── Slider ── */
+  .slider-row {
+    margin-top: 24px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .slider-label { font-size: 12px; color: #6b7a99; white-space: nowrap; min-width: 56px; }
+  input[type=range] {
+    flex: 1; -webkit-appearance: none; height: 6px;
+    border-radius: 3px; outline: none; cursor: pointer;
+    background: linear-gradient(to right, #3a7bd5 0%, #e8560a 100%);
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 18px; height: 18px;
+    border-radius: 50%; background: #fff;
+    border: 3px solid #3a7bd5; cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    transition: border-color 0.2s;
+  }
+  .slider-val {
+    font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    color: #3a7bd5; min-width: 40px; text-align: right;
+    font-weight: 700;
+  }
+
+  /* ── Latent path visualization ── */
+  .latent-bar { margin-top: 22px; }
+  .latent-bar-title {
+    font-size: 11px; font-weight: 600; color: #6b7a99; margin-bottom: 8px;
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* ── Bottom annotation row ── */
+  .ann-row {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px; margin-bottom: 12px;
+  }
+  .ann {
+    background: #f8fafc; border: 1.5px solid #dce3ef;
+    border-radius: 12px; padding: 12px 14px;
+    display: flex; gap: 9px; align-items: flex-start;
+  }
+  .ann .icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+  .ann .atitle { font-size: 12px; font-weight: 700; color: #1a2235; margin-bottom: 3px; }
+  .ann .abody { font-size: 11px; color: #6b7a99; line-height: 1.5; }
+
+  .caption {
+    text-align: center; font-size: 12px; color: #7a8aaa;
+    line-height: 1.65; font-style: italic;
+  }
+  .caption strong { color: #1a2235; font-style: normal; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hdr">
+    <div class="kicker">Рисунок 7 · Тема 5: Автоэнкодеры</div>
+    <h1>Интерполяция в латентном пространстве:<br>
+      <span style="font-size:15px;font-weight:500;color:#6b7a99">плавный переход «4» → «9» через промежуточные образы</span>
+    </h1>
+  </div>
+
+  <div class="card">
+
+    <!-- Formula -->
+    <div class="formula-bar">
+      <div class="formula-pill">z₄  (латентный код «4»)</div>
+      <div class="formula-arrow">→</div>
+      <div class="formula-pill orange">z(α) = (1−α)·z₄ + α·z₉</div>
+      <div class="formula-arrow">→</div>
+      <div class="formula-pill" style="background:#f0faf4;border-color:#a8e4c5;color:#1b7c45">z₉  (латентный код «9»)</div>
+    </div>
+
+    <!-- Digit strip (9 steps: α = 0, 0.125, 0.25, …, 1) -->
+    <div class="digit-strip" id="strip"></div>
+
+    <!-- Latent path bar -->
+    <div class="latent-bar">
+      <div class="latent-bar-title">Положение в латентном пространстве</div>
+      <svg id="latentPath" width="100%" viewBox="0 0 860 54" style="display:block"></svg>
+    </div>
+
+    <!-- Interactive slider -->
+    <div class="slider-row">
+      <span class="slider-label">α = 0 «4»</span>
+      <input type="range" min="0" max="8" step="1" value="0" id="alphaSlider"/>
+      <span class="slider-label" style="text-align:left">α = 1 «9»</span>
+      <span class="slider-val" id="alphaVal">α = 0.00</span>
+    </div>
+
+  </div>
+
+  <div class="ann-row">
+    <div class="ann">
+      <div class="icon">🎯</div>
+      <div>
+        <div class="atitle">Что такое интерполяция?</div>
+        <div class="abody">Прямая линия между двумя точками в латентном пространстве. Промежуточные точки декодируются в «смешанные» цифры.</div>
+      </div>
+    </div>
+    <div class="ann">
+      <div class="icon">⚠️</div>
+      <div>
+        <div class="atitle">Проблема обычного АЭ</div>
+        <div class="abody">В некоторых местах переход «провалится» в дыру — декодер выдаст размытый шум. VAE этого избегает благодаря регуляризации.</div>
+      </div>
+    </div>
+    <div class="ann">
+      <div class="icon">💡</div>
+      <div>
+        <div class="atitle">Почему «4» → «9»?</div>
+        <div class="abody">Эти цифры визуально похожи: верхняя петля + вертикальный штрих. В латентном пространстве они находятся относительно близко.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="caption">
+    <strong>Рисунок 7.</strong>
+    Горизонтальный ряд из 9 изображений демонстрирует плавный переход между цифрами «4» и «9»
+    при линейной интерполяции в латентном пространстве: z(α) = (1−α)·z₄ + α·z₉.
+    При α = 0 декодер воспроизводит «4», при α = 1 — «9».
+    Промежуточные значения (α ≈ 0.375–0.625) соответствуют «переходным» образам.
+    Используйте ползунок, чтобы исследовать каждый шаг.
+  </div>
+
+</div>
+
+<script>
+// ─── Canvas size per digit ───────────────────────────────────
+const SZ = 84;   // canvas px per digit frame
+const GRID = 14; // pixel grid inside (14×14 cells of ~5px each)
+const CELL = Math.floor((SZ - 8) / GRID); // ~5
+
+// ─── Digit pixel templates (14×14 binary grids) ─────────────
+// 1 = filled, 0 = empty — hand-crafted for clarity
+
+const D4 = [
+  [0,0,0,0,1,1,0,0,1,0,0,0,0,0],
+  [0,0,0,0,1,1,0,0,1,0,0,0,0,0],
+  [0,0,0,1,1,1,0,0,1,0,0,0,0,0],
+  [0,0,0,1,0,1,0,0,1,0,0,0,0,0],
+  [0,0,1,0,0,1,0,0,1,0,0,0,0,0],
+  [0,0,1,0,0,1,0,0,1,0,0,0,0,0],
+  [0,1,1,1,1,1,1,1,1,1,1,1,0,0],
+  [0,0,0,0,0,1,0,0,1,0,0,0,0,0],
+  [0,0,0,0,0,1,0,0,1,0,0,0,0,0],
+  [0,0,0,0,0,1,0,0,1,0,0,0,0,0],
+  [0,0,0,0,0,1,0,0,0,0,0,0,0,0],
+  [0,0,0,0,0,1,0,0,0,0,0,0,0,0],
+  [0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+  [0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+];
+
+const D9 = [
+  [0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+  [0,0,0,1,1,1,1,1,1,0,0,0,0,0],
+  [0,0,1,1,0,0,0,1,1,1,0,0,0,0],
+  [0,1,1,0,0,0,0,0,1,1,0,0,0,0],
+  [0,1,1,0,0,0,0,0,1,1,0,0,0,0],
+  [0,1,1,0,0,0,0,1,1,1,0,0,0,0],
+  [0,0,1,1,1,1,1,1,1,1,0,0,0,0],
+  [0,0,0,0,0,0,0,1,1,0,0,0,0,0],
+  [0,0,0,0,0,0,1,1,1,0,0,0,0,0],
+  [0,0,0,0,0,0,1,1,0,0,0,0,0,0],
+  [0,0,0,0,0,1,1,0,0,0,0,0,0,0],
+  [0,0,0,0,1,1,0,0,0,0,0,0,0,0],
+  [0,0,0,1,1,0,0,0,0,0,0,0,0,0],
+  [0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+];
+
+// ─── Interpolate two grids ───────────────────────────────────
+function interpGrid(g1, g2, t) {
+  const out = [];
+  for (let r = 0; r < 14; r++) {
+    out.push([]);
+    for (let c = 0; c < 14; c++) {
+      out[r].push(g1[r][c] * (1 - t) + g2[r][c] * t);
+    }
+  }
+  return out;
+}
+
+// ─── Colors ──────────────────────────────────────────────────
+const C4  = [52,  98, 219]; // blue-ish
+const C9  = [35, 174, 96];  // green-ish
+const CBG = [248, 250, 252];
+
+function lerpColor(c1, c2, t) {
+  return c1.map((v, i) => Math.round(v * (1-t) + c2[i] * t));
+}
+
+// ─── Alpha steps ─────────────────────────────────────────────
+const STEPS = 9;
+const ALPHAS = Array.from({length: STEPS}, (_, i) => i / (STEPS - 1));
+
+// ─── Draw one digit canvas ───────────────────────────────────
+function drawDigit(canvas, alpha) {
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, SZ, SZ);
+
+  // Background
+  ctx.fillStyle = `rgb(${CBG.join(',')})`;
+  ctx.fillRect(0, 0, SZ, SZ);
+
+  const grid = interpGrid(D4, D9, alpha);
+  const color = lerpColor(C4, C9, alpha);
+  const off = 4; // offset
+
+  // Draw pixels with slight blur for intermediate
+  for (let r = 0; r < 14; r++) {
+    for (let c = 0; c < 14; c++) {
+      const v = grid[r][c];
+      if (v < 0.01) continue;
+
+      const x = off + c * CELL;
+      const y = off + r * CELL;
+
+      // pixel with value-based opacity & a slight antialias
+      const opacity = Math.min(1, v * 1.2);
+      ctx.globalAlpha = opacity;
+      ctx.fillStyle = `rgb(${color.join(',')})`;
+      ctx.fillRect(x, y, CELL - 0.5, CELL - 0.5);
+    }
+  }
+  ctx.globalAlpha = 1;
+
+  // Border
+  ctx.strokeStyle = alpha < 0.15 ? '#b8d0f5'
+                  : alpha > 0.85 ? '#a8e4c5'
+                  : '#e0e8f4';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(0.75, 0.75, SZ - 1.5, SZ - 1.5);
+}
+
+// ─── Build strip ─────────────────────────────────────────────
+const strip = document.getElementById('strip');
+const canvases = [];
+
+ALPHAS.forEach((alpha, idx) => {
+  const item = document.createElement('div');
+  item.className = 'digit-item';
+  item.style.width = SZ + 'px';
+
+  // Badge for endpoints
+  if (idx === 0 || idx === STEPS - 1) {
+    const badge = document.createElement('div');
+    badge.className = 'digit-badge';
+    if (idx === 0) {
+      badge.textContent = 'z₄  «4»';
+      badge.style.cssText = 'background:#eaf1fc;color:#2860c0;border:1.5px solid #b8d0f5;';
+    } else {
+      badge.textContent = 'z₉  «9»';
+      badge.style.cssText = 'background:#f0faf4;color:#1b7c45;border:1.5px solid #a8e4c5;';
+    }
+    item.appendChild(badge);
+  }
+
+  const cv = document.createElement('canvas');
+  cv.width = SZ; cv.height = SZ;
+  cv.className = 'digit-canvas';
+  cv.style.cssText = `width:${SZ}px;height:${SZ}px;border-radius:10px;box-shadow:0 2px 8px rgba(40,60,130,0.10);`;
+  item.appendChild(cv);
+  canvases.push(cv);
+  drawDigit(cv, alpha);
+
+  // Label
+  const lbl = document.createElement('div');
+  lbl.className = 'digit-label';
+
+  if (idx === 0) {
+    lbl.innerHTML = `<span style="color:#2860c0;font-weight:800">α = 0.00</span>`;
+  } else if (idx === STEPS - 1) {
+    lbl.innerHTML = `<span style="color:#1b7c45;font-weight:800">α = 1.00</span>`;
+  } else {
+    const colorMid = `color:rgb(${lerpColor(C4, C9, alpha).join(',')})`;
+    lbl.innerHTML = `<span style="${colorMid};font-weight:700">α = ${alpha.toFixed(2)}</span>`;
+  }
+  item.appendChild(lbl);
+
+  // Arrow between items (not after last)
+  if (idx < STEPS - 1) {
+    const arrowWrap = document.createElement('div');
+    arrowWrap.className = 'strip-arrow';
+    arrowWrap.style.cssText = `width:24px;display:flex;align-items:center;justify-content:center;`;
+    const svg = `<svg width="22" height="14" viewBox="0 0 22 14">
+      <defs>
+        <linearGradient id="ag${idx}" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="rgb(${lerpColor(C4,C9,alpha).join(',')})"/>
+          <stop offset="100%" stop-color="rgb(${lerpColor(C4,C9,ALPHAS[idx+1]).join(',')})"/>
+        </linearGradient>
+        <marker id="am${idx}" markerWidth="7" markerHeight="5" refX="6" refY="2.5" orient="auto">
+          <polygon points="0 0, 7 2.5, 0 5" fill="rgb(${lerpColor(C4,C9,ALPHAS[idx+1]).join(',')})"/>
+        </marker>
+      </defs>
+      <line x1="1" y1="7" x2="15" y2="7" stroke="url(#ag${idx})" stroke-width="2" marker-end="url(#am${idx})"/>
+    </svg>`;
+    arrowWrap.innerHTML = svg;
+
+    const wrapper = document.createElement('div');
+    wrapper.style.cssText = 'display:flex;align-items:flex-end;padding-bottom:36px;';
+    wrapper.appendChild(arrowWrap);
+    strip.appendChild(item);
+    strip.appendChild(wrapper);
+  } else {
+    strip.appendChild(item);
+  }
+});
+
+// ─── Latent path SVG ─────────────────────────────────────────
+function drawLatentPath(highlighted) {
+  const svg = document.getElementById('latentPath');
+  const W = 860, H = 54;
+  const PAD = 40;
+  const usableW = W - PAD * 2;
+
+  let html = `
+    <rect width="${W}" height="${H}" fill="#f8fafc" rx="8"/>
+    <rect width="${W}" height="${H}" fill="none" stroke="#dce3ef" stroke-width="1" rx="8"/>
+    <!-- Main line -->
+    <line x1="${PAD}" y1="${H/2}" x2="${W-PAD}" y2="${H/2}"
+          stroke="#dce3ef" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- Gradient overlay line -->
+    <defs>
+      <linearGradient id="pathGrad" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="rgb(${C4.join(',')})"/>
+        <stop offset="100%" stop-color="rgb(${C9.join(',')})"/>
+      </linearGradient>
+    </defs>
+    <line x1="${PAD}" y1="${H/2}" x2="${W-PAD}" y2="${H/2}"
+          stroke="url(#pathGrad)" stroke-width="2.5" stroke-linecap="round" opacity="0.4"/>
+  `;
+
+  ALPHAS.forEach((alpha, idx) => {
+    const x = PAD + alpha * usableW;
+    const color = lerpColor(C4, C9, alpha);
+    const isHL = idx === highlighted;
+    const r = isHL ? 9 : 6;
+
+    html += `
+      <circle cx="${x}" cy="${H/2}" r="${r}" fill="rgb(${color.join(',')})"
+              stroke="#fff" stroke-width="${isHL ? 2.5 : 1.8}"
+              ${isHL ? 'filter="drop-shadow(0 0 4px rgba(0,0,0,0.25))"' : ''}/>
+    `;
+
+    if (isHL) {
+      html += `
+        <line x1="${x}" y1="${H/2 - r - 1}" x2="${x}" y2="${H/2 - 16}"
+              stroke="rgb(${color.join(',')})" stroke-width="1.5"/>
+        <rect x="${x - 24}" y="${H/2 - 30}" width="48" height="16" rx="5"
+              fill="rgb(${color.join(',')})" opacity="0.92"/>
+        <text x="${x}" y="${H/2 - 19}" text-anchor="middle"
+              font-size="10" fill="white" font-family="JetBrains Mono" font-weight="700">
+          α=${alpha.toFixed(2)}</text>
+      `;
+    }
+  });
+
+  html += `
+    <text x="${PAD}" y="${H-5}" text-anchor="middle" font-size="9"
+          fill="rgb(${C4.join(',')})" font-family="JetBrains Mono" font-weight="700">«4»</text>
+    <text x="${W-PAD}" y="${H-5}" text-anchor="middle" font-size="9"
+          fill="rgb(${C9.join(',')})" font-family="JetBrains Mono" font-weight="700">«9»</text>
+  `;
+
+  svg.innerHTML = html;
+}
+
+drawLatentPath(0);
+
+// ─── Slider interaction ───────────────────────────────────────
+const slider = document.getElementById('alphaSlider');
+const alphaVal = document.getElementById('alphaVal');
+
+function highlightStep(idx) {
+  // Outline all canvases
+  canvases.forEach((cv, i) => {
+    if (i === idx) {
+      cv.style.boxShadow = `0 0 0 3px rgb(${lerpColor(C4, C9, ALPHAS[i]).join(',')})`;
+      cv.style.transform = 'scale(1.08)';
+      cv.style.transition = 'all 0.2s';
+      cv.style.zIndex = '10';
+    } else {
+      cv.style.boxShadow = '0 2px 8px rgba(40,60,130,0.10)';
+      cv.style.transform = 'scale(1)';
+      cv.style.zIndex = '1';
+    }
+  });
+
+  alphaVal.textContent = `α = ${ALPHAS[idx].toFixed(2)}`;
+  const c = lerpColor(C4, C9, ALPHAS[idx]);
+  alphaVal.style.color = `rgb(${c.join(',')})`;
+
+  drawLatentPath(idx);
+}
+
+slider.addEventListener('input', (e) => {
+  highlightStep(parseInt(e.target.value));
+});
+
+// Initial highlight
+highlightStep(0);
+</script>
+</body>
+</html>

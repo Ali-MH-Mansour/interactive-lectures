@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Рисунок 5 — Forward Pass & Backpropagation</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@300;400;600;700;800&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #f0f3f8;
+    font-family: 'Inter', sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 36px 20px;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 1080px;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── Header ─── */
+  .hdr {
+    text-align: center;
+    margin-bottom: 26px;
+  }
+  .hdr .kicker {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #3a7bd5;
+    margin-bottom: 7px;
+  }
+  .hdr h1 {
+    font-size: 20px;
+    font-weight: 800;
+    color: #1a2235;
+    line-height: 1.3;
+  }
+
+  /* ─── Legend strip ─── */
+  .legend {
+    display: flex;
+    gap: 24px;
+    justify-content: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .leg {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    color: #4a5568;
+    font-weight: 500;
+  }
+  .leg-line {
+    width: 32px;
+    height: 3px;
+    border-radius: 2px;
+  }
+  .leg-line.fwd  { background: #3a7bd5; }
+  .leg-line.bwd  { background: linear-gradient(90deg, #e63946, #ff6b35); }
+  .leg-line.loss { background: #9b59b6; border-top: 2px dashed #9b59b6; background: none; border-bottom: none; }
+
+  /* ─── Card ─── */
+  .card {
+    background: #ffffff;
+    border-radius: 20px;
+    border: 1px solid #dce3ef;
+    box-shadow: 0 6px 32px rgba(40,60,130,0.08);
+    padding: 32px 24px 26px;
+  }
+
+  svg { display: block; width: 100%; }
+
+  /* ─── Phase toggles ─── */
+  .phase-btns {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .pbtn {
+    padding: 8px 20px;
+    border-radius: 30px;
+    border: 2px solid transparent;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s;
+    font-family: 'Inter', sans-serif;
+  }
+  .pbtn.fwd  { background: #eaf1fc; color: #3a7bd5; border-color: #b8d0f5; }
+  .pbtn.bwd  { background: #fef0ef; color: #e63946; border-color: #f5b0b0; }
+  .pbtn.both { background: #f5f0fd; color: #7c3aed; border-color: #c4b0f5; }
+  .pbtn.active { transform: scale(1.06); box-shadow: 0 3px 12px rgba(0,0,0,0.12); }
+  .pbtn.fwd.active  { background: #3a7bd5; color: #fff; }
+  .pbtn.bwd.active  { background: #e63946; color: #fff; }
+  .pbtn.both.active { background: #7c3aed; color: #fff; }
+
+  /* ─── Step list ─── */
+  .steps {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .step {
+    border-radius: 10px;
+    padding: 11px 14px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    border: 1px solid #e8edf5;
+    transition: opacity 0.3s;
+  }
+  .step.fwd-step { background: #f0f6ff; border-color: #c2d8f8; }
+  .step.bwd-step { background: #fff5f5; border-color: #f5c2c2; }
+  .step-num {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .fwd-step .step-num { background: #3a7bd5; color: #fff; }
+  .bwd-step .step-num { background: #e63946; color: #fff; }
+  .step-body .title { font-size: 12px; font-weight: 700; color: #1a2235; margin-bottom: 3px; }
+  .step-body .desc  { font-size: 11px; color: #6b7a99; line-height: 1.5; font-family: 'JetBrains Mono', monospace; }
+
+  /* ─── Caption ─── */
+  .caption {
+    text-align: center;
+    margin-top: 18px;
+    font-size: 12px;
+    color: #7a8aaa;
+    line-height: 1.6;
+    font-style: italic;
+  }
+  .caption strong { color: #1a2235; font-style: normal; }
+
+  /* SVG animation classes */
+  .fwd-elem { transition: opacity 0.35s; }
+  .bwd-elem { transition: opacity 0.35s; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hdr">
+    <div class="kicker">Рисунок 5 · Тема 5: Автоэнкодеры</div>
+    <h1>Прямой проход и обратное распространение ошибки</h1>
+  </div>
+
+  <!-- Phase buttons -->
+  <div class="phase-btns">
+    <button class="pbtn fwd active" onclick="showPhase('fwd',this)">① Forward Pass</button>
+    <button class="pbtn bwd" onclick="showPhase('bwd',this)">② Backpropagation</button>
+    <button class="pbtn both" onclick="showPhase('both',this)">Оба вместе</button>
+  </div>
+
+  <!-- Legend -->
+  <div class="legend">
+    <div class="leg"><div class="leg-line fwd"></div> Прямой проход (Forward)</div>
+    <div class="leg"><div class="leg-line bwd"></div> Обратное распространение (Backward)</div>
+    <div class="leg" style="gap:7px"><div style="width:32px;height:0;border-top:2px dashed #9b59b6"></div> Loss computation</div>
+  </div>
+
+  <div class="card">
+  <svg id="main-svg" viewBox="0 0 1020 380" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <!-- Forward arrow (blue, rightward) -->
+      <marker id="arrF" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+        <polygon points="0 0, 10 3.5, 0 7" fill="#3a7bd5"/>
+      </marker>
+      <!-- Backward arrow (red, leftward) -->
+      <marker id="arrB" markerWidth="10" markerHeight="7" refX="1" refY="3.5" orient="auto-start-reverse">
+        <polygon points="10 0, 0 3.5, 10 7" fill="#e63946"/>
+      </marker>
+      <marker id="arrBR" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+        <polygon points="0 0, 10 3.5, 0 7" fill="#e63946"/>
+      </marker>
+      <!-- Loss arrow (purple) -->
+      <marker id="arrL" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+        <polygon points="0 0, 10 3.5, 0 7" fill="#9b59b6"/>
+      </marker>
+      <marker id="arrLB" markerWidth="10" markerHeight="7" refX="1" refY="3.5" orient="auto-start-reverse">
+        <polygon points="10 0, 0 3.5, 10 7" fill="#9b59b6"/>
+      </marker>
+      <!-- Gradients -->
+      <linearGradient id="gInput" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#7c8fd4"/><stop offset="100%" stop-color="#5b6abf"/>
+      </linearGradient>
+      <linearGradient id="gEnc" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#5b9fe8"/><stop offset="100%" stop-color="#3a7bd5"/>
+      </linearGradient>
+      <linearGradient id="gLat" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#ff9a52"/><stop offset="100%" stop-color="#e8560a"/>
+      </linearGradient>
+      <linearGradient id="gDec" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#48c98a"/><stop offset="100%" stop-color="#27ae6e"/>
+      </linearGradient>
+      <linearGradient id="gOut" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#5bc97a"/><stop offset="100%" stop-color="#1d9e60"/>
+      </linearGradient>
+
+      <!-- Drop shadow -->
+      <filter id="sh">
+        <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#3060b0" flood-opacity="0.15"/>
+      </filter>
+      <filter id="shLat">
+        <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#e8560a" flood-opacity="0.25"/>
+      </filter>
+      <filter id="shLoss">
+        <feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#9b59b6" flood-opacity="0.2"/>
+      </filter>
+
+      <!-- Grid -->
+      <pattern id="dotsP" width="22" height="22" patternUnits="userSpaceOnUse">
+        <circle cx="11" cy="11" r="1" fill="#c8d4e8" opacity="0.45"/>
+      </pattern>
+
+      <!-- Animated dash for backward pass -->
+      <style>
+        @keyframes dashFlow {
+          to { stroke-dashoffset: -24; }
+        }
+        @keyframes dashFlowRev {
+          to { stroke-dashoffset: 24; }
+        }
+        .anim-bwd { animation: dashFlowRev 0.6s linear infinite; }
+        .anim-fwd { animation: dashFlow 0.6s linear infinite; }
+      </style>
+    </defs>
+
+    <!-- BG -->
+    <rect width="1020" height="380" fill="#f8fafc" rx="12"/>
+    <rect width="1020" height="380" fill="url(#dotsP)" rx="12"/>
+
+    <!-- ═══════════════════════════════════════════════════
+         BLOCKS  (y-center = 190, height varies)
+    ═══════════════════════════════════════════════════ -->
+
+    <!-- INPUT  x=52 -->
+    <rect x="14" y="100" width="76" height="180" rx="14" fill="url(#gInput)" filter="url(#sh)"/>
+    <text x="52" y="168" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="Inter">Вход</text>
+    <text x="52" y="183" text-anchor="middle" font-size="11" font-weight="700" fill="#dde4ff" font-family="JetBrains Mono">X</text>
+    <!-- nodes -->
+    <circle cx="52" cy="205" r="7" fill="rgba(255,255,255,0.3)" stroke="#fff" stroke-width="1.5"/>
+    <circle cx="52" cy="222" r="7" fill="rgba(255,255,255,0.3)" stroke="#fff" stroke-width="1.5"/>
+    <circle cx="52" cy="239" r="7" fill="rgba(255,255,255,0.3)" stroke="#fff" stroke-width="1.5"/>
+    <text x="52" y="265" text-anchor="middle" font-size="9" fill="#dde4ff" font-family="JetBrains Mono">n=784</text>
+
+    <!-- ENCODER block  x=210 -->
+    <rect x="140" y="76" width="140" height="228" rx="14" fill="#eaf1fc" stroke="#b8d0f5" stroke-width="1.5" filter="url(#sh)"/>
+    <text x="210" y="104" text-anchor="middle" font-size="12" font-weight="700" fill="#3a7bd5" font-family="Inter" letter-spacing="1">ENCODER</text>
+    <text x="210" y="119" text-anchor="middle" font-size="10" fill="#6b93d6" font-family="JetBrains Mono">f_enc(x; θ_enc)</text>
+    <!-- layer 1: 5 nodes -->
+    <g fill="url(#gEnc)" stroke="#fff" stroke-width="1.5" filter="url(#sh)">
+      <circle cx="183" cy="148" r="11"/><circle cx="183" cy="175" r="11"/>
+      <circle cx="183" cy="202" r="11"/><circle cx="183" cy="229" r="11"/>
+      <circle cx="183" cy="256" r="11"/>
+    </g>
+    <!-- layer 2: 3 nodes -->
+    <g fill="url(#gEnc)" stroke="#fff" stroke-width="1.5" filter="url(#sh)">
+      <circle cx="238" cy="163" r="11"/><circle cx="238" cy="202" r="11"/><circle cx="238" cy="241" r="11"/>
+    </g>
+    <!-- connections -->
+    <g stroke="#3a7bd5" stroke-width="0.6" opacity="0.3">
+      <line x1="194" y1="148" x2="227" y2="163"/> <line x1="194" y1="148" x2="227" y2="202"/> <line x1="194" y1="148" x2="227" y2="241"/>
+      <line x1="194" y1="175" x2="227" y2="163"/> <line x1="194" y1="175" x2="227" y2="202"/> <line x1="194" y1="175" x2="227" y2="241"/>
+      <line x1="194" y1="202" x2="227" y2="163"/> <line x1="194" y1="202" x2="227" y2="202"/> <line x1="194" y1="202" x2="227" y2="241"/>
+      <line x1="194" y1="229" x2="227" y2="163"/> <line x1="194" y1="229" x2="227" y2="202"/> <line x1="194" y1="229" x2="227" y2="241"/>
+      <line x1="194" y1="256" x2="227" y2="163"/> <line x1="194" y1="256" x2="227" y2="202"/> <line x1="194" y1="256" x2="227" y2="241"/>
+    </g>
+    <text x="210" y="292" text-anchor="middle" font-size="9" fill="#6b93d6" font-family="JetBrains Mono">784→256→64</text>
+
+    <!-- LATENT SPACE  x=410 -->
+    <rect x="346" y="128" width="128" height="124" rx="16" fill="#fff4ee" stroke="#f5b48a" stroke-width="2" filter="url(#shLat)"/>
+    <text x="410" y="153" text-anchor="middle" font-size="11" font-weight="700" fill="#e8560a" font-family="Inter">Latent Space</text>
+    <text x="410" y="167" text-anchor="middle" font-size="10" fill="#c26030" font-family="JetBrains Mono">«узкое горло»</text>
+    <!-- 2 latent nodes -->
+    <g filter="url(#shLat)">
+      <circle cx="410" cy="198" r="16" fill="url(#gLat)" stroke="#fff" stroke-width="2.5"/>
+      <circle cx="410" cy="228" r="16" fill="url(#gLat)" stroke="#fff" stroke-width="2.5"/>
+    </g>
+    <text x="410" y="202" text-anchor="middle" font-size="9" fill="#fff" font-family="JetBrains Mono" font-weight="600">z₁</text>
+    <text x="410" y="232" text-anchor="middle" font-size="9" fill="#fff" font-family="JetBrains Mono" font-weight="600">z₂</text>
+    <text x="410" y="248" text-anchor="middle" font-size="9" fill="#c26030" font-family="JetBrains Mono">k=8</text>
+
+    <!-- DECODER block  x=610 -->
+    <rect x="540" y="76" width="140" height="228" rx="14" fill="#eafaf2" stroke="#a8e4c5" stroke-width="1.5" filter="url(#sh)"/>
+    <text x="610" y="104" text-anchor="middle" font-size="12" font-weight="700" fill="#27ae6e" font-family="Inter" letter-spacing="1">DECODER</text>
+    <text x="610" y="119" text-anchor="middle" font-size="10" fill="#4db88a" font-family="JetBrains Mono">f_dec(z; θ_dec)</text>
+    <!-- layer 1: 3 nodes -->
+    <g fill="url(#gDec)" stroke="#fff" stroke-width="1.5" filter="url(#sh)">
+      <circle cx="572" cy="163" r="11"/><circle cx="572" cy="202" r="11"/><circle cx="572" cy="241" r="11"/>
+    </g>
+    <!-- layer 2: 5 nodes -->
+    <g fill="url(#gOut)" stroke="#fff" stroke-width="1.5" filter="url(#sh)">
+      <circle cx="638" cy="148" r="11"/><circle cx="638" cy="175" r="11"/>
+      <circle cx="638" cy="202" r="11"/><circle cx="638" cy="229" r="11"/>
+      <circle cx="638" cy="256" r="11"/>
+    </g>
+    <!-- connections -->
+    <g stroke="#27ae6e" stroke-width="0.6" opacity="0.3">
+      <line x1="583" y1="163" x2="627" y2="148"/> <line x1="583" y1="163" x2="627" y2="175"/> <line x1="583" y1="163" x2="627" y2="202"/> <line x1="583" y1="163" x2="627" y2="229"/> <line x1="583" y1="163" x2="627" y2="256"/>
+      <line x1="583" y1="202" x2="627" y2="148"/> <line x1="583" y1="202" x2="627" y2="175"/> <line x1="583" y1="202" x2="627" y2="202"/> <line x1="583" y1="202" x2="627" y2="229"/> <line x1="583" y1="202" x2="627" y2="256"/>
+      <line x1="583" y1="241" x2="627" y2="148"/> <line x1="583" y1="241" x2="627" y2="175"/> <line x1="583" y1="241" x2="627" y2="202"/> <line x1="583" y1="241" x2="627" y2="229"/> <line x1="583" y1="241" x2="627" y2="256"/>
+    </g>
+    <text x="610" y="292" text-anchor="middle" font-size="9" fill="#4db88a" font-family="JetBrains Mono">64→256→784</text>
+
+    <!-- OUTPUT  x=795 -->
+    <rect x="755" y="100" width="76" height="180" rx="14" fill="url(#gOut)" filter="url(#sh)"/>
+    <text x="793" y="168" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="Inter">Выход</text>
+    <text x="793" y="183" text-anchor="middle" font-size="11" font-weight="700" fill="#d0f5e5" font-family="JetBrains Mono">X′</text>
+    <circle cx="793" cy="205" r="7" fill="rgba(255,255,255,0.3)" stroke="#fff" stroke-width="1.5"/>
+    <circle cx="793" cy="222" r="7" fill="rgba(255,255,255,0.3)" stroke="#fff" stroke-width="1.5"/>
+    <circle cx="793" cy="239" r="7" fill="rgba(255,255,255,0.3)" stroke="#fff" stroke-width="1.5"/>
+    <text x="793" y="265" text-anchor="middle" font-size="9" fill="#d0f5e5" font-family="JetBrains Mono">n=784</text>
+
+    <!-- LOSS block  x=915 -->
+    <rect x="862" y="143" width="130" height="94" rx="14" fill="#f5f0fd" stroke="#c4a8f5" stroke-width="2" filter="url(#shLoss)"/>
+    <text x="927" y="172" text-anchor="middle" font-size="12" font-weight="700" fill="#7c3aed" font-family="Inter">Loss  ℒ</text>
+    <text x="927" y="189" text-anchor="middle" font-size="10" fill="#9b59b6" font-family="JetBrains Mono">L(X, X′)</text>
+    <rect x="878" y="198" width="98" height="28" rx="8" fill="#ede9fb"/>
+    <text x="927" y="213" text-anchor="middle" font-size="10" fill="#7c3aed" font-family="JetBrains Mono" font-weight="600">MSE / BCE</text>
+    <text x="927" y="228" text-anchor="middle" font-size="10" fill="#9b59b6" font-family="JetBrains Mono">→ minimise</text>
+
+    <!-- ═══════════════════════════════════════════════════
+         FORWARD PASS ARROWS (blue, top rail y=58)
+    ═══════════════════════════════════════════════════ -->
+    <g class="fwd-elem" id="fwd-group">
+
+      <!-- Step labels: top rail -->
+      <text x="113" y="52" text-anchor="middle" font-size="10" fill="#3a7bd5" font-family="JetBrains Mono" font-weight="600">①</text>
+      <text x="320" y="52" text-anchor="middle" font-size="10" fill="#3a7bd5" font-family="JetBrains Mono" font-weight="600">②</text>
+      <text x="490" y="52" text-anchor="middle" font-size="10" fill="#3a7bd5" font-family="JetBrains Mono" font-weight="600">③</text>
+      <text x="693" y="52" text-anchor="middle" font-size="10" fill="#3a7bd5" font-family="JetBrains Mono" font-weight="600">④</text>
+      <text x="857" y="52" text-anchor="middle" font-size="10" fill="#9b59b6" font-family="JetBrains Mono" font-weight="600">⑤</text>
+
+      <!-- Rail line -->
+      <line x1="90" y1="58" x2="992" y2="58" stroke="#d0dff5" stroke-width="1.5" stroke-dasharray="4,4"/>
+
+      <!-- X → Encoder (forward) -->
+      <line x1="91" y1="190" x2="138" y2="190"
+            stroke="#3a7bd5" stroke-width="3" marker-end="url(#arrF)"
+            stroke-dasharray="8,4" class="anim-fwd"/>
+      <!-- label -->
+      <rect x="88" y="62" width="52" height="20" rx="5" fill="#eaf1fc"/>
+      <text x="114" y="75" text-anchor="middle" font-size="9" fill="#3a7bd5" font-family="JetBrains Mono">x → enc</text>
+
+      <!-- Encoder → Latent (forward) -->
+      <line x1="281" y1="190" x2="344" y2="205"
+            stroke="#3a7bd5" stroke-width="3" marker-end="url(#arrF)"
+            stroke-dasharray="8,4" class="anim-fwd"/>
+      <rect x="289" y="62" width="62" height="20" rx="5" fill="#eaf1fc"/>
+      <text x="320" y="75" text-anchor="middle" font-size="9" fill="#3a7bd5" font-family="JetBrains Mono">enc → z</text>
+
+      <!-- Latent → Decoder (forward) -->
+      <line x1="474" y1="205" x2="538" y2="190"
+            stroke="#3a7bd5" stroke-width="3" marker-end="url(#arrF)"
+            stroke-dasharray="8,4" class="anim-fwd"/>
+      <rect x="458" y="62" width="64" height="20" rx="5" fill="#eaf1fc"/>
+      <text x="490" y="75" text-anchor="middle" font-size="9" fill="#3a7bd5" font-family="JetBrains Mono">z → dec</text>
+
+      <!-- Decoder → Output (forward) -->
+      <line x1="681" y1="190" x2="753" y2="190"
+            stroke="#3a7bd5" stroke-width="3" marker-end="url(#arrF)"
+            stroke-dasharray="8,4" class="anim-fwd"/>
+      <rect x="659" y="62" width="68" height="20" rx="5" fill="#eaf1fc"/>
+      <text x="693" y="75" text-anchor="middle" font-size="9" fill="#3a7bd5" font-family="JetBrains Mono">dec → x′</text>
+
+      <!-- Output → Loss (forward, purple dashed) -->
+      <line x1="831" y1="190" x2="860" y2="190"
+            stroke="#9b59b6" stroke-width="2.5" marker-end="url(#arrL)"
+            stroke-dasharray="6,4"/>
+      <rect x="824" y="62" width="66" height="20" rx="5" fill="#f5f0fd"/>
+      <text x="857" y="75" text-anchor="middle" font-size="9" fill="#9b59b6" font-family="JetBrains Mono">x′ → Loss</text>
+    </g>
+
+    <!-- ═══════════════════════════════════════════════════
+         BACKWARD PASS ARROWS (red, bottom rail y=340)
+    ═══════════════════════════════════════════════════ -->
+    <g class="bwd-elem" id="bwd-group">
+
+      <!-- Rail line -->
+      <line x1="14" y1="340" x2="993" y2="340" stroke="#ffd0d0" stroke-width="1.5" stroke-dasharray="4,4"/>
+
+      <!-- Step labels: bottom rail -->
+      <text x="927" y="366" text-anchor="middle" font-size="10" fill="#e63946" font-family="JetBrains Mono" font-weight="600">⑥ ∂ℒ/∂X′</text>
+      <text x="720" y="366" text-anchor="middle" font-size="10" fill="#e63946" font-family="JetBrains Mono" font-weight="600">⑦ ∂ℒ/∂θ_dec</text>
+      <text x="490" y="366" text-anchor="middle" font-size="10" fill="#e63946" font-family="JetBrains Mono" font-weight="600">⑧ ∂ℒ/∂z</text>
+      <text x="280" y="366" text-anchor="middle" font-size="10" fill="#e63946" font-family="JetBrains Mono" font-weight="600">⑨ ∂ℒ/∂θ_enc</text>
+
+      <!-- Loss → Output (backward, gradient of loss w.r.t. x') -->
+      <line x1="862" y1="220" x2="832" y2="220"
+            stroke="#e63946" stroke-width="3" marker-end="url(#arrBR)"
+            stroke-dasharray="8,4" class="anim-bwd"/>
+
+      <!-- Output → Decoder (backward) -->
+      <line x1="754" y1="280" x2="682" y2="280"
+            stroke="#e63946" stroke-width="3" marker-end="url(#arrBR)"
+            stroke-dasharray="8,4" class="anim-bwd"/>
+
+      <!-- Decoder → Latent (backward) -->
+      <line x1="539" y1="260" x2="475" y2="240"
+            stroke="#e63946" stroke-width="3" marker-end="url(#arrBR)"
+            stroke-dasharray="8,4" class="anim-bwd"/>
+
+      <!-- Latent → Encoder (backward) -->
+      <line x1="344" y1="240" x2="282" y2="260"
+            stroke="#e63946" stroke-width="3" marker-end="url(#arrBR)"
+            stroke-dasharray="8,4" class="anim-bwd"/>
+
+      <!-- Encoder → Input (backward) -->
+      <line x1="139" y1="280" x2="92" y2="280"
+            stroke="#e63946" stroke-width="3" marker-end="url(#arrBR)"
+            stroke-dasharray="8,4" class="anim-bwd"/>
+
+      <!-- ∂L/∂θ gradient annotations on each block -->
+      <!-- Encoder theta label -->
+      <rect x="152" y="310" width="116" height="24" rx="7" fill="#fff0f0" stroke="#f5b0b0" stroke-width="1.5"/>
+      <text x="210" y="326" text-anchor="middle" font-size="10" fill="#e63946" font-family="JetBrains Mono" font-weight="600">update θ_enc</text>
+
+      <!-- Decoder theta label -->
+      <rect x="552" y="310" width="116" height="24" rx="7" fill="#fff0f0" stroke="#f5b0b0" stroke-width="1.5"/>
+      <text x="610" y="326" text-anchor="middle" font-size="10" fill="#e63946" font-family="JetBrains Mono" font-weight="600">update θ_dec</text>
+
+      <!-- Gradient flow vertical connectors (dashed red, down to rail) -->
+      <line x1="210" y1="305" x2="210" y2="340" stroke="#e63946" stroke-width="1.2" stroke-dasharray="3,3" opacity="0.6"/>
+      <line x1="610" y1="305" x2="610" y2="340" stroke="#e63946" stroke-width="1.2" stroke-dasharray="3,3" opacity="0.6"/>
+      <line x1="410" y1="253" x2="410" y2="340" stroke="#e63946" stroke-width="1.2" stroke-dasharray="3,3" opacity="0.6"/>
+      <line x1="927" y1="237" x2="927" y2="340" stroke="#e63946" stroke-width="1.2" stroke-dasharray="3,3" opacity="0.6"/>
+
+      <!-- Big gradient symbol near Loss -->
+      <text x="927" y="325" text-anchor="middle" font-size="10" fill="#e63946" font-family="JetBrains Mono">∂ℒ/∂X′</text>
+
+      <!-- Gradient along the rail (the main chain rule message) -->
+      <text x="490" y="325" text-anchor="middle" font-size="10" fill="#e63946" font-family="JetBrains Mono">∂ℒ/∂z</text>
+    </g>
+
+    <!-- ═══════════════════════════════════════════════════
+         GRADIENT DESCENT  box (bottom right) – always visible
+    ═══════════════════════════════════════════════════ -->
+    <rect x="862" y="258" width="130" height="64" rx="10" fill="#fef9e7" stroke="#f0c040" stroke-width="1.5"/>
+    <text x="927" y="277" text-anchor="middle" font-size="10" font-weight="700" fill="#b7860a" font-family="Inter">Gradient Descent</text>
+    <text x="927" y="292" text-anchor="middle" font-size="9" fill="#c9990e" font-family="JetBrains Mono">θ ← θ − η · ∂ℒ/∂θ</text>
+    <text x="927" y="307" text-anchor="middle" font-size="9" fill="#c9990e" font-family="JetBrains Mono">η = learning rate</text>
+
+    <!-- ═══════════════════════════════════════════════════
+         Compare box: X vs X' (always visible)
+    ═══════════════════════════════════════════════════ -->
+    <!-- Vertical dashed compare line -->
+    <line x1="52" y1="80" x2="52" y2="64" stroke="#7c8fd4" stroke-width="1.5" stroke-dasharray="3,3" opacity="0.5"/>
+    <line x1="793" y1="80" x2="793" y2="64" stroke="#27ae6e" stroke-width="1.5" stroke-dasharray="3,3" opacity="0.5"/>
+
+    <!-- X label above input -->
+    <text x="52" y="95" text-anchor="middle" font-size="11" fill="#5b6abf" font-family="JetBrains Mono" font-weight="700">X</text>
+    <!-- X' label above output -->
+    <text x="793" y="95" text-anchor="middle" font-size="11" fill="#1d9e60" font-family="JetBrains Mono" font-weight="700">X′</text>
+
+  </svg>
+  </div><!-- /card -->
+
+  <!-- Step list -->
+  <div class="steps">
+    <div class="step fwd-step">
+      <div class="step-num">①</div>
+      <div class="step-body">
+        <div class="title">Вход: X</div>
+        <div class="desc">Изображение подаётся в сеть как вектор из 784 чисел. Никакие метки не нужны.</div>
+      </div>
+    </div>
+    <div class="step fwd-step">
+      <div class="step-num">②</div>
+      <div class="step-body">
+        <div class="title">Прямой проход: Encoder</div>
+        <div class="desc">z = f_enc(x; θ_enc)<br>784 → 256 → 64 → 8</div>
+      </div>
+    </div>
+    <div class="step fwd-step">
+      <div class="step-num">③</div>
+      <div class="step-body">
+        <div class="title">Прямой проход: Decoder</div>
+        <div class="desc">x′ = f_dec(z; θ_dec)<br>8 → 64 → 256 → 784</div>
+      </div>
+    </div>
+    <div class="step fwd-step">
+      <div class="step-num">④–⑤</div>
+      <div class="step-body">
+        <div class="title">Вычисление Loss</div>
+        <div class="desc">L(X, X′) = Σ(xᵢ − x′ᵢ)²<br>Сравниваем X и X′ попиксельно.</div>
+      </div>
+    </div>
+    <div class="step bwd-step">
+      <div class="step-num">⑥</div>
+      <div class="step-body">
+        <div class="title">Backprop: ∂ℒ/∂X′</div>
+        <div class="desc">Градиент потерь по выходу декодера. Начало обратного прохода.</div>
+      </div>
+    </div>
+    <div class="step bwd-step">
+      <div class="step-num">⑦</div>
+      <div class="step-body">
+        <div class="title">Обновление θ_dec</div>
+        <div class="desc">∂ℒ/∂θ_dec через chain rule.<br>θ_dec ← θ_dec − η · ∂ℒ/∂θ_dec</div>
+      </div>
+    </div>
+    <div class="step bwd-step">
+      <div class="step-num">⑧</div>
+      <div class="step-body">
+        <div class="title">Backprop через Latent: ∂ℒ/∂z</div>
+        <div class="desc">Градиент проходит через узкое горло — ключевой момент!</div>
+      </div>
+    </div>
+    <div class="step bwd-step">
+      <div class="step-num">⑨</div>
+      <div class="step-body">
+        <div class="title">Обновление θ_enc</div>
+        <div class="desc">∂ℒ/∂θ_enc через chain rule.<br>θ_enc ← θ_enc − η · ∂ℒ/∂θ_enc</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="caption">
+    <strong>Рисунок 5.</strong>
+    Синие стрелки (①–⑤) — прямой проход: данные X проходят через Encoder → Latent Space → Decoder → X′ → Loss.
+    Красные стрелки (⑥–⑨) — обратное распространение: градиент ∂ℒ/∂θ проходит через всю сеть,
+    обновляя веса как Decoder (θ_dec), так и Encoder (θ_enc).
+    Используйте кнопки выше, чтобы изолировать каждую фазу.
+  </div>
+
+</div>
+
+<script>
+  function showPhase(phase, btn) {
+    document.querySelectorAll('.pbtn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    const fwd = document.getElementById('fwd-group');
+    const bwd = document.getElementById('bwd-group');
+
+    if (phase === 'fwd') {
+      fwd.style.opacity = '1';
+      bwd.style.opacity = '0';
+      fwd.style.pointerEvents = 'auto';
+      bwd.style.pointerEvents = 'none';
+    } else if (phase === 'bwd') {
+      fwd.style.opacity = '0';
+      bwd.style.opacity = '1';
+      fwd.style.pointerEvents = 'none';
+      bwd.style.pointerEvents = 'auto';
+    } else {
+      fwd.style.opacity = '1';
+      bwd.style.opacity = '1';
+      fwd.style.pointerEvents = 'auto';
+      bwd.style.pointerEvents = 'auto';
+    }
+  }
+
+  // Steps fade on button click
+  document.querySelectorAll('.pbtn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const phase = btn.classList.contains('fwd') ? 'fwd' :
+                    btn.classList.contains('bwd') ? 'bwd' : 'both';
+      document.querySelectorAll('.step').forEach(s => {
+        if (phase === 'both') { s.style.opacity = '1'; return; }
+        s.style.opacity = (
+          (phase === 'fwd' && s.classList.contains('fwd-step')) ||
+          (phase === 'bwd' && s.classList.contains('bwd-step'))
+        ) ? '1' : '0.3';
+      });
+    });
+  });
+</script>
+
+</body>
+</html>

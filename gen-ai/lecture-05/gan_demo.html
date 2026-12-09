@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Interactive GAN Explainer (Toy 2D)</title>
+  <style>
+    :root{
+      --bg:#0b1020; --panel:#121a33; --text:#e7ecff; --muted:#aab3d6;
+      --real:#4ade80; --fake:#fb7185; --disc:#60a5fa; --warn:#fbbf24;
+      --grid:#263153;
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      background: radial-gradient(1200px 700px at 30% 0%, #17224a 0%, var(--bg) 55%, #070a14 100%);
+      color:var(--text);
+    }
+    header{
+      padding:18px 20px; border-bottom:1px solid rgba(255,255,255,0.08);
+      background: linear-gradient(180deg, rgba(18,26,51,.9), rgba(18,26,51,.55));
+      position: sticky; top:0; backdrop-filter: blur(8px);
+    }
+    header h1{ margin:0; font-size:18px; letter-spacing:.2px; }
+    header p{ margin:6px 0 0; color:var(--muted); font-size:13px; max-width:1100px; }
+
+    .wrap{ display:grid; grid-template-columns: 380px 1fr; gap:14px; padding:14px; max-width:1320px; margin:0 auto; }
+    @media (max-width: 980px){ .wrap{ grid-template-columns: 1fr; } }
+
+    .card{
+      background: linear-gradient(180deg, rgba(18,26,51,.85), rgba(18,26,51,.55));
+      border:1px solid rgba(255,255,255,0.09);
+      border-radius:14px;
+      box-shadow: 0 12px 40px rgba(0,0,0,.35);
+      overflow:hidden;
+    }
+    .card h2{ margin:0; padding:14px 14px 10px; font-size:14px; letter-spacing:.2px; color:#dbe4ff; border-bottom:1px solid rgba(255,255,255,.08); }
+    .card .body{ padding:12px 14px 14px; }
+
+    .row{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    .row > * { flex: 1 1 auto; }
+
+    .btn{
+      cursor:pointer; border:1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+      color:var(--text);
+      padding:10px 12px; border-radius:12px; font-weight:600; font-size:13px;
+    }
+    .btn.primary{ background: rgba(96,165,250,.18); border-color: rgba(96,165,250,.35); }
+    .btn.danger{ background: rgba(251,113,133,.14); border-color: rgba(251,113,133,.33); }
+    .btn:active{ transform: translateY(1px); }
+
+    label{ display:block; font-size:12px; color:var(--muted); margin:10px 0 6px; }
+    input[type="range"]{ width:100%; }
+    .kv{ display:grid; grid-template-columns: 1fr auto; gap:8px; align-items:center; }
+    .pill{
+      font-size:12px; color:#dbe4ff; background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.12); padding:4px 8px; border-radius:999px;
+    }
+
+    canvas{ display:block; width:100%; height:auto; background: rgba(8,11,22,.55); }
+
+    .legend{ display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; }
+    .chip{ display:flex; gap:8px; align-items:center; font-size:12px; color:var(--muted); }
+    .dot{ width:10px; height:10px; border-radius:50%; }
+
+    .mono{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .small{ font-size:12px; color:var(--muted); line-height:1.45; }
+
+    .grid2{ display:grid; grid-template-columns: 1fr 1fr; gap:10px; }
+    @media (max-width: 520px){ .grid2{ grid-template-columns: 1fr; } }
+
+    .bar{
+      height:10px; border-radius:999px; overflow:hidden;
+      background: rgba(255,255,255,.07);
+      border:1px solid rgba(255,255,255,.08);
+    }
+    .bar > div{ height:100%; width:50%; background: linear-gradient(90deg, rgba(96,165,250,.9), rgba(74,222,128,.85)); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Interactive GAN Explainer (Toy 2D)</h1>
+    <p>
+      This is a simplified GAN: Generator makes 2D points from noise; Discriminator is a logistic classifier.
+      It’s designed for teaching intuition: min-max game, decision boundary, and how fake samples move toward real data.
+    </p>
+  </header>
+
+  <div class="wrap">
+    <section class="card">
+      <h2>Controls</h2>
+      <div class="body">
+        <div class="row">
+          <button class="btn primary" id="stepBtn">Run 1 step</button>
+          <button class="btn" id="autoBtn">Auto-train: OFF</button>
+          <button class="btn danger" id="resetBtn">Reset</button>
+        </div>
+
+        <div class="grid2" style="margin-top:10px;">
+          <div>
+            <label>Batch size</label>
+            <div class="kv">
+              <input id="batch" type="range" min="16" max="256" value="96" step="16" />
+              <span class="pill" id="batchVal"></span>
+            </div>
+          </div>
+          <div>
+            <label>Real data complexity (mixture modes)</label>
+            <div class="kv">
+              <input id="modes" type="range" min="1" max="8" value="4" step="1" />
+              <span class="pill" id="modesVal"></span>
+            </div>
+          </div>
+        </div>
+
+        <label>Discriminator learning rate</label>
+        <div class="kv">
+          <input id="lrD" type="range" min="0.001" max="0.2" value="0.03" step="0.001" />
+          <span class="pill mono" id="lrDVal"></span>
+        </div>
+
+        <label>Generator learning rate</label>
+        <div class="kv">
+          <input id="lrG" type="range" min="0.001" max="0.2" value="0.03" step="0.001" />
+          <span class="pill mono" id="lrGVal"></span>
+        </div>
+
+        <label>Noise scale (input z)</label>
+        <div class="kv">
+          <input id="zScale" type="range" min="0.1" max="3.0" value="1.0" step="0.05" />
+          <span class="pill mono" id="zScaleVal"></span>
+        </div>
+
+        <label>Decision boundary opacity</label>
+        <div class="kv">
+          <input id="boundary" type="range" min="0" max="1" value="0.35" step="0.01" />
+          <span class="pill mono" id="boundaryVal"></span>
+        </div>
+
+        <div style="margin-top:12px;" class="small">
+          <div class="mono">Step: <span id="step">0</span></div>
+          <div class="mono">D loss: <span id="dLoss">-</span></div>
+          <div class="mono">G loss: <span id="gLoss">-</span></div>
+          <div class="mono">D(real) avg: <span id="dReal">-</span></div>
+          <div class="mono">D(fake) avg: <span id="dFake">-</span></div>
+          <div style="margin-top:8px;" class="bar" title="D(real) high and D(fake) low means discriminator is winning">
+            <div id="barFill"></div>
+          </div>
+          <div class="small" style="margin-top:8px;">
+            Teaching hint: early on, D often wins (easy to separate). As G improves, boundary becomes less confident.
+          </div>
+        </div>
+
+        <div class="legend">
+          <div class="chip"><span class="dot" style="background: var(--real);"></span> Real samples</div>
+          <div class="chip"><span class="dot" style="background: var(--fake);"></span> Fake samples (Generator)</div>
+          <div class="chip"><span class="dot" style="background: var(--disc);"></span> Discriminator boundary (P(real))</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Visualization (data space)</h2>
+      <canvas id="c" width="900" height="640"></canvas>
+      <div class="body">
+        <div class="small">
+          What you see:
+          - Green points: real data distribution (a Gaussian mixture)
+          - Red points: generator output
+          - Blue heatmap: discriminator’s estimated probability that a point is real
+        </div>
+      </div>
+    </section>
+  </div>
+
+<script>
+// ===== Utilities =====
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const randn = () => {
+  // Box-Muller
+  let u = 0, v = 0;
+  while(u === 0) u = Math.random();
+  while(v === 0) v = Math.random();
+  return Math.sqrt(-2.0*Math.log(u)) * Math.cos(2.0*Math.PI*v);
+};
+const sigmoid = (x) => 1/(1+Math.exp(-x));
+
+// Deterministic-ish shuffle helper
+function shuffleInPlace(a){
+  for(let i=a.length-1;i>0;i--){
+    const j = (Math.random()*(i+1))|0;
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+}
+
+// ===== Toy models =====
+// Discriminator: logistic regression in 2D: D(x)=sigmoid(w.x + b)
+const D = { w:[0.2,-0.1], b:0.0 };
+
+// Generator: affine map from z (2D noise) -> x (2D): x = A z + t
+// (This is intentionally simple; still enough to show the min-max interaction.)
+const G = {
+  A: [[0.6, 0.0],[0.0, 0.6]],
+  t: [0.0, 0.0]
+};
+
+function G_sample(z){
+  const x = [
+    G.A[0][0]*z[0] + G.A[0][1]*z[1] + G.t[0],
+    G.A[1][0]*z[0] + G.A[1][1]*z[1] + G.t[1]
+  ];
+  return x;
+}
+
+function D_prob(x){
+  return sigmoid(D.w[0]*x[0] + D.w[1]*x[1] + D.b);
+}
+
+// ===== Real data: Gaussian mixture on a ring =====
+function realModes(k){
+  const modes=[];
+  const R = 2.2;
+  for(let i=0;i<k;i++){
+    const th = (i/k)*Math.PI*2;
+    modes.push([R*Math.cos(th), R*Math.sin(th)]);
+  }
+  return modes;
+}
+
+function sampleReal(batch, k){
+  const modes = realModes(k);
+  const out=[];
+  for(let i=0;i<batch;i++){
+    const m = modes[(Math.random()*modes.length)|0];
+    // small isotropic noise
+    out.push([m[0] + 0.28*randn(), m[1] + 0.28*randn()]);
+  }
+  return out;
+}
+
+function sampleNoise(batch, zScale){
+  const out=[];
+  for(let i=0;i<batch;i++) out.push([zScale*randn(), zScale*randn()]);
+  return out;
+}
+
+// ===== Losses =====
+// Standard non-saturating generator loss:
+// D loss: - E[log D(x)] - E[log (1 - D(G(z)))]
+// G loss: - E[log D(G(z))]
+function losses(realX, fakeX){
+  let dloss=0, gloss=0;
+  let dReal=0, dFake=0;
+  for(const x of realX){
+    const p = clamp(D_prob(x), 1e-6, 1-1e-6);
+    dloss += -Math.log(p);
+    dReal += p;
+  }
+  for(const x of fakeX){
+    const p = clamp(D_prob(x), 1e-6, 1-1e-6);
+    dloss += -Math.log(1-p);
+    gloss += -Math.log(p);
+    dFake += p;
+  }
+  const n = realX.length;
+  return {
+    dloss: dloss/(2*n),
+    gloss: gloss/n,
+    dReal: dReal/n,
+    dFake: dFake/n,
+  };
+}
+
+// ===== Gradients (manual) =====
+// For D: logistic regression cross-entropy.
+// For a sample x with label y in {1(real),0(fake)}:
+// loss = -[ y log p + (1-y) log(1-p) ]
+// gradient: dL/dw = (p - y) * x, dL/db = (p - y)
+function trainD(realX, fakeX, lrD){
+  let gw0=0, gw1=0, gb=0;
+  const n = realX.length;
+  for(const x of realX){
+    const p = D_prob(x);
+    const e = (p - 1); // y=1
+    gw0 += e * x[0];
+    gw1 += e * x[1];
+    gb  += e;
+  }
+  for(const x of fakeX){
+    const p = D_prob(x);
+    const e = (p - 0); // y=0
+    gw0 += e * x[0];
+    gw1 += e * x[1];
+    gb  += e;
+  }
+  const scale = 1/(2*n);
+  D.w[0] -= lrD * gw0 * scale;
+  D.w[1] -= lrD * gw1 * scale;
+  D.b    -= lrD * gb  * scale;
+}
+
+// For G (non-saturating): L_G = -log D(G(z))
+// Let x = G(z) and p = D(x).
+// dL/dx = -(1/p) * dp/dx
+// dp/dx = p(1-p) * w
+// => dL/dx = -(1/p) * p(1-p) w = -(1-p) w
+// Then backprop through affine x = A z + t:
+// dL/dA_ij = dL/dx_i * z_j
+// dL/dt_i  = dL/dx_i
+function trainG(zBatch, lrG){
+  let gA = [[0,0],[0,0]];
+  let gt = [0,0];
+  const n = zBatch.length;
+
+  for(const z of zBatch){
+    const x = G_sample(z);
+    const p = clamp(D_prob(x), 1e-6, 1-1e-6);
+    const dLdx0 = -(1 - p) * D.w[0];
+    const dLdx1 = -(1 - p) * D.w[1];
+
+    gA[0][0] += dLdx0 * z[0];
+    gA[0][1] += dLdx0 * z[1];
+    gA[1][0] += dLdx1 * z[0];
+    gA[1][1] += dLdx1 * z[1];
+
+    gt[0] += dLdx0;
+    gt[1] += dLdx1;
+  }
+
+  const s = 1/n;
+  for(let i=0;i<2;i++){
+    for(let j=0;j<2;j++) G.A[i][j] -= lrG * gA[i][j] * s;
+    G.t[i] -= lrG * gt[i] * s;
+  }
+}
+
+// ===== Rendering =====
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+
+const ui = {
+  step: document.getElementById('step'),
+  dLoss: document.getElementById('dLoss'),
+  gLoss: document.getElementById('gLoss'),
+  dReal: document.getElementById('dReal'),
+  dFake: document.getElementById('dFake'),
+  barFill: document.getElementById('barFill'),
+  batch: document.getElementById('batch'),
+  batchVal: document.getElementById('batchVal'),
+  modes: document.getElementById('modes'),
+  modesVal: document.getElementById('modesVal'),
+  lrD: document.getElementById('lrD'),
+  lrDVal: document.getElementById('lrDVal'),
+  lrG: document.getElementById('lrG'),
+  lrGVal: document.getElementById('lrGVal'),
+  zScale: document.getElementById('zScale'),
+  zScaleVal: document.getElementById('zScaleVal'),
+  boundary: document.getElementById('boundary'),
+  boundaryVal: document.getElementById('boundaryVal'),
+  stepBtn: document.getElementById('stepBtn'),
+  autoBtn: document.getElementById('autoBtn'),
+  resetBtn: document.getElementById('resetBtn'),
+};
+
+function worldToCanvas(x,y){
+  // World range roughly [-4,4]
+  const W = canvas.width, H = canvas.height;
+  const sx = (x/4)*0.5 + 0.5;
+  const sy = (y/4)*0.5 + 0.5;
+  return [sx*W, (1-sy)*H];
+}
+
+function drawGrid(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle = 'rgba(8,11,22,.55)';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  ctx.strokeStyle = 'rgba(38,49,83,.8)';
+  ctx.lineWidth = 1;
+  for(let i=0;i<=8;i++){
+    const t = i/8;
+    const x = t*canvas.width;
+    const y = t*canvas.height;
+    ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,canvas.height); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(canvas.width,y); ctx.stroke();
+  }
+
+  // Axes
+  ctx.strokeStyle = 'rgba(255,255,255,.22)';
+  const [x0,y0] = worldToCanvas(0,0);
+  ctx.beginPath(); ctx.moveTo(x0,0); ctx.lineTo(x0,canvas.height); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0,y0); ctx.lineTo(canvas.width,y0); ctx.stroke();
+}
+
+function heatmap(opacity){
+  if(opacity<=0) return;
+  const W = canvas.width, H = canvas.height;
+  const step = 10;
+  for(let py=0; py<H; py+=step){
+    for(let px=0; px<W; px+=step){
+      // inverse of worldToCanvas approx
+      const x = ((px/W)-0.5)*8;
+      const y = (0.5-(py/H))*8;
+      const p = D_prob([x,y]);
+      // Blue for real, transparent for uncertain
+      const a = opacity * Math.abs(p-0.5)*2; // stronger away from 0.5
+      ctx.fillStyle = `rgba(96,165,250,${a})`;
+      ctx.fillRect(px,py,step,step);
+    }
+  }
+}
+
+function drawPoints(points, color, r=3){
+  ctx.fillStyle = color;
+  for(const [x,y] of points){
+    const [cx,cy] = worldToCanvas(x,y);
+    ctx.beginPath();
+    ctx.arc(cx,cy,r,0,Math.PI*2);
+    ctx.fill();
+  }
+}
+
+// ===== State loop =====
+let stepCount = 0;
+let auto = false;
+let lastMetrics = {dloss:0, gloss:0, dReal:0, dFake:0};
+
+function readUI(){
+  ui.batchVal.textContent = ui.batch.value;
+  ui.modesVal.textContent = ui.modes.value;
+  ui.lrDVal.textContent = (+ui.lrD.value).toFixed(3);
+  ui.lrGVal.textContent = (+ui.lrG.value).toFixed(3);
+  ui.zScaleVal.textContent = (+ui.zScale.value).toFixed(2);
+  ui.boundaryVal.textContent = (+ui.boundary.value).toFixed(2);
+}
+
+function render(realX, fakeX){
+  drawGrid();
+  heatmap(+ui.boundary.value);
+  drawPoints(realX, 'rgba(74,222,128,.95)', 3);
+  drawPoints(fakeX, 'rgba(251,113,133,.9)', 3);
+
+  // HUD text
+  ctx.fillStyle = 'rgba(231,236,255,.85)';
+  ctx.font = '12px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+  ctx.fillText(`D: w=[${D.w.map(v=>v.toFixed(2)).join(', ')}], b=${D.b.toFixed(2)}`, 12, 18);
+  ctx.fillText(`G: t=[${G.t.map(v=>v.toFixed(2)).join(', ')}], A=[${G.A[0].map(v=>v.toFixed(2)).join(', ')}; ${G.A[1].map(v=>v.toFixed(2)).join(', ')}]`, 12, 34);
+}
+
+function updateMetrics(m){
+  ui.step.textContent = String(stepCount);
+  ui.dLoss.textContent = m.dloss.toFixed(4);
+  ui.gLoss.textContent = m.gloss.toFixed(4);
+  ui.dReal.textContent = m.dReal.toFixed(3);
+  ui.dFake.textContent = m.dFake.toFixed(3);
+
+  // bar: left half = D(real), right half = 1 - D(fake)
+  const score = clamp((m.dReal + (1 - m.dFake))/2, 0, 1);
+  ui.barFill.style.width = `${(score*100).toFixed(1)}%`;
+  lastMetrics = m;
+}
+
+function oneStep(){
+  const batch = +ui.batch.value;
+  const k = +ui.modes.value;
+  const lrD = +ui.lrD.value;
+  const lrG = +ui.lrG.value;
+  const zScale = +ui.zScale.value;
+
+  // Sample
+  const realX = sampleReal(batch, k);
+  const z = sampleNoise(batch, zScale);
+  const fakeX = z.map(G_sample);
+
+  // 1) Train discriminator
+  trainD(realX, fakeX, lrD);
+
+  // Recompute fake with same z to show immediate effect of G update
+  // 2) Train generator (tries to make D label fake as real)
+  trainG(z, lrG);
+
+  const fakeX2 = z.map(G_sample);
+
+  // Metrics
+  const m = losses(realX, fakeX2);
+  stepCount += 1;
+  updateMetrics(m);
+  render(realX, fakeX2);
+}
+
+function resetAll(){
+  D.w = [0.2,-0.1]; D.b = 0.0;
+  G.A = [[0.6, 0.0],[0.0, 0.6]];
+  G.t = [0.0, 0.0];
+  stepCount = 0;
+  updateMetrics({dloss:0, gloss:0, dReal:0, dFake:0});
+
+  const realX = sampleReal(+ui.batch.value, +ui.modes.value);
+  const z = sampleNoise(+ui.batch.value, +ui.zScale.value);
+  const fakeX = z.map(G_sample);
+  render(realX, fakeX);
+}
+
+// ===== Wire UI =====
+[ui.batch, ui.modes, ui.lrD, ui.lrG, ui.zScale, ui.boundary].forEach(el => {
+  el.addEventListener('input', () => { readUI(); resetAll(); });
+});
+
+ui.stepBtn.addEventListener('click', () => oneStep());
+ui.resetBtn.addEventListener('click', () => resetAll());
+
+let timer = null;
+ui.autoBtn.addEventListener('click', () => {
+  auto = !auto;
+  ui.autoBtn.textContent = `Auto-train: ${auto ? 'ON' : 'OFF'}`;
+  if(auto){
+    timer = setInterval(() => { for(let i=0;i<2;i++) oneStep(); }, 120);
+  } else {
+    clearInterval(timer);
+    timer = null;
+  }
+});
+
+readUI();
+resetAll();
+</script>
+</body>
+</html>

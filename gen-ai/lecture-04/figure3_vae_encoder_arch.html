@@ -1,0 +1,326 @@
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans,sans-serif)}
+.root{padding:20px 12px 12px;display:flex;flex-direction:column;align-items:center;gap:0}
+canvas{display:block;width:100%;max-width:680px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px;max-width:620px;width:100%}
+.ctrl{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--color-text-secondary)}
+.ctrl span{min-width:72px}
+.ctrl input[type=range]{width:110px}
+.val{font-size:12px;font-weight:500;color:var(--color-text-primary);min-width:26px}
+.btn{padding:6px 16px;font-size:12px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-primary);cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--color-background-tertiary)}
+.caption{font-size:12px;color:var(--color-text-secondary);text-align:center;line-height:1.6;max-width:560px;margin-top:10px;padding:0 8px}
+</style>
+
+<div class="root">
+  <canvas id="cv"></canvas>
+  <div class="controls">
+    <div class="ctrl"><span>x вход</span><input type="range" id="slX" min="-2" max="2" step="0.1" value="1.0"><span class="val" id="vX">1.0</span></div>
+    <div class="ctrl"><span>разм. z (d)</span><input type="range" id="slD" min="2" max="8" step="1" value="4"><span class="val" id="vD">4</span></div>
+    <button class="btn" id="btnSample" onclick="doSample()">⟳ Сэмплировать  z = μ + σ·ε</button>
+  </div>
+  <div class="caption">Encoder VAE производит два вектора вместо одного: <strong>μ</strong> (центр распределения) и <strong>log σ²</strong> (логарифм дисперсии). Из них вычисляется σ = exp(log σ²/2), затем сэмплируется <strong>z = μ + σ·ε</strong>, где ε~N(0,I).</div>
+</div>
+
+<script>
+const isDark = matchMedia('(prefers-color-scheme:dark)').matches;
+const dpr = devicePixelRatio || 1;
+
+const CLR = {
+  bg:      isDark ? '#181818' : '#ffffff',
+  bg2:     isDark ? '#242424' : '#f6f6f4',
+  border:  isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.12)',
+  text:    isDark ? '#e0ddd4' : '#1a1a1a',
+  muted:   isDark ? 'rgba(255,255,255,0.45)' : 'rgba(0,0,0,0.42)',
+  arrow:   isDark ? 'rgba(255,255,255,0.35)' : 'rgba(0,0,0,0.30)',
+  // layer colours
+  input:   { fill: isDark?'#1e2b3a':'#DEEAF1', stroke: isDark?'#378ADD':'#185FA5', text: isDark?'#85B7EB':'#0C447C' },
+  hidden:  { fill: isDark?'#282020':'#FCE4CC', stroke: isDark?'#BA7517':'#7F3F00', text: isDark?'#FAC775':'#633806' },
+  mu:      { fill: isDark?'#1a2e1a':'#EAF3DE', stroke: isDark?'#639922':'#3B6D11', text: isDark?'#C0DD97':'#27500A' },
+  logvar:  { fill: isDark?'#2d1f10':'#FAEEDA', stroke: isDark?'#EF9F27':'#854F0B', text: isDark?'#FAC775':'#633806' },
+  z:       { fill: isDark?'#2a1818':'#FCEBEB', stroke: isDark?'#E24B4A':'#A32D2D', text: isDark?'#F7C1C1':'#791F1F' },
+  epsilon: { fill: isDark?'#1e1e2e':'#EEEDFE', stroke: isDark?'#7F77DD':'#534AB7', text: isDark?'#AFA9EC':'#3C3489' },
+};
+
+let state = { xVal:1.0, d:4, mu:[], logvar:[], sigma:[], z:[], eps:[], sampled:false };
+
+function gauss(){ const u=1-Math.random(),v=Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
+
+function computeVectors(x, d){
+  const mu=[],lv=[],sig=[],z=[],eps=[];
+  for(let i=0;i<d;i++){
+    const m = +(Math.tanh(x*(0.7+i*0.08))*1.3 - i*0.05).toFixed(3);
+    const l = +(Math.tanh(x*0.4 - i*0.12)*0.9 - 0.1).toFixed(3);
+    const s = +Math.exp(l/2).toFixed(3);
+    const e = +gauss().toFixed(3);
+    mu.push(m); lv.push(l); sig.push(s); eps.push(e);
+    z.push(+(m+s*e).toFixed(3));
+  }
+  return {mu,lv,sig,z,eps};
+}
+
+function doSample(){
+  const v = computeVectors(state.xVal, state.d);
+  state = {...state, ...v, sampled:true};
+  draw();
+}
+
+// ── drawing helpers ───────────────────────────────────────
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);
+  ctx.closePath();
+}
+
+function drawBox(ctx, x,y,w,h, theme, title, sub, active){
+  roundRect(ctx,x,y,w,h,8);
+  ctx.fillStyle = theme.fill; ctx.fill();
+  ctx.strokeStyle = active ? theme.stroke : (isDark?'rgba(255,255,255,0.08)':'rgba(0,0,0,0.10)');
+  ctx.lineWidth = active ? 1.5 : 0.5;
+  ctx.stroke();
+  ctx.font = `500 12px var(--font-sans,sans-serif)`;
+  ctx.fillStyle = active ? theme.text : CLR.muted;
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText(title, x+w/2, sub ? y+h/2-6 : y+h/2);
+  if(sub){
+    ctx.font = `11px var(--font-sans,sans-serif)`;
+    ctx.fillStyle = CLR.muted;
+    ctx.fillText(sub, x+w/2, y+h/2+8);
+  }
+}
+
+function arrow(ctx, x1,y1,x2,y2, col){
+  ctx.strokeStyle = col||CLR.arrow; ctx.lineWidth=1.2; ctx.fillStyle=col||CLR.arrow;
+  const dx=x2-x1,dy=y2-y1,len=Math.sqrt(dx*dx+dy*dy);
+  const ux=dx/len,uy=dy/len;
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2-ux*7,y2-uy*7);ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x2,y2);
+  ctx.lineTo(x2-ux*8-uy*4,y2-uy*8+ux*4);
+  ctx.lineTo(x2-ux*8+uy*4,y2-uy*8-ux*4);
+  ctx.closePath();ctx.fill();
+}
+
+function vecBar(ctx, vals, x, y, w, h, theme, label){
+  const d = vals.length;
+  const cell = (w-2)/d;
+  roundRect(ctx,x,y,w,h,5);
+  ctx.fillStyle = theme.fill; ctx.fill();
+  ctx.strokeStyle = theme.stroke; ctx.lineWidth=0.8; ctx.stroke();
+
+  // cells
+  for(let i=0;i<d;i++){
+    const cx=x+1+i*cell, cw=cell-1;
+    const v = Math.max(-2,Math.min(2,vals[i]));
+    const intensity = Math.abs(v)/2;
+    const alpha = 0.15 + intensity*0.55;
+    ctx.fillStyle = v>=0
+      ? `rgba(56,138,221,${alpha})`
+      : `rgba(216,90,48,${alpha})`;
+    roundRect(ctx,cx+1,y+2,cw-2,h-4,3);
+    ctx.fill();
+    ctx.font=`10px var(--font-sans,sans-serif)`;
+    ctx.fillStyle=theme.text; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(vals[i].toFixed(2),cx+cw/2,y+h/2);
+  }
+
+  // label
+  ctx.font=`500 11px var(--font-sans,sans-serif)`;
+  ctx.fillStyle=theme.text; ctx.textAlign='left'; ctx.textBaseline='middle';
+  ctx.fillText(label, x+w+8, y+h/2);
+}
+
+// ── main draw ─────────────────────────────────────────────
+function draw(){
+  const cv = document.getElementById('cv');
+  const CW = Math.min(cv.parentElement.clientWidth||680, 680);
+  const CH = 520;
+  cv.width=CW*dpr; cv.height=CH*dpr;
+  cv.style.width=CW+'px'; cv.style.height=CH+'px';
+  const ctx=cv.getContext('2d'); ctx.scale(dpr,dpr);
+  const W=CW, H=CH;
+
+  ctx.fillStyle=CLR.bg; ctx.fillRect(0,0,W,H);
+
+  const cx = W/2;
+  const bw = Math.min(180, W*0.28);   // box width
+  const bh = 44;
+  const lw = Math.min(110, W*0.17);   // layer box w
+  const gap = 18;
+
+  // ── PHASE 1: input → hidden layers ───────────────────────
+  // y positions
+  const yIn   = 24;
+  const yH1   = yIn+bh+gap;
+  const yH2   = yH1+bh+gap;
+  const yFork = yH2+bh+gap+10;   // fork split point
+
+  // input
+  drawBox(ctx, cx-bw/2, yIn, bw, bh, CLR.input, 'x  (входной вектор)', `n = 784`, true);
+
+  // arrow input → h1
+  arrow(ctx, cx, yIn+bh, cx, yH1);
+
+  // hidden layer 1
+  drawBox(ctx, cx-lw/2, yH1, lw, bh, CLR.hidden, 'Скрытый слой 1', '512 нейронов + ReLU', true);
+
+  // arrow h1 → h2
+  arrow(ctx, cx, yH1+bh, cx, yH2);
+
+  // hidden layer 2
+  drawBox(ctx, cx-lw/2, yH2, lw, bh, CLR.hidden, 'Скрытый слой 2', '256 нейронов + ReLU', true);
+
+  // fork arrows from h2 bottom
+  const forkY = yH2+bh;
+  const muX   = cx - Math.min(160, W*0.25);
+  const lvX   = cx + Math.min(100, W*0.18);
+  const yOut  = yFork+50;
+
+  // left fork to μ
+  ctx.strokeStyle=CLR.mu.stroke; ctx.lineWidth=1.2; ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(cx,forkY); ctx.lineTo(cx,forkY+14);
+  ctx.lineTo(muX+lw/2,forkY+14); ctx.lineTo(muX+lw/2,yOut); ctx.stroke();
+  ctx.fillStyle=CLR.mu.stroke;
+  ctx.beginPath();ctx.moveTo(muX+lw/2,yOut);
+  ctx.lineTo(muX+lw/2-4,yOut-8);ctx.lineTo(muX+lw/2+4,yOut-8);
+  ctx.closePath();ctx.fill();
+
+  // right fork to log σ²
+  ctx.strokeStyle=CLR.logvar.stroke; ctx.lineWidth=1.2;
+  ctx.beginPath(); ctx.moveTo(cx,forkY); ctx.lineTo(cx,forkY+14);
+  ctx.lineTo(lvX+lw/2,forkY+14); ctx.lineTo(lvX+lw/2,yOut); ctx.stroke();
+  ctx.fillStyle=CLR.logvar.stroke;
+  ctx.beginPath();ctx.moveTo(lvX+lw/2,yOut);
+  ctx.lineTo(lvX+lw/2-4,yOut-8);ctx.lineTo(lvX+lw/2+4,yOut-8);
+  ctx.closePath();ctx.fill();
+
+  // fork dot
+  ctx.beginPath();ctx.arc(cx,forkY,4,0,Math.PI*2);
+  ctx.fillStyle=CLR.arrow;ctx.fill();
+
+  // ── μ and log σ² boxes ────────────────────────────────────
+  drawBox(ctx, muX, yOut, lw, bh, CLR.mu,     'z_mean  (μ)',     `dim = d`, true);
+  drawBox(ctx, lvX, yOut, lw, bh, CLR.logvar, 'z_log_var', `log σ²,  dim = d`, true);
+
+  // annotation: «два вектора»
+  ctx.font='11px var(--font-sans,sans-serif)';
+  ctx.fillStyle=CLR.muted; ctx.textAlign='center'; ctx.textBaseline='top';
+  ctx.fillText('← два параллельных выхода →', cx, yOut+bh+4);
+
+  // dim label left
+  ctx.font='500 10px var(--font-sans,sans-serif)';
+  ctx.fillStyle=CLR.mu.text; ctx.textAlign='right'; ctx.textBaseline='middle';
+  ctx.fillText(`d-мерный`, muX-6, yOut+bh/2);
+  ctx.fillStyle=CLR.logvar.text; ctx.textAlign='left';
+  ctx.fillText(`d-мерный`, lvX+lw+6, yOut+bh/2);
+
+  // ── PHASE 2: sampling ─────────────────────────────────────
+  const ySamp = yOut + bh + gap + 28;
+  const yZ    = ySamp + bh + gap;
+
+  // separator line
+  ctx.strokeStyle=CLR.border; ctx.lineWidth=0.5; ctx.setLineDash([4,3]);
+  ctx.beginPath();ctx.moveTo(40,ySamp-18);ctx.lineTo(W-40,ySamp-18);ctx.stroke();
+  ctx.setLineDash([]);
+
+  // label "Reparameterization trick"
+  ctx.font='500 11px var(--font-sans,sans-serif)';
+  ctx.fillStyle=CLR.muted; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText('Reparameterization trick:  z = μ + σ·ε', cx, ySamp-8);
+
+  // formula box
+  const fw=Math.min(360,W*0.82), fh=46;
+  const fx=cx-fw/2;
+  roundRect(ctx,fx,ySamp,fw,fh,8);
+  ctx.fillStyle=isDark?'#1e2030':'#EBF5FB'; ctx.fill();
+  ctx.strokeStyle=isDark?'#378ADD':'#185FA5'; ctx.lineWidth=1.2; ctx.stroke();
+
+  ctx.font=`bold 15px var(--font-sans,sans-serif)`;
+  ctx.fillStyle=isDark?'#85B7EB':'#0C447C';
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText('z = μ + σ · ε,    ε ~ N(0, I)', cx, ySamp+fh/2);
+
+  // sub-formula note
+  ctx.font=`11px var(--font-sans,sans-serif)`;
+  ctx.fillStyle=CLR.muted; ctx.textAlign='center'; ctx.textBaseline='top';
+  ctx.fillText('где  σ = exp(log σ² / 2)', cx, ySamp+fh+4);
+
+  // ε box (epsilon from outside)
+  const epW=70, epH=34, epX=fx-epW-22, epY=ySamp+fh/2-epH/2;
+  drawBox(ctx, epX, epY, epW, epH, CLR.epsilon, 'ε~N(0,I)', null, state.sampled);
+  arrow(ctx, epX+epW, epY+epH/2, fx+8, ySamp+fh/2, CLR.epsilon.stroke);
+  ctx.font='10px var(--font-sans,sans-serif)';
+  ctx.fillStyle=CLR.epsilon.text; ctx.textAlign='center'; ctx.textBaseline='top';
+  ctx.fillText('случайный', epX+epW/2, epY+epH+2);
+  ctx.fillText('шум', epX+epW/2, epY+epH+13);
+
+  // arrows μ,logσ → formula
+  ctx.strokeStyle=CLR.mu.stroke; ctx.lineWidth=1;
+  arrow(ctx, muX+lw/2, yOut+bh, cx-30, ySamp, CLR.mu.stroke);
+  arrow(ctx, lvX+lw/2, yOut+bh, cx+30, ySamp, CLR.logvar.stroke);
+
+  // arrow formula → z
+  arrow(ctx, cx, ySamp+fh+22, cx, yZ);
+
+  // z output box
+  drawBox(ctx, cx-lw/2, yZ, lw, bh, CLR.z, 'z  (латентный вектор)', `dim = d`, state.sampled);
+
+  // ── vector bars (if sampled) ──────────────────────────────
+  if(state.sampled){
+    const d = state.d;
+    const vbW = Math.min(d*38+4, W*0.45);
+    const vbH = 26;
+    const vbY = yOut + bh/2 - vbH/2;
+
+    // μ bar (left of left branch)
+    const muBarX = Math.max(8, muX - vbW - 38);
+    vecBar(ctx, state.mu, muBarX, vbY, vbW, vbH, CLR.mu, 'μ');
+    ctx.setLineDash([3,2]);
+    ctx.strokeStyle=CLR.mu.stroke; ctx.lineWidth=0.7;
+    ctx.beginPath();ctx.moveTo(muBarX+vbW,vbY+vbH/2);ctx.lineTo(muX,vbY+vbH/2);ctx.stroke();
+    ctx.setLineDash([]);
+
+    // log σ² bar (right of right branch)
+    const lvBarX = Math.min(W-8-vbW, lvX+lw+38);
+    vecBar(ctx, state.logvar, lvBarX, vbY, vbW, vbH, CLR.logvar, 'log σ²');
+    ctx.setLineDash([3,2]);
+    ctx.strokeStyle=CLR.logvar.stroke; ctx.lineWidth=0.7;
+    ctx.beginPath();ctx.moveTo(lvX+lw,vbY+vbH/2);ctx.lineTo(lvBarX,vbY+vbH/2);ctx.stroke();
+    ctx.setLineDash([]);
+
+    // z bar below z box
+    const zBarW = Math.min(d*40+4, W-80);
+    const zBarX = cx - zBarW/2;
+    const zBarY = yZ + bh + 8;
+    vecBar(ctx, state.z, zBarX, zBarY, zBarW, 28, CLR.z, '');
+    // z label centered above bar
+    ctx.font='500 11px var(--font-sans,sans-serif)';
+    ctx.fillStyle=CLR.z.text; ctx.textAlign='center'; ctx.textBaseline='bottom';
+    ctx.fillText('z =', zBarX-18, zBarY+14);
+  } else {
+    // hint
+    ctx.font='11px var(--font-sans,sans-serif)';
+    ctx.fillStyle=CLR.muted; ctx.textAlign='center'; ctx.textBaseline='top';
+    ctx.fillText('Нажмите «Сэмплировать» чтобы увидеть значения векторов', cx, yZ+bh+8);
+  }
+}
+
+// ── slider wiring ─────────────────────────────────────────
+document.getElementById('slX').addEventListener('input',function(){
+  state.xVal=+this.value;
+  document.getElementById('vX').textContent=this.value;
+  state.sampled=false; draw();
+});
+document.getElementById('slD').addEventListener('input',function(){
+  state.d=+this.value;
+  document.getElementById('vD').textContent=this.value;
+  state.sampled=false; draw();
+});
+
+draw();
+window.addEventListener('resize',draw);
+</script>

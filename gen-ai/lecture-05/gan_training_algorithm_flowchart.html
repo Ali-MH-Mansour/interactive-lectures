@@ -1,0 +1,499 @@
+
+<style>
+@keyframes pulse-d   {0%,100%{box-shadow:0 0 0 0 rgba(88,166,255,0)}50%{box-shadow:0 0 0 7px rgba(88,166,255,0.18)}}
+@keyframes pulse-g   {0%,100%{box-shadow:0 0 0 0 rgba(63,185,80,0)} 50%{box-shadow:0 0 0 7px rgba(63,185,80,0.18)}}
+@keyframes pulse-s   {0%,100%{box-shadow:0 0 0 0 rgba(210,168,255,0)}50%{box-shadow:0 0 0 7px rgba(210,168,255,0.18)}}
+@keyframes slide-in  {from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes tick-pop  {0%{transform:scale(0.5);opacity:0}60%{transform:scale(1.2)}100%{transform:scale(1);opacity:1}}
+@keyframes flow-dash {from{stroke-dashoffset:20}to{stroke-dashoffset:0}}
+@keyframes fade-in   {from{opacity:0}to{opacity:1}}
+@keyframes blink-border {0%,100%{border-color:var(--bc)}50%{border-color:var(--bh)}}
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+.w{
+  font-family:var(--font-sans,system-ui,sans-serif);
+  padding:1.25rem 1rem 1rem;
+  max-width:700px;
+  margin:0 auto;
+}
+
+/* ── annotation ── */
+.ann{
+  text-align:center;font-size:12.5px;
+  color:var(--color-text-secondary);
+  min-height:34px;line-height:1.6;
+  margin-bottom:.75rem;
+}
+.ann strong{font-weight:500;color:var(--color-text-primary)}
+
+/* ── flowchart ── */
+.fc{position:relative;display:flex;flex-direction:column;align-items:center;gap:0}
+
+/* generic box */
+.box{
+  border:1.5px solid;border-radius:10px;
+  padding:9px 18px;text-align:center;
+  transition:box-shadow .3s, border-color .3s, background .3s;
+  position:relative;
+  width:100%;max-width:420px;
+}
+.box-title{font-size:13px;font-weight:500;line-height:1.4}
+.box-sub  {font-size:11px;line-height:1.5;margin-top:3px;opacity:.75}
+.box-badge{
+  display:inline-block;font-size:10px;font-weight:500;
+  padding:2px 8px;border-radius:20px;
+  border:1px solid;margin-top:5px;
+}
+
+/* colour variants */
+.box-start{border-color:rgba(210,168,255,.5); background:rgba(210,168,255,.07); color:var(--color-text-primary)}
+.box-d    {border-color:rgba(88,166,255,.5);  background:rgba(88,166,255,.07);  color:var(--color-text-primary)}
+.box-g    {border-color:rgba(63,185,80,.5);   background:rgba(63,185,80,.07);   color:var(--color-text-primary)}
+.box-check{border-color:rgba(255,166,87,.5);  background:rgba(255,166,87,.07);  color:var(--color-text-primary)}
+.box-stop {border-color:rgba(247,129,102,.5); background:rgba(247,129,102,.07); color:var(--color-text-primary)}
+
+.box.active-d  {border-color:#58a6ff!important;animation:pulse-d .8s ease 2}
+.box.active-g  {border-color:#3fb950!important;animation:pulse-g .8s ease 2}
+.box.active-s  {border-color:#d2a8ff!important;animation:pulse-s .8s ease 2}
+.box.active-c  {border-color:#ffa657!important}
+.box.active-stop{border-color:#f78166!important}
+
+/* arrow connectors */
+.conn{display:flex;flex-direction:column;align-items:center;height:32px;position:relative;width:100%}
+.conn svg{overflow:visible}
+.arr-line{
+  fill:none;stroke:var(--color-border-secondary);stroke-width:1.5;
+  marker-end:url(#ah);
+  stroke-dasharray:5 4;
+  animation:flow-dash .5s linear infinite;
+  opacity:0;transition:opacity .3s;
+}
+.arr-line.on{opacity:1}
+.arr-line.blue {stroke:#58a6ff}
+.arr-line.green{stroke:#3fb950}
+.arr-line.orange{stroke:#ffa657}
+.arr-line.red  {stroke:#f78166}
+.arr-line.purple{stroke:#d2a8ff}
+
+/* side label on arrows */
+.arr-label{
+  position:absolute;font-size:10.5px;
+  color:var(--color-text-secondary);
+  white-space:nowrap;top:50%;transform:translateY(-50%);
+}
+
+/* k-steps sub-row */
+.k-row{
+  display:flex;gap:6px;justify-content:center;
+  margin-top:7px;flex-wrap:wrap;
+}
+.k-box{
+  font-size:10px;padding:3px 8px;border-radius:6px;
+  border:1px solid var(--color-border-tertiary);
+  background:var(--color-background-secondary);
+  color:var(--color-text-secondary);
+  transition:border-color .25s,color .25s,background .25s;
+}
+.k-box.lit{border-color:#58a6ff;color:#58a6ff;background:rgba(88,166,255,.1)}
+
+/* loop arrow (right side) */
+.loop-svg{position:absolute;right:-52px;top:0;overflow:visible;pointer-events:none}
+@media(max-width:540px){.loop-svg{right:-36px}}
+
+/* decision diamond */
+.diamond-wrap{display:flex;justify-content:center;align-items:center;height:62px;width:100%;max-width:420px;position:relative}
+.diamond-svg{overflow:visible}
+
+/* branch labels */
+.branch-yes,.branch-no{
+  position:absolute;font-size:10.5px;font-weight:500;
+  color:var(--color-text-secondary);
+  background:var(--color-background-primary);
+  padding:1px 5px;border-radius:4px;
+}
+.branch-yes{left:50%;transform:translateX(-50%);top:46px}
+.branch-no {right:calc(50% - 200px);top:18px}
+@media(max-width:540px){.branch-no{right:calc(50% - 160px)}}
+
+/* progress bar for epochs */
+.epoch-bar-bg{
+  height:6px;border-radius:3px;
+  background:var(--color-background-secondary);
+  border:1px solid var(--color-border-tertiary);
+  overflow:hidden;margin:6px auto 0;max-width:220px;
+}
+.epoch-bar-fill{height:100%;border-radius:3px;background:#58a6ff;width:0;transition:width .5s ease}
+
+/* iteration counter chips */
+.chips{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.chip{
+  font-size:10px;padding:2px 7px;border-radius:12px;
+  border:1px solid var(--color-border-tertiary);
+  color:var(--color-text-secondary);
+  font-family:var(--font-mono,monospace);
+}
+.chip.done{border-color:#3fb950;color:#3fb950;background:rgba(63,185,80,.08);animation:tick-pop .3s ease}
+
+/* buttons */
+.btn-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:.9rem}
+.btn{
+  font-size:13px;padding:6px 16px;border-radius:8px;
+  border:1px solid var(--color-border-secondary);
+  background:transparent;color:var(--color-text-primary);
+  cursor:pointer;font-family:inherit;
+  transition:background .15s,transform .1s;
+}
+.btn:hover{background:var(--color-background-secondary)}
+.btn:active{transform:scale(0.97)}
+.btn.run{border-color:#58a6ff;color:#58a6ff}
+.btn.running{border-color:#3fb950;color:#3fb950}
+
+/* pills */
+.pills{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:.6rem}
+.pill{font-size:10.5px;padding:2px 9px;border-radius:20px;border:1px solid var(--color-border-tertiary);color:var(--color-text-secondary);background:var(--color-background-secondary);transition:all .25s}
+.pill.pd{border-color:#58a6ff;color:#58a6ff;background:rgba(88,166,255,.08)}
+.pill.pg{border-color:#3fb950;color:#3fb950;background:rgba(63,185,80,.08)}
+.pill.pc{border-color:#ffa657;color:#ffa657;background:rgba(255,166,87,.08)}
+.pill.ps{border-color:#f78166;color:#f78166;background:rgba(247,129,102,.08)}
+</style>
+
+<div class="w">
+
+<div class="pills">
+  <div class="pill" id="pl-d">① Шаг D (k раз)</div>
+  <div class="pill" id="pl-g">② Шаг G (1 раз)</div>
+  <div class="pill" id="pl-c">③ Проверка</div>
+  <div class="pill" id="pl-s">④ Стоп</div>
+</div>
+
+<div class="ann" id="ann">Нажмите <strong>«Запустить»</strong>, чтобы пройти одну итерацию алгоритма</div>
+
+<!-- ── FLOWCHART ── -->
+<div class="fc" id="fc">
+
+  <!-- START -->
+  <div class="box box-start" id="bx-start" style="max-width:280px">
+    <div class="box-title">Начало обучения</div>
+    <div class="box-sub">Инициализация G, D · установить эпохи / батчи</div>
+  </div>
+
+  <!-- arrow start→D -->
+  <div class="conn"><svg width="2" height="32"><defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker></defs>
+    <line id="ar-sd" class="arr-line blue" x1="1" y1="2" x2="1" y2="28" marker-end="url(#ah)"/>
+  </svg></div>
+
+  <!-- STEP D -->
+  <div class="box box-d" id="bx-d">
+    <div class="box-title" style="color:#58a6ff">Шаг 1 — Обучение D &nbsp;<span style="font-weight:400;opacity:.7">(k шагов)</span></div>
+    <div class="box-sub">G зафиксирован · обновляем θ_D</div>
+    <div class="k-row" id="k-row">
+      <div class="k-box" id="k1">① Взять батч x_real</div>
+      <div class="k-box" id="k2">② Сгенерировать G(z)</div>
+      <div class="k-box" id="k3">③ Считать L_D</div>
+      <div class="k-box" id="k4">④ Обновить θ_D</div>
+    </div>
+    <div class="box-badge" style="border-color:rgba(88,166,255,.4);color:#58a6ff;background:rgba(88,166,255,.08)">Повторить k раз (обычно k=1)</div>
+  </div>
+
+  <!-- arrow D→G + loop label -->
+  <div class="conn" style="position:relative">
+    <svg width="2" height="32">
+      <line id="ar-dg" class="arr-line green" x1="1" y1="2" x2="1" y2="28" marker-end="url(#ah)"/>
+    </svg>
+    <div class="arr-label" style="left:calc(50% + 8px);font-size:10px;color:var(--color-text-secondary)">после k шагов →</div>
+  </div>
+
+  <!-- STEP G -->
+  <div class="box box-g" id="bx-g" style="position:relative">
+    <div class="box-title" style="color:#3fb950">Шаг 2 — Обучение G &nbsp;<span style="font-weight:400;opacity:.7">(1 шаг)</span></div>
+    <div class="box-sub">D зафиксирован · обновляем θ_G через −log D(G(z))</div>
+    <div class="k-row">
+      <div class="k-box" id="g1">① Новый шум z</div>
+      <div class="k-box" id="g2">② G(z) → D → p</div>
+      <div class="k-box" id="g3">③ Считать L_G</div>
+      <div class="k-box" id="g4">④ Обновить θ_G</div>
+    </div>
+    <div class="box-badge" style="border-color:rgba(63,185,80,.4);color:#3fb950;background:rgba(63,185,80,.08)">1 шаг на каждую итерацию</div>
+
+    <!-- loop back arrow SVG -->
+    <svg class="loop-svg" width="48" height="160" id="loop-svg" style="top:-68px">
+      <path id="loop-path" d="M4,130 L4,150 Q4,158 12,158 L36,158 Q44,158 44,150 L44,20 Q44,12 36,12 L12,12 Q4,12 4,20 L4,40"
+        fill="none" stroke-width="1.5" stroke-dasharray="5 4"
+        stroke="var(--color-border-secondary)" marker-end="url(#ah)" opacity="0"/>
+      <text id="loop-lbl" x="48" y="90" text-anchor="end" font-size="10" fill="var(--color-text-secondary)" opacity="0" transform="rotate(-90,48,90)">следующая итерация</text>
+    </svg>
+  </div>
+
+  <!-- arrow G→check -->
+  <div class="conn">
+    <svg width="2" height="32">
+      <line id="ar-gc" class="arr-line orange" x1="1" y1="2" x2="1" y2="28" marker-end="url(#ah)"/>
+    </svg>
+  </div>
+
+  <!-- CHECK diamond -->
+  <div class="diamond-wrap" id="bx-check-wrap">
+    <svg class="diamond-svg" width="260" height="56" viewBox="0 0 260 56">
+      <polygon id="diamond-poly" points="130,4 254,28 130,52 6,28"
+        fill="rgba(255,166,87,0.07)" stroke="rgba(255,166,87,0.5)" stroke-width="1.5"
+        rx="4" style="transition:stroke .3s,fill .3s"/>
+      <text x="130" y="23" text-anchor="middle" font-size="12" font-weight="500" fill="var(--color-text-primary)">Условие остановки?</text>
+      <text x="130" y="39" text-anchor="middle" font-size="10" fill="var(--color-text-secondary)">эпохи / сходимость / L_D≈0.69</text>
+    </svg>
+    <div class="branch-yes" id="br-yes" style="opacity:.5">Да ↓</div>
+    <div class="branch-no"  id="br-no"  style="opacity:.5">Нет →</div>
+  </div>
+
+  <!-- arrow check→stop -->
+  <div class="conn">
+    <svg width="2" height="32">
+      <line id="ar-cs" class="arr-line red" x1="1" y1="2" x2="1" y2="28" marker-end="url(#ah)"/>
+    </svg>
+  </div>
+
+  <!-- STOP -->
+  <div class="box box-stop" id="bx-stop" style="max-width:280px">
+    <div class="box-title">Обучение завершено</div>
+    <div class="box-sub">Сохраняем G · дискриминатор D больше не нужен</div>
+    <div class="box-badge" style="border-color:rgba(247,129,102,.4);color:#f78166;background:rgba(247,129,102,.08)">D(x) ≈ 0.5 для всех x → равновесие Нэша</div>
+  </div>
+
+</div><!-- /fc -->
+
+<!-- iteration chips -->
+<div class="chips" id="chips"></div>
+<div class="epoch-bar-bg"><div class="epoch-bar-fill" id="ebar"></div></div>
+
+<!-- buttons -->
+<div class="btn-row">
+  <button class="btn run" id="btn-play" onclick="handlePlay()">▶ Запустить итерацию</button>
+  <button class="btn" id="btn-step" onclick="handleStep()">Один шаг</button>
+  <button class="btn" onclick="handleReset()">↺ Сброс</button>
+</div>
+
+</div>
+
+<script>
+const MAX_EPOCHS = 6;
+let epoch = 0, phase = 0, running = false, busy = false, timer = null;
+
+const ann    = document.getElementById('ann');
+const ebar   = document.getElementById('ebar');
+const chips  = document.getElementById('chips');
+const btnPlay= document.getElementById('btn-play');
+
+function delay(ms){ return new Promise(r=>setTimeout(r,ms)); }
+
+function setAnn(html){ ann.innerHTML = html; }
+
+function setPills(d,g,c,s){
+  document.getElementById('pl-d').className='pill'+(d?' pd':'');
+  document.getElementById('pl-g').className='pill'+(g?' pg':'');
+  document.getElementById('pl-c').className='pill'+(c?' pc':'');
+  document.getElementById('pl-s').className='pill'+(s?' ps':'');
+}
+
+function setActive(id, cls){
+  document.querySelectorAll('.box').forEach(b=>{
+    b.classList.remove('active-d','active-g','active-s','active-c','active-stop');
+  });
+  if(id) document.getElementById(id).classList.add(cls);
+}
+
+function flowOn(id, on){
+  const el = document.getElementById(id);
+  if(el) el.classList.toggle('on', on);
+}
+
+function litKBoxes(ids){
+  ['k1','k2','k3','k4','g1','g2','g3','g4'].forEach(id=>{
+    document.getElementById(id).classList.remove('lit');
+  });
+  ids.forEach(id=>document.getElementById(id)&&document.getElementById(id).classList.add('lit'));
+}
+
+function resetKBoxes(){
+  ['k1','k2','k3','k4','g1','g2','g3','g4'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.classList.remove('lit');
+  });
+}
+
+function showLoop(show){
+  const p=document.getElementById('loop-path');
+  const l=document.getElementById('loop-lbl');
+  if(p){ p.style.opacity=show?'1':'0'; p.style.stroke=show?'#3fb950':'var(--color-border-secondary)';
+    if(show){ p.style.strokeDasharray='5 4'; p.style.animation='flow-dash .6s linear infinite'; }
+    else p.style.animation=''; }
+  if(l) l.style.opacity=show?'0.7':'0';
+}
+
+function diamondActive(on){
+  const poly=document.getElementById('diamond-poly');
+  if(!poly) return;
+  poly.style.stroke=on?'#ffa657':'rgba(255,166,87,0.5)';
+  poly.style.fill=on?'rgba(255,166,87,0.14)':'rgba(255,166,87,0.07)';
+  document.getElementById('br-yes').style.opacity=on?'1':'0.5';
+  document.getElementById('br-no').style.opacity=on?'1':'0.5';
+}
+
+function addChip(label){
+  const c=document.createElement('div');
+  c.className='chip done';
+  c.textContent=label;
+  chips.appendChild(c);
+}
+
+function updateBar(){
+  ebar.style.width=Math.min(epoch/MAX_EPOCHS*100,100).toFixed(0)+'%';
+}
+
+// ── PHASES ──
+const PHASES = [
+  // 0: start → D
+  async ()=>{
+    setActive('bx-start','active-s');
+    setPills(false,false,false,false);
+    setAnn(`<strong>Начало итерации ${epoch+1}</strong> — подготовка батча данных`);
+    flowOn('ar-sd',true);
+    await delay(600);
+    flowOn('ar-sd',false);
+  },
+  // 1: D step
+  async ()=>{
+    setActive('bx-d','active-d');
+    setPills(true,false,false,false);
+    setAnn('① <strong>Шаг D</strong>: G зафиксирован — обновляем θ_D (k шагов)');
+    await delay(350);
+    for(const id of ['k1','k2','k3','k4']){
+      litKBoxes([id]);
+      await delay(280);
+    }
+    litKBoxes(['k1','k2','k3','k4']);
+    flowOn('ar-dg',true);
+    await delay(500);
+    flowOn('ar-dg',false);
+  },
+  // 2: G step
+  async ()=>{
+    setActive('bx-g','active-g');
+    setPills(false,true,false,false);
+    setAnn('② <strong>Шаг G</strong>: D зафиксирован — обновляем θ_G через −log D(G(z))');
+    resetKBoxes();
+    await delay(350);
+    for(const id of ['g1','g2','g3','g4']){
+      litKBoxes([id]);
+      await delay(280);
+    }
+    litKBoxes(['g1','g2','g3','g4']);
+    flowOn('ar-gc',true);
+    await delay(500);
+    flowOn('ar-gc',false);
+  },
+  // 3: check
+  async ()=>{
+    setActive(null,'');
+    diamondActive(true);
+    setPills(false,false,true,false);
+    const done = epoch+1 >= MAX_EPOCHS;
+    setAnn(done
+      ? '③ <strong>Условие выполнено</strong>: достигнуто максимальное число эпох → стоп'
+      : `③ <strong>Проверка</strong>: ещё не достигнуто условие остановки → следующая итерация (эпоха ${epoch+1}/${MAX_EPOCHS})`);
+    await delay(700);
+
+    if(!done){
+      showLoop(true);
+      await delay(900);
+      showLoop(false);
+      diamondActive(false);
+      addChip(`E${epoch+1}`);
+      epoch++;
+      updateBar();
+      resetKBoxes();
+      phase=0;
+    } else {
+      diamondActive(false);
+      flowOn('ar-cs',true);
+      await delay(500);
+      flowOn('ar-cs',false);
+      phase=3; // will advance to 4=stop
+    }
+  },
+  // 4: stop
+  async ()=>{
+    setActive('bx-stop','active-stop');
+    setPills(false,false,false,true);
+    setAnn('④ <strong>Обучение завершено</strong>! Сохраняем G — дискриминатор D больше не нужен');
+    addChip('✓');
+    updateBar();
+    running=false;
+    btnPlay.textContent='▶ Запустить итерацию';
+    btnPlay.className='btn run';
+  }
+];
+
+async function runPhase(){
+  if(busy) return;
+  busy=true;
+
+  if(phase===3 && epoch+1 < MAX_EPOCHS){
+    // check phase handles loop internally — after it resets phase to 0
+    await PHASES[3]();
+  } else if(phase < PHASES.length){
+    await PHASES[phase]();
+    if(phase!==3) phase++;         // normal advance
+    else if(epoch+1 >= MAX_EPOCHS) phase=4; // done
+  }
+
+  busy=false;
+}
+
+async function handlePlay(){
+  if(running){
+    running=false;
+    clearTimeout(timer);
+    btnPlay.textContent='▶ Запустить итерацию';
+    btnPlay.className='btn run';
+    setAnn('Пауза. Нажмите <strong>«Запустить»</strong> для продолжения.');
+    return;
+  }
+  if(phase>=PHASES.length) return;
+  running=true;
+  btnPlay.textContent='⏸ Пауза';
+  btnPlay.className='btn running';
+
+  async function loop(){
+    if(!running || phase>=PHASES.length){ running=false; return; }
+    await runPhase();
+    if(running) timer=setTimeout(loop,350);
+  }
+  loop();
+}
+
+function handleStep(){
+  if(busy||running) return;
+  runPhase();
+}
+
+function handleReset(){
+  running=false;
+  busy=false;
+  clearTimeout(timer);
+  epoch=0; phase=0;
+  btnPlay.textContent='▶ Запустить итерацию';
+  btnPlay.className='btn run';
+  chips.innerHTML='';
+  ebar.style.width='0';
+  setActive(null,'');
+  resetKBoxes();
+  showLoop(false);
+  diamondActive(false);
+  ['ar-sd','ar-dg','ar-gc','ar-cs'].forEach(id=>flowOn(id,false));
+  setPills(false,false,false,false);
+  setAnn('Нажмите <strong>«Запустить»</strong>, чтобы пройти одну итерацию алгоритма');
+}
+</script>

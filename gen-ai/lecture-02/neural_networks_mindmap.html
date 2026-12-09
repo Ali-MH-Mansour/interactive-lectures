@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Mind Map — Нейронные сети как основа ИИ</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@700;900&display=swap');
+
+:root {
+  --bg: #0c0e18;
+  --surface: #131726;
+  --surface2: #1a2035;
+  --border: #202840;
+  --text: #dde4f5;
+  --muted: #5a6585;
+
+  --c1: #38c8ff;   /* Нейрон */
+  --c2: #ff6b6b;   /* Активации */
+  --c3: #4dffb4;   /* MLP */
+  --c4: #ffb84d;   /* Обучение */
+  --c5: #b57bff;   /* Архитектуры */
+  --c6: #ff8c42;   /* Регуляризация */
+  --c7: #ff4daa;   /* Генеративные */
+  --c8: #4daaff;   /* Применения */
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Manrope', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background-image:
+    radial-gradient(ellipse 70% 50% at 50% -10%, rgba(56,200,255,0.07) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 40% at 90% 80%, rgba(181,123,255,0.05) 0%, transparent 50%),
+    radial-gradient(ellipse 40% 30% at 10% 70%, rgba(77,255,180,0.04) 0%, transparent 50%);
+}
+
+/* ── HEADER ── */
+.hdr {
+  text-align: center;
+  padding: 44px 24px 32px;
+  position: relative;
+}
+.hdr h1 {
+  font-family: 'Unbounded', sans-serif;
+  font-size: clamp(1.2rem, 3.5vw, 2rem);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  color: #fff;
+  line-height: 1.15;
+}
+.hdr h1 span { color: var(--c1); }
+.hdr p {
+  margin-top: 8px;
+  font-size: 0.72rem;
+  color: var(--muted);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+.hdr-line {
+  display: flex; align-items: center; gap: 16px;
+  justify-content: center; margin-top: 18px;
+}
+.hl { height: 1px; width: 80px; background: linear-gradient(90deg, transparent, var(--c1)); }
+.hr { height: 1px; width: 80px; background: linear-gradient(90deg, var(--c1), transparent); }
+.hc { font-size: 0.6rem; color: var(--c1); letter-spacing: 0.2em; opacity: 0.7; }
+
+/* ── LEGEND ── */
+.legend {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  justify-content: center;
+  padding: 0 24px 28px;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+.leg-item {
+  display: flex; align-items: center; gap: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 5px 12px;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  font-size: 0.7rem; font-weight: 600;
+}
+.leg-item:hover { background: var(--surface2); }
+.leg-item.active { border-color: currentColor; }
+.leg-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+/* ── MIND MAP CANVAS ── */
+.map-wrap {
+  position: relative;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px 60px;
+}
+
+svg#connections {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── GRID LAYOUT ── */
+.map-grid {
+  display: grid;
+  grid-template-columns: 1fr 220px 1fr;
+  grid-template-rows: auto auto auto auto;
+  gap: 14px;
+  position: relative;
+  z-index: 1;
+}
+
+/* Center column: root node */
+.root-wrap {
+  grid-column: 2;
+  grid-row: 1 / 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 20px 0;
+}
+
+.root-node {
+  background: linear-gradient(135deg, #1a2550 0%, #0f1530 100%);
+  border: 2px solid var(--c1);
+  border-radius: 16px;
+  padding: 22px 18px;
+  text-align: center;
+  box-shadow: 0 0 40px rgba(56,200,255,0.15);
+  position: relative;
+  cursor: default;
+}
+.root-node::before {
+  content: '';
+  position: absolute; inset: -4px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(56,200,255,0.2), transparent, rgba(181,123,255,0.1));
+  z-index: -1;
+}
+.root-node h2 {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 0.75rem;
+  font-weight: 900;
+  color: var(--c1);
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+.root-node p {
+  font-size: 0.58rem;
+  color: var(--muted);
+  margin-top: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.root-icon { font-size: 1.6rem; margin-bottom: 6px; }
+
+.center-connectors {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+}
+.cc-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--muted);
+  opacity: 0.4;
+}
+
+/* ── BRANCH (topic card) ── */
+.branch {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  transition: box-shadow 0.2s, border-color 0.2s;
+  cursor: pointer;
+}
+.branch:hover { box-shadow: 0 6px 28px rgba(0,0,0,0.4); }
+
+.branch-hdr {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 14px;
+  border-top: 3px solid var(--accent, #888);
+}
+.branch-hdr h3 {
+  font-size: 0.78rem;
+  font-weight: 700;
+  flex: 1;
+  line-height: 1.25;
+}
+.branch-icon { font-size: 1.1rem; }
+.branch-toggle {
+  font-size: 0.7rem;
+  color: var(--muted);
+  transition: transform 0.25s;
+  flex-shrink: 0;
+}
+.branch.open .branch-toggle { transform: rotate(180deg); }
+
+.branch-body {
+  display: none;
+  padding: 0 14px 12px;
+  border-top: 1px dashed var(--border);
+  animation: bdown 0.2s ease;
+}
+.branch.open .branch-body { display: block; }
+@keyframes bdown { from { opacity:0; transform:translateY(-6px); } to { opacity:1; } }
+
+/* ── LEAF (sub-item) ── */
+.leaf {
+  display: flex; align-items: flex-start; gap: 8px;
+  margin: 8px 0;
+  font-size: 0.72rem;
+  line-height: 1.55;
+  color: var(--text);
+}
+.leaf-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--accent, #888);
+  flex-shrink: 0;
+  margin-top: 5px;
+  opacity: 0.85;
+}
+.leaf strong { color: #fff; font-weight: 600; }
+.leaf em { color: var(--muted); font-style: normal; font-size: 0.67rem; }
+
+/* ── SUBGROUP ── */
+.subgroup {
+  margin: 8px 0;
+  padding: 8px 10px;
+  background: rgba(255,255,255,0.02);
+  border-left: 2px solid var(--accent, #888);
+  border-radius: 0 5px 5px 0;
+}
+.subgroup-title {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--accent, #888);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 5px;
+}
+
+/* formula chip */
+.fchip {
+  display: inline-block;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 7px;
+  font-size: 0.65rem;
+  font-family: 'Courier New', monospace;
+  color: var(--c1);
+  margin: 2px 0;
+}
+
+/* tag chip */
+.tag {
+  display: inline-block;
+  border-radius: 10px;
+  padding: 1px 7px;
+  font-size: 0.6rem;
+  font-weight: 700;
+  margin-left: 4px;
+  vertical-align: middle;
+}
+.tag.good { background: rgba(77,255,180,0.12); color: var(--c3); }
+.tag.bad  { background: rgba(255,107,107,0.12); color: var(--c2); }
+.tag.note { background: rgba(255,184,77,0.12); color: var(--c4); }
+
+/* ── COLUMN positioning ── */
+.col-left  { grid-column: 1; }
+.col-right { grid-column: 3; }
+
+/* ── MOBILE ── */
+@media(max-width:800px) {
+  .map-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+  }
+  .root-wrap { grid-column: 1; grid-row: auto; flex-direction: row; justify-content: center; }
+  .col-left, .col-right { grid-column: 1; }
+  svg#connections { display: none; }
+}
+
+/* ── SUMMARY BAR ── */
+.summary {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px 50px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+}
+.sum-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  text-align: center;
+}
+.sum-card .n {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 1.4rem;
+  font-weight: 900;
+}
+.sum-card .l {
+  font-size: 0.62rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-top: 3px;
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="hdr">
+  <h1>Нейронные сети как основа <span>современного ИИ</span></h1>
+  <p>Тема 2 · Генеративный ИИ и машинное обучение · Mind Map</p>
+  <div class="hdr-line">
+    <div class="hl"></div>
+    <div class="hc">Нажмите на ветку для раскрытия</div>
+    <div class="hr"></div>
+  </div>
+</div>
+
+<!-- LEGEND -->
+<div class="legend">
+  <div class="leg-item" style="color:var(--c1)" onclick="toggleAll('b1')"><div class="leg-dot" style="background:var(--c1)"></div>Нейрон</div>
+  <div class="leg-item" style="color:var(--c2)" onclick="toggleAll('b2')"><div class="leg-dot" style="background:var(--c2)"></div>Активации</div>
+  <div class="leg-item" style="color:var(--c3)" onclick="toggleAll('b3')"><div class="leg-dot" style="background:var(--c3)"></div>MLP / Перцептрон</div>
+  <div class="leg-item" style="color:var(--c4)" onclick="toggleAll('b4')"><div class="leg-dot" style="background:var(--c4)"></div>Обучение</div>
+  <div class="leg-item" style="color:var(--c5)" onclick="toggleAll('b5')"><div class="leg-dot" style="background:var(--c5)"></div>Архитектуры</div>
+  <div class="leg-item" style="color:var(--c6)" onclick="toggleAll('b6')"><div class="leg-dot" style="background:var(--c6)"></div>Регуляризация</div>
+  <div class="leg-item" style="color:var(--c7)" onclick="toggleAll('b7')"><div class="leg-dot" style="background:var(--c7)"></div>Генеративные модели</div>
+  <div class="leg-item" style="color:var(--c8)" onclick="toggleAll('b8')"><div class="leg-dot" style="background:var(--c8)"></div>Применения</div>
+</div>
+
+<!-- MIND MAP -->
+<div class="map-wrap">
+  <svg id="connections"></svg>
+
+  <div class="map-grid">
+
+    <!-- ══ ROOT ══ -->
+    <div class="root-wrap" id="root">
+      <div class="root-node" id="root-node">
+        <div class="root-icon">🧠</div>
+        <h2>Нейронные<br>сети</h2>
+        <p>Основа современного ИИ</p>
+      </div>
+      <div class="center-connectors">
+        <div class="cc-dot"></div><div class="cc-dot"></div><div class="cc-dot"></div>
+      </div>
+    </div>
+
+    <!-- ══ LEFT COLUMN ══ -->
+
+    <!-- B1: Искусственный нейрон -->
+    <div class="branch col-left" id="b1" style="--accent:var(--c1)">
+      <div class="branch-hdr" style="border-top-color:var(--c1)" onclick="toggle('b1')">
+        <div class="branch-icon">⚡</div>
+        <h3 style="color:var(--c1)">Искусственный нейрон</h3>
+        <div class="branch-toggle">▼</div>
+      </div>
+      <div class="branch-body">
+        <div class="subgroup" style="border-color:var(--c1)">
+          <div class="subgroup-title" style="color:var(--c1)">Биологический прообраз</div>
+          <div class="leaf"><div class="leaf-dot"></div><div><strong>Дендриты</strong> — принимают входные сигналы</div></div>
+          <div class="leaf"><div class="leaf-dot"></div><div><strong>Тело клетки</strong> — суммирует и обрабатывает</div></div>
+          <div class="leaf"><div class="leaf-dot"></div><div><strong>Аксон</strong> — передаёт выходной сигнал</div></div>
+        </div>
+        <div class="subgroup" style="border-color:var(--c1)">
+          <div class="subgroup-title" style="color:var(--c1)">Математическая модель</div>
+          <div class="leaf"><div class="leaf-dot"></div><div><strong>Входы</strong> x₁…xₙ — данные нейрона</div></div>
+          <div class="leaf"><div class="leaf-dot"></div><div><strong>Веса</strong> w₁…wₙ — важность каждого входа</div></div>
+          <div class="leaf"><div class="leaf-dot"></div><div><strong>Смещение (Bias)</strong> b — сдвигает порог активации</div></div>
+          <div class="leaf"><div class="leaf-dot"></div><div><span class="fchip">z = Σ(wᵢxᵢ) + b</span> — взвешенная сумма</div></div>
+          <div class="leaf"><div class="leaf-dot"></div><div><span class="fchip">y = f(z)</span> — выход через активацию</div></div>
+        </div>
+        <div class="leaf"><div class="leaf-dot"></div><div><em>Нейрокомпьютер: память распределена в весах связей — <strong>коннекционизм</strong></em></div></div>
+      </div>
+    </div>
+
+    <!-- B2: Функции активации -->
+    <div class="branch col-left" id="b2" style="--accent:var(--c2)">
+      <div class="branch-hdr" style="border-top-color:var(--c2)" onclick="toggle('b2')">
+        <div class="branch-icon">〜</div>
+        <h3 style="color:var(--c2)">Функции активации</h3>
+        <div class="branch-toggle">▼</div>
+      </div>
+      <div class="branch-body">
+        <div class="leaf"><div class="leaf-dot"></div><div><strong>Зачем?</strong> Без них сеть — просто линейная модель. Нелинейность = способность решать сложные задачи</div></div>
+        <div class="subgroup" style="border-color:var(--c2)">
+          <div class="subgroup-title" style="color:var(--c2)">Step (Хевисайд)</div>
+          <div class="leaf"><div class="leaf-dot"></div><div>Выход: 0 или 1 <span class="tag note">1958 Розенблатт</span></div></div>
+          <div class="leaf"><div class="leaf-dot"></div><div><span class="tag bad">−</span> Не дифференцируема, нельзя использовать в backprop</div></div>
+        </div>
+        <div class="subgroup" style="border-color:var(--c2)">
+          <div class="subgroup-title" style="color:var(--c2)">Sigmoid σ(z) = 1/(1+e⁻ᶻ)</div>
+          <div class="leaf"><div class="leaf-dot"></div><div>Диапазон (0, 1) <span class="tag good">вероятности</span></div></div>
+          <div class="leaf"><div class="leaf-dot"></div><div><span class="tag bad">−</span> Vanishing gradient, несимметрична</div></div>
+        </div>
+        <div class="subgroup" style="border-color:var(--c2)">
+          <div class="subgroup-title" style="color:var(--c2)">Tanh = (eᶻ − e⁻ᶻ)/(eᶻ + e⁻ᶻ)</div>
+          <div class="leaf"><div class="leaf-dot"></div><div>Диапазон (−1, 1), центрирован вокруг 0</div></div>
+          <div class="leaf"><div class="leaf-dot"></div><div><span class="tag good">+</span> Лучше sigmoid для обучения <span class="tag bad">−</span> Vanishing gradient</div></div>
+        </div>
+        <div class="subgroup" style="border-color:var(--c2)">
+          <div class="subgroup-title" style="color:var(--c2)">ReLU = max(0, z)</div>
+          <div class="leaf"><div class="leaf-dot"></div><div><span class="tag good">+</span> Быстро, без vanishing gradient</div></div>
+          <div class="leaf"><div class="leaf-dot"></div><div><span class="tag bad">−</span> Dying ReLU (нейрон "умирает")</div></div>
+          <div class="leaf"><div class="leaf-dot"></div><div><strong>Leaky ReLU</strong>: max(αz, z), α≈0.01 — решает dying</div></div>
+        </div>
+        <div class="subgroup" style="border-color:var(--c2)">
+          <div class="subgroup-title" style="color:var(--c2)">Softmax</div>
+          <div class="leaf"><div class="leaf-dot"></div><div>Сумма всех выходов = 1, <span class="tag good">многоклассовая классификация</span></div></div>
+          <div class="leaf"><div class="leaf-dot"></div><div>Пример: [2.0, 1.0, 0.1] → [0.659, 0.242, 0.099]</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- B3: Многослойный перцептрон -->
+    <div class="branch col-left" id="b3" style="--accent:var(--c3)">
+      <div class="branch-hdr" style="border-top-color:var(--c3)" onclick="toggle('b3')">
+        <div class="branch-icon">🔗</div>
+        <h3 style="color:var(--c3)">MLP / Перцептрон</h3>
+        <div class="branch-toggle">▼</div>
+      </div>
+      <div class="branch-body">
+        <div class="leaf"><div class="leaf-dot"></div><div><strong>Перцептрон Розенблатта (1958)</strong> — первая модель ИНС</div></div>
+        <div class="subgroup" style="border-color:var(--c3)">
+          <div class="subgroup-title" style="color:var(--c3)">Архитектура MLP</div>
+          <div class="leaf"><div class="leaf-dot"></div><div><strong>Входной слой</strong> — принимает данные</div></div>
+          <div class="leaf"><div class="leaf-dot"></div><div><strong>Скрытые слои</strong> — извлекают признаки (иерархия)</div></div>
+          <div class="leaf"><div class="leaf-dot"></div><div><strong>Выходной слой</strong> — финальное предсказание</div></div>
+        </div>
+        <div class="subgroup" style="border-color:var(--c3)">
+          <div class="subgroup-title" style="color:var(--c3)">Прямое распространение (Forward pass)</div>
+          <div class="leaf"><div class="leaf-dot"></div><div>z⁽ˡ⁾ = W⁽ˡ⁾·a⁽ˡ⁻¹⁾ + b⁽ˡ⁾ → a⁽ˡ⁾ = f(z⁽ˡ⁾)</div></div>
+          <div class="leaf"><div class="leaf-dot"></div><div>Данные движутся слева направо, слой за слоем</div></div>
+        </div>
+        <div class="leaf"><div class="leaf-dot"></div><div><em>Глубокие сети создают иерархию признаков: края → формы → объекты</em></div></div>
+      </div>
+    </div>
+
+    <!-- B4 (left): Обучение -->
+    <div class="branch col-left" id="b4" style="--accent:var(--c4)">
+      <div class="branch-hdr" style="border-top-color:var(--c4)" onclick="toggle('b4')">
+        <div class="branch-icon">📉</div>
+        <h3 style="color:var(--c4)">Обучение сети</h3>
+        <div class="branch-toggle">▼</div>
+      </div>
+      <div class="branch-body">
+        <div class="subgroup" style="border-color:var(--c4)">
+          <div class="subgroup-title" style="color:var(--c4)">Функция потерь (Loss)</div>
+          <div class="leaf"><div class="leaf-dot"></div><div><strong>MSE</strong>: ½(ŷ−y)² — регрессия</div></div>
+          <div class="leaf"><div class="leaf-dot"></div><div><strong>Cross-Entropy</strong> — классификация</div></div>
+        </div>
+        <div class="subgroup" style="border-color:var(--c4)">
+          <div class="subgroup-title" style="color:var(--c4)">Обратное распространение (Backprop)</div>
+          <div class="leaf"><div class="leaf-dot"></div><div>Применяет <strong>правило цепи</strong> для вычисления ∂L/∂W</div></div>
+          <div class="leaf"><div class="leaf-dot"></div><div>δ⁽ˡ⁾ = ∂L/∂z⁽ˡ⁾ — "ошибка" слоя l</div></div>
+          <div class="leaf"><div class="leaf-dot"></div><div>Градиент распространяется <strong>справа налево</strong></div></div>
+        </div>
+        <div class="subgroup" style="border-color:var(--c4)">
+          <div class="subgroup-title" style="color:var(--c4)">Градиентный спуск</div>
+          <div class="leaf"><div class="leaf-dot"></div><div><span class="fchip">W ← W − η · ∂L/∂W</span></div></div>
+          <div class="leaf"><div class="leaf-dot"></div><div>η — learning rate (скорость обучения)</div></div>
+          <div class="leaf"><div class="leaf-dot"></div><div>SGD, Adam, RMSProp — оптимизаторы</div></div>
+        </div>
+        <div class="leaf"><div class="leaf-dot"></div><div><em>BPTT (через время) — для RNN</em></div></div>
+      </div>
+    </div>
+
+    <!-- ══ RIGHT COLUMN ══ -->
+
+    <!-- B5: Архитектуры -->
+    <div class="branch col-right" id="b5" style="--accent:var(--c5)">
+      <div class="branch-hdr" style="border-top-color:var(--c5)" onclick="toggle('b5')">
+        <div class="branch-icon">🏗</div>
+        <h3 style="color:var(--c5)">Архитектуры ИНС</h3>
+        <div class="branch-toggle">▼</div>
+      </div>
+      <div class="branch-body">
+        <div class="subgroup" style="border-color:var(--c5)">
+          <div class="subgroup-title" style="color:var(--c5)">CNN — Свёрточные сети</div>
+          <div class="leaf"><div class="leaf-dot"></div><div><strong>CONV</strong>: фильтры сканируют изображение → карты признаков</div></div>
+          <div class="leaf"><div class="leaf-dot"></div><div><strong>POOL</strong>: Max/Avg pooling — уменьшает размерность</div></div>
+          <div class="leaf"><div class="leaf-dot"></div><div><strong>FC</strong>: полносвязный слой — финальная классификация</div></div>
+          <div class="leaf"><div class="leaf-dot"></div><div>Weight sharing: один фильтр на все позиции → ~1M × меньше параметров</div></div>
+          <div class="leaf"><div class="leaf-dot"></div><div><span class="tag note">AlexNet 2012</span> — первая глубокая CNN, победа на ImageNet (ошибка 15.3% vs 26.2%)</div></div>
+        </div>
+        <div class="subgroup" style="border-color:var(--c5)">
+          <div class="subgroup-title" style="color:var(--c5)">RNN — Рекуррентные сети</div>
+          <div class="leaf"><div class="leaf-dot"></div><div><span class="fchip">h_t = tanh(W_h·h_{t-1} + W_x·x_t + b)</span></div></div>
+          <div class="leaf"><div class="leaf-dot"></div><div>Скрытое состояние h_t — "память" о прошлом</div></div>
+          <div class="leaf"><div class="leaf-dot"></div><div>Общие веса на всех шагах времени</div></div>
+          <div class="leaf"><div class="leaf-dot"></div><div><span class="tag bad">−</span> Vanishing gradient, медленное обучение</div></div>
+          <div class="leaf"><div class="leaf-dot"></div><div><strong>LSTM (1997)</strong>: 3 гейта — input, forget, output; долгосрочная зависимость</div></div>
+          <div class="leaf"><div class="leaf-dot"></div><div><strong>GRU (2014)</strong>: 2 гейта, проще LSTM, сравнимая точность</div></div>
+          <div class="leaf"><div class="leaf-dot"></div><div><strong>Bidirectional RNN</strong>: прямой + обратный проход</div></div>
+        </div>
+        <div class="subgroup" style="border-color:var(--c5)">
+          <div class="subgroup-title" style="color:var(--c5)">Transformer</div>
+          <div class="leaf"><div class="leaf-dot"></div><div><strong>Self-Attention</strong>: каждое слово видит все остальные напрямую</div></div>
+          <div class="leaf"><div class="leaf-dot"></div><div>Параллельная обработка (vs последовательная у RNN)</div></div>
+          <div class="leaf"><div class="leaf-dot"></div><div><strong>Encoder</strong>: входная последовательность → контекстное представление</div></div>
+          <div class="leaf"><div class="leaf-dot"></div><div><strong>Decoder</strong>: генерирует выходную последовательность</div></div>
+          <div class="leaf"><div class="leaf-dot"></div><div><em>Основа GPT, Claude, Gemini, BERT</em></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- B6: Регуляризация -->
+    <div class="branch col-right" id="b6" style="--accent:var(--c6)">
+      <div class="branch-hdr" style="border-top-color:var(--c6)" onclick="toggle('b6')">
+        <div class="branch-icon">🛡</div>
+        <h3 style="color:var(--c6)">Регуляризация</h3>
+        <div class="branch-toggle">▼</div>
+      </div>
+      <div class="branch-body">
+        <div class="leaf"><div class="leaf-dot"></div><div><strong>Переобучение (overfitting)</strong>: модель запоминает train, плохо обобщает</div></div>
+        <div class="subgroup" style="border-color:var(--c6)">
+          <div class="subgroup-title" style="color:var(--c6)">Методы борьбы</div>
+          <div class="leaf"><div class="leaf-dot"></div><div><strong>Dropout</strong>: случайно отключает нейроны во время обучения</div></div>
+          <div class="leaf"><div class="leaf-dot"></div><div><strong>L1 / L2</strong>: штраф к весам (Lasso / Ridge)</div></div>
+          <div class="leaf"><div class="leaf-dot"></div><div><strong>Early Stopping</strong>: остановка при ухудшении val loss</div></div>
+          <div class="leaf"><div class="leaf-dot"></div><div><strong>Batch Normalization</strong>: нормализует активации слоя</div></div>
+          <div class="leaf"><div class="leaf-dot"></div><div><strong>Data Augmentation</strong>: расширение тренировочного датасета</div></div>
+        </div>
+        <div class="leaf"><div class="leaf-dot"></div><div><em>Баланс bias-variance: ключ к хорошей модели</em></div></div>
+      </div>
+    </div>
+
+    <!-- B7: Генеративные модели -->
+    <div class="branch col-right" id="b7" style="--accent:var(--c7)">
+      <div class="branch-hdr" style="border-top-color:var(--c7)" onclick="toggle('b7')">
+        <div class="branch-icon">✨</div>
+        <h3 style="color:var(--c7)">Генеративные модели</h3>
+        <div class="branch-toggle">▼</div>
+      </div>
+      <div class="branch-body">
+        <div class="subgroup" style="border-color:var(--c7)">
+          <div class="subgroup-title" style="color:var(--c7)">Autoencoder / VAE</div>
+          <div class="leaf"><div class="leaf-dot"></div><div><strong>Encoder</strong>: x → h (сжатие, латентное пространство)</div></div>
+          <div class="leaf"><div class="leaf-dot"></div><div><strong>Decoder</strong>: h → r (восстановление)</div></div>
+          <div class="leaf"><div class="leaf-dot"></div><div>Узкое место (bottleneck) → выявление ключевых признаков</div></div>
+          <div class="leaf"><div class="leaf-dot"></div><div><em>Применение: сжатие, шумоподавление</em></div></div>
+        </div>
+        <div class="subgroup" style="border-color:var(--c7)">
+          <div class="subgroup-title" style="color:var(--c7)">GAN — Генеративно-состязательные сети</div>
+          <div class="leaf"><div class="leaf-dot"></div><div><strong>Generator</strong> vs <strong>Discriminator</strong> — соревнуются</div></div>
+          <div class="leaf"><div class="leaf-dot"></div><div><em>Применение: реалистичные изображения, deepfake</em></div></div>
+        </div>
+        <div class="subgroup" style="border-color:var(--c7)">
+          <div class="subgroup-title" style="color:var(--c7)">Diffusion Models</div>
+          <div class="leaf"><div class="leaf-dot"></div><div>Постепенное удаление шума из случайного вектора</div></div>
+          <div class="leaf"><div class="leaf-dot"></div><div><em>DALL-E, Stable Diffusion, Midjourney</em></div></div>
+        </div>
+        <div class="subgroup" style="border-color:var(--c7)">
+          <div class="subgroup-title" style="color:var(--c7)">LLM (Large Language Models)</div>
+          <div class="leaf"><div class="leaf-dot"></div><div>Трансформер + обучение на огромных текстовых корпусах</div></div>
+          <div class="leaf"><div class="leaf-dot"></div><div><em>GPT, Claude, Gemini, LLaMA</em></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- B8: Применения -->
+    <div class="branch col-right" id="b8" style="--accent:var(--c8)">
+      <div class="branch-hdr" style="border-top-color:var(--c8)" onclick="toggle('b8')">
+        <div class="branch-icon">🎯</div>
+        <h3 style="color:var(--c8)">Применения ИНС</h3>
+        <div class="branch-toggle">▼</div>
+      </div>
+      <div class="branch-body">
+        <div class="leaf"><div class="leaf-dot"></div><div><strong>Распознавание образов</strong> — классификация, детекция объектов (CNN)</div></div>
+        <div class="leaf"><div class="leaf-dot"></div><div><strong>Обработка текста / NLP</strong> — перевод, суммаризация, Q&A (Transformer)</div></div>
+        <div class="leaf"><div class="leaf-dot"></div><div><strong>Распознавание речи</strong> — Siri, Алиса, Whisper (RNN/LSTM)</div></div>
+        <div class="leaf"><div class="leaf-dot"></div><div><strong>Прогнозирование</strong> — временные ряды, биржа (LSTM)</div></div>
+        <div class="leaf"><div class="leaf-dot"></div><div><strong>Кластеризация</strong> — группировка данных по схожести</div></div>
+        <div class="leaf"><div class="leaf-dot"></div><div><strong>Генерация контента</strong> — изображения, текст, музыка (GAN, Diffusion, LLM)</div></div>
+        <div class="subgroup" style="border-color:var(--c8)">
+          <div class="subgroup-title" style="color:var(--c8)">Сравнение архитектур</div>
+          <div class="leaf"><div class="leaf-dot"></div><div><strong>FCN</strong>: табличные данные, простая классификация</div></div>
+          <div class="leaf"><div class="leaf-dot"></div><div><strong>CNN</strong>: изображения, компьютерное зрение</div></div>
+          <div class="leaf"><div class="leaf-dot"></div><div><strong>RNN/LSTM</strong>: последовательности, текст, временные ряды</div></div>
+          <div class="leaf"><div class="leaf-dot"></div><div><strong>Transformer</strong>: NLP, CV — универсал</div></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /map-grid -->
+</div><!-- /map-wrap -->
+
+<!-- SUMMARY -->
+<div class="summary">
+  <div class="sum-card">
+    <div class="n" style="color:var(--c2)">5</div>
+    <div class="l">функций активации</div>
+  </div>
+  <div class="sum-card">
+    <div class="n" style="color:var(--c5)">4</div>
+    <div class="l">архитектуры сетей</div>
+  </div>
+  <div class="sum-card">
+    <div class="n" style="color:var(--c4)">3</div>
+    <div class="l">этапа обучения</div>
+  </div>
+  <div class="sum-card">
+    <div class="n" style="color:var(--c6)">5+</div>
+    <div class="l">методов регуляризации</div>
+  </div>
+  <div class="sum-card">
+    <div class="n" style="color:var(--c7)">4</div>
+    <div class="l">генеративные модели</div>
+  </div>
+  <div class="sum-card">
+    <div class="n" style="color:var(--c8)">6+</div>
+    <div class="l">областей применения</div>
+  </div>
+</div>
+
+<script>
+function toggle(id) {
+  const el = document.getElementById(id);
+  el.classList.toggle('open');
+  drawConnections();
+}
+function toggleAll(id) {
+  toggle(id);
+}
+
+// Draw SVG connection lines from root to branches
+function drawConnections() {
+  const svg = document.getElementById('connections');
+  const root = document.getElementById('root-node');
+  const rRect = root.getBoundingClientRect();
+  const mapWrap = document.querySelector('.map-wrap');
+  const wRect = mapWrap.getBoundingClientRect();
+
+  const rootCX = rRect.left - wRect.left + rRect.width / 2;
+  const rootCY = rRect.top - wRect.top + rRect.height / 2;
+
+  const branches = ['b1','b2','b3','b4','b5','b6','b7','b8'];
+  const colors = ['var(--c1)','var(--c2)','var(--c3)','var(--c4)','var(--c5)','var(--c6)','var(--c7)','var(--c8)'];
+
+  let paths = '';
+  branches.forEach((id, i) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const eRect = el.getBoundingClientRect();
+    const ex = eRect.left - wRect.left + eRect.width / 2;
+    const ey = eRect.top - wRect.top + eRect.height / 2;
+
+    const mx = (rootCX + ex) / 2;
+    paths += `<path d="M${rootCX},${rootCY} C${mx},${rootCY} ${mx},${ey} ${ex},${ey}" 
+      fill="none" stroke="${colors[i]}" stroke-width="1.5" opacity="0.25" stroke-dasharray="5,4"/>`;
+    paths += `<circle cx="${ex}" cy="${ey}" r="3" fill="${colors[i]}" opacity="0.5"/>`;
+  });
+
+  svg.style.height = mapWrap.scrollHeight + 'px';
+  svg.innerHTML = paths;
+}
+
+// Auto open a couple of branches on load
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    ['b1','b5'].forEach(id => {
+      document.getElementById(id).classList.add('open');
+    });
+    drawConnections();
+  }, 200);
+});
+
+window.addEventListener('resize', drawConnections);
+</script>
+
+</body>
+</html>

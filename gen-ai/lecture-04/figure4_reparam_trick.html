@@ -1,0 +1,334 @@
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans,sans-serif)}
+.root{padding:16px 8px 12px;display:flex;flex-direction:column;gap:12px;align-items:center}
+canvas{display:block;width:100%;max-width:680px}
+.tabs{display:flex;gap:0;border:0.5px solid var(--color-border-secondary);border-radius:8px;overflow:hidden;max-width:400px;width:100%}
+.tab{flex:1;padding:7px 0;font-size:12px;font-weight:500;text-align:center;cursor:pointer;border:none;background:var(--color-background-secondary);color:var(--color-text-secondary);transition:background 0.15s}
+.tab.active{background:var(--color-background-primary);color:var(--color-text-primary)}
+.tab:first-child{border-radius:7px 0 0 7px}
+.tab:last-child{border-radius:0 7px 7px 0}
+.btn-row{display:flex;gap:8px;justify-content:center}
+.btn{padding:6px 16px;font-size:12px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-primary);cursor:pointer}
+.btn:hover{background:var(--color-background-tertiary)}
+.caption{font-size:12px;color:var(--color-text-secondary);text-align:center;line-height:1.6;max-width:580px}
+</style>
+
+<div class="root">
+  <canvas id="cv"></canvas>
+  <div class="tabs">
+    <button class="tab active" onclick="setView('both')" id="tab-both">Оба варианта</button>
+    <button class="tab" onclick="setView('wrong')" id="tab-wrong">❌ Без трюка</button>
+    <button class="tab" onclick="setView('right')" id="tab-right">✅ С трюком</button>
+  </div>
+  <div class="btn-row">
+    <button class="btn" onclick="animGrad()">▶ Показать градиент</button>
+    <button class="btn" onclick="reset()">↺ Сброс</button>
+  </div>
+  <div class="caption">Трюк репараметризации: шум ε выносится за пределы вычислительного графа, превращая недифференцируемую операцию сэмплирования в детерминированное вычисление z&nbsp;=&nbsp;μ&nbsp;+&nbsp;σ·ε.</div>
+</div>
+
+<script>
+const isDark = matchMedia('(prefers-color-scheme:dark)').matches;
+const dpr = devicePixelRatio||1;
+
+const C = {
+  bg:     isDark?'#181818':'#ffffff',
+  bg2:    isDark?'#222':'#f7f6f3',
+  border: isDark?'rgba(255,255,255,0.10)':'rgba(0,0,0,0.10)',
+  text:   isDark?'#e0ddd4':'#1a1a1a',
+  muted:  isDark?'rgba(255,255,255,0.4)':'rgba(0,0,0,0.38)',
+  // box themes
+  x:      {f:isDark?'#1e2b3a':'#DEEAF1', s:isDark?'#378ADD':'#185FA5', t:isDark?'#85B7EB':'#0C447C'},
+  enc:    {f:isDark?'#1e2b3a':'#DEEAF1', s:isDark?'#378ADD':'#185FA5', t:isDark?'#85B7EB':'#0C447C'},
+  mus:    {f:isDark?'#1a2e1a':'#EAF3DE', s:isDark?'#639922':'#3B6D11', t:isDark?'#C0DD97':'#27500A'},
+  samp:   {f:isDark?'#2a1a1a':'#FCEBEB', s:isDark?'#E24B4A':'#A32D2D', t:isDark?'#F7C1C1':'#791F1F'},
+  zbox:   {f:isDark?'#252020':'#FCE4CC', s:isDark?'#BA7517':'#7F3F00', t:isDark?'#FAC775':'#633806'},
+  dec:    {f:isDark?'#1e2b3a':'#DEEAF1', s:isDark?'#378ADD':'#185FA5', t:isDark?'#85B7EB':'#0C447C'},
+  eps:    {f:isDark?'#1e1e2e':'#EEEDFE', s:isDark?'#7F77DD':'#534AB7', t:isDark?'#AFA9EC':'#3C3489'},
+  calc:   {f:isDark?'#1a2e1a':'#EAF3DE', s:isDark?'#639922':'#3B6D11', t:isDark?'#C0DD97':'#27500A'},
+  grad:   '#E24B4A',
+  gradOk: '#1D9E75',
+  block:  isDark?'#3a1a1a':'#FCEBEB',
+};
+
+let view = 'both';   // 'both' | 'wrong' | 'right'
+let animState = { running:false, progress:0, raf:null };
+
+function setView(v){
+  view=v;
+  ['both','wrong','right'].forEach(id=>{
+    document.getElementById('tab-'+id).classList.toggle('active', id===v);
+  });
+  reset();
+}
+
+function reset(){
+  if(animState.raf) cancelAnimationFrame(animState.raf);
+  animState={running:false,progress:0,raf:null};
+  draw(0);
+}
+
+function animGrad(){
+  if(animState.running) return;
+  animState.running=true; animState.progress=0;
+  const start=performance.now();
+  const dur=2200;
+  function step(now){
+    animState.progress=Math.min((now-start)/dur,1);
+    draw(animState.progress);
+    if(animState.progress<1) animState.raf=requestAnimationFrame(step);
+    else animState.running=false;
+  }
+  animState.raf=requestAnimationFrame(step);
+}
+
+// ── helpers ───────────────────────────────────────────────
+function rr(ctx,x,y,w,h,r=8){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.arcTo(x+w,y,x+w,y+r,r);
+  ctx.lineTo(x+w,y+h-r);ctx.arcTo(x+w,y+h,x+w-r,y+h,r);
+  ctx.lineTo(x+r,y+h);ctx.arcTo(x,y+h,x,y+h-r,r);
+  ctx.lineTo(x,y+r);ctx.arcTo(x,y,x+r,y,r);
+  ctx.closePath();
+}
+
+function box(ctx,x,y,w,h,th,title,sub,alpha=1){
+  ctx.globalAlpha=alpha;
+  rr(ctx,x,y,w,h);
+  ctx.fillStyle=th.f; ctx.fill();
+  ctx.strokeStyle=th.s; ctx.lineWidth=1.2; ctx.stroke();
+  ctx.font=`500 12px var(--font-sans,sans-serif)`;
+  ctx.fillStyle=th.t; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText(title, x+w/2, sub?y+h/2-7:y+h/2);
+  if(sub){
+    ctx.font=`10px var(--font-sans,sans-serif)`;
+    ctx.fillStyle=C.muted; ctx.fillText(sub,x+w/2,y+h/2+8);
+  }
+  ctx.globalAlpha=1;
+}
+
+function arr(ctx,x1,y1,x2,y2,col,dash=false,alpha=1){
+  ctx.globalAlpha=alpha;
+  ctx.strokeStyle=col; ctx.fillStyle=col; ctx.lineWidth=1.4;
+  if(dash) ctx.setLineDash([5,3]); else ctx.setLineDash([]);
+  const dx=x2-x1,dy=y2-y1,len=Math.sqrt(dx*dx+dy*dy)||1;
+  const ux=dx/len,uy=dy/len;
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2-ux*7,y2-uy*7);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x2,y2);
+  ctx.lineTo(x2-ux*9-uy*4,y2-uy*9+ux*4);
+  ctx.lineTo(x2-ux*9+uy*4,y2-uy*9-ux*4);
+  ctx.closePath();ctx.fill();
+  ctx.setLineDash([]);ctx.globalAlpha=1;
+}
+
+// animated gradient dot traveling along a path
+function gradDot(ctx,pts,prog,col,r=6){
+  // pts: [{x,y}], prog 0..1
+  // calc total length, find position
+  let total=0, segs=[];
+  for(let i=0;i<pts.length-1;i++){
+    const d=Math.hypot(pts[i+1].x-pts[i].x,pts[i+1].y-pts[i].y);
+    segs.push(d); total+=d;
+  }
+  let rem=prog*total;
+  let px=pts[0].x,py=pts[0].y;
+  for(let i=0;i<segs.length;i++){
+    if(rem<=segs[i]){
+      const t=rem/segs[i];
+      px=pts[i].x+(pts[i+1].x-pts[i].x)*t;
+      py=pts[i].y+(pts[i+1].y-pts[i].y)*t;
+      break;
+    }
+    rem-=segs[i];
+  }
+  ctx.beginPath();ctx.arc(px,py,r,0,Math.PI*2);
+  ctx.fillStyle=col; ctx.globalAlpha=0.9; ctx.fill(); ctx.globalAlpha=1;
+}
+
+// block symbol (❌ stop)
+function blockMark(ctx,x,y){
+  const r=10;
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);
+  ctx.fillStyle=isDark?'#3a1a1a':'#FCEBEB'; ctx.fill();
+  ctx.strokeStyle='#E24B4A'; ctx.lineWidth=1.5; ctx.stroke();
+  ctx.strokeStyle='#E24B4A'; ctx.lineWidth=2;
+  const s=6;
+  ctx.beginPath();ctx.moveTo(x-s,y-s);ctx.lineTo(x+s,y+s);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x+s,y-s);ctx.lineTo(x-s,y+s);ctx.stroke();
+}
+
+function checkMark(ctx,x,y){
+  const r=10;
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);
+  ctx.fillStyle=isDark?'#1a2e1a':'#EAF3DE'; ctx.fill();
+  ctx.strokeStyle='#1D9E75'; ctx.lineWidth=1.5; ctx.stroke();
+  ctx.strokeStyle='#1D9E75'; ctx.lineWidth=2; ctx.lineCap='round'; ctx.lineJoin='round';
+  ctx.beginPath();ctx.moveTo(x-5,y);ctx.lineTo(x-1,y+5);ctx.lineTo(x+5,y-4);ctx.stroke();
+}
+
+// ── layout constants ──────────────────────────────────────
+// boxes for each row: x, enc, mu_sig, sample/calc, z, dec
+// params set inside draw() based on canvas width
+
+function draw(prog=0){
+  const cv=document.getElementById('cv');
+  const W=Math.min(cv.parentElement.clientWidth||680,680);
+
+  const showBoth  = view==='both';
+  const showWrong = view==='both'||view==='wrong';
+  const showRight = view==='both'||view==='right';
+
+  const rowH = showBoth ? 170 : 200;
+  const H = showBoth ? rowH*2+60 : rowH+40;
+
+  cv.width=W*dpr; cv.height=H*dpr;
+  cv.style.width=W+'px'; cv.style.height=H+'px';
+  const ctx=cv.getContext('2d'); ctx.scale(dpr,dpr);
+  ctx.fillStyle=C.bg; ctx.fillRect(0,0,W,H);
+
+  // box dimensions
+  const bh=38, bw=Math.min(84,W*0.125);
+  const gx=Math.min(22,W*0.03);
+  // total 5 boxes + 4 gaps
+  const totalW = 5*bw + 4*gx;
+  const startX = (W-totalW)/2;
+
+  function xs(i){ return startX + i*(bw+gx); } // left edge of box i
+  function xc(i){ return xs(i)+bw/2; }          // center x of box i
+
+  function drawRow(yTop, wrong, gradProg){
+    const yb = yTop + (wrong?0:0); // box top
+    const mid = yb+bh/2;
+
+    // labels
+    const rowLabel = wrong ? '❌  Без трюка  (градиент обрывается)' : '✅  С трюком  (градиент проходит насквозь)';
+    ctx.font=`500 12px var(--font-sans,sans-serif)`;
+    ctx.fillStyle = wrong ? C.grad : C.gradOk;
+    ctx.textAlign='center'; ctx.textBaseline='bottom';
+    ctx.fillText(rowLabel, W/2, yb-6);
+
+    // boxes 0-4: x, enc, μ/σ, sample/calc, z, dec
+    box(ctx, xs(0),yb,bw,bh, C.x,   'x', 'вход');
+    box(ctx, xs(1),yb,bw,bh, C.enc, 'Encoder');
+    box(ctx, xs(2),yb,bw,bh, C.mus, 'μ, σ', 'параметры');
+
+    if(wrong){
+      // sampling block — non-differentiable
+      box(ctx, xs(3),yb,bw,bh, C.samp, 'z~N(μ,σ²)', 'сэмпл.');
+    } else {
+      // calc block — differentiable
+      box(ctx, xs(3),yb,bw,bh, C.calc, 'z=μ+σ·ε', 'вычисл.');
+      // epsilon from outside (above)
+      const epW=bw-8, epH=30;
+      const epX=xs(3)+4, epY=yb-epH-18;
+      box(ctx, epX,epY,epW,epH, C.eps, 'ε~N(0,I)','шум извне');
+      arr(ctx, epX+epW/2,epY+epH, xs(3)+bw/2,yb, C.eps.s);
+    }
+
+    box(ctx, xs(4),yb,bw,bh, C.dec, 'Decoder');
+
+    // forward arrows x→enc→μσ→sample/calc→dec
+    const fwCol = isDark?'rgba(255,255,255,0.28)':'rgba(0,0,0,0.25)';
+    for(let i=0;i<4;i++) arr(ctx,xs(i)+bw,mid,xs(i+1),mid,fwCol);
+
+    // ── gradient arrows (backward, right-to-left) ─────────
+    const gradY = yb + bh + 14;
+
+    if(wrong){
+      // gradient from dec → z (partial, stops)
+      const gp = Math.min(gradProg*2.5, 1);
+      if(gp>0){
+        // arrow dec→sample blocked
+        const gx1=xs(4), gx2=xs(3)+bw;
+        const drawn=gx1-(gx1-gx2)*gp;
+        ctx.globalAlpha=0.85;
+        ctx.strokeStyle=C.grad; ctx.fillStyle=C.grad; ctx.lineWidth=1.6;
+        ctx.setLineDash([5,3]);
+        ctx.beginPath();ctx.moveTo(gx1,gradY);ctx.lineTo(drawn,gradY);ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.globalAlpha=1;
+        if(gp>0.85) blockMark(ctx, xs(3)+bw+2, gradY);
+      }
+      if(gradProg>0.5){
+        ctx.font=`11px var(--font-sans,sans-serif)`;
+        ctx.fillStyle=C.grad; ctx.textAlign='center'; ctx.textBaseline='top';
+        ctx.fillText('▲ градиент не проходит', xc(3), gradY+14);
+      }
+    } else {
+      // gradient flows all the way back
+      const gp=gradProg;
+      if(gp>0){
+        // full path from dec → calc → μσ → enc → x
+        const stops=[
+          {x:xs(4),y:gradY},
+          {x:xs(3)+bw,y:gradY},
+          {x:xs(3),y:gradY},
+          {x:xs(2)+bw,y:gradY},
+          {x:xs(2),y:gradY},
+          {x:xs(1)+bw,y:gradY},
+          {x:xs(1),y:gradY},
+          {x:xs(0)+bw,y:gradY},
+          {x:xs(0),y:gradY},
+        ];
+        // draw partial line
+        let total=0;
+        const segs=[];
+        for(let i=0;i<stops.length-1;i++){
+          const d=Math.hypot(stops[i+1].x-stops[i].x,stops[i+1].y-stops[i].y);
+          segs.push(d);total+=d;
+        }
+        let rem=gp*total;
+        ctx.strokeStyle=C.gradOk; ctx.lineWidth=1.6; ctx.globalAlpha=0.85;
+        ctx.setLineDash([5,3]);
+        ctx.beginPath();ctx.moveTo(stops[0].x,stops[0].y);
+        for(let i=0;i<segs.length;i++){
+          if(rem<=0) break;
+          if(rem>=segs[i]){
+            ctx.lineTo(stops[i+1].x,stops[i+1].y);
+          } else {
+            const t=rem/segs[i];
+            ctx.lineTo(stops[i].x+(stops[i+1].x-stops[i].x)*t,
+                       stops[i].y+(stops[i+1].y-stops[i].y)*t);
+          }
+          rem-=segs[i];
+        }
+        ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha=1;
+
+        // dot
+        gradDot(ctx,stops,gp,C.gradOk,5);
+
+        // arrowhead on leading dot
+        if(gp>0.95) checkMark(ctx, xs(0), gradY);
+      }
+      if(gradProg>0.5){
+        ctx.font=`11px var(--font-sans,sans-serif)`;
+        ctx.fillStyle=C.gradOk; ctx.textAlign='center'; ctx.textBaseline='top';
+        ctx.fillText('▼ градиент проходит насквозь', xc(2), gradY+14);
+      }
+    }
+
+    // ∂L/∂θ label
+    if(gradProg>0.1){
+      const gc = wrong ? C.grad : C.gradOk;
+      ctx.font=`500 11px var(--font-sans,sans-serif)`;
+      ctx.fillStyle=gc; ctx.textAlign='left'; ctx.textBaseline='middle';
+      ctx.fillText('∂L/∂θ', xs(4)+bw+4, gradY);
+    }
+  }
+
+  if(showBoth){
+    const p1 = Math.min(prog*1.4,1);
+    const p2 = Math.max(prog*1.4-0.4,0);
+    drawRow(34,  true,  p1);
+    drawRow(34+rowH, false, p2);
+  } else if(showWrong){
+    drawRow(34, true, prog);
+  } else {
+    drawRow(34, false, prog);
+  }
+}
+
+draw(0);
+window.addEventListener('resize',()=>draw(animState.progress));
+</script>

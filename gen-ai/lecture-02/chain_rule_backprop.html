@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Правило цепи — Обратное распространение</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Unbounded:wght@400;700;900&display=swap');
+
+:root {
+  --bg: #f5f0e8;
+  --paper: #fdfaf4;
+  --ink: #1a1209;
+  --red: #c0392b;
+  --blue: #1a4a8a;
+  --green: #1a6a3a;
+  --amber: #b8860b;
+  --orange: #d4500a;
+  --border: #c8b89a;
+  --muted: #7a6a52;
+  --highlight: #fff3b0;
+  --step1: #e8f4fd;
+  --step2: #fdecea;
+  --step3: #edfdf0;
+  --step4: #fef9e7;
+  --step5: #fdeaf7;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  line-height: 1.6;
+  background-image: 
+    repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(180,160,120,0.15) 28px),
+    radial-gradient(ellipse 120% 60% at 50% 0%, rgba(200,180,140,0.2) 0%, transparent 70%);
+  min-height: 100vh;
+  padding: 40px 24px 60px;
+}
+
+header {
+  max-width: 960px;
+  margin: 0 auto 48px;
+  text-align: center;
+  position: relative;
+}
+
+header::after {
+  content: '';
+  display: block;
+  height: 3px;
+  background: repeating-linear-gradient(90deg, var(--red) 0 20px, transparent 20px 28px);
+  margin-top: 24px;
+}
+
+h1 {
+  font-family: 'Unbounded', sans-serif;
+  font-size: clamp(1.4rem, 4vw, 2.2rem);
+  font-weight: 900;
+  color: var(--ink);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+h1 span { color: var(--red); }
+
+.subtitle {
+  margin-top: 10px;
+  font-size: 0.78rem;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.main { max-width: 960px; margin: 0 auto; }
+
+/* ── Network Flow Diagram ── */
+.network-box {
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  padding: 28px 24px 20px;
+  margin-bottom: 36px;
+  position: relative;
+  box-shadow: 4px 4px 0 var(--border);
+}
+.network-box .box-title {
+  position: absolute;
+  top: -13px; left: 20px;
+  background: var(--paper);
+  padding: 0 10px;
+  font-family: 'Unbounded', sans-serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--blue);
+}
+
+.flow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0;
+  justify-content: center;
+  overflow-x: auto;
+  padding: 8px 0;
+}
+
+.flow-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.node-box {
+  background: var(--ink);
+  color: #f5f0e8;
+  padding: 8px 14px;
+  border-radius: 3px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+  position: relative;
+}
+.node-box.active { background: var(--red); transform: scale(1.06); }
+.node-box.param { background: var(--blue); }
+.node-box.param.active { background: var(--red); }
+.node-box.out { background: var(--green); }
+.node-box.out.active { background: var(--red); }
+.node-box.loss { background: var(--amber); color: var(--ink); }
+.node-box.loss.active { background: var(--red); color: #fff; }
+
+.node-label {
+  font-size: 0.62rem;
+  color: var(--muted);
+  text-align: center;
+  max-width: 80px;
+  line-height: 1.2;
+}
+
+.flow-arrow {
+  display: flex;
+  align-items: center;
+  padding: 0 4px;
+  flex-direction: column;
+  gap: 2px;
+}
+.arrow-line {
+  width: 28px;
+  height: 2px;
+  background: var(--border);
+  position: relative;
+}
+.arrow-line::after {
+  content: '▶';
+  position: absolute;
+  right: -7px;
+  top: -7px;
+  font-size: 10px;
+  color: var(--border);
+}
+.arrow-label {
+  font-size: 0.58rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* Back-arrow for gradient flow */
+.back-arrow-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+.back-seg {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 2px;
+}
+.back-seg .back-line {
+  height: 2px;
+  background: var(--red);
+  position: relative;
+}
+.back-seg .back-line::before {
+  content: '◀';
+  position: absolute;
+  left: -7px;
+  top: -7px;
+  font-size: 10px;
+  color: var(--red);
+}
+.back-seg .back-lbl {
+  font-size: 0.58rem;
+  color: var(--red);
+  white-space: nowrap;
+}
+
+/* ── Chain Rule Formula ── */
+.formula-box {
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  padding: 28px 28px 22px;
+  margin-bottom: 36px;
+  position: relative;
+  box-shadow: 4px 4px 0 var(--border);
+  text-align: center;
+}
+.formula-box .box-title {
+  position: absolute;
+  top: -13px; left: 20px;
+  background: var(--paper);
+  padding: 0 10px;
+  font-family: 'Unbounded', sans-serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--red);
+}
+
+.chain-formula {
+  font-size: clamp(0.75rem, 2vw, 1rem);
+  font-weight: 600;
+  line-height: 2.2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px 0;
+}
+
+.cf-frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0 4px;
+  vertical-align: middle;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.cf-frac .num { border-bottom: 1.5px solid currentColor; padding: 0 3px 2px; font-size: 0.78em; }
+.cf-frac .den { padding: 2px 3px 0; font-size: 0.78em; }
+.cf-frac:hover { color: var(--red); }
+.cf-frac.active { color: var(--red); }
+
+.cf-mul { margin: 0 3px; color: var(--muted); font-size: 1.1em; }
+.cf-eq { margin: 0 8px; font-size: 1.1em; }
+.cf-lhs { font-weight: 700; color: var(--blue); }
+
+/* ── Steps ── */
+.steps { display: flex; flex-direction: column; gap: 20px; margin-bottom: 36px; }
+
+.step {
+  background: var(--paper);
+  border: 1.5px solid var(--border);
+  border-radius: 4px;
+  border-left: 5px solid var(--blue);
+  overflow: hidden;
+  box-shadow: 3px 3px 0 var(--border);
+  transition: box-shadow 0.2s;
+}
+.step:hover { box-shadow: 5px 5px 0 var(--border); }
+.step.s1 { border-left-color: #1a4a8a; }
+.step.s2 { border-left-color: #c0392b; }
+.step.s3 { border-left-color: #1a6a3a; }
+.step.s4 { border-left-color: #b8860b; }
+.step.s5 { border-left-color: #8b1a7a; }
+.step.s6 { border-left-color: #d4500a; }
+
+.step-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 20px;
+  cursor: pointer;
+  user-select: none;
+}
+.step-num {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 1.4rem;
+  font-weight: 900;
+  line-height: 1;
+  min-width: 32px;
+  color: var(--muted);
+}
+.step.s1 .step-num { color: #1a4a8a; }
+.step.s2 .step-num { color: #c0392b; }
+.step.s3 .step-num { color: #1a6a3a; }
+.step.s4 .step-num { color: #b8860b; }
+.step.s5 .step-num { color: #8b1a7a; }
+.step.s6 .step-num { color: #d4500a; }
+
+.step-title { font-weight: 700; font-size: 0.9rem; flex: 1; }
+.step-toggle { font-size: 0.85rem; color: var(--muted); transition: transform 0.25s; }
+.step.open .step-toggle { transform: rotate(180deg); }
+
+.step-body {
+  display: none;
+  padding: 0 20px 20px;
+  border-top: 1px dashed var(--border);
+  animation: fadeIn 0.2s ease;
+}
+.step.open .step-body { display: block; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:none; } }
+
+.step-body p { margin: 12px 0 8px; color: var(--muted); font-size: 0.8rem; }
+.step-body p strong { color: var(--ink); }
+
+.eq-block {
+  background: #f9f5ec;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 12px 16px;
+  margin: 10px 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 2;
+}
+
+.eq-block .fraction {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  line-height: 1;
+  margin: 0 4px;
+}
+.eq-block .fraction .n { border-bottom: 1.5px solid currentColor; padding: 0 2px 1px; font-size: 0.85em; }
+.eq-block .fraction .d { padding: 1px 2px 0; font-size: 0.85em; }
+
+.highlight-eq {
+  background: var(--highlight);
+  border: 1.5px solid var(--amber);
+  border-radius: 3px;
+  padding: 2px 6px;
+  display: inline-block;
+}
+
+.numeric {
+  background: #eaf6ff;
+  border: 1px solid #90c0e0;
+  border-radius: 3px;
+  padding: 10px 16px;
+  margin: 10px 0;
+  font-size: 0.85rem;
+  line-height: 1.9;
+}
+.numeric .val { color: var(--blue); font-weight: 700; }
+.numeric .res { color: var(--red); font-weight: 700; }
+
+.note-box {
+  background: #f0faf4;
+  border: 1px solid #7acc99;
+  border-radius: 3px;
+  padding: 10px 14px;
+  margin: 10px 0;
+  font-size: 0.78rem;
+  color: #1a4a2a;
+}
+.note-box strong { color: var(--green); }
+
+.delta-box {
+  background: #fef5e7;
+  border: 1px solid var(--amber);
+  border-radius: 3px;
+  padding: 10px 14px;
+  margin: 10px 0;
+  font-size: 0.82rem;
+  color: #5a3a00;
+}
+
+/* ── Summary ── */
+.summary-box {
+  background: var(--ink);
+  color: var(--bg);
+  border-radius: 4px;
+  padding: 28px 28px 24px;
+  margin-bottom: 36px;
+  position: relative;
+}
+.summary-box h3 {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 16px;
+  color: #ffe066;
+}
+.summary-box .sum-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 10px 0;
+  font-size: 0.82rem;
+}
+.sum-row .tag {
+  background: var(--red);
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 2px;
+  white-space: nowrap;
+  margin-top: 2px;
+}
+.sum-row .tag.g { background: #1a8a3a; }
+.sum-row .tag.b { background: #1a4a8a; }
+.sum-row .tag.y { background: #b8860b; }
+
+.update-rule {
+  background: #1a2a1a;
+  border: 1px solid #4aaa6a;
+  border-radius: 3px;
+  padding: 14px 18px;
+  margin: 16px 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #88ffaa;
+  text-align: center;
+  line-height: 2;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Правило цепи в нейросети<br><span>Chain Rule · Backpropagation</span></h1>
+  <p class="subtitle">Вычисление ∂L/∂W⁽¹⁾ — шаг за шагом с числовым примером</p>
+</header>
+
+<div class="main">
+
+  <!-- ── Network Flow ── -->
+  <div class="network-box">
+    <span class="box-title">Архитектура сети · Forward Pass</span>
+    <div class="flow" id="flow">
+
+      <div class="flow-node">
+        <div class="node-box param" data-step="1">x</div>
+        <div class="node-label">Вход<br>input</div>
+      </div>
+
+      <div class="flow-arrow">
+        <div class="arrow-line"></div>
+        <div class="arrow-label">W⁽¹⁾,b⁽¹⁾</div>
+      </div>
+
+      <div class="flow-node">
+        <div class="node-box" data-step="1">z⁽¹⁾</div>
+        <div class="node-label">линейная<br>комбинация</div>
+      </div>
+
+      <div class="flow-arrow">
+        <div class="arrow-line"></div>
+        <div class="arrow-label">σ(·)</div>
+      </div>
+
+      <div class="flow-node">
+        <div class="node-box" data-step="2">a⁽¹⁾</div>
+        <div class="node-label">активация<br>слоя 1</div>
+      </div>
+
+      <div class="flow-arrow">
+        <div class="arrow-line"></div>
+        <div class="arrow-label">W⁽²⁾,b⁽²⁾</div>
+      </div>
+
+      <div class="flow-node">
+        <div class="node-box" data-step="3">z⁽²⁾</div>
+        <div class="node-label">линейная<br>комбинация</div>
+      </div>
+
+      <div class="flow-arrow">
+        <div class="arrow-line"></div>
+        <div class="arrow-label">σ(·)</div>
+      </div>
+
+      <div class="flow-node">
+        <div class="node-box out" data-step="4">ŷ</div>
+        <div class="node-label">предсказание<br>prediction</div>
+      </div>
+
+      <div class="flow-arrow">
+        <div class="arrow-line"></div>
+        <div class="arrow-label">MSE/CE</div>
+      </div>
+
+      <div class="flow-node">
+        <div class="node-box loss" data-step="5">L</div>
+        <div class="node-label">функция<br>потерь</div>
+      </div>
+
+    </div>
+
+    <!-- Back arrows -->
+    <div class="back-arrow-row" id="backrow">
+      <div class="back-seg">
+        <div class="back-line" style="width:54px"></div>
+        <div class="back-lbl">∂L/∂W⁽¹⁾ ← цель</div>
+      </div>
+      <div style="width:68px;height:2px;background:var(--red);opacity:.3"></div>
+      <div class="back-seg">
+        <div class="back-line" style="width:54px"></div>
+        <div class="back-lbl">δ⁽¹⁾·x</div>
+      </div>
+      <div style="width:68px;height:2px;background:var(--red);opacity:.3"></div>
+      <div class="back-seg">
+        <div class="back-line" style="width:54px"></div>
+        <div class="back-lbl">δ⁽¹⁾</div>
+      </div>
+      <div style="width:68px;height:2px;background:var(--red);opacity:.3"></div>
+      <div class="back-seg">
+        <div class="back-line" style="width:54px"></div>
+        <div class="back-lbl">W⁽²⁾ᵀ·δ⁽²⁾</div>
+      </div>
+      <div style="width:68px;height:2px;background:var(--red);opacity:.3"></div>
+      <div class="back-seg">
+        <div class="back-line" style="width:54px"></div>
+        <div class="back-lbl">δ⁽²⁾</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Chain Rule Formula ── -->
+  <div class="formula-box">
+    <span class="box-title">Правило цепи · Chain Rule</span>
+    <div class="chain-formula">
+      <span class="cf-lhs">
+        <span class="cf-frac" id="cf0">
+          <span class="num">∂L</span>
+          <span class="den">∂W⁽¹⁾</span>
+        </span>
+      </span>
+      <span class="cf-eq">=</span>
+      <span class="cf-frac" id="cf1" onclick="highlightStep(5)">
+        <span class="num">∂L</span>
+        <span class="den">∂ŷ</span>
+      </span>
+      <span class="cf-mul">·</span>
+      <span class="cf-frac" id="cf2" onclick="highlightStep(4)">
+        <span class="num">∂ŷ</span>
+        <span class="den">∂z⁽²⁾</span>
+      </span>
+      <span class="cf-mul">·</span>
+      <span class="cf-frac" id="cf3" onclick="highlightStep(3)">
+        <span class="num">∂z⁽²⁾</span>
+        <span class="den">∂a⁽¹⁾</span>
+      </span>
+      <span class="cf-mul">·</span>
+      <span class="cf-frac" id="cf4" onclick="highlightStep(2)">
+        <span class="num">∂a⁽¹⁾</span>
+        <span class="den">∂z⁽¹⁾</span>
+      </span>
+      <span class="cf-mul">·</span>
+      <span class="cf-frac" id="cf5" onclick="highlightStep(1)">
+        <span class="num">∂z⁽¹⁾</span>
+        <span class="den">∂W⁽¹⁾</span>
+      </span>
+    </div>
+    <p style="font-size:0.72rem;color:var(--muted);margin-top:12px;">
+      Нажмите на любую дробь выше, чтобы перейти к соответствующему шагу ↓
+    </p>
+  </div>
+
+  <!-- ── Steps ── -->
+  <div class="steps">
+
+    <!-- STEP 0: Числа -->
+    <div class="step s1" id="step0">
+      <div class="step-header" onclick="toggleStep('step0')">
+        <div class="step-num">0</div>
+        <div class="step-title">Числовой пример — начальные значения</div>
+        <div class="step-toggle">▼</div>
+      </div>
+      <div class="step-body">
+        <p><strong>Фиксируем все значения для одного прохода вперёд (скалярный случай):</strong></p>
+        <div class="numeric">
+          Вход:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span class="val">x = 0.5</span><br>
+          Истинный ответ: <span class="val">y = 1.0</span><br><br>
+          Веса первого слоя: <span class="val">W⁽¹⁾ = 0.4</span>,&nbsp; <span class="val">b⁽¹⁾ = 0.1</span><br>
+          Веса второго слоя: <span class="val">W⁽²⁾ = 0.7</span>,&nbsp; <span class="val">b⁽²⁾ = 0.2</span><br><br>
+          Активация σ: <span class="val">σ(z) = 1/(1+e⁻ᶻ)</span>&nbsp; (сигмоида)<br>
+          Функция потерь: <span class="val">L = ½(ŷ − y)²</span>&nbsp; (MSE)
+        </div>
+        <div class="note-box">
+          <strong>Forward pass (прямой проход):</strong><br>
+          z⁽¹⁾ = W⁽¹⁾·x + b⁽¹⁾ = 0.4×0.5 + 0.1 = <strong>0.30</strong><br>
+          a⁽¹⁾ = σ(0.30) = 1/(1+e⁻⁰·³) ≈ <strong>0.5744</strong><br>
+          z⁽²⁾ = W⁽²⁾·a⁽¹⁾ + b⁽²⁾ = 0.7×0.5744 + 0.2 ≈ <strong>0.6021</strong><br>
+          ŷ = σ(0.6021) ≈ <strong>0.6461</strong><br>
+          L = ½(0.6461 − 1.0)² ≈ <strong>0.0629</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 1 -->
+    <div class="step s2" id="step1">
+      <div class="step-header" onclick="toggleStep('step1')">
+        <div class="step-num">1</div>
+        <div class="step-title">∂L/∂ŷ — градиент функции потерь</div>
+        <div class="step-toggle">▼</div>
+      </div>
+      <div class="step-body">
+        <p><strong>Формула:</strong> L = ½(ŷ − y)²</p>
+        <div class="eq-block">
+          <span class="fraction"><span class="n">∂L</span><span class="d">∂ŷ</span></span>
+          = ŷ − y
+        </div>
+        <p><strong>Смысл:</strong> Насколько изменится потеря, если немного изменить выходное значение ŷ?<br>
+        Если ŷ > y — градиент положительный (надо уменьшить ŷ).<br>
+        Если ŷ &lt; y — градиент отрицательный (надо увеличить ŷ).</p>
+        <div class="numeric">
+          <span class="fraction" style="display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin:0 4px;"><span style="border-bottom:1.5px solid currentColor;padding:0 2px 1px;font-size:.85em;">∂L</span><span style="padding:1px 2px 0;font-size:.85em;">∂ŷ</span></span>
+          = ŷ − y = <span class="val">0.6461</span> − <span class="val">1.0</span> = <span class="res">−0.3539</span>
+        </div>
+        <div class="note-box">
+          Отрицательный знак означает: нам нужно <strong>увеличить ŷ</strong>, чтобы уменьшить потерю L.
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="step s3" id="step2">
+      <div class="step-header" onclick="toggleStep('step2')">
+        <div class="step-num">2</div>
+        <div class="step-title">∂ŷ/∂z⁽²⁾ — производная активации (слой 2)</div>
+        <div class="step-toggle">▼</div>
+      </div>
+      <div class="step-body">
+        <p><strong>ŷ = σ(z⁽²⁾)</strong>, производная сигмоиды:</p>
+        <div class="eq-block">
+          σ'(z) = σ(z)·(1 − σ(z)) = ŷ·(1 − ŷ)
+        </div>
+        <p><strong>Интуиция:</strong> Сигмоида «сжимает» значения в (0,1). Вблизи 0.5 она меняется быстрее, около 0 и 1 — медленнее (насыщение).</p>
+        <div class="numeric">
+          <span class="fraction" style="display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin:0 4px;"><span style="border-bottom:1.5px solid currentColor;padding:0 2px 1px;font-size:.85em;">∂ŷ</span><span style="padding:1px 2px 0;font-size:.85em;">∂z⁽²⁾</span></span>
+          = ŷ·(1−ŷ) = <span class="val">0.6461</span>×<span class="val">0.3539</span> = <span class="res">0.2285</span>
+        </div>
+        <div class="delta-box">
+          Определяем <strong>δ⁽²⁾ = ∂L/∂z⁽²⁾</strong> (ошибка на выходном слое):<br><br>
+          δ⁽²⁾ = (∂L/∂ŷ) · (∂ŷ/∂z⁽²⁾) = <span style="color:var(--red);">−0.3539</span> × <span style="color:var(--green);">0.2285</span> = <strong style="color:var(--amber);">−0.0809</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="step s4" id="step3">
+      <div class="step-header" onclick="toggleStep('step3')">
+        <div class="step-num">3</div>
+        <div class="step-title">∂z⁽²⁾/∂a⁽¹⁾ — передача градиента назад через W⁽²⁾</div>
+        <div class="step-toggle">▼</div>
+      </div>
+      <div class="step-body">
+        <p><strong>z⁽²⁾ = W⁽²⁾·a⁽¹⁾ + b⁽²⁾</strong></p>
+        <div class="eq-block">
+          <span class="fraction"><span class="n">∂z⁽²⁾</span><span class="d">∂a⁽¹⁾</span></span>
+          = W⁽²⁾
+        </div>
+        <p><strong>Смысл:</strong> Линейное преобразование — производная по входу равна весу. Именно через веса W⁽²⁾ градиент «перетекает» от выходного слоя к скрытому.</p>
+        <div class="numeric">
+          <span class="fraction" style="display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin:0 4px;"><span style="border-bottom:1.5px solid currentColor;padding:0 2px 1px;font-size:.85em;">∂z⁽²⁾</span><span style="padding:1px 2px 0;font-size:.85em;">∂a⁽¹⁾</span></span>
+          = W⁽²⁾ = <span class="val">0.7</span>
+        </div>
+        <p style="margin-top:12px">Попутно находим ∂L/∂W⁽²⁾ (обновление второго слоя):</p>
+        <div class="numeric">
+          <span class="fraction" style="display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin:0 4px;"><span style="border-bottom:1.5px solid currentColor;padding:0 2px 1px;font-size:.85em;">∂L</span><span style="padding:1px 2px 0;font-size:.85em;">∂W⁽²⁾</span></span>
+          = δ⁽²⁾ · a⁽¹⁾ = <span class="val">−0.0809</span> × <span class="val">0.5744</span> = <span class="res">−0.0465</span><br>
+          <span class="fraction" style="display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin:0 4px;"><span style="border-bottom:1.5px solid currentColor;padding:0 2px 1px;font-size:.85em;">∂L</span><span style="padding:1px 2px 0;font-size:.85em;">∂b⁽²⁾</span></span>
+          = δ⁽²⁾ = <span class="res">−0.0809</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 4 -->
+    <div class="step s5" id="step4">
+      <div class="step-header" onclick="toggleStep('step4')">
+        <div class="step-num">4</div>
+        <div class="step-title">∂a⁽¹⁾/∂z⁽¹⁾ — производная активации (слой 1)</div>
+        <div class="step-toggle">▼</div>
+      </div>
+      <div class="step-body">
+        <p><strong>a⁽¹⁾ = σ(z⁽¹⁾)</strong>, снова производная сигмоиды:</p>
+        <div class="eq-block">
+          <span class="fraction"><span class="n">∂a⁽¹⁾</span><span class="d">∂z⁽¹⁾</span></span>
+          = σ'(z⁽¹⁾) = a⁽¹⁾·(1 − a⁽¹⁾)
+        </div>
+        <div class="numeric">
+          a⁽¹⁾ = <span class="val">0.5744</span><br>
+          σ'(z⁽¹⁾) = <span class="val">0.5744</span> × <span class="val">0.4256</span> = <span class="res">0.2444</span>
+        </div>
+        <div class="delta-box">
+          <strong>Вычисляем δ⁽¹⁾ = ∂L/∂z⁽¹⁾</strong> — ошибка на скрытом слое:<br><br>
+          δ⁽¹⁾ = δ⁽²⁾ · W⁽²⁾ · σ'(z⁽¹⁾)<br>
+          δ⁽¹⁾ = <span style="color:var(--amber);">−0.0809</span> × <span style="color:var(--blue);">0.7</span> × <span style="color:var(--green);">0.2444</span> = <strong style="color:var(--red);">−0.01384</strong>
+        </div>
+        <div class="note-box">
+          <strong>δ⁽¹⁾</strong> — это "сигнал ошибки", который «вернулся» через два слоя назад. Именно эта величина покажет нам, как изменить W⁽¹⁾.
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 5 -->
+    <div class="step s6" id="step5">
+      <div class="step-header" onclick="toggleStep('step5')">
+        <div class="step-num">5</div>
+        <div class="step-title">∂z⁽¹⁾/∂W⁽¹⁾ — итоговый градиент по входным весам</div>
+        <div class="step-toggle">▼</div>
+      </div>
+      <div class="step-body">
+        <p><strong>z⁽¹⁾ = W⁽¹⁾·x + b⁽¹⁾</strong></p>
+        <div class="eq-block">
+          <span class="fraction"><span class="n">∂z⁽¹⁾</span><span class="d">∂W⁽¹⁾</span></span>
+          = x
+        </div>
+        <p>Производная линейного слоя по весу — это просто входное значение x.</p>
+        <div class="numeric">
+          <span class="fraction" style="display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin:0 4px;"><span style="border-bottom:1.5px solid currentColor;padding:0 2px 1px;font-size:.85em;">∂z⁽¹⁾</span><span style="padding:1px 2px 0;font-size:.85em;">∂W⁽¹⁾</span></span>
+          = x = <span class="val">0.5</span>
+        </div>
+
+        <p><strong>🎯 Итоговый градиент:</strong></p>
+        <div class="eq-block" style="background:#fff3f3;border-color:var(--red);font-size:1rem;">
+          <span class="fraction"><span class="n">∂L</span><span class="d">∂W⁽¹⁾</span></span>
+          = δ⁽¹⁾ · x = <span style="color:var(--red);">−0.01384</span> × <span style="color:var(--blue);">0.5</span>
+          = <span class="highlight-eq">−0.00692</span>
+        </div>
+        <div class="numeric">
+          <span class="fraction" style="display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin:0 4px;"><span style="border-bottom:1.5px solid currentColor;padding:0 2px 1px;font-size:.85em;">∂L</span><span style="padding:1px 2px 0;font-size:.85em;">∂b⁽¹⁾</span></span>
+          = δ⁽¹⁾ = <span class="res">−0.01384</span>
+        </div>
+        <div class="note-box">
+          <strong>Обновление весов</strong> (learning rate η = 0.1):<br>
+          W⁽¹⁾_новый = W⁽¹⁾ − η · ∂L/∂W⁽¹⁾ = 0.4 − 0.1×(−0.00692) = <strong>0.40069</strong><br>
+          W⁽²⁾_новый = W⁽²⁾ − η · ∂L/∂W⁽²⁾ = 0.7 − 0.1×(−0.0465) = <strong>0.7047</strong>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /steps -->
+
+  <!-- ── Summary ── -->
+  <div class="summary-box">
+    <h3>📋 Итог — вся цепочка одним взглядом</h3>
+
+    <div class="sum-row">
+      <span class="tag">1</span>
+      <span>Вычислить <strong>δ⁽²⁾ = (ŷ−y)·σ'(z⁽²⁾)</strong> — ошибка на выходе</span>
+    </div>
+    <div class="sum-row">
+      <span class="tag g">2</span>
+      <span>∂L/∂W⁽²⁾ = δ⁽²⁾·a⁽¹⁾ &nbsp;и&nbsp; ∂L/∂b⁽²⁾ = δ⁽²⁾</span>
+    </div>
+    <div class="sum-row">
+      <span class="tag b">3</span>
+      <span>Передать ошибку назад: <strong>δ⁽¹⁾ = (W⁽²⁾ᵀ·δ⁽²⁾)·σ'(z⁽¹⁾)</strong></span>
+    </div>
+    <div class="sum-row">
+      <span class="tag y">4</span>
+      <span>∂L/∂W⁽¹⁾ = δ⁽¹⁾·x &nbsp;и&nbsp; ∂L/∂b⁽¹⁾ = δ⁽¹⁾</span>
+    </div>
+
+    <div class="update-rule">
+      W ← W − η · ∂L/∂W &nbsp;&nbsp;·&nbsp;&nbsp; b ← b − η · ∂L/∂b
+      <br>
+      <span style="font-size:0.7rem;color:#88cc99;font-weight:400;">Gradient Descent Update Rule — применяется к каждому слою</span>
+    </div>
+
+    <div style="font-size:0.75rem;color:#8899aa;margin-top:12px;line-height:1.7;">
+      Ключевая идея правила цепи: градиент в каждом слое — это произведение всех частных производных по пути от L до W.
+      Каждый слой «знает» только свою производную, и цепочка произведений даёт итоговый градиент.
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<script>
+function toggleStep(id) {
+  const el = document.getElementById(id);
+  el.classList.toggle('open');
+}
+
+// Auto open step 0
+document.getElementById('step0').classList.add('open');
+
+function highlightStep(n) {
+  const map = { 1:'step5', 2:'step4', 3:'step3', 4:'step2', 5:'step1' };
+  const target = document.getElementById(map[n]);
+  if (!target) return;
+  target.classList.add('open');
+  target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  target.style.outline = '2.5px solid var(--red)';
+  setTimeout(() => target.style.outline = '', 1800);
+}
+</script>
+</body>
+</html>

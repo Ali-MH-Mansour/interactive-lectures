@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>CLIP: контрастивное обучение</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono&display=swap');
+  :root { --bg:#0f1117;--surface:#161b2e;--surface2:#1e2540;--border:#2a3255;--text:#e8eaf0;--text2:#9aa3c2;--accent:#4f8ef7;--green:#3da86a;--red:#e05555; }
+  * { box-sizing:border-box;margin:0;padding:0; }
+  body { font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);padding:32px;min-height:100vh; }
+  h1 { font-size:26px;font-weight:800;margin-bottom:6px; }
+  .sub { color:var(--text2);font-size:14px;margin-bottom:28px; }
+  .container { max-width:860px;margin:0 auto; }
+
+  .clip-layout { display:grid;grid-template-columns:160px 1fr 160px;grid-template-rows:auto 1fr;gap:0; }
+
+  /* Text encoder column */
+  .enc-col { display:flex;flex-direction:column;gap:6px;align-items:center; }
+  .enc-label { font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text2);margin-bottom:8px;text-align:center; }
+  .enc-box {
+    background:var(--surface2);border:1px solid var(--border);border-radius:8px;
+    padding:8px 10px;width:140px;text-align:center;font-size:12px;color:var(--text);
+    cursor:pointer;transition:all .15s;
+  }
+  .enc-box:hover { border-color:var(--accent); }
+  .enc-box.highlight-row { border-color:var(--accent);background:rgba(79,142,247,.15); }
+  .enc-box.highlight-col { border-color:var(--green);background:rgba(61,168,106,.15); }
+
+  /* Matrix */
+  .matrix-area { padding:0 12px; }
+  .matrix-title { text-align:center;font-size:11px;color:var(--text2);margin-bottom:10px;font-weight:600; }
+  .matrix { display:grid;gap:3px; }
+  .cell {
+    border-radius:5px;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'JetBrains Mono';font-size:11px;
+    cursor:pointer;transition:all .15s;
+    height:40px;
+    font-weight:600;
+  }
+  .cell:hover { transform:scale(1.05); }
+
+  /* Encoders below */
+  .encoders-row { display:flex;justify-content:space-between;align-items:center;margin-top:20px; }
+  .enc-block { background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 20px;text-align:center; }
+  .enc-block-title { font-size:13px;font-weight:700;margin-bottom:4px; }
+  .enc-block-sub { font-size:11px;color:var(--text2); }
+
+  .arrow-v { text-align:center;font-size:24px;color:var(--text2);margin:4px 0; }
+
+  .info-box { background:rgba(79,142,247,.07);border:1px solid rgba(79,142,247,.2);border-left:4px solid var(--accent);border-radius:8px;padding:14px 18px;margin-top:20px;font-size:13px;color:var(--text2);line-height:1.7; }
+
+  .tooltip { position:fixed;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;font-size:12px;color:var(--text);pointer-events:none;z-index:100;display:none;max-width:240px;line-height:1.6; }
+
+  .legend { display:flex;gap:16px;margin-top:14px;align-items:center;flex-wrap:wrap; }
+  .leg-item { display:flex;gap:6px;align-items:center;font-size:12px;color:var(--text2); }
+  .leg-dot { width:14px;height:14px;border-radius:3px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>CLIP: Контрастивное обучение (текст–изображение)</h1>
+  <div class="sub">Кликните на ячейку матрицы или элемент, чтобы увидеть детали. Диагональ — совпадающие пары.</div>
+
+  <div style="display:grid;grid-template-columns:170px 1fr 170px;gap:0;align-items:start">
+    <!-- Text column -->
+    <div>
+      <div class="enc-label">Текстовые описания</div>
+      <div id="texts"></div>
+    </div>
+    <!-- Matrix -->
+    <div class="matrix-area">
+      <div class="matrix-title">Матрица косинусного сходства sim(Tᵢ, Iⱼ)</div>
+      <div class="matrix" id="matrix"></div>
+      <div class="legend">
+        <div class="leg-item"><div class="leg-dot" style="background:var(--green)"></div>Совпадающая пара (максимизируется)</div>
+        <div class="leg-item"><div class="leg-dot" style="background:var(--red)"></div>Несовпадающая (минимизируется)</div>
+      </div>
+    </div>
+    <!-- Image column -->
+    <div>
+      <div class="enc-label">Изображения</div>
+      <div id="images"></div>
+    </div>
+  </div>
+
+  <div class="encoders-row">
+    <div class="enc-block">
+      <div class="enc-block-title" style="color:var(--accent)">Text Encoder</div>
+      <div class="enc-block-sub">Transformer<br>→ вектор 512d</div>
+    </div>
+    <div style="font-size:13px;color:var(--text2);text-align:center">
+      <div>Обучен на 400M пар</div>
+      <div style="font-family:'JetBrains Mono';font-size:11px;color:#7dd3fc;margin-top:6px">sim(Tᵢ,Iⱼ) = Tᵢ·Iⱼ / (||Tᵢ||||Iⱼ||)</div>
+    </div>
+    <div class="enc-block">
+      <div class="enc-block-title" style="color:var(--green)">Image Encoder</div>
+      <div class="enc-block-sub">ViT (Vision Transformer)<br>→ вектор 512d</div>
+    </div>
+  </div>
+
+  <div class="info-box">
+    <strong>InfoNCE Loss:</strong> L = −(1/N) Σᵢ log[ exp(sim(Tᵢ,Iᵢ)/τ) / Σⱼ exp(sim(Tᵢ,Iⱼ)/τ) ]<br>
+    Цель: диагональ матрицы → 1.0; всё остальное → 0.0. Температура τ (learnable) контролирует резкость распределения.
+  </div>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+const items = [
+  { text: "Фото кошки", img: "🐱", color: "#e8927c" },
+  { text: "Снимок горы", img: "⛰️", color: "#7ca8e8" },
+  { text: "Портрет собаки", img: "🐶", color: "#a8e87c" },
+  { text: "Вид на океан", img: "🌊", color: "#7ce8d4" },
+  { text: "Цветущий луг", img: "🌸", color: "#e87cd4" }
+];
+const N = items.length;
+
+// Build similarity matrix (diagonal high, others low with noise)
+function sim(i,j) {
+  if (i===j) return 0.85 + Math.random()*0.12;
+  return 0.05 + Math.random()*0.2;
+}
+const scores = Array.from({length:N},(_,i)=>Array.from({length:N},(_,j)=>sim(i,j)));
+
+let highlightRow = -1, highlightCol = -1;
+
+function colorForScore(s, isDiag) {
+  if (isDiag) {
+    const g = Math.floor(80 + s*120);
+    return `rgba(61,168,106,${0.15+s*0.55})`;
+  } else {
+    return `rgba(224,85,85,${0.05+s*0.5})`;
+  }
+}
+
+function textColorForScore(s, isDiag) {
+  return isDiag ? `#${Math.floor(80+s*120).toString(16).padStart(2,'0')}e${Math.floor(80+s*120).toString(16).padStart(2,'0')}` : '#e05555';
+}
+
+function buildMatrix() {
+  const mat = document.getElementById('matrix');
+  mat.style.gridTemplateColumns = `repeat(${N}, 1fr)`;
+  mat.innerHTML='';
+  for (let i=0;i<N;i++) for (let j=0;j<N;j++) {
+    const cell = document.createElement('div');
+    cell.className='cell';
+    cell.dataset.i=i; cell.dataset.j=j;
+    const s = scores[i][j];
+    const isDiag = i===j;
+    cell.style.background = colorForScore(s, isDiag);
+    cell.style.color = isDiag ? '#3da86a' : '#e05555';
+    cell.textContent = s.toFixed(2);
+    if (isDiag) cell.style.border = '1px solid rgba(61,168,106,.5)';
+    cell.addEventListener('click', () => highlightCell(i,j,s,isDiag));
+    cell.addEventListener('mousemove', e => showTooltip(e, i, j, s, isDiag));
+    cell.addEventListener('mouseleave', hideTooltip);
+    mat.appendChild(cell);
+  }
+}
+
+function buildSideLists() {
+  const textsEl=document.getElementById('texts'), imgsEl=document.getElementById('images');
+  textsEl.innerHTML=''; imgsEl.innerHTML='';
+  items.forEach((item,i) => {
+    const tb = document.createElement('div');
+    tb.className='enc-box'; tb.id='text-'+i;
+    tb.style.marginBottom='6px';
+    tb.textContent = `T${i+1}: "${item.text}"`;
+    tb.addEventListener('click',()=>highlightRow=i===highlightRow?-1:i);
+    textsEl.appendChild(tb);
+
+    const ib = document.createElement('div');
+    ib.className='enc-box'; ib.id='img-'+i;
+    ib.style.marginBottom='6px';
+    ib.style.background=`rgba(${hexToRgb(item.color)},0.1)`;
+    ib.textContent = `I${i+1}: ${item.img} ${item.text.split(' ').slice(-1)[0]}`;
+    imgsEl.appendChild(ib);
+  });
+}
+
+function hexToRgb(hex) {
+  const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  return `${r},${g},${b}`;
+}
+
+function showTooltip(e, i, j, s, isDiag) {
+  const t = document.getElementById('tooltip');
+  t.style.display='block';
+  t.style.left=(e.clientX+12)+'px';
+  t.style.top=(e.clientY-10)+'px';
+  t.innerHTML=`<strong>sim(T${i+1}, I${j+1}) = ${s.toFixed(4)}</strong><br>
+    Текст: "${items[i].text}"<br>
+    Изображение: ${items[j].img} "${items[j].text}"<br>
+    ${isDiag?'<span style="color:#3da86a">✓ Совпадающая пара — максимизируется</span>':'<span style="color:#e05555">✗ Несовпадающая — минимизируется</span>'}`;
+}
+function hideTooltip() { document.getElementById('tooltip').style.display='none'; }
+function highlightCell(i,j,s,isDiag) { /* highlight handled by hover */ }
+
+buildMatrix();
+buildSideLists();
+</script>
+</body>
+</html>

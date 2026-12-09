@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Рисунок 1 — Снижение размерности и многообразие</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Geologica:wght@300;400;600;800&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #1e2530;
+    --accent1: #4fc3f7;
+    --accent2: #81c784;
+    --accent3: #ffb74d;
+    --accent4: #f06292;
+    --accent5: #ce93d8;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --border: #30363d;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Geologica', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+  }
+
+  .figure-wrapper {
+    width: 100%;
+    max-width: 1100px;
+  }
+
+  .figure-title {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  .figure-title .label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent1);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .figure-title h1 {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1.3;
+  }
+
+  .panels {
+    display: grid;
+    grid-template-columns: 1fr 80px 1fr;
+    gap: 0;
+    align-items: center;
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .panel::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    border-radius: 16px 16px 0 0;
+  }
+
+  .panel-left::before { background: linear-gradient(90deg, var(--accent4), var(--accent5)); }
+  .panel-right::before { background: linear-gradient(90deg, var(--accent1), var(--accent2)); }
+
+  .panel-header {
+    text-align: center;
+    margin-bottom: 16px;
+  }
+
+  .panel-header .dim-badge {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 6px;
+  }
+
+  .panel-left .dim-badge {
+    background: rgba(240, 98, 146, 0.15);
+    color: var(--accent4);
+    border: 1px solid rgba(240, 98, 146, 0.3);
+  }
+
+  .panel-right .dim-badge {
+    background: rgba(79, 195, 247, 0.15);
+    color: var(--accent1);
+    border: 1px solid rgba(79, 195, 247, 0.3);
+  }
+
+  .panel-header h2 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .panel-header .sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  /* Arrow between panels */
+  .arrow-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .arrow-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: var(--accent3);
+    letter-spacing: 1px;
+    text-align: center;
+    line-height: 1.4;
+  }
+
+  /* SVG canvases */
+  .viz-svg {
+    width: 100%;
+    display: block;
+  }
+
+  /* Data points in 3D scatter (left panel) */
+  .dot-3d {
+    transition: all 0.3s ease;
+    cursor: pointer;
+  }
+  .dot-3d:hover { filter: brightness(1.4); }
+
+  /* Tooltip */
+  .tooltip {
+    position: fixed;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 12px;
+    color: var(--text);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+    z-index: 100;
+    max-width: 180px;
+  }
+
+  .tooltip.visible { opacity: 1; }
+  .tooltip .tt-label { font-weight: 600; color: var(--accent1); margin-bottom: 3px; }
+  .tooltip .tt-dim { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); }
+
+  /* Bottom annotation */
+  .annotation {
+    margin-top: 24px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .ann-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .ann-icon {
+    font-size: 20px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .ann-text .title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .ann-text .body {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 12px;
+  }
+
+  .leg-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .leg-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* Animations */
+  @keyframes pulse-glow {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 0.7; }
+  }
+
+  .manifold-path {
+    animation: pulse-glow 3s ease-in-out infinite;
+  }
+
+  @keyframes float-in {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .figure-wrapper { animation: float-in 0.6s ease both; }
+
+  /* Figure caption */
+  .caption {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 12px;
+    color: var(--muted);
+    font-style: italic;
+    line-height: 1.5;
+  }
+
+  .caption span {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent3);
+    font-style: normal;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+
+<div class="figure-wrapper">
+  <div class="figure-title">
+    <div class="label">Рисунок 1 · Тема 5: Автоэнкодеры</div>
+    <h1>Снижение размерности и структура многообразия</h1>
+  </div>
+
+  <div class="panels">
+    <!-- LEFT PANEL: High-dimensional scatter -->
+    <div class="panel panel-left">
+      <div class="panel-header">
+        <div class="dim-badge">784-мерное пространство</div>
+        <h2>Высокоразмерное пространство</h2>
+        <div class="sub">Каждая точка — изображение 28×28 пикселей</div>
+      </div>
+      <svg class="viz-svg" viewBox="0 0 420 300" xmlns="http://www.w3.org/2000/svg" id="leftSvg">
+        <defs>
+          <radialGradient id="bgGrad" cx="50%" cy="50%">
+            <stop offset="0%" stop-color="#1e2530"/>
+            <stop offset="100%" stop-color="#0d1117"/>
+          </radialGradient>
+          <!-- Grid pattern -->
+          <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse">
+            <path d="M 30 0 L 0 0 0 30" fill="none" stroke="#222b36" stroke-width="0.5"/>
+          </pattern>
+          <filter id="glow1">
+            <feGaussianBlur stdDeviation="3" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+
+        <rect width="420" height="300" fill="url(#bgGrad)" rx="8"/>
+        <rect width="420" height="300" fill="url(#grid)" rx="8"/>
+
+        <!-- Isometric 3D axes (representing the high-dim space with 3 axes) -->
+        <!-- X axis -->
+        <line x1="60" y1="240" x2="180" y2="270" stroke="#30363d" stroke-width="1.5" stroke-dasharray="4,3"/>
+        <text x="190" y="274" font-size="10" fill="#8b949e" font-family="JetBrains Mono">x₁</text>
+        <!-- Y axis -->
+        <line x1="60" y1="240" x2="60" y2="80" stroke="#30363d" stroke-width="1.5" stroke-dasharray="4,3"/>
+        <text x="50" y="74" font-size="10" fill="#8b949e" font-family="JetBrains Mono">x₂</text>
+        <!-- Z axis -->
+        <line x1="60" y1="240" x2="200" y2="190" stroke="#30363d" stroke-width="1.5" stroke-dasharray="4,3"/>
+        <text x="208" y="188" font-size="10" fill="#8b949e" font-family="JetBrains Mono">x₃</text>
+
+        <!-- Dimension label -->
+        <text x="280" y="85" font-size="9" fill="#30363d" font-family="JetBrains Mono" text-anchor="middle">... (до x₇₈₄)</text>
+        <line x1="210" y1="85" x2="345" y2="85" stroke="#30363d" stroke-width="0.5" stroke-dasharray="2,3"/>
+
+        <!-- Scattered points representing high-dim data (not on a manifold) -->
+        <!-- Points that are ON the manifold (later highlighted) - shown in color -->
+        <!-- Points scattered randomly in space -->
+        <g opacity="0.35">
+          <circle cx="120" cy="160" r="4" fill="#8b949e"/>
+          <circle cx="250" cy="100" r="3" fill="#8b949e"/>
+          <circle cx="340" cy="200" r="3.5" fill="#8b949e"/>
+          <circle cx="190" cy="250" r="3" fill="#8b949e"/>
+          <circle cx="310" cy="130" r="3" fill="#8b949e"/>
+          <circle cx="85" cy="130" r="3" fill="#8b949e"/>
+          <circle cx="375" cy="170" r="2.5" fill="#8b949e"/>
+          <circle cx="155" cy="90" r="3" fill="#8b949e"/>
+          <circle cx="270" cy="240" r="3" fill="#8b949e"/>
+          <circle cx="220" cy="180" r="2.5" fill="#8b949e"/>
+          <circle cx="130" cy="210" r="3" fill="#8b949e"/>
+          <circle cx="360" cy="250" r="2.5" fill="#8b949e"/>
+          <circle cx="100" cy="95" r="3" fill="#8b949e"/>
+          <circle cx="290" cy="175" r="2.5" fill="#8b949e"/>
+          <circle cx="235" cy="130" r="3" fill="#8b949e"/>
+          <circle cx="180" cy="210" r="3" fill="#8b949e"/>
+          <circle cx="310" cy="90" r="2.5" fill="#8b949e"/>
+          <circle cx="140" cy="140" r="2.5" fill="#8b949e"/>
+          <circle cx="390" cy="120" r="3" fill="#8b949e"/>
+          <circle cx="70" cy="195" r="3" fill="#8b949e"/>
+        </g>
+
+        <!-- Manifold curve through the 3D space -->
+        <path d="M 90 220 C 120 190, 150 200, 175 165 C 200 130, 210 105, 245 95 C 275 85, 300 100, 330 115 C 355 128, 380 150, 395 175"
+              fill="none" stroke="url(#manifoldGrad)" stroke-width="2.5" stroke-dasharray="none" opacity="0.4" class="manifold-path"/>
+        <defs>
+          <linearGradient id="manifoldGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#f06292"/>
+            <stop offset="50%" stop-color="#ce93d8"/>
+            <stop offset="100%" stop-color="#4fc3f7"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Colored points ON the manifold with mini image previews -->
+        <!-- Point 1: digit "3" -->
+        <g class="dot-3d" data-label="Цифра «3»" data-dim="784-мерный вектор" data-pos="1">
+          <circle cx="90" cy="220" r="7" fill="#f06292" opacity="0.9" filter="url(#glow1)"/>
+          <rect x="73" y="185" width="26" height="26" rx="3" fill="#1e2530" stroke="#f06292" stroke-width="1.5"/>
+          <!-- Mini digit 3 -->
+          <text x="86" y="202" text-anchor="middle" font-size="16" fill="#f06292" font-weight="bold" font-family="Georgia">3</text>
+          <line x1="86" y1="210" x2="90" y2="213" stroke="#f06292" stroke-width="1" opacity="0.6"/>
+        </g>
+
+        <!-- Point 2: digit "7" -->
+        <g class="dot-3d" data-label="Цифра «7»" data-dim="784-мерный вектор" data-pos="2">
+          <circle cx="175" cy="165" r="7" fill="#ce93d8" opacity="0.9" filter="url(#glow1)"/>
+          <rect x="180" y="135" width="26" height="26" rx="3" fill="#1e2530" stroke="#ce93d8" stroke-width="1.5"/>
+          <text x="193" y="152" text-anchor="middle" font-size="16" fill="#ce93d8" font-weight="bold" font-family="Georgia">7</text>
+          <line x1="180" y1="148" x2="176" y2="158" stroke="#ce93d8" stroke-width="1" opacity="0.6"/>
+        </g>
+
+        <!-- Point 3: digit "1" -->
+        <g class="dot-3d" data-label="Цифра «1»" data-dim="784-мерный вектор" data-pos="3">
+          <circle cx="245" cy="95" r="7" fill="#ffb74d" opacity="0.9" filter="url(#glow1)"/>
+          <rect x="250" y="65" width="26" height="26" rx="3" fill="#1e2530" stroke="#ffb74d" stroke-width="1.5"/>
+          <text x="263" y="82" text-anchor="middle" font-size="16" fill="#ffb74d" font-weight="bold" font-family="Georgia">1</text>
+          <line x1="258" y1="91" x2="249" y2="89" stroke="#ffb74d" stroke-width="1" opacity="0.6"/>
+        </g>
+
+        <!-- Point 4: digit "9" -->
+        <g class="dot-3d" data-label="Цифра «9»" data-dim="784-мерный вектор" data-pos="4">
+          <circle cx="330" cy="115" r="7" fill="#81c784" opacity="0.9" filter="url(#glow1)"/>
+          <rect x="335" y="85" width="26" height="26" rx="3" fill="#1e2530" stroke="#81c784" stroke-width="1.5"/>
+          <text x="348" y="102" text-anchor="middle" font-size="16" fill="#81c784" font-weight="bold" font-family="Georgia">9</text>
+          <line x1="342" y1="111" x2="333" y2="110" stroke="#81c784" stroke-width="1" opacity="0.6"/>
+        </g>
+
+        <!-- Point 5: digit "0" -->
+        <g class="dot-3d" data-label="Цифра «0»" data-dim="784-мерный вектор" data-pos="5">
+          <circle cx="395" cy="175" r="7" fill="#4fc3f7" opacity="0.9" filter="url(#glow1)"/>
+          <rect x="368" y="155" width="26" height="26" rx="3" fill="#1e2530" stroke="#4fc3f7" stroke-width="1.5"/>
+          <text x="381" y="172" text-anchor="middle" font-size="16" fill="#4fc3f7" font-weight="bold" font-family="Georgia">0</text>
+          <line x1="394" y1="170" x2="393" y2="170" stroke="#4fc3f7" stroke-width="1" opacity="0.6"/>
+        </g>
+
+        <!-- Brace indicating many dimensions -->
+        <path d="M 380 55 C 390 55, 400 60, 400 70" fill="none" stroke="#4a5568" stroke-width="1.5"/>
+        <text x="345" y="52" font-size="9" fill="#4a5568" font-family="JetBrains Mono" text-anchor="middle">n = 784</text>
+        <text x="345" y="62" font-size="9" fill="#4a5568" font-family="JetBrains Mono" text-anchor="middle">измерений</text>
+
+      </svg>
+
+      <div class="legend">
+        <div class="leg-item"><div class="leg-dot" style="background:#8b949e;opacity:0.5"></div> Случайные точки (бо́льшая часть пространства пуста)</div>
+        <div class="leg-item"><div class="leg-dot" style="background:linear-gradient(135deg,#f06292,#4fc3f7)"></div> Точки на многообразии (реальные данные)</div>
+      </div>
+    </div>
+
+    <!-- ARROW -->
+    <div class="arrow-col">
+      <div class="arrow-label">АВТО-<br>ЭНКОДЕР</div>
+      <svg width="60" height="40" viewBox="0 0 60 40">
+        <defs>
+          <linearGradient id="arrGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#f06292"/>
+            <stop offset="100%" stop-color="#4fc3f7"/>
+          </linearGradient>
+          <marker id="arrowhead" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="url(#arrGrad)"/>
+          </marker>
+        </defs>
+        <line x1="4" y1="20" x2="48" y2="20" stroke="url(#arrGrad)" stroke-width="2.5" marker-end="url(#arrowhead)"/>
+      </svg>
+      <div class="arrow-label" style="color:#4fc3f7">КОДИРУЕТ<br>СЖИМАЕТ</div>
+    </div>
+
+    <!-- RIGHT PANEL: Low-dimensional manifold -->
+    <div class="panel panel-right">
+      <div class="panel-header">
+        <div class="dim-badge">2-мерное пространство</div>
+        <h2>Латентное пространство</h2>
+        <div class="sub">Многообразие — компактное представление</div>
+      </div>
+      <svg class="viz-svg" viewBox="0 0 420 300" xmlns="http://www.w3.org/2000/svg" id="rightSvg">
+        <defs>
+          <radialGradient id="bgGrad2" cx="50%" cy="50%">
+            <stop offset="0%" stop-color="#1a2433"/>
+            <stop offset="100%" stop-color="#0d1117"/>
+          </radialGradient>
+          <filter id="glow2">
+            <feGaussianBlur stdDeviation="4" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <filter id="glowSoft">
+            <feGaussianBlur stdDeviation="8" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <!-- Grid for 2D -->
+          <pattern id="grid2" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1e2d3d" stroke-width="0.7"/>
+          </pattern>
+        </defs>
+
+        <rect width="420" height="300" fill="url(#bgGrad2)" rx="8"/>
+        <rect width="420" height="300" fill="url(#grid2)" rx="8"/>
+
+        <!-- 2D axes -->
+        <line x1="30" y1="270" x2="400" y2="270" stroke="#2d4a5e" stroke-width="1.5"/>
+        <line x1="30" y1="270" x2="30" y2="20" stroke="#2d4a5e" stroke-width="1.5"/>
+        <text x="405" y="274" font-size="11" fill="#4a6d85" font-family="JetBrains Mono">z₁</text>
+        <text x="22" y="16" font-size="11" fill="#4a6d85" font-family="JetBrains Mono">z₂</text>
+
+        <!-- Manifold as a smooth curve/region in 2D -->
+        <!-- Glow effect for the curve -->
+        <path d="M 60 230 C 100 210, 130 190, 165 160 C 200 130, 220 110, 260 90 C 295 72, 330 78, 365 100 C 385 115, 390 135, 385 155"
+              fill="none" stroke="#4fc3f7" stroke-width="8" opacity="0.12" filter="url(#glowSoft)"/>
+        <!-- Main curve -->
+        <path d="M 60 230 C 100 210, 130 190, 165 160 C 200 130, 220 110, 260 90 C 295 72, 330 78, 365 100 C 385 115, 390 135, 385 155"
+              fill="none" stroke="url(#manifoldGrad2)" stroke-width="2.5" opacity="0.8"/>
+        <defs>
+          <linearGradient id="manifoldGrad2" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0%" stop-color="#f06292"/>
+            <stop offset="40%" stop-color="#ce93d8"/>
+            <stop offset="70%" stop-color="#ffb74d"/>
+            <stop offset="100%" stop-color="#4fc3f7"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Label: многообразие -->
+        <text x="200" y="195" font-size="11" fill="#4fc3f7" font-family="JetBrains Mono" opacity="0.6" transform="rotate(-32, 200, 185)">многообразие данных</text>
+
+        <!-- 5 colored points on the 2D manifold, matching left panel -->
+        <!-- Point 1: digit "3" at z=(60,230) -->
+        <g class="dot-3d" data-label="Цифра «3»" data-dim="z = (−1.8, −0.9)" data-pos="1">
+          <circle cx="60" cy="230" r="9" fill="#f06292" opacity="0.9" filter="url(#glow2)"/>
+          <rect x="38" y="200" width="26" height="26" rx="3" fill="#1e2530" stroke="#f06292" stroke-width="1.5"/>
+          <text x="51" y="217" text-anchor="middle" font-size="16" fill="#f06292" font-weight="bold" font-family="Georgia">3</text>
+          <line x1="51" y1="226" x2="57" y2="226" stroke="#f06292" stroke-width="1" opacity="0.7"/>
+        </g>
+
+        <!-- Point 2: digit "7" at z=(165,160) -->
+        <g class="dot-3d" data-label="Цифра «7»" data-dim="z = (0.2, 0.3)" data-pos="2">
+          <circle cx="165" cy="160" r="9" fill="#ce93d8" opacity="0.9" filter="url(#glow2)"/>
+          <rect x="170" y="130" width="26" height="26" rx="3" fill="#1e2530" stroke="#ce93d8" stroke-width="1.5"/>
+          <text x="183" y="147" text-anchor="middle" font-size="16" fill="#ce93d8" font-weight="bold" font-family="Georgia">7</text>
+          <line x1="175" y1="153" x2="168" y2="156" stroke="#ce93d8" stroke-width="1" opacity="0.7"/>
+        </g>
+
+        <!-- Point 3: digit "1" at z=(260,90) -->
+        <g class="dot-3d" data-label="Цифра «1»" data-dim="z = (1.8, 1.5)" data-pos="3">
+          <circle cx="260" cy="90" r="9" fill="#ffb74d" opacity="0.9" filter="url(#glow2)"/>
+          <rect x="265" y="60" width="26" height="26" rx="3" fill="#1e2530" stroke="#ffb74d" stroke-width="1.5"/>
+          <text x="278" y="77" text-anchor="middle" font-size="16" fill="#ffb74d" font-weight="bold" font-family="Georgia">1</text>
+          <line x1="272" y1="86" x2="262" y2="85" stroke="#ffb74d" stroke-width="1" opacity="0.7"/>
+        </g>
+
+        <!-- Point 4: digit "9" at z=(340,88) -->
+        <g class="dot-3d" data-label="Цифра «9»" data-dim="z = (2.8, 1.6)" data-pos="4">
+          <circle cx="345" cy="88" r="9" fill="#81c784" opacity="0.9" filter="url(#glow2)"/>
+          <rect x="318" y="58" width="26" height="26" rx="3" fill="#1e2530" stroke="#81c784" stroke-width="1.5"/>
+          <text x="331" y="75" text-anchor="middle" font-size="16" fill="#81c784" font-weight="bold" font-family="Georgia">9</text>
+          <line x1="336" y1="84" x2="342" y2="83" stroke="#81c784" stroke-width="1" opacity="0.7"/>
+        </g>
+
+        <!-- Point 5: digit "0" at z=(385,155) -->
+        <g class="dot-3d" data-label="Цифра «0»" data-dim="z = (3.4, 0.4)" data-pos="5">
+          <circle cx="385" cy="155" r="9" fill="#4fc3f7" opacity="0.9" filter="url(#glow2)"/>
+          <rect x="355" y="125" width="26" height="26" rx="3" fill="#1e2530" stroke="#4fc3f7" stroke-width="1.5"/>
+          <text x="368" y="142" text-anchor="middle" font-size="16" fill="#4fc3f7" font-weight="bold" font-family="Georgia">0</text>
+          <line x1="373" y1="151" x2="383" y2="152" stroke="#4fc3f7" stroke-width="1" opacity="0.7"/>
+        </g>
+
+        <!-- Key annotation: dimensionality -->
+        <rect x="30" y="24" width="185" height="38" rx="6" fill="#1a2433" stroke="#2d4a5e" stroke-width="1"/>
+        <text x="42" y="39" font-size="10" fill="#4fc3f7" font-family="JetBrains Mono" font-weight="600">dim(z) = 2</text>
+        <text x="42" y="53" font-size="9" fill="#8b949e" font-family="JetBrains Mono">вместо 784 измерений</text>
+
+        <!-- Distance annotation between two close points -->
+        <line x1="165" y1="160" x2="260" y2="90" stroke="#4a5568" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="205" y="118" font-size="9" fill="#4a5568" font-family="JetBrains Mono" transform="rotate(-38, 205, 118)">«близость» = похожесть</text>
+
+      </svg>
+
+      <div class="legend">
+        <div class="leg-item"><div class="leg-dot" style="background:linear-gradient(135deg,#f06292,#4fc3f7)"></div> Те же объекты, теперь — в 2D</div>
+        <div class="leg-item"><div class="leg-dot" style="background:#4fc3f7;opacity:0.4;width:20px;height:3px;border-radius:0"></div> Кривая многообразия</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom annotations -->
+  <div class="annotation">
+    <div class="ann-card">
+      <div class="ann-icon">💡</div>
+      <div class="ann-text">
+        <div class="title">Ключевая идея</div>
+        <div class="body">Хотя формально каждое изображение — вектор из 784 чисел, реальные изображения (лица, цифры, объекты) лежат на гораздо более низкоразмерном многообразии внутри этого пространства.</div>
+      </div>
+    </div>
+    <div class="ann-card">
+      <div class="ann-icon">🎯</div>
+      <div class="ann-text">
+        <div class="title">Задача автоэнкодера</div>
+        <div class="body">Найти эффективное отображение: 784D → 2D (или nD → kD, где k ≪ n), сохраняющее всю структуру и «смысл» данных, позволяя точно восстановить оригинал.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="caption">
+    <span>Рисунок 1.</span> Высокоразмерное пространство (слева) содержит бесчисленное множество «бессмысленных» точек (серые).
+    Реальные данные (цветные точки с изображениями цифр) лежат на узком низкоразмерном многообразии.
+    Автоэнкодер учится описывать это многообразие компактно — через латентный вектор <em>z</em> (справа).
+  </div>
+</div>
+
+<div class="tooltip" id="tooltip">
+  <div class="tt-label" id="tt-label"></div>
+  <div class="tt-dim" id="tt-dim"></div>
+</div>
+
+<script>
+  const tooltip = document.getElementById('tooltip');
+  const ttLabel = document.getElementById('tt-label');
+  const ttDim = document.getElementById('tt-dim');
+
+  document.querySelectorAll('.dot-3d').forEach(el => {
+    el.addEventListener('mouseenter', (e) => {
+      ttLabel.textContent = el.dataset.label;
+      ttDim.textContent = el.dataset.dim;
+      tooltip.classList.add('visible');
+    });
+    el.addEventListener('mousemove', (e) => {
+      tooltip.style.left = (e.clientX + 14) + 'px';
+      tooltip.style.top = (e.clientY - 10) + 'px';
+    });
+    el.addEventListener('mouseleave', () => {
+      tooltip.classList.remove('visible');
+    });
+  });
+</script>
+</body>
+</html>

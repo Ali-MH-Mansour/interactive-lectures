@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Neural Network Decision Boundaries</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap');
+
+  :root {
+    --bg: #050810;
+    --panel: #0b1020;
+    --border: #1a2540;
+    --accent1: #ff4d6d;
+    --accent2: #4dffb4;
+    --accent3: #4d9fff;
+    --accent4: #ffb84d;
+    --text: #e8eaf6;
+    --muted: #4a5570;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    min-height: 100vh;
+    padding: 40px 30px;
+    background-image: 
+      radial-gradient(ellipse 80% 40% at 50% 0%, rgba(77,159,255,0.06) 0%, transparent 70%),
+      linear-gradient(180deg, #050810 0%, #070c18 100%);
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    text-align: center;
+    letter-spacing: -0.02em;
+    color: #fff;
+    margin-bottom: 6px;
+  }
+
+  .subtitle {
+    text-align: center;
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 48px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 28px;
+    max-width: 1100px;
+    margin: 0 auto 40px;
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent-color, var(--accent3));
+    opacity: 0.8;
+  }
+  .card:hover { border-color: #2a3a60; }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .neuron-count {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: var(--accent-color, var(--accent3));
+    line-height: 1;
+  }
+
+  .card-meta h3 {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .card-meta p {
+    font-size: 0.65rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  canvas {
+    width: 100%;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    display: block;
+    background: #030610;
+  }
+
+  .stats {
+    display: flex;
+    gap: 16px;
+    margin-top: 14px;
+  }
+  .stat {
+    flex: 1;
+    background: #080f20;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 12px;
+    text-align: center;
+  }
+  .stat-val {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--accent-color, var(--accent3));
+  }
+  .stat-label {
+    font-size: 0.6rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-top: 2px;
+  }
+
+  /* Network diagram */
+  .net-diagram {
+    margin-top: 14px;
+  }
+
+  .footer-note {
+    max-width: 1100px;
+    margin: 0 auto;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 28px;
+    font-size: 0.72rem;
+    color: #8899bb;
+    line-height: 1.8;
+    text-align: center;
+  }
+  .footer-note strong { color: var(--accent2); }
+
+  @media (max-width: 700px) {
+    .grid { grid-template-columns: 1fr; }
+    h1 { font-size: 1.4rem; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Decision Boundaries in Artificial Neural Networks</h1>
+<p class="subtitle">How increasing neuron count expands classification complexity</p>
+
+<div class="grid" id="grid"></div>
+
+<div class="footer-note">
+  <strong>Key Insight:</strong> Each neuron in a hidden layer can represent one linear decision boundary (hyperplane). 
+  As neurons increase, the network combines more hyperplanes, enabling it to carve arbitrarily complex 
+  decision regions. <strong>More neurons = more boundaries = greater representational power.</strong>
+  The colored regions above show the classification zones learned by each configuration.
+</div>
+
+<script>
+const configs = [
+  {
+    neurons: 1,
+    label: "1 Hidden Neuron",
+    desc: "Single linear boundary",
+    accentVar: "--accent3",
+    accent: "#4d9fff",
+    boundaries: 1,
+    accuracy: "~55%",
+    params: 5,
+    drawMode: "linear"
+  },
+  {
+    neurons: 2,
+    label: "2 Hidden Neurons",
+    desc: "Two boundaries — convex region",
+    accentVar: "--accent2",
+    accent: "#4dffb4",
+    boundaries: 2,
+    accuracy: "~67%",
+    params: 11,
+    drawMode: "wedge"
+  },
+  {
+    neurons: 4,
+    label: "4 Hidden Neurons",
+    desc: "Concave & multi-region separation",
+    accentVar: "--accent4",
+    accent: "#ffb84d",
+    boundaries: 4,
+    accuracy: "~81%",
+    params: 21,
+    drawMode: "polygon"
+  },
+  {
+    neurons: 8,
+    label: "8 Hidden Neurons",
+    desc: "Complex non-convex decision regions",
+    accentVar: "--accent1",
+    accent: "#ff4d6d",
+    boundaries: "8+",
+    accuracy: "~94%",
+    params: 41,
+    drawMode: "complex"
+  }
+];
+
+function drawDecisionBoundary(canvas, config) {
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width;
+  const H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  // Background
+  ctx.fillStyle = '#030610';
+  ctx.fillRect(0, 0, W, H);
+
+  // Draw decision regions using pixel-by-pixel classification simulation
+  const imageData = ctx.createImageData(W, H);
+  const data = imageData.data;
+
+  const mode = config.drawMode;
+
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const nx = x / W; // 0..1
+      const ny = y / H;
+      let cls = classify(nx, ny, mode);
+      const idx = (y * W + x) * 4;
+
+      if (cls === 0) {
+        data[idx]   = 20;
+        data[idx+1] = 30;
+        data[idx+2] = 80;
+        data[idx+3] = 210;
+      } else {
+        data[idx]   = 70;
+        data[idx+1] = 15;
+        data[idx+2] = 35;
+        data[idx+3] = 210;
+      }
+    }
+  }
+  ctx.putImageData(imageData, 0, 0);
+
+  // Draw boundary lines
+  drawBoundaries(ctx, W, H, mode, config.accent);
+
+  // Draw sample data points
+  drawPoints(ctx, W, H, mode, config.accent);
+
+  // Grid overlay subtle
+  ctx.strokeStyle = 'rgba(30,50,100,0.25)';
+  ctx.lineWidth = 0.5;
+  for (let i = 1; i < 8; i++) {
+    ctx.beginPath(); ctx.moveTo(i*W/8, 0); ctx.lineTo(i*W/8, H); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, i*H/8); ctx.lineTo(W, i*H/8); ctx.stroke();
+  }
+}
+
+function classify(x, y, mode) {
+  switch(mode) {
+    case 'linear':
+      return (y > 0.45 + 0.25*x) ? 1 : 0;
+    case 'wedge':
+      // Two lines forming a wedge
+      const l1 = y > 0.7 - 0.6*x;
+      const l2 = y > 0.1 + 0.6*x;
+      return (l1 && l2) ? 0 : 1;
+    case 'polygon': {
+      // 4 boundaries forming irregular polygon
+      const inside = 
+        y > 0.55 - 0.5*x &&
+        y < 0.85 - 0.1*x &&
+        y > 0.1 + 0.3*x &&
+        x > 0.15 && x < 0.85;
+      return inside ? 0 : 1;
+    }
+    case 'complex': {
+      // Non-convex, multiple regions
+      const r1 = Math.sqrt((x-0.25)**2 + (y-0.3)**2) < 0.18;
+      const r2 = Math.sqrt((x-0.75)**2 + (y-0.7)**2) < 0.18;
+      const r3 = Math.sqrt((x-0.7)**2 + (y-0.25)**2) < 0.13;
+      const r4 = Math.sqrt((x-0.3)**2 + (y-0.72)**2) < 0.13;
+      const band = Math.abs((y - 0.5) - 0.3*Math.sin(x*10)) < 0.07;
+      return (r1 || r2 || r3 || r4 || band) ? 0 : 1;
+    }
+  }
+  return 0;
+}
+
+function drawBoundaries(ctx, W, H, mode, accent) {
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 2;
+  ctx.shadowColor = accent;
+  ctx.shadowBlur = 8;
+
+  switch(mode) {
+    case 'linear':
+      ctx.beginPath();
+      ctx.moveTo(0, H*(0.45));
+      ctx.lineTo(W, H*(0.45 + 0.25));
+      ctx.stroke();
+      break;
+    case 'wedge':
+      // line 1
+      ctx.beginPath(); ctx.moveTo(0, H*0.7); ctx.lineTo(W, H*(0.7-0.6)); ctx.stroke();
+      // line 2
+      ctx.beginPath(); ctx.moveTo(0, H*0.1); ctx.lineTo(W, H*(0.1+0.6)); ctx.stroke();
+      break;
+    case 'polygon':
+      ctx.beginPath(); ctx.moveTo(0, H*(0.55)); ctx.lineTo(W, H*(0.55-0.5)); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, H*(0.85)); ctx.lineTo(W, H*(0.85-0.1)); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, H*0.1); ctx.lineTo(W, H*(0.1+0.3)); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(W*0.15, 0); ctx.lineTo(W*0.15, H); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(W*0.85, 0); ctx.lineTo(W*0.85, H); ctx.stroke();
+      break;
+    case 'complex':
+      // Draw circles as boundary approximations
+      const circles = [
+        {cx:0.25, cy:0.3, r:0.18},
+        {cx:0.75, cy:0.7, r:0.18},
+        {cx:0.7,  cy:0.25, r:0.13},
+        {cx:0.3,  cy:0.72, r:0.13},
+      ];
+      circles.forEach(c => {
+        ctx.beginPath();
+        ctx.arc(c.cx*W, c.cy*H, c.r*Math.min(W,H), 0, Math.PI*2);
+        ctx.stroke();
+      });
+      // Draw band
+      ctx.beginPath();
+      for (let xi = 0; xi <= W; xi += 2) {
+        const xn = xi/W;
+        const yn = 0.5 + 0.07 + 0.3*Math.sin(xn*10);
+        if (xi === 0) ctx.moveTo(xi, yn*H);
+        else ctx.lineTo(xi, yn*H);
+      }
+      ctx.stroke();
+      ctx.beginPath();
+      for (let xi = 0; xi <= W; xi += 2) {
+        const xn = xi/W;
+        const yn = 0.5 - 0.07 + 0.3*Math.sin(xn*10);
+        if (xi === 0) ctx.moveTo(xi, yn*H);
+        else ctx.lineTo(xi, yn*H);
+      }
+      ctx.stroke();
+      break;
+  }
+  ctx.shadowBlur = 0;
+}
+
+function drawPoints(ctx, W, H, mode, accent) {
+  // Generate deterministic pseudo-random points
+  const seed = mode.length;
+  function rng(i) { return ((Math.sin(i*127.1 + seed*311.7)*43758.5453)%1+1)%1; }
+
+  for (let i = 0; i < 60; i++) {
+    const x = rng(i*3)*W;
+    const y = rng(i*3+1)*H;
+    const nx = x/W, ny = y/H;
+    const cls = classify(nx, ny, mode);
+
+    const expectedCls = i % 2;
+    const correct = cls === expectedCls;
+
+    ctx.beginPath();
+    ctx.arc(x, y, 4, 0, Math.PI*2);
+    if (expectedCls === 0) {
+      ctx.fillStyle = accent;
+      ctx.strokeStyle = '#fff';
+    } else {
+      ctx.fillStyle = 'transparent';
+      ctx.strokeStyle = accent;
+    }
+    ctx.lineWidth = 1.5;
+    ctx.fill();
+    ctx.stroke();
+  }
+}
+
+function drawNetworkDiagram(svgEl, neurons, accent) {
+  const W = 220, H = 70;
+  svgEl.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svgEl.setAttribute('width', '100%');
+  svgEl.setAttribute('height', H);
+
+  const layers = [2, neurons, 2]; // input, hidden, output
+  const layerX = [30, W/2, W-30];
+
+  let html = '';
+
+  // Connections
+  layers.forEach((count, li) => {
+    if (li === layers.length - 1) return;
+    const nextCount = layers[li+1];
+    for (let i = 0; i < count; i++) {
+      for (let j = 0; j < nextCount; j++) {
+        const y1 = H/2 + (i - (count-1)/2) * 18;
+        const y2 = H/2 + (j - (nextCount-1)/2) * 18;
+        html += `<line x1="${layerX[li]}" y1="${y1}" x2="${layerX[li+1]}" y2="${y2}" stroke="${accent}" stroke-width="0.8" opacity="0.3"/>`;
+      }
+    }
+  });
+
+  // Nodes
+  layers.forEach((count, li) => {
+    const displayCount = Math.min(count, 4);
+    const hasMore = count > 4;
+    for (let i = 0; i < displayCount; i++) {
+      const actualCount = hasMore ? 4 : count;
+      const y = H/2 + (i - (actualCount-1)/2) * 18;
+      const r = li === 1 ? 6 : 5;
+      const fill = li === 1 ? accent : '#1a2540';
+      const stroke = accent;
+      html += `<circle cx="${layerX[li]}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="1.5" opacity="${li===1?'0.9':'0.7'}"/>`;
+    }
+    if (hasMore) {
+      const y = H/2 + (3 - 1.5) * 18 + 12;
+      html += `<text x="${layerX[li]}" y="${y+18}" text-anchor="middle" font-size="8" fill="${accent}" font-family="Space Mono">+${count-4}</text>`;
+    }
+  });
+
+  // Layer labels
+  html += `<text x="${layerX[0]}" y="${H-2}" text-anchor="middle" font-size="7" fill="#4a5570" font-family="Space Mono">INPUT</text>`;
+  html += `<text x="${layerX[1]}" y="${H-2}" text-anchor="middle" font-size="7" fill="#4a5570" font-family="Space Mono">HIDDEN</text>`;
+  html += `<text x="${layerX[2]}" y="${H-2}" text-anchor="middle" font-size="7" fill="#4a5570" font-family="Space Mono">OUTPUT</text>`;
+
+  svgEl.innerHTML = html;
+}
+
+// Build cards
+const grid = document.getElementById('grid');
+
+configs.forEach((cfg, idx) => {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.style.setProperty('--accent-color', cfg.accent);
+
+  card.innerHTML = `
+    <div class="card-header">
+      <div class="neuron-count">${cfg.neurons}</div>
+      <div class="card-meta">
+        <h3>${cfg.label}</h3>
+        <p>${cfg.desc}</p>
+      </div>
+    </div>
+    <canvas id="canvas-${idx}" width="420" height="240"></canvas>
+    <svg id="net-${idx}" class="net-diagram"></svg>
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-val">${cfg.boundaries}</div>
+        <div class="stat-label">Decision Boundaries</div>
+      </div>
+      <div class="stat">
+        <div class="stat-val">${cfg.params}</div>
+        <div class="stat-label">Parameters</div>
+      </div>
+      <div class="stat">
+        <div class="stat-val">${cfg.accuracy}</div>
+        <div class="stat-label">Est. Accuracy</div>
+      </div>
+    </div>
+  `;
+  grid.appendChild(card);
+
+  requestAnimationFrame(() => {
+    const canvas = document.getElementById(`canvas-${idx}`);
+    drawDecisionBoundary(canvas, cfg);
+    const svg = document.getElementById(`net-${idx}`);
+    drawNetworkDiagram(svg, cfg.neurons, cfg.accent);
+  });
+});
+</script>
+</body>
+</html>

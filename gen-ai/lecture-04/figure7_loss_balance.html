@@ -1,0 +1,180 @@
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans,sans-serif)}
+.root{padding:16px 8px 8px;display:flex;flex-direction:column;gap:14px}
+.row{display:flex;gap:10px;align-items:stretch}
+.panel{flex:1;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.ptitle{font-size:13px;font-weight:500}
+.pval{font-size:22px;font-weight:500;font-family:var(--font-mono,monospace)}
+.psub{font-size:11px;color:var(--color-text-secondary)}
+.controls{display:flex;flex-direction:column;gap:10px}
+.ctrl{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--color-text-secondary)}
+.ctrl span{min-width:56px}
+input[type=range]{flex:1}
+.val{font-size:12px;font-weight:500;color:var(--color-text-primary);min-width:32px;text-align:right}
+canvas{display:block;width:100%;border-radius:8px;border:0.5px solid var(--color-border-tertiary)}
+.status{font-size:12px;text-align:center;padding:6px 12px;border-radius:6px;font-weight:500}
+.caption{font-size:12px;color:var(--color-text-secondary);text-align:center;line-height:1.5}
+</style>
+<div class="root">
+  <div class="row">
+    <div class="panel" style="border-color:#2563EB55">
+      <div class="ptitle" style="color:#185FA5">L_recon</div>
+      <div class="pval" id="vRecon" style="color:#185FA5">0.42</div>
+      <div class="psub">ошибка реконструкции BCE</div>
+    </div>
+    <div class="panel" style="border-color:#0F766E55">
+      <div class="ptitle" style="color:#0F766E">L_KL</div>
+      <div class="pval" id="vKL" style="color:#0F766E">0.18</div>
+      <div class="psub">KL-дивергенция · N(0,I)</div>
+    </div>
+    <div class="panel" style="border-color:#6D28D955">
+      <div class="ptitle" style="color:#4C1D95">L_VAE = L_recon + β·L_KL</div>
+      <div class="pval" id="vTotal" style="color:#4C1D95">0.60</div>
+      <div class="psub">полная потеря</div>
+    </div>
+  </div>
+  <canvas id="cv" height="200"></canvas>
+  <div class="controls">
+    <div class="ctrl">
+      <span>Эпоха</span>
+      <input type="range" id="slEpoch" min="1" max="50" step="1" value="1">
+      <span class="val" id="vEpoch">1</span>
+    </div>
+    <div class="ctrl">
+      <span>β (KL вес)</span>
+      <input type="range" id="slBeta" min="0" max="4" step="0.1" value="1.0">
+      <span class="val" id="vBeta">1.0</span>
+    </div>
+  </div>
+  <div class="status" id="status"></div>
+  <div class="caption">Два слагаемых функции потерь конкурируют. L_recon стремится запомнить данные точнее. L_KL тянет распределение к N(0,I). Баланс β определяет качество latent space.</div>
+</div>
+<script>
+const isDark = matchMedia('(prefers-color-scheme:dark)').matches;
+const dpr = devicePixelRatio||1;
+
+const BLUE='#185FA5', TEAL='#0F766E', PUR='#4C1D95', GRAYB=isDark?'rgba(255,255,255,0.08)':'rgba(0,0,0,0.07)';
+
+function curve(epoch, beta){
+  const t = (epoch-1)/49;
+  const recon = 1.2*Math.exp(-t*2.8)+0.28+Math.random()*0.02;
+  const kl    = (0.05+t*0.55)*beta+Math.random()*0.015;
+  const total = recon + kl;
+  return { recon:+recon.toFixed(3), kl:+kl.toFixed(3), total:+total.toFixed(3) };
+}
+
+let history = [];
+let epoch=1, beta=1.0;
+
+function regen(){
+  history=[];
+  for(let e=1;e<=epoch;e++) history.push({e,...curve(e,beta)});
+}
+
+function draw(){
+  const cv=document.getElementById('cv');
+  const W=cv.parentElement.clientWidth-16||580;
+  const H=200;
+  cv.width=W*dpr; cv.height=H*dpr;
+  cv.style.width=W+'px'; cv.style.height=H+'px';
+  const ctx=cv.getContext('2d'); ctx.scale(dpr,dpr);
+  ctx.fillStyle=isDark?'#181818':'#fafafa'; ctx.fillRect(0,0,W,H);
+
+  const pad={l:36,r:14,t:12,b:28};
+  const cw=W-pad.l-pad.r, ch=H-pad.t-pad.b;
+
+  if(history.length===0){regen();}
+
+  const maxVal = Math.max(...history.map(h=>h.total),1.8);
+
+  function px(e){ return pad.l + (e-1)/(50-1)*cw; }
+  function py(v){ return pad.t + ch*(1-v/maxVal); }
+
+  // grid
+  ctx.strokeStyle=GRAYB; ctx.lineWidth=0.5;
+  [0.5,1.0,1.5].forEach(v=>{
+    const y=py(v);
+    ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(W-pad.r,y);ctx.stroke();
+    ctx.font='10px var(--font-sans,sans-serif)';
+    ctx.fillStyle=isDark?'rgba(255,255,255,0.3)':'rgba(0,0,0,0.3)';
+    ctx.textAlign='right';ctx.textBaseline='middle';
+    ctx.fillText(v.toFixed(1),pad.l-4,y);
+  });
+  ctx.font='10px var(--font-sans,sans-serif)';
+  ctx.fillStyle=isDark?'rgba(255,255,255,0.3)':'rgba(0,0,0,0.3)';
+  ctx.textAlign='center';ctx.textBaseline='top';
+  [1,10,20,30,40,50].forEach(e=>{
+    ctx.fillText(e,px(e),H-pad.b+3);
+  });
+  ctx.fillStyle=isDark?'rgba(255,255,255,0.4)':'rgba(0,0,0,0.4)';
+  ctx.textAlign='center';ctx.textBaseline='top';
+  ctx.fillText('эпоха',W/2,H-10);
+
+  function drawLine(key,col){
+    if(history.length<2) return;
+    ctx.strokeStyle=col;ctx.lineWidth=1.8;ctx.setLineDash([]);
+    ctx.beginPath();
+    history.forEach((h,i)=>{
+      const x=px(h.e),y=py(h[key]);
+      i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    });
+    ctx.stroke();
+    const last=history[history.length-1];
+    ctx.beginPath();ctx.arc(px(last.e),py(last[key]),3.5,0,Math.PI*2);
+    ctx.fillStyle=col;ctx.fill();
+  }
+
+  drawLine('total',PUR);
+  drawLine('recon',BLUE);
+  drawLine('kl',TEAL);
+
+  // legend
+  [[BLUE,'L_recon'],[TEAL,'β·L_KL'],[PUR,'L_VAE']].forEach(([c,l],i)=>{
+    const lx=pad.l+i*90;
+    ctx.fillStyle=c;ctx.fillRect(lx,8,14,3);
+    ctx.font='10px var(--font-sans,sans-serif)';
+    ctx.fillStyle=c;ctx.textAlign='left';ctx.textBaseline='top';
+    ctx.fillText(l,lx+18,4);
+  });
+
+  // current epoch line
+  const curX=px(epoch);
+  ctx.strokeStyle=isDark?'rgba(255,255,255,0.2)':'rgba(0,0,0,0.15)';
+  ctx.lineWidth=1;ctx.setLineDash([3,3]);
+  ctx.beginPath();ctx.moveTo(curX,pad.t);ctx.lineTo(curX,H-pad.b);ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+function update(){
+  regen();
+  const last=history[history.length-1];
+  document.getElementById('vRecon').textContent=last.recon.toFixed(3);
+  document.getElementById('vKL').textContent=last.kl.toFixed(3);
+  document.getElementById('vTotal').textContent=last.total.toFixed(3);
+
+  let msg='',col='';
+  if(beta<0.3){ msg='β слишком мал — KL почти не работает. Пространство неструктурировано.'; col=isDark?'#FEF3C7':'#FFFBEB'; }
+  else if(beta>3){ msg='β слишком велик — KL доминирует. Реконструкция страдает, изображения размытые.'; col=isDark?'#FEE2E2':'#FFF5F5'; }
+  else { msg='Хороший баланс: реконструкция точная, пространство регулярное.'; col=isDark?'#D1FAE5':'#F0FDF4'; }
+  const st=document.getElementById('status');
+  st.textContent=msg; st.style.background=col;
+  st.style.color=isDark?'#1a1a1a':'#1a1a1a';
+
+  draw();
+}
+
+document.getElementById('slEpoch').addEventListener('input',function(){
+  epoch=+this.value;
+  document.getElementById('vEpoch').textContent=this.value;
+  update();
+});
+document.getElementById('slBeta').addEventListener('input',function(){
+  beta=+this.value;
+  document.getElementById('vBeta').textContent=(+this.value).toFixed(1);
+  update();
+});
+
+update();
+window.addEventListener('resize',draw);
+</script>

@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scaled Dot-Product Attention — by Ali Mansour</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ── RESET & BASE ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:       #0a0d14;
+  --bg2:      #111620;
+  --bg3:      #161d2a;
+  --border:   #1e2a3d;
+  --border2:  #2a3a55;
+  --text:     #e8edf5;
+  --text2:    #8a9ab5;
+  --text3:    #5a6a85;
+  --accent:   #4f9eff;
+  --accent2:  #7c5cbf;
+  --green:    #3da86a;
+  --teal:     #2fb8a0;
+  --gold:     #e8a838;
+  --red:      #e55555;
+  --glow:     rgba(79,158,255,.15);
+  --r: 10px;
+}
+
+html, body {
+  height: 100%;
+  font-family: 'Syne', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+}
+
+/* ── BACKGROUND GRID ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image:
+    linear-gradient(rgba(79,158,255,.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(79,158,255,.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.wrap {
+  position: relative; z-index: 1;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 32px 24px 60px;
+}
+
+/* ── HEADER ── */
+.header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+.header-label {
+  display: inline-block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; font-weight: 600;
+  letter-spacing: 2px; text-transform: uppercase;
+  color: var(--accent);
+  background: rgba(79,158,255,.1);
+  border: 1px solid rgba(79,158,255,.25);
+  padding: 5px 14px; border-radius: 20px;
+  margin-bottom: 16px;
+}
+.header h1 {
+  font-size: clamp(22px, 4vw, 36px);
+  font-weight: 800; color: var(--text);
+  line-height: 1.2;
+  margin-bottom: 8px;
+}
+.header h1 span { color: var(--accent); }
+.header p {
+  font-size: 14px; color: var(--text2); max-width: 560px; margin: 0 auto;
+}
+
+/* ── PIPELINE PROGRESS ── */
+.pipeline {
+  display: flex; align-items: center; justify-content: center;
+  gap: 0; margin-bottom: 36px; flex-wrap: wrap;
+}
+.pip-step {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all .2s;
+  border: 1px solid transparent;
+  font-size: 13px; font-weight: 600; color: var(--text3);
+  position: relative;
+}
+.pip-step.active {
+  background: rgba(79,158,255,.1);
+  border-color: rgba(79,158,255,.3);
+  color: var(--accent);
+}
+.pip-step.done {
+  color: var(--green);
+}
+.pip-step .pip-num {
+  width: 22px; height: 22px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; font-weight: 700;
+  background: var(--border); color: var(--text3);
+  flex-shrink: 0; transition: all .2s;
+}
+.pip-step.active .pip-num { background: var(--accent); color: #fff; }
+.pip-step.done .pip-num { background: var(--green); color: #fff; }
+.pip-arrow {
+  font-size: 14px; color: var(--border2); margin: 0 4px; flex-shrink: 0;
+}
+
+/* ── MAIN CARD ── */
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 4px 40px rgba(0,0,0,.5);
+}
+.card-header {
+  padding: 20px 28px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+  flex-wrap: wrap;
+}
+.step-title {
+  flex: 1;
+}
+.step-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; font-weight: 700; letter-spacing: 1.5px;
+  text-transform: uppercase; color: var(--text3);
+  margin-bottom: 6px;
+}
+.step-name {
+  font-size: 20px; font-weight: 800; color: var(--text);
+  line-height: 1.2;
+}
+.step-name .formula-inline {
+  color: var(--accent);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 16px;
+}
+
+/* ── CONTROLS PANEL ── */
+.controls-panel {
+  display: flex; align-items: center; gap: 20px;
+  flex-wrap: wrap;
+}
+.dk-control {
+  display: flex; align-items: center; gap: 10px;
+}
+.dk-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px; color: var(--text2); white-space: nowrap;
+}
+.dk-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px; font-weight: 700; color: var(--gold);
+  background: rgba(232,168,56,.1); border: 1px solid rgba(232,168,56,.3);
+  padding: 2px 10px; border-radius: 6px; min-width: 38px; text-align: center;
+}
+input[type=range] {
+  -webkit-appearance: none; appearance: none;
+  width: 120px; height: 4px;
+  border-radius: 2px;
+  background: var(--border2); outline: none; cursor: pointer;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 14px; height: 14px; border-radius: 50%;
+  background: var(--gold); cursor: pointer;
+  box-shadow: 0 0 6px rgba(232,168,56,.5);
+}
+
+/* ── CARD BODY ── */
+.card-body {
+  padding: 28px;
+  min-height: 420px;
+}
+
+/* ── SENTENCE BAR ── */
+.sentence-bar {
+  display: flex; gap: 6px; margin-bottom: 24px;
+  flex-wrap: wrap; align-items: center;
+}
+.sentence-bar .tok-label {
+  font-size: 11px; color: var(--text3); margin-right: 4px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.token-chip {
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px; font-weight: 600;
+  border: 1px solid;
+  transition: all .2s;
+  cursor: default;
+}
+.token-chip.t0 { color: #7ec8e3; border-color: rgba(126,200,227,.3); background: rgba(126,200,227,.08); }
+.token-chip.t1 { color: #ffb347; border-color: rgba(255,179,71,.3); background: rgba(255,179,71,.08); }
+.token-chip.t2 { color: #98e09a; border-color: rgba(152,224,154,.3); background: rgba(152,224,154,.08); }
+.token-chip.t3 { color: #ff8fa3; border-color: rgba(255,143,163,.3); background: rgba(255,143,163,.08); }
+.token-chip.t4 { color: #c9b3ff; border-color: rgba(201,179,255,.3); background: rgba(201,179,255,.08); }
+
+/* ── MATRICES GRID ── */
+.matrices-grid {
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px;
+  margin-bottom: 20px;
+}
+@media (max-width: 680px) { .matrices-grid { grid-template-columns: 1fr; } }
+
+.matrix-block {
+  background: var(--bg3); border: 1px solid var(--border); border-radius: var(--r);
+  overflow: hidden;
+}
+.matrix-block-header {
+  padding: 8px 12px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; font-weight: 700; letter-spacing: 1px;
+  display: flex; align-items: center; gap: 6px;
+}
+.matrix-block-header .dot {
+  width: 8px; height: 8px; border-radius: 50%;
+}
+.matrix-block.q .matrix-block-header { color: #7ec8e3; background: rgba(126,200,227,.07); }
+.matrix-block.q .dot { background: #7ec8e3; }
+.matrix-block.k .matrix-block-header { color: #ffb347; background: rgba(255,179,71,.07); }
+.matrix-block.k .dot { background: #ffb347; }
+.matrix-block.v .matrix-block-header { color: #98e09a; background: rgba(152,224,154,.07); }
+.matrix-block.v .dot { background: #98e09a; }
+
+/* ── MATRIX TABLE ── */
+.mtx {
+  display: grid;
+  gap: 2px; padding: 10px;
+}
+.mtx-cell {
+  display: flex; align-items: center; justify-content: center;
+  padding: 5px 4px;
+  border-radius: 4px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; font-weight: 600;
+  transition: all .35s ease;
+  min-height: 28px;
+}
+
+/* ── BIG RESULT MATRIX ── */
+.result-matrix-wrap {
+  display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap;
+}
+.result-matrix-section {
+  flex: 1; min-width: 240px;
+}
+.section-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; font-weight: 700; letter-spacing: 1px;
+  color: var(--text3); margin-bottom: 10px; display: flex; align-items: center; gap: 8px;
+}
+.section-label::after {
+  content: ''; flex: 1; height: 1px; background: var(--border);
+}
+
+.big-mtx {
+  display: grid; gap: 3px;
+}
+.big-mtx-cell {
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 5px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px; font-weight: 700;
+  transition: background .4s, color .4s, transform .3s;
+  min-height: 36px;
+  cursor: pointer;
+}
+.big-mtx-cell:hover { transform: scale(1.08); z-index: 2; position: relative; }
+
+/* ── ROW LABELS ── */
+.labeled-matrix {
+  display: flex; gap: 4px;
+}
+.row-labels {
+  display: flex; flex-direction: column; gap: 3px; padding-top: 0;
+}
+.row-label {
+  display: flex; align-items: center; justify-content: flex-end;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; font-weight: 700; color: var(--text3);
+  min-height: 36px; padding-right: 6px;
+  white-space: nowrap;
+}
+.col-labels {
+  display: flex; gap: 3px; padding-left: 0; margin-bottom: 3px;
+}
+.col-label {
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; font-weight: 700; color: var(--text3);
+  flex: 1; text-align: center;
+}
+
+/* ── EXPLANATION BOX ── */
+.explanation {
+  margin-top: 20px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--r) var(--r) 0;
+  padding: 14px 18px;
+}
+.explanation-title {
+  font-size: 12px; font-weight: 700; color: var(--accent);
+  margin-bottom: 6px; display: flex; align-items: center; gap: 6px;
+}
+.explanation-body {
+  font-size: 13px; color: var(--text2); line-height: 1.7;
+}
+.explanation-body strong { color: var(--text); }
+.explanation-body code {
+  font-family: 'JetBrains Mono', monospace;
+  background: rgba(79,158,255,.1); color: var(--accent);
+  padding: 1px 6px; border-radius: 4px; font-size: 12px;
+}
+
+/* ── Z* OUTPUT (step 4) ── */
+.zstar-grid {
+  display: flex; gap: 10px; flex-wrap: wrap;
+}
+.zstar-card {
+  flex: 1; min-width: 140px;
+  background: var(--bg3); border: 1px solid var(--border); border-radius: var(--r);
+  padding: 12px 14px;
+  transition: all .3s;
+}
+.zstar-card:hover { border-color: var(--accent); box-shadow: 0 0 12px var(--glow); }
+.zstar-token {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px; font-weight: 700; margin-bottom: 8px;
+}
+.zstar-bar {
+  display: flex; flex-direction: column; gap: 3px;
+}
+.zstar-dim {
+  display: flex; align-items: center; gap: 6px;
+}
+.zstar-dim-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px; color: var(--text3); width: 22px;
+}
+.zstar-track {
+  flex: 1; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden;
+}
+.zstar-fill {
+  height: 100%; border-radius: 4px; transition: width .6s ease;
+}
+.zstar-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px; color: var(--text3); width: 36px; text-align: right;
+}
+
+/* ── NAV BUTTONS ── */
+.nav-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 28px;
+  border-top: 1px solid var(--border);
+  gap: 12px;
+}
+.nav-btn {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 22px; border-radius: 8px;
+  font-family: 'Syne', sans-serif;
+  font-size: 13px; font-weight: 700;
+  cursor: pointer; transition: all .18s;
+  border: 1px solid var(--border2);
+  background: transparent; color: var(--text2);
+}
+.nav-btn:hover:not(:disabled) { background: var(--bg3); color: var(--text); border-color: var(--text3); }
+.nav-btn:disabled { opacity: .35; cursor: not-allowed; }
+.nav-btn.primary {
+  background: var(--accent); color: #fff; border-color: var(--accent);
+}
+.nav-btn.primary:hover:not(:disabled) { background: #3a7ae0; }
+
+/* step counter */
+.step-counter {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px; color: var(--text3);
+}
+
+/* ── TOOLTIP ── */
+.tooltip-container { position: relative; display: inline-block; }
+.tooltip {
+  position: absolute; bottom: 110%; left: 50%; transform: translateX(-50%);
+  background: #1a2235; border: 1px solid var(--border2);
+  color: var(--text); font-size: 12px; padding: 6px 12px;
+  border-radius: 6px; white-space: nowrap; z-index: 10;
+  pointer-events: none; opacity: 0; transition: opacity .2s;
+  font-family: 'JetBrains Mono', monospace;
+}
+.tooltip-container:hover .tooltip { opacity: 1; }
+
+/* ── FORMULA BANNER ── */
+.formula-banner {
+  display: flex; align-items: center; justify-content: center;
+  gap: 8px; flex-wrap: wrap;
+  padding: 10px 20px;
+  background: rgba(79,158,255,.05);
+  border-bottom: 1px solid var(--border);
+}
+.formula-part {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px; font-weight: 600;
+  padding: 4px 10px; border-radius: 6px;
+  transition: all .3s;
+  cursor: default;
+}
+.formula-part.active { box-shadow: 0 0 14px var(--glow); }
+.formula-part.fq { color: #7ec8e3; background: rgba(126,200,227,.1); }
+.formula-part.fk { color: #ffb347; background: rgba(255,179,71,.1); }
+.formula-part.fv { color: #98e09a; background: rgba(152,224,154,.1); }
+.formula-part.fop { color: var(--accent); background: rgba(79,158,255,.1); }
+.formula-part.fsm { color: var(--gold); background: rgba(232,168,56,.1); }
+.formula-part.fdk { color: var(--text2); background: var(--bg3); }
+
+/* ── HEATMAP LEGEND ── */
+.heatmap-legend {
+  display: flex; align-items: center; gap: 8px; margin-top: 10px;
+}
+.heatmap-legend-label { font-size: 11px; color: var(--text3); font-family: 'JetBrains Mono', monospace; }
+.heatmap-bar {
+  flex: 1; height: 8px; border-radius: 4px;
+  background: linear-gradient(to right, var(--bg3), var(--accent));
+}
+
+/* ── ATTENTION FLOW ── */
+.flow-highlight {
+  animation: pulse-glow .8s ease-in-out infinite alternate;
+}
+@keyframes pulse-glow {
+  from { box-shadow: 0 0 4px rgba(79,158,255,.3); }
+  to   { box-shadow: 0 0 14px rgba(79,158,255,.7); }
+}
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-in { animation: fadeSlideIn .35s ease both; }
+
+/* ── CELL TOOLTIP ── */
+.cell-info {
+  margin-top: 12px; padding: 10px 14px;
+  background: var(--bg3); border: 1px solid var(--border2); border-radius: 8px;
+  font-size: 12px; color: var(--text2); font-family: 'JetBrains Mono', monospace;
+  min-height: 36px; display: flex; align-items: center; gap: 8px;
+  transition: all .2s;
+}
+.cell-info .ci-label { color: var(--accent); font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <div class="header animate-in">
+    <div class="header-label">⚡ ИНТЕРАКТИВНАЯ ВИЗУАЛИЗАЦИЯ</div>
+    <h1>Scaled Dot-Product <span>Attention</span></h1>
+    <p>Пошаговое вычисление механизма внимания — от матриц Q, K, V до итоговых векторов z*</p>
+	<p>© Ali Mahmoud Mansour, PhD. Senior lecturer at SFEDU</p>
+  </div>
+
+  <!-- PIPELINE -->
+  <div class="pipeline" id="pipeline">
+    <div class="pip-step active" onclick="goStep(0)">
+      <span class="pip-num">1</span> Q·Kᵀ
+    </div>
+    <span class="pip-arrow">→</span>
+    <div class="pip-step" onclick="goStep(1)">
+      <span class="pip-num">2</span> ÷√dₖ
+    </div>
+    <span class="pip-arrow">→</span>
+    <div class="pip-step" onclick="goStep(2)">
+      <span class="pip-num">3</span> Softmax
+    </div>
+    <span class="pip-arrow">→</span>
+    <div class="pip-step" onclick="goStep(3)">
+      <span class="pip-num">4</span> ·V = z*
+    </div>
+  </div>
+
+  <!-- MAIN CARD -->
+  <div class="card animate-in">
+
+    <!-- Formula Banner -->
+    <div class="formula-banner">
+      <span class="formula-part fop">Attention(</span>
+      <span class="formula-part fq" id="fQ">Q</span>
+      <span class="formula-part fop">,</span>
+      <span class="formula-part fk" id="fK">K</span>
+      <span class="formula-part fop">,</span>
+      <span class="formula-part fv" id="fV">V</span>
+      <span class="formula-part fop">)</span>
+      <span class="formula-part fop">=</span>
+      <span class="formula-part fsm" id="fSm">Softmax</span>
+      <span class="formula-part fop">(</span>
+      <span class="formula-part fq" id="fQ2">Q</span>
+      <span class="formula-part fop">·</span>
+      <span class="formula-part fk" id="fK2">Kᵀ</span>
+      <span class="formula-part fop">/</span>
+      <span class="formula-part fdk" id="fDk">√dₖ</span>
+      <span class="formula-part fop">)</span>
+      <span class="formula-part fop">·</span>
+      <span class="formula-part fv" id="fV2">V</span>
+    </div>
+
+    <!-- Card Header -->
+    <div class="card-header">
+      <div class="step-title">
+        <div class="step-badge" id="stepBadge">ШАГ 1 из 4</div>
+        <div class="step-name" id="stepName">Матрица оценок <span class="formula-inline">Q·Kᵀ</span></div>
+      </div>
+      <div class="controls-panel">
+        <div class="dk-control">
+          <span class="dk-label">dₖ =</span>
+          <span class="dk-val" id="dkDisplay">64</span>
+          <input type="range" id="dkSlider" min="1" max="128" value="64" step="1" oninput="onDkChange(this.value)">
+          <span class="dk-label">√dₖ = <span id="sqrtDk">8.00</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card Body -->
+    <div class="card-body" id="cardBody">
+      <!-- content rendered by JS -->
+    </div>
+
+    <!-- Cell Info -->
+    <div id="cellInfo" class="cell-info" style="margin: 0 28px 16px; display:none;">
+      <span class="ci-label">►</span>
+      <span id="cellInfoText">Нажмите на ячейку для подробностей</span>
+    </div>
+
+    <!-- Nav -->
+    <div class="nav-row">
+      <button class="nav-btn" id="btnBack" onclick="prevStep()" disabled>← Назад</button>
+      <span class="step-counter" id="stepCounter">1 / 4</span>
+      <button class="nav-btn primary" id="btnNext" onclick="nextStep()">Вперёд →</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────
+
+const TOKENS = ['The', 'cat', 'sat', 'on', 'mat'];
+const COLORS = ['#7ec8e3','#ffb347','#98e09a','#ff8fa3','#c9b3ff'];
+const N = 5, D = 3; // 5 tokens, 3-dim Q/K/V for display
+
+// Q, K, V matrices (5×3)
+const Q = [
+  [ 1.0,  0.5, -0.3],
+  [ 0.8,  1.2,  0.1],
+  [ 0.3, -0.2,  1.5],
+  [-0.5,  0.7,  0.9],
+  [ 1.1,  0.4, -0.8],
+];
+const K = [
+  [ 0.9,  0.2, -0.1],
+  [ 1.0,  0.8,  0.3],
+  [ 0.2, -0.5,  1.1],
+  [-0.3,  0.9,  0.6],
+  [ 0.7,  0.1, -0.9],
+];
+const V = [
+  [ 0.5,  0.1,  0.8],
+  [ 0.3,  1.0, -0.2],
+  [-0.4,  0.7,  0.6],
+  [ 0.9, -0.3,  0.4],
+  [ 0.2,  0.8,  0.5],
+];
+
+let dk = 64;
+let currentStep = 0;
+
+// Compute Q·Kᵀ
+function dotProduct(a, b) {
+  return a.reduce((s, v, i) => s + v * b[i], 0);
+}
+
+function computeQKt() {
+  const scores = [];
+  for (let i = 0; i < N; i++) {
+    scores[i] = [];
+    for (let j = 0; j < N; j++) scores[i][j] = dotProduct(Q[i], K[j]);
+  }
+  return scores;
+}
+
+function computeScaled(scores) {
+  const sqrt = Math.sqrt(dk);
+  return scores.map(row => row.map(v => v / sqrt));
+}
+
+function softmax(arr) {
+  const max = Math.max(...arr);
+  const exps = arr.map(v => Math.exp(v - max));
+  const sum = exps.reduce((a, b) => a + b, 0);
+  return exps.map(v => v / sum);
+}
+
+function computeSoftmax(scaled) {
+  return scaled.map(row => softmax(row));
+}
+
+function computeZstar(attn) {
+  const z = [];
+  for (let i = 0; i < N; i++) {
+    z[i] = new Array(D).fill(0);
+    for (let j = 0; j < N; j++) {
+      for (let d = 0; d < D; d++) z[i][d] += attn[i][j] * V[j][d];
+    }
+  }
+  return z;
+}
+
+// ── COLOR MAPPING ──────────────────────────────────────────────────────────
+
+function numToColor(val, min, max, type = 'score') {
+  const t = Math.max(0, Math.min(1, (val - min) / (max - min + 1e-8)));
+  if (type === 'attn') {
+    // blue heatmap
+    const r = Math.round(10  + t * (79  - 10));
+    const g = Math.round(13  + t * (158 - 13));
+    const b = Math.round(20  + t * (255 - 20));
+    return [`rgb(${r},${g},${b})`, t > 0.5 ? '#fff' : '#8a9ab5'];
+  } else {
+    // diverging: red → gray → blue
+    if (val < 0) {
+      const u = Math.max(0, Math.min(1, Math.abs(val) / Math.max(Math.abs(min), 0.001)));
+      const r = Math.round(229 * u + 22 * (1 - u));
+      const g = Math.round(85  * u + 30 * (1 - u));
+      const b = Math.round(85  * u + 42 * (1 - u));
+      return [`rgb(${r},${g},${b})`, '#fff'];
+    } else {
+      const u = Math.max(0, Math.min(1, val / Math.max(max, 0.001)));
+      const r = Math.round(10  * u + 22 * (1 - u));
+      const g = Math.round(80  * u + 30 * (1 - u));
+      const b = Math.round(120 * u + 42 * (1 - u));
+      return [`rgb(${r},${g},${b})`, '#fff'];
+    }
+  }
+}
+
+// ── RENDER HELPERS ─────────────────────────────────────────────────────────
+
+function renderMatrixBlock(id, cls, label, data, small = true) {
+  const flat = data.flat();
+  const min = Math.min(...flat), max = Math.max(...flat);
+  const sz = small ? 11 : 13;
+  let html = `<div class="matrix-block ${cls}">
+    <div class="matrix-block-header"><span class="dot"></span>${label}</div>
+    <div class="mtx" style="grid-template-columns:repeat(${D},1fr)">`;
+  for (let i = 0; i < N; i++)
+    for (let d = 0; d < D; d++) {
+      const v = data[i][d];
+      const [bg, fg] = numToColor(v, min, max);
+      html += `<div class="mtx-cell" style="background:${bg};color:${fg};font-size:${sz}px">${v.toFixed(1)}</div>`;
+    }
+  html += '</div></div>';
+  return html;
+}
+
+function renderBigMatrix(data, type, title, subtitle, mini = false) {
+  const flat = data.flat();
+  const min = Math.min(...flat), max = Math.max(...flat);
+  const cellW = mini ? 48 : 58;
+
+  let html = `<div class="result-matrix-section">
+    <div class="section-label">${title}</div>`;
+
+  // col labels
+  html += `<div style="padding-left:${mini ? 30 : 36}px">
+    <div class="col-labels" style="display:flex;gap:3px;">`;
+  for (let j = 0; j < N; j++)
+    html += `<div class="col-label" style="width:${cellW}px;flex:none;font-size:10px;color:${COLORS[j]}">${TOKENS[j]}</div>`;
+  html += '</div></div>';
+
+  html += `<div class="labeled-matrix">
+    <div class="row-labels">`;
+  for (let i = 0; i < N; i++)
+    html += `<div class="row-label" style="color:${COLORS[i]};min-height:${mini?32:36}px">${TOKENS[i]}</div>`;
+  html += '</div>';
+
+  html += `<div class="big-mtx" style="grid-template-columns:repeat(${N},${cellW}px);gap:3px">`;
+  for (let i = 0; i < N; i++)
+    for (let j = 0; j < N; j++) {
+      const v = data[i][j];
+      const [bg, fg] = numToColor(v, min, max, type);
+      const dispV = type === 'attn' ? v.toFixed(2) : v.toFixed(2);
+      html += `<div class="big-mtx-cell tooltip-container"
+        style="background:${bg};color:${fg};width:${cellW}px;min-height:${mini?32:36}px;font-size:11px"
+        onclick="showCellInfo(${i},${j},${v.toFixed(4)},'${TOKENS[i]}','${TOKENS[j]}','${type}')">
+        ${dispV}
+        <span class="tooltip">${TOKENS[i]}→${TOKENS[j]}: ${v.toFixed(4)}</span>
+      </div>`;
+    }
+  html += '</div></div>';
+
+  if (subtitle) html += `<div class="heatmap-legend" style="margin-top:8px;padding-left:38px">
+    <span class="heatmap-legend-label">низко</span>
+    <div class="heatmap-bar" style="background:linear-gradient(to right,var(--bg3),${type==='attn'?'var(--accent)':'#4f5e80'})"></div>
+    <span class="heatmap-legend-label">высоко</span>
+  </div>`;
+
+  html += '</div>';
+  return html;
+}
+
+// ── STEP RENDERERS ─────────────────────────────────────────────────────────
+
+function renderStep0() {
+  const scores = computeQKt();
+  const flat = scores.flat();
+  const min = Math.min(...flat).toFixed(2), max = Math.max(...flat).toFixed(2);
+
+  return `
+  <div class="sentence-bar">
+    <span class="tok-label">Токены:</span>
+    ${TOKENS.map((t,i)=>`<div class="token-chip t${i}">${t}</div>`).join('')}
+    <span style="font-size:12px;color:var(--text3);margin-left:8px">← 5 токенов, dₖ=${dk}</span>
+  </div>
+
+  <div class="matrices-grid">
+    ${renderMatrixBlock('q','q','Q = X·W_Q  (5×3)', Q)}
+    ${renderMatrixBlock('k','k','K = X·W_K  (5×3)', K)}
+    ${renderMatrixBlock('v','v','V = X·W_V  (5×3)', V)}
+  </div>
+
+  <div class="result-matrix-wrap">
+    ${renderBigMatrix(scores,'score','Результат: S = Q·Kᵀ   (5×5)',true)}
+    <div class="result-matrix-section" style="max-width:260px">
+      <div class="section-label">Что происходит</div>
+      <div style="font-size:12px;color:var(--text2);line-height:1.8;font-family:'JetBrains Mono',monospace">
+        <div style="margin-bottom:10px">Для каждой пары токенов <strong style="color:var(--text)">(i, j)</strong> считаем скалярное произведение:</div>
+        <div style="background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:8px 12px;margin-bottom:10px">
+          S[i,j] = Q[i] · K[j]<br>= Σₐ Q[i,a] × K[j,a]
+        </div>
+        <div>Диапазон: <span style="color:var(--red)">${min}</span> … <span style="color:var(--green)">${max}</span></div>
+        <div style="margin-top:8px;color:var(--text3)">Большое S[i,j] = токен i «смотрит» на j.</div>
+        <div style="margin-top:8px;color:var(--text3)">Проблема: при большом dₖ значения взрываются → Softmax насыщается.</div>
+        <div style="margin-top:8px;padding:8px;background:rgba(232,168,56,.08);border:1px solid rgba(232,168,56,.2);border-radius:6px;color:var(--gold)">
+          Попробуйте слайдер dₖ!
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="explanation">
+    <div class="explanation-title">💡 Шаг 1: Q·Kᵀ — «Насколько ты мне нужен?»</div>
+    <div class="explanation-body">
+      Каждая строка матрицы S — это токен-«запросчик». Каждый столбец — токен-«ответчик».
+      Ячейка S[i,j] показывает, насколько токен <strong>${TOKENS[0]}</strong> (строка i) хочет «обратить внимание» на токен j.
+      Пока что числа не ограничены — они могут быть очень большими при большом <code>dₖ</code>.
+    </div>
+  </div>`;
+}
+
+function renderStep1() {
+  const scores = computeQKt();
+  const scaled = computeScaled(scores);
+  const sqrtDk = Math.sqrt(dk);
+  const flat = scaled.flat();
+  const min = Math.min(...flat).toFixed(2), max = Math.max(...flat).toFixed(2);
+
+  return `
+  <div class="sentence-bar">
+    ${TOKENS.map((t,i)=>`<div class="token-chip t${i}">${t}</div>`).join('')}
+    <span style="font-size:12px;color:var(--gold);margin-left:8px">÷ √${dk} = ÷ ${sqrtDk.toFixed(2)}</span>
+  </div>
+
+  <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:16px">
+    <div style="flex:1;min-width:200px">
+      <div class="section-label">До масштабирования (S = Q·Kᵀ)</div>
+      ${renderBigMatrix(scores,'score','',false,true)}
+    </div>
+    <div style="display:flex;align-items:center;font-size:20px;color:var(--gold);padding-top:40px">÷√dₖ</div>
+    <div style="flex:1;min-width:200px">
+      <div class="section-label">После: S̃ = S / √dₖ = S / ${sqrtDk.toFixed(2)}</div>
+      ${renderBigMatrix(scaled,'score','',false,true)}
+    </div>
+  </div>
+
+  <div class="explanation">
+    <div class="explanation-title">💡 Шаг 2: Деление на √dₖ — Почему это важно?</div>
+    <div class="explanation-body">
+      При большой размерности <code>dₖ=${dk}</code> скалярные произведения растут пропорционально √dₖ.
+      Если подать большие числа в Softmax — он «насытится»: одно значение получит вес ≈ 1, остальные ≈ 0.
+      Деление на <code>√dₖ = ${sqrtDk.toFixed(2)}</code> возвращает значения в «нормальный» диапазон.
+      <br><br>Диапазон до: <strong>${(+scores.flat().reduce((a,b)=>Math.min(a,b)).toFixed(2))} … ${(+scores.flat().reduce((a,b)=>Math.max(a,b)).toFixed(2))}</strong>
+      &nbsp;→&nbsp; После: <strong>${min} … ${max}</strong>
+      &nbsp;Попробуйте изменить dₖ слайдером!
+    </div>
+  </div>`;
+}
+
+function renderStep2() {
+  const scores = computeQKt();
+  const scaled = computeScaled(scores);
+  const attn   = computeSoftmax(scaled);
+
+  return `
+  <div class="sentence-bar">
+    ${TOKENS.map((t,i)=>`<div class="token-chip t${i}">${t}</div>`).join('')}
+    <span style="font-size:12px;color:var(--gold);margin-left:8px">— Тепловая карта внимания</span>
+  </div>
+
+  <div class="result-matrix-wrap">
+    ${renderBigMatrix(attn,'attn','A = Softmax(S̃)   — веса внимания (строки суммируются в 1)',true)}
+    <div class="result-matrix-section" style="max-width:270px">
+      <div class="section-label">Интерпретация</div>
+      <div style="font-size:12px;color:var(--text2);line-height:1.8;font-family:'JetBrains Mono',monospace">
+        ${TOKENS.map((t,i)=>{
+          const row = attn[i];
+          const maxJ = row.indexOf(Math.max(...row));
+          return `<div style="margin-bottom:8px;padding:6px 8px;background:var(--bg);border-radius:6px;border-left:3px solid ${COLORS[i]}">
+            <strong style="color:${COLORS[i]}">${t}</strong> смотрит на<br>
+            <strong style="color:${COLORS[maxJ]}">${TOKENS[maxJ]}</strong>
+            (${(row[maxJ]*100).toFixed(0)}%)
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+  </div>
+
+  <div class="explanation">
+    <div class="explanation-title">💡 Шаг 3: Softmax — превращаем оценки в веса внимания</div>
+    <div class="explanation-body">
+      Softmax(x)ᵢ = exp(xᵢ) / Σⱼ exp(xⱼ). Каждая <strong>строка</strong> — это полный «портрет внимания» одного токена.
+      Сумма весов в строке = <code>1.00</code> ровно. Нажмите на ячейку, чтобы увидеть детали.
+      Яркие синие ячейки — высокое внимание. Тёмные — низкое.
+    </div>
+  </div>`;
+}
+
+function renderStep3() {
+  const scores = computeQKt();
+  const scaled = computeScaled(scores);
+  const attn   = computeSoftmax(scaled);
+  const zstar  = computeZstar(attn);
+
+  const colors = ['#4f9eff','#e8a838','#3da86a','#e55555','#7c5cbf'];
+  const fillColors = [
+    'rgba(79,158,255,.7)', 'rgba(232,168,56,.7)',
+    'rgba(61,168,106,.7)', 'rgba(229,85,85,.7)', 'rgba(124,92,191,.7)'
+  ];
+
+  // normalize for bar display
+  const allZ = zstar.flat();
+  const zMin = Math.min(...allZ), zMax = Math.max(...allZ);
+  const zRange = zMax - zMin;
+
+  return `
+  <div class="sentence-bar">
+    ${TOKENS.map((t,i)=>`<div class="token-chip t${i}">${t}</div>`).join('')}
+    <span style="font-size:12px;color:var(--green);margin-left:8px">— z* обогащены контекстом</span>
+  </div>
+
+  <div class="zstar-grid">
+    ${zstar.map((vec,i)=>{
+      const tok = TOKENS[i];
+      return `<div class="zstar-card">
+        <div class="zstar-token" style="color:${COLORS[i]}">z*(${tok})</div>
+        <div style="font-size:10px;color:var(--text3);margin-bottom:8px;font-family:'JetBrains Mono',monospace">= Σⱼ A[${i},j] · V[j]</div>
+        <div class="zstar-bar">
+          ${vec.map((v,d)=>{
+            const pct = Math.max(2, Math.round(((v - zMin) / (zRange + 1e-8)) * 100));
+            return `<div class="zstar-dim">
+              <span class="zstar-dim-label">d${d}</span>
+              <div class="zstar-track">
+                <div class="zstar-fill" style="width:${pct}%;background:${fillColors[i]}"></div>
+              </div>
+              <span class="zstar-num">${v.toFixed(3)}</span>
+            </div>`;
+          }).join('')}
+        </div>
+        <div style="margin-top:8px;font-size:10px;color:var(--text3);font-family:'JetBrains Mono',monospace">
+          Вклад: ${attn[i].map((a,j)=>`<span style="color:${COLORS[j]}">${(a*100).toFixed(0)}%${TOKENS[j]}</span>`).join('+')}
+        </div>
+      </div>`;
+    }).join('')}
+  </div>
+
+  <div class="explanation">
+    <div class="explanation-title">🎯 Шаг 4: z* = A·V — Финальные контекстуализированные векторы</div>
+    <div class="explanation-body">
+      Каждый вектор z*(токен_i) = взвешенная сумма Value-векторов: <code>z*[i] = Σⱼ A[i,j] · V[j]</code>.
+      <br>Если A[i,j] = 0.8 — Value токена j на 80% определяет новое представление токена i.
+      <br>Именно эти векторы z* (а не исходные эмбеддинги) поступают дальше: в следующий слой, FFN, и в итоге — в LM Head.
+      <br><strong>Каждый токен теперь «знает» о всём контексте!</strong>
+    </div>
+  </div>`;
+}
+
+// ── STATE MACHINE ──────────────────────────────────────────────────────────
+
+const stepMeta = [
+  { badge: 'ШАГ 1 из 4', name: 'Матрица оценок <span class="formula-inline">Q·Kᵀ</span>' },
+  { badge: 'ШАГ 2 из 4', name: 'Масштабирование <span class="formula-inline">÷√dₖ</span>' },
+  { badge: 'ШАГ 3 из 4', name: 'Тепловая карта <span class="formula-inline">Softmax</span>' },
+  { badge: 'ШАГ 4 из 4', name: 'Итог: <span class="formula-inline">z* = A·V</span>' },
+];
+
+const renderers = [renderStep0, renderStep1, renderStep2, renderStep3];
+
+const formulaHighlights = [
+  ['fQ','fK','fQ2','fK2'],     // step 0: Q and K
+  ['fDk'],                      // step 1: dk
+  ['fSm','fQ2','fK2','fDk'],   // step 2: softmax
+  ['fV','fV2'],                 // step 3: V
+];
+
+function render() {
+  const body = document.getElementById('cardBody');
+  body.innerHTML = renderers[currentStep]();
+  body.classList.remove('animate-in');
+  void body.offsetWidth;
+  body.classList.add('animate-in');
+
+  document.getElementById('stepBadge').textContent = stepMeta[currentStep].badge;
+  document.getElementById('stepName').innerHTML  = stepMeta[currentStep].name;
+  document.getElementById('stepCounter').textContent = `${currentStep+1} / 4`;
+  document.getElementById('btnBack').disabled = currentStep === 0;
+  document.getElementById('btnNext').disabled = currentStep === 3;
+  if (currentStep === 3) {
+    document.getElementById('btnNext').textContent = '✓ Готово';
+  } else {
+    document.getElementById('btnNext').textContent = 'Вперёд →';
+  }
+
+  // pipeline highlight
+  document.querySelectorAll('.pip-step').forEach((el, i) => {
+    el.classList.remove('active','done');
+    if (i < currentStep) el.classList.add('done');
+    if (i === currentStep) el.classList.add('active');
+  });
+
+  // formula highlight
+  document.querySelectorAll('.formula-part[id]').forEach(el => {
+    el.classList.remove('active','flow-highlight');
+    el.style.opacity = '0.35';
+  });
+  const highlights = formulaHighlights[currentStep];
+  highlights.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.style.opacity = '1'; el.classList.add('active','flow-highlight'); }
+  });
+  // always show operators at partial opacity
+  document.querySelectorAll('.formula-part.fop').forEach(el => el.style.opacity = '0.6');
+
+  // hide cell info
+  document.getElementById('cellInfo').style.display = 'none';
+}
+
+function goStep(s) {
+  currentStep = Math.max(0, Math.min(3, s));
+  render();
+}
+function nextStep() { if (currentStep < 3) { currentStep++; render(); } }
+function prevStep() { if (currentStep > 0) { currentStep--; render(); } }
+
+function onDkChange(val) {
+  dk = parseInt(val);
+  document.getElementById('dkDisplay').textContent = dk;
+  document.getElementById('sqrtDk').textContent = Math.sqrt(dk).toFixed(2);
+  render();
+}
+
+function showCellInfo(i, j, val, tokI, tokJ, type) {
+  const info = document.getElementById('cellInfo');
+  info.style.display = 'flex';
+  let msg;
+  if (type === 'attn') {
+    msg = `<span class="ci-label">A[${tokI}→${tokJ}]</span> = ${val.toFixed(4)} — токен «${tokI}» уделяет ${(val*100).toFixed(1)}% внимания токену «${tokJ}»`;
+  } else {
+    msg = `<span class="ci-label">S[${tokI}→${tokJ}]</span> = ${val.toFixed(4)} — скалярное произведение Q(${tokI}) · K(${tokJ})`;
+  }
+  document.getElementById('cellInfoText').innerHTML = msg;
+}
+
+// keyboard nav
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextStep();
+  if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   prevStep();
+});
+
+// init
+render();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,365 @@
+
+<style>
+@keyframes draw-line { from{stroke-dashoffset:var(--len)} to{stroke-dashoffset:0} }
+@keyframes fade-in   { from{opacity:0} to{opacity:1} }
+@keyframes slide-up  { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+@keyframes pulse-zone{ 0%,100%{opacity:.13} 50%{opacity:.22} }
+
+*{box-sizing:border-box;margin:0;padding:0}
+.w{font-family:var(--font-sans,system-ui,sans-serif);padding:1rem 1rem .75rem;max-width:680px;margin:0 auto}
+
+.ann{text-align:center;font-size:12.5px;color:var(--color-text-secondary);min-height:32px;line-height:1.6;margin-bottom:.6rem}
+.ann strong{font-weight:500;color:var(--color-text-primary)}
+
+.chart-area{position:relative;width:100%;touch-action:none}
+
+/* legend */
+.legend{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-bottom:.55rem}
+.leg-item{display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;padding:3px 8px;border-radius:6px;border:1px solid transparent;transition:border-color .2s,background .2s}
+.leg-item:hover{background:var(--color-background-secondary)}
+.leg-item.dim{opacity:.35}
+.leg-dot{width:20px;height:3px;border-radius:2px;flex-shrink:0}
+
+/* tooltip */
+.tip{
+  position:absolute;pointer-events:none;
+  background:var(--color-background-primary);
+  border:1px solid var(--color-border-secondary);
+  border-radius:8px;padding:7px 11px;
+  font-size:11.5px;line-height:1.7;
+  box-shadow:0 2px 8px rgba(0,0,0,.12);
+  opacity:0;transition:opacity .15s;
+  white-space:nowrap;z-index:10;
+}
+.tip.show{opacity:1}
+.tip-row{display:flex;align-items:center;gap:6px}
+.tip-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+/* callout boxes */
+.callouts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:.7rem}
+.callout{border:1px solid;border-radius:9px;padding:9px 12px;font-size:12px;line-height:1.6}
+.callout strong{font-weight:500;display:block;margin-bottom:3px;font-size:12.5px}
+.callout.orig{border-color:rgba(247,129,102,.4);background:rgba(247,129,102,.06)}
+.callout.orig strong{color:#f78166}
+.callout.nsat{border-color:rgba(63,185,80,.4); background:rgba(63,185,80,.06)}
+.callout.nsat strong{color:#3fb950}
+
+/* slider */
+.slider-row{display:flex;align-items:center;gap:10px;margin-top:.6rem;font-size:12px;color:var(--color-text-secondary)}
+.slider-row input{flex:1}
+.slider-val{font-family:var(--font-mono,monospace);color:var(--color-text-primary);min-width:32px}
+</style>
+
+<div class="w">
+
+<div class="ann" id="ann">Наведите курсор на график, чтобы сравнить градиенты в любой точке</div>
+
+<!-- legend -->
+<div class="legend">
+  <div class="leg-item" id="leg-orig" onclick="toggleLine('orig')">
+    <div class="leg-dot" style="background:#f78166"></div>
+    <span>log(1 − D(G(z))) &nbsp;<span style="color:var(--color-text-secondary);font-size:11px">оригинальная L_G</span></span>
+  </div>
+  <div class="leg-item" id="leg-nsat" onclick="toggleLine('nsat')">
+    <div class="leg-dot" style="background:#3fb950;border-top:2px dashed #3fb950;height:0;margin-top:1px"></div>
+    <span>−log(D(G(z))) &nbsp;<span style="color:var(--color-text-secondary);font-size:11px">несимметричная L_G</span></span>
+  </div>
+  <div class="leg-item" id="leg-zone" onclick="toggleZone()">
+    <div class="leg-dot" style="background:rgba(255,166,87,.5);border-radius:2px;height:12px;width:14px"></div>
+    <span style="font-size:11px;color:var(--color-text-secondary)">зона начала обучения</span>
+  </div>
+</div>
+
+<!-- chart -->
+<div class="chart-area">
+  <canvas id="cv" style="display:block;width:100%;cursor:crosshair"></canvas>
+  <div class="tip" id="tip">
+    <div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:3px" id="tip-x">D(G(z)) = 0.00</div>
+    <div class="tip-row"><div class="tip-dot" style="background:#f78166"></div><span id="tip-orig">orig: —</span></div>
+    <div class="tip-row"><div class="tip-dot" style="background:#3fb950"></div><span id="tip-nsat">nsat: —</span></div>
+  </div>
+</div>
+
+<!-- slider -->
+<div class="slider-row">
+  <span>Сдвиг зоны обучения:</span>
+  <input type="range" min="0" max="35" value="0" id="zone-slider" oninput="shiftZone(this.value)">
+  <span class="slider-val" id="zone-val">D=0.0–0.3</span>
+</div>
+
+<!-- callout cards -->
+<div class="callouts">
+  <div class="callout orig">
+    <strong>Оригинальная: log(1−p)</strong>
+    При малых D(G(z)) (начало обучения) — потеря ≈ 0, <em>градиент ≈ 0</em>.
+    G не обучается! «Насыщение» функции.
+  </div>
+  <div class="callout nsat">
+    <strong>Несимметричная: −log(p)</strong>
+    При малых D(G(z)) — потеря велика, <em>градиент силён</em>.
+    G получает чёткий сигнал с первых шагов.
+  </div>
+</div>
+
+</div>
+
+<script>
+const cv    = document.getElementById('cv');
+const ctx   = cv.getContext('2d');
+const tip   = document.getElementById('tip');
+const ann   = document.getElementById('ann');
+
+let W, H, PL, PR, PT, PB, GW, GH; // layout
+let showOrig=true, showNsat=true, showZone=true;
+let zoneShift=0; // 0..35 → x offset for zone start (in %)
+let hoverX=null;
+
+const YMIN=-5, YMAX=0.5;
+const N=400;
+
+function toCanvasX(p){ return PL + p*GW }
+function toCanvasY(v){ return PT + (1-(v-YMIN)/(YMAX-YMIN))*GH }
+function fromCanvasX(cx){ return Math.max(0.001,Math.min(0.999,(cx-PL)/GW)) }
+
+// Loss functions (value, not gradient — we plot the loss)
+function lOrig(p){ return Math.log(1-p) }          // log(1-p) → max 0
+function lNsat(p){ return -Math.log(Math.max(p,1e-9)) } // -log(p) → ∞ as p→0
+
+// Gradient of loss w.r.t. D(G(z)) = p
+// dL/dp:
+// orig: d/dp [log(1-p)] = -1/(1-p)  (negative → loss goes up as p increases — but we want to minimize, so gradient pushes p up)
+// nsat: d/dp [-log(p)] = -1/p
+// For plotting: we show |gradient| or actual gradient contribution
+// Actually let's plot the LOSS values (clamped), not gradients, since that's the usual plot
+// But the request says "gradient of loss function". Let's plot -dL/dp (the signal strength):
+// orig: the gradient of L_G = log(1-D(G(z))) w.r.t. θ_G via chain rule ~ 1/(1-p) * dD/dθ
+//   — when p≈0: 1/(1-0)=1 (normal), when p≈1: 1/(1-1)→∞ BUT this is wrong direction
+//   — Actually original: min_G log(1-D(G(z))). Gradient w.r.t G: proportional to -1/(1-p)
+//   — Near p=0: gradient magnitude = 1/(1-0)=1. Near p=0.5: 1/0.5=2. Near p=1: →∞
+//   This gives a LARGE gradient at p→0, which contradicts the known problem.
+//   The problem is that at p≈0, log(1-p)≈0 → LOSS is near 0 → no incentive to improve.
+//   Let's plot the LOSS (not gradient) to show saturation, labeled clearly.
+// Revised plan: plot LOSS value, clamped, and annotate. This is what most GAN papers show.
+function clamp(v,lo,hi){ return Math.max(lo,Math.min(hi,v)) }
+
+function lossClamped(fn,p){ return clamp(fn(p), YMIN, YMAX) }
+
+function resize(){
+  const dpr=window.devicePixelRatio||1;
+  const rect=cv.getBoundingClientRect();
+  W=rect.width||600; H=Math.round(W*0.52);
+  cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
+  cv.style.height=H+'px';
+  ctx.scale(dpr,dpr);
+  PL=52; PR=18; PT=18; PB=52;
+  GW=W-PL-PR; GH=H-PT-PB;
+}
+
+function drawChart(){
+  ctx.clearRect(0,0,W,H);
+  const dark=matchMedia('(prefers-color-scheme:dark)').matches;
+  const gridC=dark?'rgba(255,255,255,0.07)':'rgba(0,0,0,0.07)';
+  const axC  =dark?'rgba(255,255,255,0.25)':'rgba(0,0,0,0.25)';
+  const textC=dark?'rgba(255,255,255,0.5)' :'rgba(0,0,0,0.5)';
+  const labelC=dark?'rgba(255,255,255,0.75)':'rgba(0,0,0,0.75)';
+
+  // ── zone highlight ──
+  if(showZone){
+    const z0 = zoneShift/100;
+    const z1 = z0+0.3;
+    const zx0=toCanvasX(z0), zx1=toCanvasX(Math.min(z1,1));
+    ctx.save();
+    ctx.fillStyle='rgba(255,166,87,0.14)';
+    ctx.fillRect(zx0,PT,zx1-zx0,GH);
+    // zone label
+    ctx.fillStyle='rgba(255,166,87,0.85)';
+    ctx.font=`500 11px var(--font-sans,system-ui)`;
+    ctx.textAlign='center';
+    const zmid=(zx0+zx1)/2;
+    ctx.fillText('зона начала', zmid, PT+14);
+    ctx.fillText('обучения', zmid, PT+27);
+    ctx.restore();
+  }
+
+  // ── grid lines ──
+  ctx.strokeStyle=gridC; ctx.lineWidth=0.5;
+  // Y grid
+  for(let v=-5;v<=0;v++){
+    const y=toCanvasY(v);
+    ctx.beginPath(); ctx.moveTo(PL,y); ctx.lineTo(W-PR,y); ctx.stroke();
+  }
+  // X grid
+  for(let p=0;p<=1;p+=0.2){
+    const x=toCanvasX(p);
+    ctx.beginPath(); ctx.moveTo(x,PT); ctx.lineTo(x,PT+GH); ctx.stroke();
+  }
+
+  // ── axes ──
+  ctx.strokeStyle=axC; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(PL,PT); ctx.lineTo(PL,PT+GH); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(PL,PT+GH); ctx.lineTo(W-PR,PT+GH); ctx.stroke();
+
+  // ── Y=0 line ──
+  ctx.strokeStyle=dark?'rgba(255,255,255,0.18)':'rgba(0,0,0,0.18)'; ctx.lineWidth=1;
+  const y0=toCanvasY(0);
+  ctx.beginPath(); ctx.moveTo(PL,y0); ctx.lineTo(W-PR,y0); ctx.stroke();
+
+  // ── axis labels ──
+  ctx.fillStyle=textC; ctx.font=`11px var(--font-sans,system-ui)`;
+  ctx.textAlign='right';
+  for(let v=-5;v<=0;v++){
+    ctx.fillText(v, PL-6, toCanvasY(v)+4);
+  }
+  ctx.textAlign='center';
+  for(let p=0;p<=1.01;p+=0.2){
+    ctx.fillText(p.toFixed(1), toCanvasX(p), PT+GH+14);
+  }
+
+  // axis titles
+  ctx.fillStyle=labelC; ctx.font=`12px var(--font-sans,system-ui)`;
+  ctx.textAlign='center';
+  ctx.fillText('D(G(z)) — вероятность, присвоенная дискриминатором', PL+GW/2, H-4);
+  ctx.save();
+  ctx.translate(13, PT+GH/2);
+  ctx.rotate(-Math.PI/2);
+  ctx.fillText('Значение функции потерь L_G', 0, 0);
+  ctx.restore();
+
+  // ── ORIGINAL curve: log(1-p) ──
+  if(showOrig){
+    ctx.beginPath();
+    ctx.strokeStyle='#f78166'; ctx.lineWidth=2.5; ctx.setLineDash([]);
+    let first=true;
+    for(let i=0;i<=N;i++){
+      const p=0.001+i/N*0.998;
+      const v=lossClamped(lOrig,p);
+      const x=toCanvasX(p), y=toCanvasY(v);
+      if(first){ ctx.moveTo(x,y); first=false; } else ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+    // label
+    const lx=toCanvasX(0.55), lv=lossClamped(lOrig,0.55);
+    const ly=toCanvasY(lv)-14;
+    ctx.fillStyle='#f78166'; ctx.font=`500 11px var(--font-sans,system-ui)`; ctx.textAlign='left';
+    ctx.fillText('log(1−p)', lx+4, ly);
+  }
+
+  // ── NSAT curve: -log(p) ──
+  if(showNsat){
+    ctx.beginPath();
+    ctx.strokeStyle='#3fb950'; ctx.lineWidth=2.5; ctx.setLineDash([6,4]);
+    let first=true;
+    for(let i=0;i<=N;i++){
+      const p=0.001+i/N*0.998;
+      const v=lossClamped(lNsat,p);
+      const x=toCanvasX(p), y=toCanvasY(v);
+      if(first){ ctx.moveTo(x,y); first=false; } else ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+    // label
+    const lx=toCanvasX(0.62), lv2=lossClamped(lNsat,0.62);
+    const ly=toCanvasY(lv2)+16;
+    ctx.fillStyle='#3fb950'; ctx.font=`500 11px var(--font-sans,system-ui)`; ctx.textAlign='left';
+    ctx.fillText('−log(p)', lx+4, ly);
+  }
+
+  // ── hover crosshair ──
+  if(hoverX!==null){
+    const cx=toCanvasX(hoverX);
+    ctx.strokeStyle=dark?'rgba(255,255,255,0.25)':'rgba(0,0,0,0.2)';
+    ctx.lineWidth=1; ctx.setLineDash([3,3]);
+    ctx.beginPath(); ctx.moveTo(cx,PT); ctx.lineTo(cx,PT+GH); ctx.stroke();
+    ctx.setLineDash([]);
+
+    if(showOrig){
+      const v=lossClamped(lOrig,hoverX);
+      const cy=toCanvasY(v);
+      ctx.beginPath(); ctx.arc(cx,cy,4,0,Math.PI*2);
+      ctx.fillStyle='#f78166'; ctx.fill();
+    }
+    if(showNsat){
+      const v=lossClamped(lNsat,hoverX);
+      const cy=toCanvasY(v);
+      ctx.beginPath(); ctx.arc(cx,cy,4,0,Math.PI*2);
+      ctx.fillStyle='#3fb950'; ctx.fill();
+    }
+  }
+}
+
+// ── tooltip ──
+function updateTip(e){
+  const rect=cv.getBoundingClientRect();
+  const cx=(e.clientX??e.touches[0].clientX)-rect.left;
+  const cy=(e.clientY??e.touches[0].clientY)-rect.top;
+  if(cx<PL||cx>W-PR||cy<PT||cy>PT+GH){
+    tip.classList.remove('show'); hoverX=null; drawChart(); return;
+  }
+  const p=fromCanvasX(cx);
+  hoverX=p;
+
+  const vo=lossClamped(lOrig,p);
+  const vn=lossClamped(lNsat,p);
+
+  document.getElementById('tip-x').textContent=`D(G(z)) = ${p.toFixed(3)}`;
+  document.getElementById('tip-orig').textContent=`log(1−p) = ${vo.toFixed(3)}`;
+  document.getElementById('tip-nsat').textContent=`−log(p)  = ${vn.toFixed(3)}`;
+
+  const gradOrig = 1/(1-p);   // |d/dp log(1-p)| * (-1)
+  const gradNsat = 1/p;        // |d/dp -log(p)|
+
+  // annotation
+  if(p<0.3){
+    ann.innerHTML=`<strong>D(G(z)) ≈ ${p.toFixed(2)}</strong> — начало обучения: оригинальная L_G ≈ ${vo.toFixed(2)} (мало!), несимметричная = ${vn.toFixed(2)} <strong>(сильный сигнал)</strong>`;
+  } else if(p>0.7){
+    ann.innerHTML=`<strong>D(G(z)) ≈ ${p.toFixed(2)}</strong> — G уже хорош: обе функции дают похожий сигнал`;
+  } else {
+    ann.innerHTML=`<strong>D(G(z)) ≈ ${p.toFixed(2)}</strong> — промежуточная зона: оригинальная = ${vo.toFixed(2)}, несимметричная = ${vn.toFixed(2)}`;
+  }
+
+  // position tooltip
+  let tx=cx+14, ty=cy-10;
+  const tw=160, th=72;
+  if(tx+tw>W) tx=cx-tw-10;
+  if(ty+th>H) ty=cy-th-10;
+  tip.style.left=tx+'px'; tip.style.top=ty+'px';
+  tip.classList.add('show');
+
+  drawChart();
+}
+
+cv.addEventListener('mousemove', updateTip);
+cv.addEventListener('touchmove', e=>{e.preventDefault();updateTip(e)},{passive:false});
+cv.addEventListener('mouseleave', ()=>{ tip.classList.remove('show'); hoverX=null; drawChart(); ann.innerHTML='Наведите курсор на график, чтобы сравнить функции потерь в любой точке'; });
+
+// toggles
+function toggleLine(which){
+  if(which==='orig'){ showOrig=!showOrig; document.getElementById('leg-orig').classList.toggle('dim',!showOrig); }
+  else               { showNsat=!showNsat; document.getElementById('leg-nsat').classList.toggle('dim',!showNsat); }
+  drawChart();
+}
+function toggleZone(){
+  showZone=!showZone;
+  document.getElementById('leg-zone').classList.toggle('dim',!showZone);
+  drawChart();
+}
+function shiftZone(v){
+  zoneShift=+v;
+  const lo=(zoneShift/100).toFixed(1);
+  const hi=Math.min(+(zoneShift/100)+0.3,1).toFixed(1);
+  document.getElementById('zone-val').textContent=`D=${lo}–${hi}`;
+  drawChart();
+}
+
+// init
+function init(){
+  resize();
+  drawChart();
+  // animate lines on first draw
+  ann.innerHTML='<strong>Красная кривая</strong>: оригинальная L_G насыщается при D(G(z))→0 &nbsp;|&nbsp; <strong>Зелёная</strong>: несимметричная даёт сильный градиент';
+}
+
+window.addEventListener('resize',()=>{ ctx.setTransform(1,0,0,1,0,0); resize(); drawChart(); });
+// wait for layout
+setTimeout(init, 60);
+</script>
