@@ -14,7 +14,7 @@
       document.documentElement.setAttribute('data-theme', th);
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=20261209230244">
+  <link rel="stylesheet" href="styles.css?v=20261210001918">
   <style>
     /* Portal: courses → lectures → widgets. Dark tokens come from the library stylesheet; the light set is here. */
     :root[data-theme="light"] {
@@ -127,6 +127,8 @@
     .sc-quick a.chip { text-decoration: none; color: var(--text); }
     .sc-quick a.chip:hover { border-color: var(--ui); color: var(--ui); }
     .sc-libsearch { inline-size: 100%; max-inline-size: 520px; font-size: 1rem; padding: 10px 14px; }
+    .sc-side .sc-libsearch { font-size: .9rem; padding: 8px 10px; }
+    .sc-reset[hidden] { display: none; }
     .sc-search { border-color: var(--border); }
     .sc-search:focus { border-color: var(--btn); }
     .sc-footer { padding: 16px 24px 28px; text-align: center; font-size: 0.8rem; color: var(--text-muted); }
@@ -150,34 +152,34 @@
   <main class="sc-wrap" id="view"></main>
   <footer class="sc-footer" id="footer"></footer>
 
-  <script src="lib/of-explain.js?v=20261209230244"></script>
-  <script src="widgets/of-linear-fit/component.js?v=20261209230244"></script>
-  <script src="widgets/of-linear-fit/explain.js?v=20261209230244"></script>
-  <script src="widgets/of-gradient-descent-1d/component.js?v=20261209230244"></script>
-  <script src="widgets/of-gradient-descent-1d/explain.js?v=20261209230244"></script>
-  <script src="widgets/of-gd-linear-regression/component.js?v=20261209230244"></script>
-  <script src="widgets/of-gd-linear-regression/explain.js?v=20261209230244"></script>
-  <script src="widgets/of-single-neuron/component.js?v=20261209230244"></script>
-  <script src="widgets/of-single-neuron/explain.js?v=20261209230244"></script>
-  <script src="widgets/of-xor-problem/component.js?v=20261209230244"></script>
-  <script src="widgets/of-xor-problem/explain.js?v=20261209230244"></script>
-  <script src="widgets/of-mlp-forward/component.js?v=20261209230244"></script>
-  <script src="widgets/of-mlp-forward/explain.js?v=20261209230244"></script>
-  <script src="widgets/of-backprop-step/component.js?v=20261209230244"></script>
-  <script src="widgets/of-backprop-step/explain.js?v=20261209230244"></script>
-  <script src="widgets/of-kmeans-steps/component.js?v=20261209230244"></script>
-  <script src="widgets/of-kmeans-steps/explain.js?v=20261209230244"></script>
-  <script src="widgets/of-tokenizer/component.js?v=20261209230244"></script>
-  <script src="widgets/of-tokenizer/explain.js?v=20261209230244"></script>
-  <script src="widgets/of-bag-of-words/component.js?v=20261209230244"></script>
-  <script src="widgets/of-bag-of-words/explain.js?v=20261209230244"></script>
-  <script src="widgets/of-tfidf/component.js?v=20261209230244"></script>
-  <script src="widgets/of-tfidf/explain.js?v=20261209230244"></script>
-  <script src="widgets/of-word-embeddings/component.js?v=20261209230244"></script>
-  <script src="widgets/of-word-embeddings/explain.js?v=20261209230244"></script>
-  <script src="./data.js?v=20261209230244"></script>
-  <script src="./about.js?v=20261209230244"></script>
-  <script src="./i18n-ar.js?v=20261209230244"></script>
+  <script src="lib/of-explain.js?v=20261210001918"></script>
+  <script src="widgets/of-linear-fit/component.js?v=20261210001918"></script>
+  <script src="widgets/of-linear-fit/explain.js?v=20261210001918"></script>
+  <script src="widgets/of-gradient-descent-1d/component.js?v=20261210001918"></script>
+  <script src="widgets/of-gradient-descent-1d/explain.js?v=20261210001918"></script>
+  <script src="widgets/of-gd-linear-regression/component.js?v=20261210001918"></script>
+  <script src="widgets/of-gd-linear-regression/explain.js?v=20261210001918"></script>
+  <script src="widgets/of-single-neuron/component.js?v=20261210001918"></script>
+  <script src="widgets/of-single-neuron/explain.js?v=20261210001918"></script>
+  <script src="widgets/of-xor-problem/component.js?v=20261210001918"></script>
+  <script src="widgets/of-xor-problem/explain.js?v=20261210001918"></script>
+  <script src="widgets/of-mlp-forward/component.js?v=20261210001918"></script>
+  <script src="widgets/of-mlp-forward/explain.js?v=20261210001918"></script>
+  <script src="widgets/of-backprop-step/component.js?v=20261210001918"></script>
+  <script src="widgets/of-backprop-step/explain.js?v=20261210001918"></script>
+  <script src="widgets/of-kmeans-steps/component.js?v=20261210001918"></script>
+  <script src="widgets/of-kmeans-steps/explain.js?v=20261210001918"></script>
+  <script src="widgets/of-tokenizer/component.js?v=20261210001918"></script>
+  <script src="widgets/of-tokenizer/explain.js?v=20261210001918"></script>
+  <script src="widgets/of-bag-of-words/component.js?v=20261210001918"></script>
+  <script src="widgets/of-bag-of-words/explain.js?v=20261210001918"></script>
+  <script src="widgets/of-tfidf/component.js?v=20261210001918"></script>
+  <script src="widgets/of-tfidf/explain.js?v=20261210001918"></script>
+  <script src="widgets/of-word-embeddings/component.js?v=20261210001918"></script>
+  <script src="widgets/of-word-embeddings/explain.js?v=20261210001918"></script>
+  <script src="./data.js?v=20261210001918"></script>
+  <script src="./about.js?v=20261210001918"></script>
+  <script src="./i18n-ar.js?v=20261210001918"></script>
   <script>
     // Routes (hash): #/  · #/course/<id> · #/lecture/<course>/<n>[/<widget>] · #/library · #/widget/<id>
     // A non-empty search box replaces the current view with the search results.
@@ -208,6 +210,8 @@
       quick:    { ru: 'Быстрый переход', en: 'Quick access' },
       noCourses:{ ru: 'Нет курсов с такими параметрами.', en: 'No courses match these filters.' },
       libSearch:{ ru: 'Поиск по виджетам…', en: 'Search the widgets…' },
+      libFind:  { ru: 'Поиск', en: 'Search' },
+      libTopic: { ru: 'Раздел', en: 'Topic' },
       libAll:   { ru: 'Все темы', en: 'All topics' },
       libNone:  { ru: 'Виджеты не найдены.', en: 'No widgets found.' },
       chapter:  { ru: 'интерактивная глава', en: 'interactive chapter' },
@@ -453,16 +457,29 @@
         ${widgetCards(ws.map((w) => w.id))}` : ''; }).join('') || `<p class="sc-lead">${t('libNone')}</p>`;
     }
     function viewLibrary() {
-      const tabs = [{ id: 'all', title: null }, ...TOPICS].map((tp) => `<button type="button" data-topic="${tp.id}" aria-pressed="${libTopic === tp.id}">${
-        tp.title ? esc(tx(tp.title)) : t('libAll')}</button>`).join('');
-      const keys = KEYWORDS.filter((k) => k.w.length).map((k) => `<button type="button" data-libkey="${esc(tx(k))}">${esc(tx(k))}</button>`).join('');
+      const n = (id) => WIDGETS.filter((w) => id === 'all' || w.topic === id).length;
+      const tabs = [{ id: 'all', title: null }, ...TOPICS].filter((tp) => n(tp.id)).map((tp) => `<button type="button" data-topic="${tp.id}" aria-pressed="${libTopic === tp.id}">${
+        tp.title ? esc(tx(tp.title)) : t('libAll')} · ${n(tp.id)}</button>`).join('');
+      const keys = KEYWORDS.filter((k) => k.w.length).map((k) => `<button type="button" data-libkey="${esc(tx(k))}" aria-pressed="${tx(k) === libQ}">${esc(tx(k))}</button>`).join('');
+      const filtered = libTopic !== 'all' || libQ !== '';
       return `
-        <h1 class="sc-title">${t('library')}</h1>
-        <p class="sc-lead">${t('libText')}</p>
-        <input class="sc-libsearch" id="libq" type="search" autocomplete="off" placeholder="${t('libSearch')}" aria-label="${t('libSearch')}" value="${esc(libQ)}">
-        <div class="sc-tabs">${tabs}</div>
-        <div class="sc-keys">${keys}</div>
-        <div id="libgrid" style="display:grid;gap:22px">${libGrid()}</div>`;
+        <div class="sc-home">
+          <details class="sc-side" ${sideOpen || matchMedia('(min-width: 861px)').matches ? 'open' : ''}>
+            <summary>${t('filtersBtn')}${filtered ? ' •' : ''}</summary>
+            <div class="sc-side-body">
+              <div class="grp"><h3>${t('libFind')}</h3>
+                <input class="sc-libsearch" id="libq" type="search" autocomplete="off" placeholder="${t('libSearch')}" aria-label="${t('libSearch')}" value="${esc(libQ)}"></div>
+              <div class="grp"><h3>${t('libTopic')}</h3><div class="sc-tabs col">${tabs}</div></div>
+              <button type="button" class="sc-reset" data-libreset ${filtered ? '' : 'hidden'}>${t('fReset')}</button>
+              <div class="grp"><h3>${t('keywords')}</h3><div class="sc-keys">${keys}</div></div>
+            </div>
+          </details>
+          <div class="sc-main">
+            <h1 class="sc-title">${t('library')}</h1>
+            <p class="sc-lead">${t('libText')}</p>
+            <div id="libgrid" style="display:grid;gap:22px">${libGrid()}</div>
+          </div>
+        </div>`;
     }
 
     function viewWidget(w) {
@@ -583,9 +600,15 @@
       view.querySelectorAll('[data-topic]').forEach((b) => b.addEventListener('click', () => { libTopic = b.dataset.topic; render(); }));
       const libq = view.querySelector('#libq');
       if (libq) {
-        const refresh = () => { view.querySelector('#libgrid').innerHTML = libGrid(); };
+        const refresh = () => {
+          view.querySelector('#libgrid').innerHTML = libGrid();
+          view.querySelectorAll('[data-libkey]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.libkey === libQ)));
+          view.querySelector('[data-libreset]').hidden = libTopic === 'all' && libQ === '';
+        };
         libq.addEventListener('input', () => { libQ = libq.value.trim(); refresh(); });
-        view.querySelectorAll('[data-libkey]').forEach((b) => b.addEventListener('click', () => { libq.value = libQ = b.dataset.libkey; refresh(); }));
+        view.querySelectorAll('[data-libkey]').forEach((b) => b.addEventListener('click', () => {
+          libq.value = libQ = b.dataset.libkey === libQ ? '' : b.dataset.libkey; refresh(); }));
+        view.querySelector('[data-libreset]').addEventListener('click', () => { libTopic = 'all'; libQ = ''; render(); });
       }
       view.querySelectorAll('[data-key]').forEach((b) => b.addEventListener('click', () => setQuery(b.dataset.key)));
       view.querySelectorAll('[data-filter]').forEach((b) => b.addEventListener('click', () => { filter = b.dataset.filter; render(); }));

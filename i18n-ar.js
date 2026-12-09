@@ -24,7 +24,7 @@ window.SHOWCASE_AR = {
     matLang: 'المواد: {l}',
     legal: 'حقوق النشر', about: 'عن المؤلف', quick: 'انتقال سريع',
     noCourses: 'لا توجد مقررات بهذه الخيارات.',
-    libSearch: 'ابحث في الودجت…', libAll: 'كل المواضيع', libNone: 'لم يُعثر على ودجت.',
+    libSearch: 'ابحث في الودجت…', libFind: 'بحث', libTopic: 'القسم', libAll: 'كل المواضيع', libNone: 'لم يُعثر على ودجت.',
     chapter: 'فصل تفاعلي',
     fHas: 'ماذا يوجد في المقرر', fReset: 'إلغاء الفلاتر',
     hBook: 'كتاب', hSlides: 'عروض', hWidgets: 'ودجت', hPages: 'صفحات', hAr: 'بالعربية',
