@@ -35,9 +35,9 @@ const STYLE = `
   .buttons { display: flex; gap: 6px; flex-wrap: wrap; }
   label { display: grid; gap: 4px; font-size: 0.9rem; }
   .row { display: flex; justify-content: space-between; }
-  output { font-variant-numeric: tabular-nums; color: var(--accent, #4cc9f0); }
-  input[type="range"] { inline-size: 100%; accent-color: var(--accent, #4cc9f0); }
-  input:focus-visible, button:focus-visible { outline: 2px solid var(--accent, #4cc9f0); outline-offset: 2px; }
+  output { font-variant-numeric: tabular-nums; color: var(--accent, #5a8af0); }
+  input[type="range"] { inline-size: 100%; accent-color: var(--accent, #5a8af0); }
+  input:focus-visible, button:focus-visible { outline: 2px solid var(--accent, #5a8af0); outline-offset: 2px; }
   button { font: inherit; color: var(--text, #e6e9ee); background: var(--bg-elev, #161b22); border: 1px solid var(--border, #2a323d); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
   table { margin-block-start: 8px; border-collapse: collapse; font-family: ui-monospace, Consolas, monospace; font-size: 0.85rem; inline-size: 100%; }
   td { padding: 2px 8px; border-block-end: 1px solid var(--border, #2a323d); } td:first-child { color: var(--text-muted, #9aa4b2); }
@@ -105,7 +105,7 @@ class OfGdLinearRegression extends HTMLElement {
   }
   _draw() {
     const s = I18N[this._lang], css = getComputedStyle(this), col = (n, fb) => css.getPropertyValue(n).trim() || fb;
-    const grid = col('--border', '#2a323d'), axis = col('--text-muted', '#9aa4b2'), line = col('--accent', '#4cc9f0'), pt = col('--accent-2', '#f9c74f'), lossc = col('--accent-3', '#f3722c');
+    const grid = col('--border', '#2a323d'), axis = col('--text-muted', '#9aa4b2'), line = col('--accent', '#5a8af0'), pt = col('--accent-2', '#f9c74f'), lossc = col('--accent-3', '#f3722c');
     const fitC = this.shadowRoot.querySelector('canvas.fit'), lossC = this.shadowRoot.querySelector('canvas.loss'); if (!fitC || !lossC) return;
     { const { ctx, w, h } = this._setup(fitC, 0.66), pad = 24, sx = (x) => pad + (x + XR) / (2 * XR) * (w - 2 * pad), sy = (y) => h - pad - (y + YR) / (2 * YR) * (h - 2 * pad);
       ctx.strokeStyle = grid; ctx.lineWidth = 1; for (let x = -XR; x <= XR; x++) { ctx.beginPath(); ctx.moveTo(sx(x), pad); ctx.lineTo(sx(x), h - pad); ctx.stroke(); } for (let y = -YR; y <= YR; y += 4) { ctx.beginPath(); ctx.moveTo(pad, sy(y)); ctx.lineTo(w - pad, sy(y)); ctx.stroke(); }

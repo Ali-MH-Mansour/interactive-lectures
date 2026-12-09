@@ -36,9 +36,9 @@ const STYLE = `
   @container (max-width: 560px) { .controls { grid-template-columns: 1fr; } }
   label { display: grid; gap: 4px; font-size: 0.9rem; } label.check { grid-template-columns: auto 1fr; align-items: center; }
   .row { display: flex; justify-content: space-between; }
-  output { font-variant-numeric: tabular-nums; color: var(--accent, #4cc9f0); }
-  input[type="range"] { inline-size: 100%; accent-color: var(--accent, #4cc9f0); }
-  input:focus-visible, button:focus-visible { outline: 2px solid var(--accent, #4cc9f0); outline-offset: 2px; }
+  output { font-variant-numeric: tabular-nums; color: var(--accent, #5a8af0); }
+  input[type="range"] { inline-size: 100%; accent-color: var(--accent, #5a8af0); }
+  input:focus-visible, button:focus-visible { outline: 2px solid var(--accent, #5a8af0); outline-offset: 2px; }
   button { font: inherit; color: var(--text, #e6e9ee); background: var(--bg-elev, #161b22); border: 1px solid var(--border, #2a323d); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
   .readout { margin-block-start: 8px; font-family: ui-monospace, Consolas, monospace; color: var(--accent-2, #f9c74f); display: flex; gap: 16px; flex-wrap: wrap; }
   .readout .muted { color: var(--text-muted, #9aa4b2); }
@@ -100,7 +100,7 @@ class OfLinearFit extends HTMLElement {
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); canvas.style.height = `${h}px`;
     const ctx = canvas.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const css = getComputedStyle(this), col = (n, fb) => css.getPropertyValue(n).trim() || fb;
-    const grid = col('--border', '#2a323d'), axis = col('--text-muted', '#9aa4b2'), line = col('--accent', '#4cc9f0'), res = col('--danger', '#f94144'), best = col('--ok', '#43aa8b'), pt = col('--accent-2', '#f9c74f');
+    const grid = col('--border', '#2a323d'), axis = col('--text-muted', '#9aa4b2'), line = col('--accent', '#5a8af0'), res = col('--danger', '#f94144'), best = col('--ok', '#43aa8b'), pt = col('--accent-2', '#f9c74f');
     const pad = 28, sx = (x) => pad + (x + XR) / (2 * XR) * (w - 2 * pad), sy = (y) => h - pad - (y + YR) / (2 * YR) * (h - 2 * pad);
     ctx.clearRect(0, 0, w, h);
     ctx.strokeStyle = grid; ctx.lineWidth = 1;

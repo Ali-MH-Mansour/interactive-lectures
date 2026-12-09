@@ -56,9 +56,9 @@ const STYLE = `
   label { display: grid; gap: 4px; font-size: 0.9rem; }
   label.check { grid-template-columns: auto 1fr; align-items: center; }
   .row { display: flex; justify-content: space-between; }
-  output { font-variant-numeric: tabular-nums; color: var(--accent, #4cc9f0); }
-  input[type="range"] { inline-size: 100%; accent-color: var(--accent, #4cc9f0); }
-  input:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid var(--accent, #4cc9f0); outline-offset: 2px; }
+  output { font-variant-numeric: tabular-nums; color: var(--accent, #5a8af0); }
+  input[type="range"] { inline-size: 100%; accent-color: var(--accent, #5a8af0); }
+  input:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid var(--accent, #5a8af0); outline-offset: 2px; }
   select, button { font: inherit; color: var(--text, #e6e9ee); background: var(--bg-elev, #161b22); border: 1px solid var(--border, #2a323d); border-radius: 8px; padding: 6px 10px; }
   button { cursor: pointer; }
   .equation { margin-block-start: 8px; font-family: ui-monospace, Consolas, monospace; color: var(--accent-2, #f9c74f); font-size: 0.9rem; min-block-size: 1.2em; }
@@ -146,7 +146,7 @@ class OfGradientDescent1d extends HTMLElement {
     const sr = this.shadowRoot, canvas = sr.querySelector('canvas'); if (!canvas) return;
     const s = I18N[this._lang], c = this._cfg, F = this._fn;
     const css = getComputedStyle(this), col = (n, fb) => css.getPropertyValue(n).trim() || fb;
-    const grid = col('--border', '#2a323d'), axis = col('--text-muted', '#9aa4b2'), curve = col('--accent', '#4cc9f0'), pt = col('--accent-2', '#f9c74f'), tan = col('--accent-3', '#f3722c'), danger = col('--danger', '#f94144');
+    const grid = col('--border', '#2a323d'), axis = col('--text-muted', '#9aa4b2'), curve = col('--accent', '#5a8af0'), pt = col('--accent-2', '#f9c74f'), tan = col('--accent-3', '#f3722c'), danger = col('--danger', '#f94144');
     const dpr = window.devicePixelRatio || 1, w = Math.max(280, canvas.clientWidth || this.clientWidth || 320), h = Math.round(w * 0.56);
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); canvas.style.height = `${h}px`;
     const ctx = canvas.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);

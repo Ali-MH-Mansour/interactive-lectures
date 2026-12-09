@@ -54,10 +54,10 @@ const STYLE = `
   .buttons { display: flex; gap: 6px; flex-wrap: wrap; margin-block-start: 8px; align-items: center; }
   label { display: grid; gap: 3px; font-size: 0.85rem; }
   .row { display: flex; justify-content: space-between; }
-  output { font-variant-numeric: tabular-nums; color: var(--accent, #4cc9f0); }
-  input[type="range"] { inline-size: 100%; accent-color: var(--accent, #4cc9f0); }
+  output { font-variant-numeric: tabular-nums; color: var(--accent, #5a8af0); }
+  input[type="range"] { inline-size: 100%; accent-color: var(--accent, #5a8af0); }
   select { font: inherit; color: var(--text, #e6e9ee); background: var(--bg-elev, #161b22); border: 1px solid var(--border, #2a323d); border-radius: 8px; padding: 5px 8px; }
-  input:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid var(--accent, #4cc9f0); outline-offset: 2px; }
+  input:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid var(--accent, #5a8af0); outline-offset: 2px; }
   button { font: inherit; color: var(--text, #e6e9ee); background: var(--bg-elev, #161b22); border: 1px solid var(--border, #2a323d); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
   .check { display: flex; gap: 6px; align-items: center; } .checks { display: flex; gap: 14px; margin-inline-start: auto; }
   .status { margin-block-start: 8px; font-size: 0.9rem; min-block-size: 1.2em; font-variant-numeric: tabular-nums; } .status .gold { color: var(--accent-2, #f9c74f); }
@@ -138,7 +138,7 @@ class OfMlpForward extends HTMLElement {
     const plane = this.shadowRoot.querySelector('canvas.plane'); if (!plane) return;
     const s = I18N[this._lang], c = this._cfg, S = this._sizes, pts = data(c.dataset), probe = this._forward(c.x1, c.x2);
     const css = getComputedStyle(this), col = (n, fb) => css.getPropertyValue(n).trim() || fb;
-    const text = col('--text', '#e6e9ee'), muted = col('--text-muted', '#9aa4b2'), pos = col('--accent', '#4cc9f0'), neg = col('--accent-3', '#f3722c'), gold = col('--accent-2', '#f9c74f'), elev = col('--bg-elev', '#161b22');
+    const text = col('--text', '#e6e9ee'), muted = col('--text-muted', '#9aa4b2'), pos = col('--accent', '#5a8af0'), neg = col('--accent-3', '#f3722c'), gold = col('--accent-2', '#f9c74f'), elev = col('--bg-elev', '#161b22');
     // --- plane: regions, data, probe ---
     { const { ctx, w, h } = this._setup(plane, 1); const pad = 14, R = 1.6, X = (x) => pad + (x + R) / (2 * R) * (w - 2 * pad), Y = (y) => h - pad - (y + R) / (2 * R) * (h - 2 * pad);
       if (c.showRegions) { const G = 40, cw = (w - 2 * pad) / G, ch = (h - 2 * pad) / G; for (let i = 0; i < G; i++) for (let j = 0; j < G; j++) { const x = -R + 2 * R * (i + 0.5) / G, y = -R + 2 * R * (j + 0.5) / G, p = this._forward(x, y).p; ctx.fillStyle = p >= 0.5 ? pos : neg; ctx.globalAlpha = 0.06 + 0.3 * Math.abs(p - 0.5) * 2; ctx.fillRect(X(x) - cw / 2, Y(y) - ch / 2, cw + 1, ch + 1); } ctx.globalAlpha = 1; }

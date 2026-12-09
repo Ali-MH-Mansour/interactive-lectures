@@ -38,15 +38,15 @@ const STYLE = `
   .buttons { display: flex; gap: 6px; flex-wrap: wrap; margin-block-start: 8px; align-items: center; }
   label { display: grid; gap: 3px; font-size: 0.85rem; }
   .row { display: flex; justify-content: space-between; }
-  output { font-variant-numeric: tabular-nums; color: var(--accent, #4cc9f0); }
-  input[type="range"] { inline-size: 100%; accent-color: var(--accent, #4cc9f0); }
+  output { font-variant-numeric: tabular-nums; color: var(--accent, #5a8af0); }
+  input[type="range"] { inline-size: 100%; accent-color: var(--accent, #5a8af0); }
   select { font: inherit; color: var(--text, #e6e9ee); background: var(--bg-elev, #161b22); border: 1px solid var(--border, #2a323d); border-radius: 8px; padding: 5px 8px; }
-  input:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid var(--accent, #4cc9f0); outline-offset: 2px; }
+  input:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid var(--accent, #5a8af0); outline-offset: 2px; }
   button { font: inherit; color: var(--text, #e6e9ee); background: var(--bg-elev, #161b22); border: 1px solid var(--border, #2a323d); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
   .check { display: flex; gap: 6px; align-items: center; margin-inline-start: auto; }
   table { margin-block-start: 8px; border-collapse: collapse; font-family: ui-monospace, Consolas, monospace; font-size: 0.85rem; inline-size: 100%; }
   th, td { padding: 3px 6px; border-block-end: 1px solid var(--border, #2a323d); text-align: start; } th { color: var(--text-muted, #9aa4b2); font-weight: normal; }
-  .ok { color: var(--accent, #4cc9f0); } .bad { color: var(--accent-3, #f3722c); }
+  .ok { color: var(--accent, #5a8af0); } .bad { color: var(--accent-3, #f3722c); }
   .status { margin-block-start: 6px; font-size: 0.9rem; min-block-size: 1.2em; } .status .gold { color: var(--accent-2, #f9c74f); }
   .note { color: var(--text-muted, #9aa4b2); font-size: 0.78rem; margin-block-start: 4px; }
 `;
@@ -121,7 +121,7 @@ class OfXorProblem extends HTMLElement {
     const plane = this.shadowRoot.querySelector('canvas.plane'); if (!plane) return;
     const s = I18N[this._lang], c = this._cfg, T = GATES[c.gate], hid = c.hidden === 2;
     const css = getComputedStyle(this), col = (n, fb) => css.getPropertyValue(n).trim() || fb;
-    const text = col('--text', '#e6e9ee'), muted = col('--text-muted', '#9aa4b2'), pos = col('--accent', '#4cc9f0'), neg = col('--accent-3', '#f3722c'), gold = col('--accent-2', '#f9c74f');
+    const text = col('--text', '#e6e9ee'), muted = col('--text-muted', '#9aa4b2'), pos = col('--accent', '#5a8af0'), neg = col('--accent-3', '#f3722c'), gold = col('--accent-2', '#f9c74f');
     // --- plane ---
     { const { ctx, w, h } = this._setup(plane, 0.85); const pad = 26, X = (x) => pad + (x + 0.5) / 2 * (w - 2 * pad), Y = (y) => h - pad - (y + 0.5) / 2 * (h - 2 * pad);
       if (c.showRegions) { const N = 48; for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const x = -0.5 + 2 * (i + 0.5) / N, y = -0.5 + 2 * (j + 0.5) / N, r = this._f(x, y); ctx.fillStyle = r.y ? pos : neg; ctx.globalAlpha = hid ? 0.08 + 0.22 * Math.abs(r.p - 0.5) * 2 : 0.22; ctx.fillRect(X(x - 1 / N), Y(y + 1 / N), (w - 2 * pad) / N + 1, (h - 2 * pad) / N + 1); } ctx.globalAlpha = 1; }

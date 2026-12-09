@@ -82,11 +82,11 @@ const STYLE = `
   .controls { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-block-start: 10px; align-items: end; }
   label { display: grid; gap: 4px; font-size: 0.88rem; }
   .row { display: flex; justify-content: space-between; }
-  output { font-variant-numeric: tabular-nums; color: var(--accent, #4cc9f0); }
-  input[type="range"] { inline-size: 100%; accent-color: var(--accent, #4cc9f0); }
-  input:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid var(--accent, #4cc9f0); outline-offset: 2px; }
+  output { font-variant-numeric: tabular-nums; color: var(--accent, #5a8af0); }
+  input[type="range"] { inline-size: 100%; accent-color: var(--accent, #5a8af0); }
+  input:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid var(--accent, #5a8af0); outline-offset: 2px; }
   select, button { font: inherit; color: var(--text, #e6e9ee); background: var(--bg-elev, #161b22); border: 1px solid var(--border, #2a323d); border-radius: 8px; padding: 6px 10px; }
-  button { cursor: pointer; } button[name="next"] { border-color: var(--accent, #4cc9f0); }
+  button { cursor: pointer; } button[name="next"] { border-color: var(--accent, #5a8af0); }
 `;
 
 class OfBackpropStep extends HTMLElement {
@@ -147,7 +147,7 @@ class OfBackpropStep extends HTMLElement {
     const sr = this.shadowRoot, netC = sr.querySelector('canvas.net'), lossC = sr.querySelector('canvas.loss'); if (!netC || !lossC) return;
     const s = I18N[this._lang], c = this._cfg, p = this._p, fw = this._fw, bw = this._bw, g = bw.g, st = this._stage, A = ACTS[c.act];
     const css = getComputedStyle(this), col = (n, fb) => css.getPropertyValue(n).trim() || fb;
-    const muted = col('--text-muted', '#9aa4b2'), accent = col('--accent', '#4cc9f0'), warm = col('--accent-2', '#f9c74f'), red = col('--danger', '#f94144'), border = col('--border', '#2a323d'), text = col('--text', '#e6e9ee'), lossc = col('--accent-3', '#f3722c');
+    const muted = col('--text-muted', '#9aa4b2'), accent = col('--accent', '#5a8af0'), warm = col('--accent-2', '#f9c74f'), red = col('--danger', '#f94144'), border = col('--border', '#2a323d'), text = col('--text', '#e6e9ee'), lossc = col('--accent-3', '#f3722c');
     // ---- network diagram
     { const { ctx, w, h } = this._setup(netC, 0.58), R = Math.max(14, Math.min(20, w / 28));
       const X = [0.11 * w, 0.5 * w, 0.89 * w], Yin = [0.3 * h, 0.7 * h], Yh = [0.3 * h, 0.7 * h], Yo = 0.5 * h;

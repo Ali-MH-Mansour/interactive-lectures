@@ -99,15 +99,15 @@ const STYLE = `
   .checks { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
   .chk { display: flex; gap: 6px; align-items: center; }
   .merge { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; }
-  output { font-variant-numeric: tabular-nums; color: var(--accent, #4cc9f0); }
-  input[type="range"] { inline-size: 100%; accent-color: var(--accent, #4cc9f0); }
-  input[type="checkbox"] { accent-color: var(--accent, #4cc9f0); }
+  output { font-variant-numeric: tabular-nums; color: var(--accent, #5a8af0); }
+  input[type="range"] { inline-size: 100%; accent-color: var(--accent, #5a8af0); }
+  input[type="checkbox"] { accent-color: var(--accent, #5a8af0); }
   textarea, select { font: inherit; color: var(--text, #e6e9ee); background: var(--bg-elev, #161b22); border: 1px solid var(--border, #2a323d); border-radius: 8px; padding: 5px 8px; inline-size: 100%; box-sizing: border-box; resize: vertical; }
   textarea[name="corpus"] { font-family: ui-monospace, Consolas, monospace; font-size: 0.8rem; }
-  input:focus-visible, button:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent, #4cc9f0); outline-offset: 2px; }
+  input:focus-visible, button:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent, #5a8af0); outline-offset: 2px; }
   button { font: inherit; color: var(--text, #e6e9ee); background: var(--bg-elev, #161b22); border: 1px solid var(--border, #2a323d); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
   .panel { margin-block-start: 10px; background: var(--bg, #0f1216); border-radius: 6px; padding: 8px 10px; }
-  .head { font-size: 0.82rem; color: var(--accent, #4cc9f0); margin: 0 0 6px 0; font-family: ui-monospace, Consolas, monospace; }
+  .head { font-size: 0.82rem; color: var(--accent, #5a8af0); margin: 0 0 6px 0; font-family: ui-monospace, Consolas, monospace; }
   .tokens, .vocab { display: flex; flex-wrap: wrap; gap: 4px; font-family: ui-monospace, Consolas, monospace; font-size: 0.9rem; line-height: 1.5; }
   .tok { padding: 0 4px; border-radius: 4px; background: hsl(var(--h) 70% 55% / 0.28); border-bottom: 2px solid hsl(var(--h) 70% 62%); white-space: pre; }
   .tok.unk { background: rgba(154, 164, 178, 0.15); border-bottom-color: var(--text-muted, #9aa4b2); }
@@ -120,7 +120,7 @@ const STYLE = `
   canvas { inline-size: 100%; display: block; border-radius: 6px; background: var(--bg, #0f1216); margin-block-start: 10px; }
   .read { margin-block-start: 8px; background: var(--bg, #0f1216); border-radius: 6px; padding: 8px 10px; font-size: 0.82rem; font-family: ui-monospace, Consolas, monospace; display: grid; gap: 3px; overflow-wrap: anywhere; }
   .read .gold { color: var(--accent-2, #f9c74f); }
-  .read .acc { color: var(--accent, #4cc9f0); }
+  .read .acc { color: var(--accent, #5a8af0); }
 `;
 
 class OfTokenizer extends HTMLElement {
@@ -194,7 +194,7 @@ class OfTokenizer extends HTMLElement {
     const w = Math.max(300, canvas.clientWidth || this.clientWidth || 320), h = 170; canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); canvas.style.height = `${h}px`;
     const ctx = canvas.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
     const css = getComputedStyle(this), col = (k, fb) => css.getPropertyValue(k).trim() || fb;
-    const text = col('--text', '#e6e9ee'), muted = col('--text-muted', '#9aa4b2'), accent = col('--accent', '#4cc9f0'), gold = col('--accent-2', '#f9c74f'), orange = col('--accent-3', '#f3722c');
+    const text = col('--text', '#e6e9ee'), muted = col('--text-muted', '#9aa4b2'), accent = col('--accent', '#5a8af0'), gold = col('--accent-2', '#f9c74f'), orange = col('--accent-3', '#f3722c');
     const vals = KINDS.map((k) => [R.by[k].tokens.length, R.by[k].vocab.length]), mx = Math.max(1, ...vals.flat());
     const top = 26, bottom = h - 34, H = bottom - top, gw = w / KINDS.length, bw = Math.min(34, gw * 0.3);
     ctx.font = '11px system-ui, sans-serif'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.fillStyle = muted; ctx.fillText(s.bar, 8, 12);

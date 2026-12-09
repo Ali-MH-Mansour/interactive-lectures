@@ -97,24 +97,24 @@ const STYLE = `
   h2 { font-size: 1rem; margin: 0 0 6px 0; }
   .hint { color: var(--text-muted, #9aa4b2); font-size: 0.85rem; margin: 0 0 8px 0; }
   .modes { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.85rem; margin-block-end: 8px; }
-  .modes label, .chk { display: flex; gap: 6px; align-items: center; } .modes input, .chk input { accent-color: var(--accent, #4cc9f0); }
+  .modes label, .chk { display: flex; gap: 6px; align-items: center; } .modes input, .chk input { accent-color: var(--accent, #5a8af0); }
   label { font-size: 0.85rem; } .ctl { display: grid; gap: 3px; }
   textarea, input[type="text"], input[type="number"], select, button { font: inherit; color: var(--text, #e6e9ee); background: var(--bg-elev, #161b22); border: 1px solid var(--border, #2a323d); border-radius: 8px; padding: 5px 8px; }
   textarea { inline-size: 100%; box-sizing: border-box; min-block-size: 110px; font-family: ui-monospace, Consolas, monospace; font-size: 0.8rem; line-height: 1.4; resize: vertical; }
-  input[type="range"] { accent-color: var(--accent, #4cc9f0); inline-size: 100%; }
+  input[type="range"] { accent-color: var(--accent, #5a8af0); inline-size: 100%; }
   input[type="text"] { inline-size: 7.5em; } button { cursor: pointer; padding: 5px 10px; } button:disabled { opacity: 0.4; cursor: default; }
-  textarea:focus-visible, input:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid var(--accent, #4cc9f0); outline-offset: 2px; }
+  textarea:focus-visible, input:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid var(--accent, #5a8af0); outline-offset: 2px; }
   .controls { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px 14px; margin-block: 8px; align-items: end; }
   @container (max-width: 560px) { .controls { grid-template-columns: 1fr 1fr; } }
   .ana { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 0.9rem; } .ana .op { color: var(--text-muted, #9aa4b2); }
   .sub { color: var(--text-muted, #9aa4b2); font-size: 0.82rem; margin: 10px 0 4px; }
   svg { inline-size: 100%; block-size: auto; background: var(--bg, #0f1216); border-radius: 6px; display: block; }
   svg text { font-size: 11px; fill: var(--text, #e6e9ee); pointer-events: none; } svg circle { cursor: pointer; }
-  .pt { fill: var(--text-muted, #9aa4b2); } .pt.sel { fill: var(--accent, #4cc9f0); } .pt.nb { fill: var(--accent-2, #f9c74f); } .pt.ana { fill: #f28482; }
-  text.sel { fill: var(--accent, #4cc9f0); font-weight: bold; } text.nb { fill: var(--accent-2, #f9c74f); } text.ana { fill: #f28482; }
+  .pt { fill: var(--text-muted, #9aa4b2); } .pt.sel { fill: var(--accent, #5a8af0); } .pt.nb { fill: var(--accent-2, #f9c74f); } .pt.ana { fill: #f28482; }
+  text.sel { fill: var(--accent, #5a8af0); font-weight: bold; } text.nb { fill: var(--accent-2, #f9c74f); } text.ana { fill: #f28482; }
   .read { margin-block-start: 8px; background: var(--bg, #0f1216); border-radius: 6px; padding: 8px 10px; font-size: 0.82rem; font-family: ui-monospace, Consolas, monospace; display: grid; gap: 4px; overflow-wrap: anywhere; }
-  .read .gold { color: var(--accent-2, #f9c74f); } .read .muted { color: var(--text-muted, #9aa4b2); } .read .acc { color: var(--accent, #4cc9f0); } .read .pink { color: #f28482; }
-  .bars { display: flex; gap: 6px; flex-wrap: wrap; } .bars span { display: inline-flex; flex-direction: column; align-items: center; min-inline-size: 3.2em; } .bars i { display: block; inline-size: 100%; background: var(--accent, #4cc9f0); opacity: 0.8; border-radius: 2px; }
+  .read .gold { color: var(--accent-2, #f9c74f); } .read .muted { color: var(--text-muted, #9aa4b2); } .read .acc { color: var(--accent, #5a8af0); } .read .pink { color: #f28482; }
+  .bars { display: flex; gap: 6px; flex-wrap: wrap; } .bars span { display: inline-flex; flex-direction: column; align-items: center; min-inline-size: 3.2em; } .bars i { display: block; inline-size: 100%; background: var(--accent, #5a8af0); opacity: 0.8; border-radius: 2px; }
   .bars b { font-weight: normal; color: var(--text-muted, #9aa4b2); font-size: 0.72rem; } .bars small { font-size: 0.75rem; }
   table { border-collapse: collapse; font-size: 0.82rem; font-family: ui-monospace, Consolas, monospace; } td, th { border: 1px solid var(--border, #2a323d); padding: 3px 8px; text-align: start; }
   th { color: var(--text-muted, #9aa4b2); font-weight: normal; } td.w { cursor: pointer; color: var(--accent-2, #f9c74f); } td.w:hover { text-decoration: underline; }

@@ -55,10 +55,10 @@ const STYLE = `
   .buttons { display: flex; gap: 10px; flex-wrap: wrap; margin-block-start: 8px; align-items: center; }
   label { display: grid; gap: 3px; font-size: 0.85rem; }
   .row { display: flex; justify-content: space-between; }
-  output { font-variant-numeric: tabular-nums; color: var(--accent, #4cc9f0); }
-  input[type="range"] { inline-size: 100%; accent-color: var(--accent, #4cc9f0); }
+  output { font-variant-numeric: tabular-nums; color: var(--accent, #5a8af0); }
+  input[type="range"] { inline-size: 100%; accent-color: var(--accent, #5a8af0); }
   select { font: inherit; color: var(--text, #e6e9ee); background: var(--bg-elev, #161b22); border: 1px solid var(--border, #2a323d); border-radius: 8px; padding: 5px 8px; }
-  input:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid var(--accent, #4cc9f0); outline-offset: 2px; }
+  input:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid var(--accent, #5a8af0); outline-offset: 2px; }
   button { font: inherit; color: var(--text, #e6e9ee); background: var(--bg-elev, #161b22); border: 1px solid var(--border, #2a323d); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
   .check { display: flex; gap: 6px; align-items: center; }
   .calc { margin-block-start: 8px; background: var(--bg, #0f1216); border-radius: 6px; padding: 8px 10px; font-size: 0.85rem; }
@@ -106,7 +106,7 @@ class OfSingleNeuron extends HTMLElement {
     const net = this.shadowRoot.querySelector('canvas.net'); if (!net) return;
     const s = I18N[this._lang], c = this._cfg, v = this._values();
     const css = getComputedStyle(this), col = (n, fb) => css.getPropertyValue(n).trim() || fb;
-    const text = col('--text', '#e6e9ee'), muted = col('--text-muted', '#9aa4b2'), pos = col('--accent', '#4cc9f0'), neg = col('--accent-3', '#f3722c'), gold = col('--accent-2', '#f9c74f');
+    const text = col('--text', '#e6e9ee'), muted = col('--text-muted', '#9aa4b2'), pos = col('--accent', '#5a8af0'), neg = col('--accent-3', '#f3722c'), gold = col('--accent-2', '#f9c74f');
     // --- flow diagram ---
     { const { ctx, w, h } = this._setup(net, 0.6); ctx.font = '13px system-ui, sans-serif'; ctx.textBaseline = 'middle';
       const xIn = 0.12 * w, xSum = 0.52 * w, xAct = 0.72 * w, xOut = 0.9 * w, ys = [0.22, 0.5, 0.78].map((f) => f * h), yM = 0.5 * h, r = Math.max(14, Math.min(22, w / 22));

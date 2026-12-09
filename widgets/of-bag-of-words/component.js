@@ -71,19 +71,19 @@ const STYLE = `
   input[type="text"], select, button { font: inherit; color: var(--text, #e6e9ee); background: var(--bg-elev, #161b22); border: 1px solid var(--border, #2a323d); border-radius: 8px; padding: 5px 8px; }
   input[type="text"] { inline-size: 100%; box-sizing: border-box; }
   button { cursor: pointer; padding: 6px 12px; justify-self: start; } button:disabled { opacity: 0.4; cursor: default; }
-  input:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid var(--accent, #4cc9f0); outline-offset: 2px; }
+  input:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid var(--accent, #5a8af0); outline-offset: 2px; }
   .controls { display: grid; grid-template-columns: auto auto auto 1fr 1fr; gap: 8px 14px; margin-block-start: 10px; align-items: end; }
   @container (max-width: 560px) { .controls { grid-template-columns: 1fr 1fr; } }
-  .chk { display: flex; gap: 6px; align-items: center; } .chk input { accent-color: var(--accent, #4cc9f0); }
+  .chk { display: flex; gap: 6px; align-items: center; } .chk input { accent-color: var(--accent, #5a8af0); }
   .sub { color: var(--text-muted, #9aa4b2); font-size: 0.82rem; margin: 10px 0 4px; }
   .matrix { overflow-x: auto; }
   table { border-collapse: collapse; font-size: 0.82rem; font-family: ui-monospace, Consolas, monospace; }
   th, td { border: 1px solid var(--border, #2a323d); padding: 3px 7px; text-align: center; white-space: nowrap; }
   th { color: var(--text-muted, #9aa4b2); font-weight: normal; } td.z { color: var(--border, #2a323d); }
-  .sh { background: rgba(249, 199, 79, 0.12); } tr.ra th { color: var(--accent, #4cc9f0); } tr.rb th { color: var(--accent-2, #f9c74f); }
+  .sh { background: rgba(249, 199, 79, 0.12); } tr.ra th { color: var(--accent, #5a8af0); } tr.rb th { color: var(--accent-2, #f9c74f); }
   canvas { inline-size: 100%; display: block; margin-block-start: 8px; border-radius: 6px; background: var(--bg, #0f1216); }
   .read { margin-block-start: 8px; background: var(--bg, #0f1216); border-radius: 6px; padding: 8px 10px; font-size: 0.82rem; font-family: ui-monospace, Consolas, monospace; display: grid; gap: 3px; overflow-wrap: anywhere; }
-  .read .gold { color: var(--accent-2, #f9c74f); } .read .muted { color: var(--text-muted, #9aa4b2); } .read .acc { color: var(--accent, #4cc9f0); }
+  .read .gold { color: var(--accent-2, #f9c74f); } .read .muted { color: var(--text-muted, #9aa4b2); } .read .acc { color: var(--accent, #5a8af0); }
 `;
 
 class OfBagOfWords extends HTMLElement {
@@ -141,7 +141,7 @@ class OfBagOfWords extends HTMLElement {
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); canvas.style.height = `${h}px`;
     const ctx = canvas.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
     const css = getComputedStyle(this), col = (k, fb) => css.getPropertyValue(k).trim() || fb;
-    const muted = col('--text-muted', '#9aa4b2'), accent = col('--accent', '#4cc9f0'), gold = col('--accent-2', '#f9c74f'), border = col('--border', '#2a323d');
+    const muted = col('--text-muted', '#9aa4b2'), accent = col('--accent', '#5a8af0'), gold = col('--accent-2', '#f9c74f'), border = col('--border', '#2a323d');
     const x0 = 46, cw = V ? (w - x0 - 6) / V : 0, mx = Math.max(1, ...M.rows.flat()); ctx.textBaseline = 'middle';
     M.rows.forEach((r, i) => { const y = i * rowH, color = i === c.a ? accent : i === c.b ? gold : muted; ctx.strokeStyle = border; ctx.beginPath(); ctx.moveTo(x0, y + rowH - 4.5); ctx.lineTo(w - 6, y + rowH - 4.5); ctx.stroke();
       ctx.fillStyle = color; ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillText(s.doc(i), 4, y + rowH / 2);

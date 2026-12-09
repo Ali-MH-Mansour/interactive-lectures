@@ -6,7 +6,7 @@
 const TAG = 'of-kmeans-steps';
 
 const DEFAULT_CONFIG = Object.freeze({ k: 3, blobs: 3, n: 60, seed: 2, showLines: true });
-const R = 5, COLORS = ['#4cc9f0', '#f9c74f', '#f3722c', '#43aa8b', '#f94144', '#b388ff'];
+const R = 5, COLORS = ['#5a8af0', '#f9c74f', '#f3722c', '#43aa8b', '#f94144', '#b388ff'];
 
 const I18N = {
   en: { title: 'k-means, step by step', hint: 'Centroids start at random points. Assign gives every point the colour of its nearest centroid; Update moves each centroid to the mean of its points. Repeat until nothing changes.',
@@ -34,11 +34,11 @@ const STYLE = `
   .buttons { display: flex; gap: 6px; flex-wrap: wrap; margin-block-start: 8px; align-items: center; }
   label { display: grid; gap: 4px; font-size: 0.9rem; } label.check { grid-template-columns: auto 1fr; align-items: center; }
   .row { display: flex; justify-content: space-between; }
-  output { font-variant-numeric: tabular-nums; color: var(--accent, #4cc9f0); }
-  input[type="range"] { inline-size: 100%; accent-color: var(--accent, #4cc9f0); }
-  input:focus-visible, button:focus-visible { outline: 2px solid var(--accent, #4cc9f0); outline-offset: 2px; }
+  output { font-variant-numeric: tabular-nums; color: var(--accent, #5a8af0); }
+  input[type="range"] { inline-size: 100%; accent-color: var(--accent, #5a8af0); }
+  input:focus-visible, button:focus-visible { outline: 2px solid var(--accent, #5a8af0); outline-offset: 2px; }
   button { font: inherit; color: var(--text, #e6e9ee); background: var(--bg-elev, #161b22); border: 1px solid var(--border, #2a323d); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
-  button.next { border-color: var(--accent, #4cc9f0); }
+  button.next { border-color: var(--accent, #5a8af0); }
   .readout { margin-block-start: 8px; font-family: ui-monospace, Consolas, monospace; color: var(--accent-2, #f9c74f); display: flex; gap: 16px; flex-wrap: wrap; }
   .ok { color: var(--ok, #43aa8b); }
 `;
