@@ -14,7 +14,7 @@
       document.documentElement.setAttribute('data-theme', th);
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=20261210001918">
+  <link rel="stylesheet" href="styles.css?v=20261210002254">
   <style>
     /* Portal: courses → lectures → widgets. Dark tokens come from the library stylesheet; the light set is here. */
     :root[data-theme="light"] {
@@ -76,6 +76,14 @@
       .sc-side { position: static; max-block-size: none; }
       .sc-side > summary { display: block; cursor: pointer; font-weight: 600; }
       .sc-side[open] > summary { margin-block-end: 14px; }
+    }
+    /* Wide screens: the filter panel is a real sidebar, flush with the edge of the window, under the top bar. */
+    @media (min-width: 861px) {
+      .sc-wrap:has(> .sc-home) { max-inline-size: none; margin: 0; padding: 0; }
+      .sc-home { grid-template-columns: 256px minmax(0, 1fr); gap: 0; min-block-size: calc(100vh - var(--top-h, 57px)); }
+      .sc-side { inset-block-start: var(--top-h, 57px); block-size: calc(100vh - var(--top-h, 57px)); max-block-size: none;
+                 padding: 20px 16px 28px; background: var(--bg-elev); border: 0; border-inline-end: 1px solid var(--border); border-radius: 0; }
+      .sc-home > .sc-main { padding: 28px 32px 40px; max-inline-size: 1240px; align-content: start; }
     }
     .sc-stat { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 14px; }
     .sc-stat b { font-size: 1.25rem; color: var(--accent-2); margin-inline-end: 6px; }
@@ -152,34 +160,34 @@
   <main class="sc-wrap" id="view"></main>
   <footer class="sc-footer" id="footer"></footer>
 
-  <script src="lib/of-explain.js?v=20261210001918"></script>
-  <script src="widgets/of-linear-fit/component.js?v=20261210001918"></script>
-  <script src="widgets/of-linear-fit/explain.js?v=20261210001918"></script>
-  <script src="widgets/of-gradient-descent-1d/component.js?v=20261210001918"></script>
-  <script src="widgets/of-gradient-descent-1d/explain.js?v=20261210001918"></script>
-  <script src="widgets/of-gd-linear-regression/component.js?v=20261210001918"></script>
-  <script src="widgets/of-gd-linear-regression/explain.js?v=20261210001918"></script>
-  <script src="widgets/of-single-neuron/component.js?v=20261210001918"></script>
-  <script src="widgets/of-single-neuron/explain.js?v=20261210001918"></script>
-  <script src="widgets/of-xor-problem/component.js?v=20261210001918"></script>
-  <script src="widgets/of-xor-problem/explain.js?v=20261210001918"></script>
-  <script src="widgets/of-mlp-forward/component.js?v=20261210001918"></script>
-  <script src="widgets/of-mlp-forward/explain.js?v=20261210001918"></script>
-  <script src="widgets/of-backprop-step/component.js?v=20261210001918"></script>
-  <script src="widgets/of-backprop-step/explain.js?v=20261210001918"></script>
-  <script src="widgets/of-kmeans-steps/component.js?v=20261210001918"></script>
-  <script src="widgets/of-kmeans-steps/explain.js?v=20261210001918"></script>
-  <script src="widgets/of-tokenizer/component.js?v=20261210001918"></script>
-  <script src="widgets/of-tokenizer/explain.js?v=20261210001918"></script>
-  <script src="widgets/of-bag-of-words/component.js?v=20261210001918"></script>
-  <script src="widgets/of-bag-of-words/explain.js?v=20261210001918"></script>
-  <script src="widgets/of-tfidf/component.js?v=20261210001918"></script>
-  <script src="widgets/of-tfidf/explain.js?v=20261210001918"></script>
-  <script src="widgets/of-word-embeddings/component.js?v=20261210001918"></script>
-  <script src="widgets/of-word-embeddings/explain.js?v=20261210001918"></script>
-  <script src="./data.js?v=20261210001918"></script>
-  <script src="./about.js?v=20261210001918"></script>
-  <script src="./i18n-ar.js?v=20261210001918"></script>
+  <script src="lib/of-explain.js?v=20261210002254"></script>
+  <script src="widgets/of-linear-fit/component.js?v=20261210002254"></script>
+  <script src="widgets/of-linear-fit/explain.js?v=20261210002254"></script>
+  <script src="widgets/of-gradient-descent-1d/component.js?v=20261210002254"></script>
+  <script src="widgets/of-gradient-descent-1d/explain.js?v=20261210002254"></script>
+  <script src="widgets/of-gd-linear-regression/component.js?v=20261210002254"></script>
+  <script src="widgets/of-gd-linear-regression/explain.js?v=20261210002254"></script>
+  <script src="widgets/of-single-neuron/component.js?v=20261210002254"></script>
+  <script src="widgets/of-single-neuron/explain.js?v=20261210002254"></script>
+  <script src="widgets/of-xor-problem/component.js?v=20261210002254"></script>
+  <script src="widgets/of-xor-problem/explain.js?v=20261210002254"></script>
+  <script src="widgets/of-mlp-forward/component.js?v=20261210002254"></script>
+  <script src="widgets/of-mlp-forward/explain.js?v=20261210002254"></script>
+  <script src="widgets/of-backprop-step/component.js?v=20261210002254"></script>
+  <script src="widgets/of-backprop-step/explain.js?v=20261210002254"></script>
+  <script src="widgets/of-kmeans-steps/component.js?v=20261210002254"></script>
+  <script src="widgets/of-kmeans-steps/explain.js?v=20261210002254"></script>
+  <script src="widgets/of-tokenizer/component.js?v=20261210002254"></script>
+  <script src="widgets/of-tokenizer/explain.js?v=20261210002254"></script>
+  <script src="widgets/of-bag-of-words/component.js?v=20261210002254"></script>
+  <script src="widgets/of-bag-of-words/explain.js?v=20261210002254"></script>
+  <script src="widgets/of-tfidf/component.js?v=20261210002254"></script>
+  <script src="widgets/of-tfidf/explain.js?v=20261210002254"></script>
+  <script src="widgets/of-word-embeddings/component.js?v=20261210002254"></script>
+  <script src="widgets/of-word-embeddings/explain.js?v=20261210002254"></script>
+  <script src="./data.js?v=20261210002254"></script>
+  <script src="./about.js?v=20261210002254"></script>
+  <script src="./i18n-ar.js?v=20261210002254"></script>
   <script>
     // Routes (hash): #/  · #/course/<id> · #/lecture/<course>/<n>[/<widget>] · #/library · #/widget/<id>
     // A non-empty search box replaces the current view with the search results.
@@ -651,6 +659,9 @@
       try { localStorage.setItem(LANG_KEY, lang); } catch (e) { /* storage blocked */ }
       render();
     }));
+    const topBar = document.querySelector('.sc-top');
+    const setTopH = () => document.documentElement.style.setProperty('--top-h', topBar.offsetHeight + 'px');
+    setTopH(); addEventListener('resize', setTopH);
     document.querySelectorAll('.sc-top a').forEach((a) => a.addEventListener('click', () => { if (qInput.value) { qInput.value = ''; render(); } }));
     let lastLecture = '';
     window.addEventListener('hashchange', () => {
