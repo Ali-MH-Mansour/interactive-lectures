@@ -14,7 +14,7 @@
       document.documentElement.setAttribute('data-theme', th);
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=20261210003432">
+  <link rel="stylesheet" href="styles.css?v=20261210003733">
   <style>
     /* Portal: courses → lectures → widgets. Dark tokens come from the library stylesheet; the light set is here. */
     :root[data-theme="light"] {
@@ -119,15 +119,21 @@
     .sc-keys button { font-size: 0.82rem; padding: 3px 10px; border-radius: 999px; }
     .sc-stage { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--gap); overflow: auto; }
     .sc-used a { margin-inline-end: 10px; }
-    .sc-about { display: grid; gap: 14px; max-inline-size: 860px; }
-    .sc-about-head { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; padding: 18px; background: var(--bg-card);
-                     border: 1px solid var(--border); border-radius: var(--radius); }
-    .sc-about-head img { border-radius: 14px; border: 1px solid var(--border); object-fit: cover; }
-    .sc-about-head > div { flex: 1 1 320px; }
-    [dir="rtl"] body { font-family: "Segoe UI", Tahoma, "Noto Naskh Arabic", sans-serif; }
+    .sc-profile img { inline-size: 100%; block-size: auto; aspect-ratio: 1; border-radius: 14px; border: 1px solid var(--border); object-fit: cover; }
+    .sc-profile h1 { margin: 0 0 6px; font-size: 1.25rem; line-height: 1.25; }
+    .sc-profile .role { margin: 0 0 4px; font-weight: 600; font-size: .92rem; }
+    .sc-profile .place { margin: 0; color: var(--text-muted); font-size: .86rem; }
+    .sc-profile .grp a { display: block; color: var(--link); font-size: .9rem; margin-block-end: 6px; }
+    .sc-about-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; align-items: start; }
+    .sc-panel { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; }
+    .sc-panel.wide { grid-column: 1 / -1; }
+    .sc-panel h2 { margin: 0 0 10px; font-size: 1.02rem; }
+    .sc-panel p { margin: 0 0 10px; color: var(--text-muted); line-height: 1.6; } .sc-panel p:last-child { margin: 0; }
+    @media (max-width: 860px) { .sc-profile img { max-inline-size: 180px; } }
     [dir="rtl"] .sc-stage, [dir="rtl"] of-explain, [dir="rtl"] .sc-pubs { direction: ltr; text-align: start; }
     [dir="rtl"] .sc-side h3, [dir="rtl"] .sc-h2 { letter-spacing: 0; }
-    .sc-about[dir="rtl"] { font-family: "Segoe UI", Tahoma, "Noto Naskh Arabic", sans-serif; line-height: 1.9; }
+    [dir="rtl"] body { font-family: "Segoe UI", Tahoma, "Noto Naskh Arabic", sans-serif; }
+    .sc-about.ar [dir="rtl"] { font-family: "Segoe UI", Tahoma, "Noto Naskh Arabic", sans-serif; line-height: 1.9; }
     .sc-pubs { margin: 0; padding-inline-start: 22px; display: grid; gap: 8px; color: var(--text-muted); font-size: 0.92rem; }
     .sc-level { font-size: 1.05rem; letter-spacing: 0.02em; color: var(--text); padding-block-end: 6px; border-block-end: 1px solid var(--border); margin-block-start: 10px; }
     .sc-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 14px; background: var(--bg-card);
@@ -160,58 +166,58 @@
   <main class="sc-wrap" id="view"></main>
   <footer class="sc-footer" id="footer"></footer>
 
-  <script src="lib/of-explain.js?v=20261210003432"></script>
-  <script src="widgets/of-linear-fit/component.js?v=20261210003432"></script>
-  <script src="widgets/of-linear-fit/explain.js?v=20261210003432"></script>
-  <script src="widgets/of-gradient-descent-1d/component.js?v=20261210003432"></script>
-  <script src="widgets/of-gradient-descent-1d/explain.js?v=20261210003432"></script>
-  <script src="widgets/of-gd-linear-regression/component.js?v=20261210003432"></script>
-  <script src="widgets/of-gd-linear-regression/explain.js?v=20261210003432"></script>
-  <script src="widgets/of-single-neuron/component.js?v=20261210003432"></script>
-  <script src="widgets/of-single-neuron/explain.js?v=20261210003432"></script>
-  <script src="widgets/of-xor-problem/component.js?v=20261210003432"></script>
-  <script src="widgets/of-xor-problem/explain.js?v=20261210003432"></script>
-  <script src="widgets/of-mlp-forward/component.js?v=20261210003432"></script>
-  <script src="widgets/of-mlp-forward/explain.js?v=20261210003432"></script>
-  <script src="widgets/of-backprop-step/component.js?v=20261210003432"></script>
-  <script src="widgets/of-backprop-step/explain.js?v=20261210003432"></script>
-  <script src="widgets/of-kmeans-steps/component.js?v=20261210003432"></script>
-  <script src="widgets/of-kmeans-steps/explain.js?v=20261210003432"></script>
-  <script src="widgets/of-tokenizer/component.js?v=20261210003432"></script>
-  <script src="widgets/of-tokenizer/explain.js?v=20261210003432"></script>
-  <script src="widgets/of-bag-of-words/component.js?v=20261210003432"></script>
-  <script src="widgets/of-bag-of-words/explain.js?v=20261210003432"></script>
-  <script src="widgets/of-tfidf/component.js?v=20261210003432"></script>
-  <script src="widgets/of-tfidf/explain.js?v=20261210003432"></script>
-  <script src="widgets/of-word-embeddings/component.js?v=20261210003432"></script>
-  <script src="widgets/of-word-embeddings/explain.js?v=20261210003432"></script>
-  <script src="widgets/of-conv-filter/component.js?v=20261210003432"></script>
-  <script src="widgets/of-conv-filter/explain.js?v=20261210003432"></script>
-  <script src="widgets/of-pooling/component.js?v=20261210003432"></script>
-  <script src="widgets/of-pooling/explain.js?v=20261210003432"></script>
-  <script src="widgets/of-cnn-layers/component.js?v=20261210003432"></script>
-  <script src="widgets/of-cnn-layers/explain.js?v=20261210003432"></script>
-  <script src="widgets/of-feature-hierarchy/component.js?v=20261210003432"></script>
-  <script src="widgets/of-feature-hierarchy/explain.js?v=20261210003432"></script>
-  <script src="widgets/of-rnn-unrolled/component.js?v=20261210003432"></script>
-  <script src="widgets/of-rnn-unrolled/explain.js?v=20261210003432"></script>
-  <script src="widgets/of-vanishing-gradient/component.js?v=20261210003432"></script>
-  <script src="widgets/of-vanishing-gradient/explain.js?v=20261210003432"></script>
-  <script src="widgets/of-lstm-gates/component.js?v=20261210003432"></script>
-  <script src="widgets/of-lstm-gates/explain.js?v=20261210003432"></script>
-  <script src="widgets/of-logistic-regression/component.js?v=20261210003432"></script>
-  <script src="widgets/of-logistic-regression/explain.js?v=20261210003432"></script>
-  <script src="widgets/of-naive-bayes/component.js?v=20261210003432"></script>
-  <script src="widgets/of-naive-bayes/explain.js?v=20261210003432"></script>
-  <script src="widgets/of-tree-split/component.js?v=20261210003432"></script>
-  <script src="widgets/of-tree-split/explain.js?v=20261210003432"></script>
-  <script src="widgets/of-confusion-matrix/component.js?v=20261210003432"></script>
-  <script src="widgets/of-confusion-matrix/explain.js?v=20261210003432"></script>
-  <script src="widgets/of-quantization/component.js?v=20261210003432"></script>
-  <script src="widgets/of-quantization/explain.js?v=20261210003432"></script>
-  <script src="./data.js?v=20261210003432"></script>
-  <script src="./about.js?v=20261210003432"></script>
-  <script src="./i18n-ar.js?v=20261210003432"></script>
+  <script src="lib/of-explain.js?v=20261210003733"></script>
+  <script src="widgets/of-linear-fit/component.js?v=20261210003733"></script>
+  <script src="widgets/of-linear-fit/explain.js?v=20261210003733"></script>
+  <script src="widgets/of-gradient-descent-1d/component.js?v=20261210003733"></script>
+  <script src="widgets/of-gradient-descent-1d/explain.js?v=20261210003733"></script>
+  <script src="widgets/of-gd-linear-regression/component.js?v=20261210003733"></script>
+  <script src="widgets/of-gd-linear-regression/explain.js?v=20261210003733"></script>
+  <script src="widgets/of-single-neuron/component.js?v=20261210003733"></script>
+  <script src="widgets/of-single-neuron/explain.js?v=20261210003733"></script>
+  <script src="widgets/of-xor-problem/component.js?v=20261210003733"></script>
+  <script src="widgets/of-xor-problem/explain.js?v=20261210003733"></script>
+  <script src="widgets/of-mlp-forward/component.js?v=20261210003733"></script>
+  <script src="widgets/of-mlp-forward/explain.js?v=20261210003733"></script>
+  <script src="widgets/of-backprop-step/component.js?v=20261210003733"></script>
+  <script src="widgets/of-backprop-step/explain.js?v=20261210003733"></script>
+  <script src="widgets/of-kmeans-steps/component.js?v=20261210003733"></script>
+  <script src="widgets/of-kmeans-steps/explain.js?v=20261210003733"></script>
+  <script src="widgets/of-tokenizer/component.js?v=20261210003733"></script>
+  <script src="widgets/of-tokenizer/explain.js?v=20261210003733"></script>
+  <script src="widgets/of-bag-of-words/component.js?v=20261210003733"></script>
+  <script src="widgets/of-bag-of-words/explain.js?v=20261210003733"></script>
+  <script src="widgets/of-tfidf/component.js?v=20261210003733"></script>
+  <script src="widgets/of-tfidf/explain.js?v=20261210003733"></script>
+  <script src="widgets/of-word-embeddings/component.js?v=20261210003733"></script>
+  <script src="widgets/of-word-embeddings/explain.js?v=20261210003733"></script>
+  <script src="widgets/of-conv-filter/component.js?v=20261210003733"></script>
+  <script src="widgets/of-conv-filter/explain.js?v=20261210003733"></script>
+  <script src="widgets/of-pooling/component.js?v=20261210003733"></script>
+  <script src="widgets/of-pooling/explain.js?v=20261210003733"></script>
+  <script src="widgets/of-cnn-layers/component.js?v=20261210003733"></script>
+  <script src="widgets/of-cnn-layers/explain.js?v=20261210003733"></script>
+  <script src="widgets/of-feature-hierarchy/component.js?v=20261210003733"></script>
+  <script src="widgets/of-feature-hierarchy/explain.js?v=20261210003733"></script>
+  <script src="widgets/of-rnn-unrolled/component.js?v=20261210003733"></script>
+  <script src="widgets/of-rnn-unrolled/explain.js?v=20261210003733"></script>
+  <script src="widgets/of-vanishing-gradient/component.js?v=20261210003733"></script>
+  <script src="widgets/of-vanishing-gradient/explain.js?v=20261210003733"></script>
+  <script src="widgets/of-lstm-gates/component.js?v=20261210003733"></script>
+  <script src="widgets/of-lstm-gates/explain.js?v=20261210003733"></script>
+  <script src="widgets/of-logistic-regression/component.js?v=20261210003733"></script>
+  <script src="widgets/of-logistic-regression/explain.js?v=20261210003733"></script>
+  <script src="widgets/of-naive-bayes/component.js?v=20261210003733"></script>
+  <script src="widgets/of-naive-bayes/explain.js?v=20261210003733"></script>
+  <script src="widgets/of-tree-split/component.js?v=20261210003733"></script>
+  <script src="widgets/of-tree-split/explain.js?v=20261210003733"></script>
+  <script src="widgets/of-confusion-matrix/component.js?v=20261210003733"></script>
+  <script src="widgets/of-confusion-matrix/explain.js?v=20261210003733"></script>
+  <script src="widgets/of-quantization/component.js?v=20261210003733"></script>
+  <script src="widgets/of-quantization/explain.js?v=20261210003733"></script>
+  <script src="./data.js?v=20261210003733"></script>
+  <script src="./about.js?v=20261210003733"></script>
+  <script src="./i18n-ar.js?v=20261210003733"></script>
   <script>
     // Routes (hash): #/  · #/course/<id> · #/lecture/<course>/<n>[/<widget>] · #/library · #/widget/<id>
     // A non-empty search box replaces the current view with the search results.
@@ -578,24 +584,30 @@
       const cur = ABOUT[al] && ABOUT[al].sections ? al : lang;
       const a = ABOUT[cur];
       const tabs = ['ru', 'en', 'ar'].map((x) => `<button type="button" data-go="#/about/${x}" aria-pressed="${x === cur}">${ABOUT[x].label}</button>`).join('');
+      const d = `lang="${cur}" dir="${a.rtl ? 'rtl' : 'ltr'}"`;
       return `
-        <div class="sc-tabs">${tabs}</div>
-        <article class="sc-about" lang="${cur}" dir="${a.rtl ? 'rtl' : 'ltr'}">
-          <header class="sc-about-head">
-            <img src="${ABOUT.photo}" alt="${esc(a.name)}" width="140" height="140">
-            <div>
-              <p class="sc-h2" style="margin:0 0 4px">${esc(a.title)}</p>
-              <h1 class="sc-title">${esc(a.name)}</h1>
-              <p class="sc-lead" style="margin-block-start:6px"><b>${esc(a.role)}</b></p>
-              <p class="sc-lead">${esc(a.place)}</p>
+        <div class="sc-home sc-about${a.rtl ? ' ar' : ''}">
+          <aside class="sc-side sc-profile">
+            <div class="sc-side-body" ${d}>
+              <img src="${ABOUT.photo}" alt="${esc(a.name)}" width="224" height="224">
+              <div><h1>${esc(a.name)}</h1>
+                <p class="role">${esc(a.role)}</p>
+                <p class="place">${esc(a.place)}</p></div>
+              <div class="sc-tabs">${tabs}</div>
+              <div class="grp"><h3>${esc(a.linksTitle)}</h3>
+                <a href="${ABOUT.links.ru}" target="_blank" rel="noopener">${esc(a.linkRu)}</a>
+                <a href="${ABOUT.links.en}" target="_blank" rel="noopener">${esc(a.linkEn)}</a></div>
             </div>
-          </header>
-          ${a.sections.map(([h, ps]) => `<h2 class="sc-h2">${esc(h)}</h2>${ps.map((x) => `<p class="sc-lead">${esc(x)}</p>`).join('')}`).join('')}
-          <h2 class="sc-h2">${esc(a.pubsTitle)}</h2>
-          <ol class="sc-pubs" dir="ltr">${ABOUT.publications.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>
-          <h2 class="sc-h2">${esc(a.linksTitle)}</h2>
-          <p class="sc-lead"><a href="${ABOUT.links.ru}" target="_blank" rel="noopener">${esc(a.linkRu)}</a> · <a href="${ABOUT.links.en}" target="_blank" rel="noopener">${esc(a.linkEn)}</a></p>
-        </article>`;
+          </aside>
+          <article class="sc-main" ${d}>
+            <p class="sc-h2" style="margin:0">${esc(a.title)}</p>
+            <div class="sc-about-grid">
+              ${a.sections.map(([h, ps]) => `<section class="sc-panel"><h2>${esc(h)}</h2>${ps.map((x) => `<p>${esc(x)}</p>`).join('')}</section>`).join('')}
+              <section class="sc-panel wide"><h2>${esc(a.pubsTitle)}</h2>
+                <ol class="sc-pubs" dir="ltr">${ABOUT.publications.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></section>
+            </div>
+          </article>
+        </div>`;
     }
 
     const qInput = document.getElementById('q');
