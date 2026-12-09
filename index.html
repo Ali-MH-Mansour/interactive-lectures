@@ -14,16 +14,18 @@
       document.documentElement.setAttribute('data-theme', th);
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=20261209224421">
+  <link rel="stylesheet" href="styles.css?v=20261209225638">
   <style>
     /* Portal: courses → lectures → widgets. Dark tokens come from the library stylesheet; the light set is here. */
     :root[data-theme="light"] {
-      --bg: #f5f7fa; --bg-elev: #ffffff; --bg-card: #ffffff; --border: #d5dbe4;
-      --text: #18202b; --text-muted: #566273;
+      --bg: #f0f0f0; --bg-elev: #fafafa; --bg-card: #fafafa; --border: #d6d6d6;
+      --text: #0f0f0f; --text-muted: #4e4e4e;
       --accent: #0a7ea4; --accent-2: #9a6400; --accent-3: #c2410c; --ok: #1d7a5c; --danger: #c81e2b;
     }
     /* Portal chrome colours follow the BrainCore UI palette (brand.ui.palette): a neutral accent for frames and
        selected states, one blue for primary buttons and links. --accent itself stays untouched: the widgets draw with it. */
+    /* neutral greys of the same palette for the surfaces (dark set; the light set is above) */
+    :root { --bg: #121212; --bg-elev: #1f1f1f; --bg-card: #1f1f1f; --border: #363636; --text: #f0f0f0; --text-muted: #acacac; }
     :root { --ui: #e8e8e8; --ui-fg: #111111; --ui-dim: #2e2e2e; --btn: #3f74e0; --btn-fg: #ffffff; --btn-hover: #5a8af0; --link: #8fb0f6; }
     :root[data-theme="light"] { --ui: #141414; --ui-fg: #ffffff; --ui-dim: #e6e6e6; --btn: #3b74e6; --btn-hover: #2e63cf; --link: #2e63cf; }
     .sc-top a, .sc-crumbs a, .sc-footer a, .sc-lead a, .sc-used a { color: var(--link); }
@@ -147,34 +149,34 @@
   <main class="sc-wrap" id="view"></main>
   <footer class="sc-footer" id="footer"></footer>
 
-  <script src="lib/of-explain.js?v=20261209224421"></script>
-  <script src="widgets/of-linear-fit/component.js?v=20261209224421"></script>
-  <script src="widgets/of-linear-fit/explain.js?v=20261209224421"></script>
-  <script src="widgets/of-gradient-descent-1d/component.js?v=20261209224421"></script>
-  <script src="widgets/of-gradient-descent-1d/explain.js?v=20261209224421"></script>
-  <script src="widgets/of-gd-linear-regression/component.js?v=20261209224421"></script>
-  <script src="widgets/of-gd-linear-regression/explain.js?v=20261209224421"></script>
-  <script src="widgets/of-single-neuron/component.js?v=20261209224421"></script>
-  <script src="widgets/of-single-neuron/explain.js?v=20261209224421"></script>
-  <script src="widgets/of-xor-problem/component.js?v=20261209224421"></script>
-  <script src="widgets/of-xor-problem/explain.js?v=20261209224421"></script>
-  <script src="widgets/of-mlp-forward/component.js?v=20261209224421"></script>
-  <script src="widgets/of-mlp-forward/explain.js?v=20261209224421"></script>
-  <script src="widgets/of-backprop-step/component.js?v=20261209224421"></script>
-  <script src="widgets/of-backprop-step/explain.js?v=20261209224421"></script>
-  <script src="widgets/of-kmeans-steps/component.js?v=20261209224421"></script>
-  <script src="widgets/of-kmeans-steps/explain.js?v=20261209224421"></script>
-  <script src="widgets/of-tokenizer/component.js?v=20261209224421"></script>
-  <script src="widgets/of-tokenizer/explain.js?v=20261209224421"></script>
-  <script src="widgets/of-bag-of-words/component.js?v=20261209224421"></script>
-  <script src="widgets/of-bag-of-words/explain.js?v=20261209224421"></script>
-  <script src="widgets/of-tfidf/component.js?v=20261209224421"></script>
-  <script src="widgets/of-tfidf/explain.js?v=20261209224421"></script>
-  <script src="widgets/of-word-embeddings/component.js?v=20261209224421"></script>
-  <script src="widgets/of-word-embeddings/explain.js?v=20261209224421"></script>
-  <script src="./data.js?v=20261209224421"></script>
-  <script src="./about.js?v=20261209224421"></script>
-  <script src="./i18n-ar.js?v=20261209224421"></script>
+  <script src="lib/of-explain.js?v=20261209225638"></script>
+  <script src="widgets/of-linear-fit/component.js?v=20261209225638"></script>
+  <script src="widgets/of-linear-fit/explain.js?v=20261209225638"></script>
+  <script src="widgets/of-gradient-descent-1d/component.js?v=20261209225638"></script>
+  <script src="widgets/of-gradient-descent-1d/explain.js?v=20261209225638"></script>
+  <script src="widgets/of-gd-linear-regression/component.js?v=20261209225638"></script>
+  <script src="widgets/of-gd-linear-regression/explain.js?v=20261209225638"></script>
+  <script src="widgets/of-single-neuron/component.js?v=20261209225638"></script>
+  <script src="widgets/of-single-neuron/explain.js?v=20261209225638"></script>
+  <script src="widgets/of-xor-problem/component.js?v=20261209225638"></script>
+  <script src="widgets/of-xor-problem/explain.js?v=20261209225638"></script>
+  <script src="widgets/of-mlp-forward/component.js?v=20261209225638"></script>
+  <script src="widgets/of-mlp-forward/explain.js?v=20261209225638"></script>
+  <script src="widgets/of-backprop-step/component.js?v=20261209225638"></script>
+  <script src="widgets/of-backprop-step/explain.js?v=20261209225638"></script>
+  <script src="widgets/of-kmeans-steps/component.js?v=20261209225638"></script>
+  <script src="widgets/of-kmeans-steps/explain.js?v=20261209225638"></script>
+  <script src="widgets/of-tokenizer/component.js?v=20261209225638"></script>
+  <script src="widgets/of-tokenizer/explain.js?v=20261209225638"></script>
+  <script src="widgets/of-bag-of-words/component.js?v=20261209225638"></script>
+  <script src="widgets/of-bag-of-words/explain.js?v=20261209225638"></script>
+  <script src="widgets/of-tfidf/component.js?v=20261209225638"></script>
+  <script src="widgets/of-tfidf/explain.js?v=20261209225638"></script>
+  <script src="widgets/of-word-embeddings/component.js?v=20261209225638"></script>
+  <script src="widgets/of-word-embeddings/explain.js?v=20261209225638"></script>
+  <script src="./data.js?v=20261209225638"></script>
+  <script src="./about.js?v=20261209225638"></script>
+  <script src="./i18n-ar.js?v=20261209225638"></script>
   <script>
     // Routes (hash): #/  · #/course/<id> · #/lecture/<course>/<n>[/<widget>] · #/library · #/widget/<id>
     // A non-empty search box replaces the current view with the search results.
