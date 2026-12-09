@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2025-2026 Ali Mansour (A. M. Mansour, ICTIS SFedU). All rights reserved. Proprietary work protected by copyright law (Civil Code of the Russian Federation, Part IV; Berne Convention). Viewing on the author's site only. No copying, modification, redistribution, reuse of this code or use for training machine-learning models without the author's prior written permission. See COPYRIGHT.md. -->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المحاضرة الأولى — التوجيه
+للمقرر — Intuitio</title>
+<style>
+  :root { color-scheme: light dark; --bg: #fbfaf7; --fg: #1d1f24; --muted: #5d6470; --line: #dcdfe5; --card: #f1f0ec; --accent: #0b6fa4; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0d1117; --fg: #e6edf3; --muted: #9aa4b2; --line: #2a313c; --card: #161b22; --accent: #4cc9f0; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: "Segoe UI", Tahoma, "Noto Naskh Arabic", "Geeza Pro", sans-serif;
+         font-size: 1.08rem; line-height: 1.95; }
+  header { position: sticky; top: 0; display: flex; gap: 14px; align-items: center; padding: 10px 18px; background: var(--card);
+           border-bottom: 1px solid var(--line); font-size: .92rem; }
+  header a { color: var(--accent); text-decoration: none; }
+  header b { color: var(--accent); letter-spacing: .03em; }
+  main { max-width: 860px; margin: 0 auto; padding: 26px 20px 70px; }
+  h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 6px; }
+  h2 { font-size: 1.3rem; margin: 2.1em 0 .5em; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 1.1rem; margin: 1.6em 0 .4em; }
+  a { color: var(--accent); }
+  blockquote { margin: 1em 0; padding: 8px 16px; border-inline-start: 3px solid var(--accent); background: var(--card); color: var(--muted); }
+  blockquote p { margin: .3em 0; }
+  code { font-family: Consolas, "Cascadia Code", monospace; font-size: .92em; direction: ltr; unicode-bidi: embed;
+         background: var(--card); padding: 1px 5px; border-radius: 4px; }
+  pre { direction: ltr; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px;
+        overflow-x: auto; line-height: 1.55; font-size: .9rem; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  table { border-collapse: collapse; width: 100%; margin: 1.2em 0; font-size: .96rem; display: block; overflow-x: auto; }
+  th, td { border: 1px solid var(--line); padding: 7px 11px; text-align: start; vertical-align: top; }
+  th { background: var(--card); }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
+  footer { max-width: 860px; margin: 0 auto; padding: 0 20px 40px; color: var(--muted); font-size: .85rem; }
+</style>
+</head>
+<body>
+<header><b>Intuitio</b><a href="../../index.html#/course/programming">→ العودة إلى المقرر</a></header>
+<main>
+<h1 id="المحاضرة-الأولى-التوجيه-للمقرر">المحاضرة الأولى — التوجيه
+للمقرر</h1>
+<h2 id="لغة-c-وسلسلة-الأدوات-وسير-العمل-البرمجي">لغة C وسلسلة الأدوات
+وسير العمل البرمجي</h2>
+<blockquote>
+<p><strong>الوحدة:</strong> 1 — أساسيات C/C++ والإدخال/الإخراج
+والخوارزميات الخطية <strong>المدة:</strong> ساعتان أكاديميتان</p>
+</blockquote>
+<hr />
+<h2 id="ما-ستتعلمه-في-هذه-المحاضرة">ما ستتعلمه في هذه المحاضرة</h2>
+<p>بنهاية هذه المحاضرة، ستكون قادراً على:</p>
+<ul>
+<li>تعريف <strong>الخوارزمية</strong> (Algorithm — ألغُوريذم) وتحديد
+خصائصها الأربع</li>
+<li>شرح موقع لغة C/C++ في خريطة لغات البرمجة</li>
+<li>تسمية مراحل <strong>سلسلة أدوات التصريف</strong> (Compilation
+Toolchain — كومبيليشن تول-تشين) الأربع ووصف مخرجات كل مرحلة</li>
+<li>كتابة برنامج C بسيط وتصريفه وتشغيله من <strong>سطر الأوامر</strong>
+(Command Line — كوماند لاين)</li>
+<li>التمييز بين أنواع الأخطاء الثلاثة: خطأ <strong>المُصرِّف</strong>
+(Compiler Error — كومبايلر إيرر)، خطأ وقت التشغيل، والخطأ المنطقي</li>
+</ul>
+<hr />
+<h2 id="ما-هو-البرنامج">1. ما هو البرنامج؟</h2>
+<p><strong>البرنامج</strong> (Program — بروغرام): ما هو؟ هو مجموعة
+تعليمات يكتبها المبرمج بلغة برمجة، يفهمها الحاسوب وينفذها لأداء مهمة
+محددة. ما يكتبه المبرمج يُسمى <strong>الكود المصدري</strong> (Source Code
+— سورس كود) — وهو نص مقروء للإنسان.</p>
+<p>تُنفِّذ المعالجات البرامج بصيغة <strong>كود الآلة</strong> (Machine Code
+— ماشين كود) — تسلسلات من الأصفار والآحاد. بين اللغة التي يفهمها الإنسان
+وما يفهمه المعالج، تقوم أداة <strong>التصريف</strong> (Compilation —
+كومبيليشن) بالترجمة. هذه الترجمة هي صلب ما سنتعلمه اليوم.</p>
+<hr />
+<h2 id="الخوارزمية">2. الخوارزمية</h2>
+<p><strong>الخوارزمية</strong> (Algorithm — ألغُوريذم): ما هي؟ هي إجراء
+خطوة بخطوة لحل مسألة — تُستخدم لوصف طريقة الحل بدقة قبل كتابة أي كود. لكي
+تكون صحيحة، يجب أن تكون كل خطوة محددة بدقة كافية بحيث يمكن لآلة — أو
+لشخص لم يرَ المسألة من قبل — اتباعها دون تخمين.</p>
+<h3 id="الخصائص-الأربع-للخوارزمية">الخصائص الأربع للخوارزمية</h3>
+<table>
+<colgroup>
+<col style="width: 52%" />
+<col style="width: 47%" />
+</colgroup>
+<thead>
+<tr>
+<th>الخاصية</th>
+<th>المعنى</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>التحديد</strong> (Definiteness — ديفينيتنيس)</td>
+<td>كل خطوة واضحة وغير مبهمة</td>
+</tr>
+<tr>
+<td><strong>التناهي</strong> (Finiteness — فاينيتنيس)</td>
+<td>تنتهي في عدد محدود من الخطوات</td>
+</tr>
+<tr>
+<td><strong>المدخلات والمخرجات</strong> (Input/Output —
+إنبوت/أوتبوت)</td>
+<td>تأخذ بيانات وتنتج نتيجة</td>
+</tr>
+<tr>
+<td><strong>الفعالية</strong> (Effectiveness — إفيكتيفنيس)</td>
+<td>كل خطوة قابلة للتنفيذ فعلياً</td>
+</tr>
+</tbody>
+</table>
+<h3 id="مثال-خوارزمية-للوصول-إلى-أقرب-صراف-آلي">مثال — خوارزمية للوصول
+إلى أقرب صراف آلي</h3>
+<pre><code>المُدخَل (Input — إنبوت): رقم الغرفة التي تنطلق منها
+المُخرَج (Output — أوتبوت): طريق إلى أقرب صراف آلي
+
+الخطوة 1: اخرج من الغرفة واتجه يساراً نحو الممر
+الخطوة 2: امشِ حتى نهاية الممر (نحو 30 خطوة)
+الخطوة 3: انزل على الدرج حتى الطابق الأرضي
+الخطوة 4: اخرج من المبنى عبر الباب الرئيسي
+الخطوة 5: اتجه يميناً وامشِ 50 متراً على الرصيف
+الخطوة 6: ستجد الصراف الآلي على يمين مدخل المبنى — استخدمه
+الخطوة 7: توقف</code></pre>
+<p>لاحظ: “اتجه يساراً نحو الشجرة الكبيرة” تُخفق في
+<strong>التحديد</strong> — “الشجرة الكبيرة” غير محددة. “اعثر على الصراف”
+بلا شرط إنهاء تُخفق في <strong>التناهي</strong>.</p>
+<p><strong>فكّر:</strong> هل وصفة الطبخ خوارزمية؟ أي من الخصائص الأربع قد
+تنتهك؟</p>
+<hr />
+<h3 id="شبه-الكود-والمخطط-الانسيابي">شبه الكود والمخطط الانسيابي</h3>
+<p><strong>شبه الكود</strong> (Pseudocode — سيودو-كود): ما هو؟ طريقة غير
+رسمية لكتابة الخوارزمية بلغة طبيعية منظمة قبل الكتابة بلغة برمجة حقيقية.
+لا قواعد نحوية صارمة — الهدف هو الوضوح فقط.</p>
+<p><strong>المخطط الانسيابي</strong> (Flowchart — فلو-تشارت): ما هو؟
+تمثيل مرئي للخوارزمية يُستخدم لرسم تدفق التنفيذ باستخدام رموز قياسية:</p>
+<table>
+<thead>
+<tr>
+<th>الرمز</th>
+<th>الشكل</th>
+<th>المعنى</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>بيضاوي</td>
+<td>◯</td>
+<td>البداية أو النهاية</td>
+</tr>
+<tr>
+<td>مستطيل</td>
+<td>□</td>
+<td>خطوة تنفيذية (Process — بروسِس)</td>
+</tr>
+<tr>
+<td>معين</td>
+<td>◇</td>
+<td>قرار (Decision — ديسيجن) — نعم/لا</td>
+</tr>
+<tr>
+<td>سهم</td>
+<td>→</td>
+<td>اتجاه التدفق (Control Flow — كونترول فلو)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>مثال — مخطط انسيابي مع قرار:</strong></p>
+<pre><code>[البداية]
+   ↓
+[امشِ نحو الصراف الآلي]
+   ↓
+[هل الصراف يعمل؟]
+   ├─ نعم → [استخدم الصراف] → [النهاية]
+   └─ لا  → [ابحث عن الصراف التالي] → [امشِ نحو الصراف الآلي]</code></pre>
+<p>ستستخدم المخططات الانسيابية في جلسات المختبر لتخطيط برامجك قبل كتابة
+الكود.</p>
+<hr />
+<h2 id="لغات-البرمجة">3. لغات البرمجة</h2>
+<h3 id="ماذا-ينفذ-المعالج-فعليا">ماذا ينفّذ المعالج فعلياً؟</h3>
+<p><strong>المعالج</strong> (CPU — سي-بي-يو، اختصار Central Processing
+Unit): ما هو؟ هو الدماغ الحسابي للحاسوب — يُنفِّذ <strong>كود الآلة
+الثنائي</strong> (Binary Machine Code — بايناري ماشين كود): تسلسلات من
+الأصفار والآحاد تُشفِّر عمليات محددة جداً (اجمع هذين السجلَّين، احمِّل هذا
+العنوان، انتقل إلى هذا الموقع). لا أحد يكتب هذا الكود مباشرةً — نكتب بلغة
+مقروءة وأداة تُترجم.</p>
+<h3 id="اللغات-عالية-المستوى-مقابل-منخفضة-المستوى">اللغات عالية المستوى
+مقابل منخفضة المستوى</h3>
+<p><strong>اللغات عالية المستوى</strong> (High-Level Languages —
+هاي-ليفِل لانغويجِز): قريبة من لغة الإنسان — Python، Java. سهلة الكتابة
+لكن أبطأ في التنفيذ.</p>
+<p><strong>اللغات منخفضة المستوى</strong> (Low-Level Languages — لو-ليفِل
+لانغويجِز): قريبة من العتاد — C، الأسمبلي. أسرع وأكثر تحكماً لكن أصعب
+كتابةً.</p>
+<pre><code>كود الآلة  →  أسمبلي  →  C / C++  →  Java / Go  →  Python
+(ثنائي)              (هذا المقرر)
+
+← الأصعب كتابةً          المنتصف         الأسهل كتابةً →
+← الأسرع تنفيذاً                          الأبطأ تنفيذاً →
+← الأقل قابليةً للنقل                    الأكثر قابليةً للنقل →</code></pre>
+<p>C/C++ تقع في المنتصف — عالية بما يكفي لكتابة كود مقروء، منخفضة بما
+يكفي للتحكم الكامل في العتاد.</p>
+<p><strong>لماذا C وليس Python في هذا المقرر؟</strong></p>
+<ul>
+<li><strong>في C، لا شيء مخفي.</strong> أنت تُخصِّص
+<strong>الذاكرة</strong> (Memory — ميموري) بصراحة. تتحكم في طريقة تخزين
+<strong>البيانات</strong> (Data — داتا). Python تُخفي كل هذا — رائع
+للإنتاجية، لكنه يحجب ما تفعله الآلة فعلاً.</li>
+<li><strong>الصناعة:</strong> نواة Linux، Chrome، محركات الألعاب،
+<strong>البرامج الثابتة</strong> (Firmware — فيرم-وير)، وبيئات تشغيل
+الذكاء الاصطناعي — كلها C أو C++.</li>
+<li><strong>تشبيه:</strong> تعلُّم القيادة بناقل الحركة اليدوي قبل
+الأوتوماتيكي — تفهم المحرك، وحين يعطل شيء تعرف السبب.</li>
+</ul>
+<hr />
+<h3 id="المصرف-مقابل-المفسر">المُصرَّف مقابل المُفسَّر</h3>
+<p><strong>اللغة المُصرَّحة</strong> (Compiled Language — كومبايلد
+لانغويج): الكود يُترجَم مرة واحدة قبل التشغيل — كما في C/C++.
+<strong>اللغة المُفسَّرة</strong> (Interpreted Language — إنترِبريتِد
+لانغويج): الكود يُترجَم سطراً بسطر أثناء التشغيل — كما في Python.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th></th>
+<th><strong>C/C++ — مُصرَّح</strong></th>
+<th><strong>Python — مُفسَّر</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>متى تتم الترجمة؟</td>
+<td>مرة واحدة قبل التشغيل</td>
+<td>أثناء التشغيل، سطراً بسطر</td>
+</tr>
+<tr>
+<td>السرعة</td>
+<td>سريع جداً — كود الآلة جاهز</td>
+<td>أبطأ — تُترجَم في كل تشغيل</td>
+</tr>
+<tr>
+<td>اكتشاف الأخطاء</td>
+<td>قبل التشغيل: المُصرِّح يكتشف المشاكل</td>
+<td>أثناء التشغيل: الخطأ يظهر حين يُنفَّذ ذلك السطر</td>
+</tr>
+<tr>
+<td>التوزيع</td>
+<td>وزِّع الملف <strong>التنفيذي</strong> (Executable — إكزيكيوتِبل)</td>
+<td>وزِّع الكود المصدري</td>
+</tr>
+</tbody>
+</table>
+<p><strong>فرق الأداء على أرض الواقع:</strong></p>
+<pre><code>المهمة: كتابة 100 مليون رقم صحيح في الذاكرة وجمعها
+
+برنامج C:    ~0.3 ثانية
+نص Python:  ~15 ثانية</code></pre>
+<p>النسبة تقريباً 50 ضعفاً — فرق حاسم في أي تطبيق يتطلب معالجة حقيقية
+للوقت الفعلي.</p>
+<hr />
+<h2 id="نبذة-تاريخية-عن-لغة-c">4. نبذة تاريخية عن لغة C</h2>
+<p><strong>1972، مختبرات Bell، نيوجيرسي.</strong> احتاج دينيس ريتشي
+(Dennis Ritchie — دينِس ريتشي) وكن تومبسون (Ken Thompson — كن تومبسن) إلى
+إعادة كتابة <strong>نظام التشغيل</strong> (Operating System — أوبِريتينغ
+سيستِم) Unix. المشكلة: Unix كان مكتوباً بلغة الأسمبلي (Assembly — أسيمبلي)
+المرتبطة بنوع واحد من المعالجات — لا يمكن نقله.</p>
+<p>صمَّم ريتشي لغة C لتكون قوية بما يكفي لكتابة نظام تشغيل، و<strong>قابلة
+للنقل</strong> (Portable — بورتِبل) بما يكفي للتصريف على أجهزة مختلفة.
+النتيجة: Unix المعاد كتابته بـ C يمكن تشغيله على أي جهاز يمكن تصريف
+الكود عليه — كانت ثورة في عالم البرمجة.</p>
+<p><strong>1983، مختبرات Bell.</strong> أضاف بيارني ستروستروب (Bjarne
+Stroustrup — بيارني ستروستروب) ميزات <strong>البرمجة كائنية
+التوجه</strong> (Object-Oriented Programming — أوبجيكت أورينتِد
+برُوغرامِنغ) إلى C — سمّاه أولاً “C مع فئات”، ثم أصبح C++.</p>
+<p><strong>اليوم، 2026.</strong> عمر C 54 عاماً، ولا تزال: - لغة نواة كل
+نظام تشغيل كبير: Linux، Windows NT، macOS - لغة <strong>الأنظمة
+المدمجة</strong> (Embedded Systems — إمبِدِد سيستِمز) والوقت الفعلي -
+الواجهة الخلفية لأطر الذكاء الاصطناعي: TensorFlow وPyTorch مكتوبان بـ
+C++ مع واجهة Python - لغة هذا المقرر</p>
+<hr />
+<h2 id="سلسلة-أدوات-cc">5. سلسلة أدوات C/C++</h2>
+<p><strong>سلسلة الأدوات</strong> (Toolchain — تول-تشين): ما هي؟ مجموعة
+البرامج التي تُحوِّل <strong>ملف المصدر</strong> (Source File — سورس فايل)
+النصي إلى برنامج قابل للتشغيل — تُستخدم في كل مرة تكتب وتبني برنامجاً.</p>
+<p>حين تكتب كود C وتضغط “Build” (بيلد — أي البناء)، تمر المراحل التالية
+تحت الغطاء:</p>
+<pre><code>hello.c  (ملف المصدر النصي الذي تكتبه)
+    ↓
+  [المُعالج المسبق — Preprocessor — بري-بروسيسر]
+    ↓
+hello.i  (نص موسَّع — لن تراه عادةً)
+    ↓
+  [المُصرِّف — Compiler — كومبايلر]
+    ↓
+hello.s  (أسمبلي — نادراً ما تراه)
+    ↓
+  [المُجمِّع — Assembler — أسيمبلر]
+    ↓
+hello.o  (ملف الكائن — Object File — أوبجيكت فايل)
+    ↓
+  [الرابط — Linker — لينكر]
+    ↓
+hello    (الملف القابل للتنفيذ — Executable — إكزيكيوتِبل)</code></pre>
+<p><strong>ما تفعله كل مرحلة:</strong></p>
+<p><strong>المُعالج المسبق</strong> (Preprocessor — بري-بروسيسر): أداة
+إحلال نصية — تُعالج كل سطر يبدأ بـ <code>#</code> قبل أن يرى المُصرِّح أي
+شيء: - <code>#include &lt;stdio.h&gt;</code> يُنسخ محتوى <strong>ملف
+الترويسة</strong> (Header File — هيدر فايل) حرفياً في ذلك الموقع -
+<code>#define MAX 100</code> يُحلّ كل تكرار لـ <code>MAX</code> بـ
+<code>100</code></p>
+<p><strong>المُصرِّف</strong> (Compiler — كومبايلر): قلب سلسلة الأدوات —
+يقرأ كود C، يتحقق من صحة <strong>التركيب النحوي</strong> (Syntax —
+سينتاكس)، ويُترجمه إلى أسمبلي.</p>
+<p><strong>المُجمِّع</strong> (Assembler — أسيمبلر): يُترجم الأسمبلي إلى كود
+ثنائي. المخرج: <strong>ملف الكائن</strong> (Object File — أوبجيكت فايل)
+— ثنائي، لكنه ليس برنامجاً مستقلاً بعد.</p>
+<p><strong>الرابط</strong> (Linker — لينكر): دالتك <code>main</code>
+تستدعي <code>printf</code>، لكن <code>printf</code> ليست في ملفك — بل في
+<strong>مكتبة C القياسية</strong> (C Standard Library — سي ستاندرد
+لايبريري). يجمع الرابط ملف الكائن مع <strong>المكتبات</strong>
+(Libraries — لايبريريز) المطلوبة، ويُنتج الملف التنفيذي النهائي.</p>
+<p><strong>أخطاء البناء:</strong> - <strong>خطأ المُصرِّف</strong>
+(Compiler Error — كومبايلر إيرر): مشكلة في التركيب النحوي — المُصرِّح لا
+يفهم كودك أصلاً. - <strong>خطأ الرابط</strong> (Linker Error — لينكر
+إيرر): كود صحيح نحوياً، لكن دالة أو رمز لا يمكن إيجاده.</p>
+<hr />
+<h3 id="التشغيل-من-سطر-الأوامر">التشغيل من سطر الأوامر</h3>
+<p><strong>الطرفية</strong> (Terminal — ترمينال): البيئة النصية التي
+تُشغِّل منها أوامر التصريف والتشغيل.</p>
+<pre class="bash"><code>gcc -Wall -std=c11 -o hello hello.c    # تصريف
+./hello                                 # تشغيل</code></pre>
+<p><strong>gcc</strong> (جي-سي-سي — GNU Compiler Collection): المُصرِّح
+القياسي للغة C على Linux/macOS.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>الخيار (Flag — فلاغ)</th>
+<th>المعنى</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-Wall</code></td>
+<td>تفعيل جميع <strong>التحذيرات</strong> (Warnings — وورنينغز) الشائعة
+— استخدمه دائماً</td>
+</tr>
+<tr>
+<td><code>-o hello</code></td>
+<td>تسمية ملف الإخراج <code>hello</code> (الافتراضي
+<code>a.out</code>)</td>
+</tr>
+<tr>
+<td><code>-std=c11</code></td>
+<td>التصريف بمعيار C11 (المعيار المستخدم في هذا المقرر)</td>
+</tr>
+<tr>
+<td><code>-g</code></td>
+<td>تضمين معلومات التنقيح (Debug Info — دي-باغ إنفو)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="تشريح-برنامج-hello-world">6. تشريح برنامج Hello World</h2>
+<pre class="c"><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    printf(&quot;Hello, world!\n&quot;);
+    return 0;
+}</code></pre>
+<p>كل حرف له غرض — لا شيء زخرفي.</p>
+<hr />
+<h3 id="include-stdio.h"><code>#include &lt;stdio.h&gt;</code></h3>
+<p><strong>توجيه المُعالج المسبق</strong> (Preprocessor Directive —
+بري-بروسيسر دايريكتيف): ما هو؟ سطر يبدأ بـ <code>#</code> يُعطي تعليمات
+للمُعالج المسبق — يُنفَّذ قبل التصريف.</p>
+<p><code>#include</code> يأمر المُعالج بنسخ محتوى <strong>ملف
+الترويسة</strong> (Header File — هيدر فايل) المسمى في ذلك الموقع.
+<code>stdio.h</code> = ترويسة <strong>الإدخال/الإخراج القياسي</strong>
+(Standard I/O — ستاندرد آي/أو) — تحتوي <strong>تصريحات الدوال</strong>
+(Function Declarations — فانكشن ديكليريشنز) كـ<code>printf</code>
+و<code>scanf</code>.</p>
+<p>الأقواس الزاوية <code>&lt;&gt;</code> = ابحث في مجلدات النظام. علامات
+الاقتباس <code>"myfile.h"</code> = ابحث في مجلدك الحالي أولاً.</p>
+<p>بدون <code>#include &lt;stdio.h&gt;</code>: لن يعرف المُصرِّح ما هي
+<code>printf</code>. دائماً أدرِج ما تستخدمه.</p>
+<hr />
+<h3 id="int-mainvoid"><code>int main(void)</code></h3>
+<p><strong>نقطة الدخول</strong> (Entry Point — إنتري بوينت): ما هي؟
+الدالة التي يبدأ منها تنفيذ كل برنامج C — يستدعيها نظام التشغيل حين يُشغِّل
+ملفك التنفيذي.</p>
+<ul>
+<li><code>int</code> — <strong>نوع القيمة المُعادة</strong> (Return Type
+— ريترن تايب): <code>main</code> تُعيد <strong>عدداً صحيحاً</strong>
+(Integer — إنتِجر) هو <strong>رمز الخروج</strong> (Exit Code — إكزيت
+كود). <code>0</code> = نجاح؛ أي قيمة أخرى = فشل.</li>
+<li><code>main</code> — الاسم إلزامي: نظام التشغيل يبحث عن
+<code>main</code> تحديداً.</li>
+<li><code>(void)</code> — لا تقبل <strong>وسيطات</strong> (Arguments —
+آرغيومِنتس) من سطر الأوامر. لاحقاً:
+<code>int main(int argc, char *argv[])</code>.</li>
+<li><code>{</code> … <code>}</code> — <strong>جسم الدالة</strong>
+(Function Body — فانكشن بودي).</li>
+</ul>
+<p><strong>رموز الخروج مهمة:</strong>
+<code>program_A &amp;&amp; program_B</code> تُشغِّل B فقط إذا أعادت A رمز
+<code>0</code>. برنامج يُعيد دائماً <code>0</code> حتى حين يفشل يكسر كل نص
+يستدعيه.</p>
+<hr />
+<h3 id="printfhello-worldn"><code>printf("Hello, world!\n");</code></h3>
+<p><strong>printf</strong> = طباعة منسَّقة (Print Formatted — برينت
+فورماتِد): <strong>دالة</strong> (Function — فانكشن) تكتب إلى
+<strong>الإخراج القياسي</strong> (Standard Output — ستاندرد أوتبوت) —
+الطرفية افتراضياً.</p>
+<ul>
+<li><code>"Hello, world!\n"</code> — <strong>نص حرفي</strong> (String
+Literal — سترينغ ليتِرال): الأحرف بين علامات الاقتباس تُطبع كما هي.</li>
+<li><code>\n</code> — <strong>تسلسل هروب</strong> (Escape Sequence —
+إيسكيب سيكوِنس) لحرف <strong>السطر الجديد</strong> (Newline — نيو-لاين).
+بدونه يبقى <strong>المؤشر</strong> (Cursor — كَرسِر) على نفس السطر.</li>
+<li><code>;</code> — <strong>الفاصلة المنقوطة</strong> (Semicolon —
+سيمي-كولن): تنهي كل <strong>جملة</strong> (Statement — ستيتمِنت) في C.
+نسيانها من أكثر الأخطاء شيوعاً.</li>
+</ul>
+<p><strong>تسلسلات الهروب الشائعة:</strong></p>
+<table>
+<colgroup>
+<col style="width: 52%" />
+<col style="width: 47%" />
+</colgroup>
+<thead>
+<tr>
+<th>التسلسل</th>
+<th>المعنى</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>\n</code></td>
+<td>سطر جديد (Newline — نيو-لاين)</td>
+</tr>
+<tr>
+<td><code>\t</code></td>
+<td>مسافة جدولة (Tab — تاب)</td>
+</tr>
+<tr>
+<td><code>\\</code></td>
+<td>شرطة مائلة عكسية (Backslash — باك-سلاش) حرفية</td>
+</tr>
+<tr>
+<td><code>\"</code></td>
+<td>علامة اقتباس مزدوجة (Double Quote — داوبِل كووت) حرفية</td>
+</tr>
+<tr>
+<td><code>\0</code></td>
+<td>حرف الصفر الفارغ (Null Character — نَل كاراكتِر) — مهم للنصوص، محاضرة
+7</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="return-0"><code>return 0;</code></h3>
+<p>تُنهي <code>main</code> وتُعيد رمز الخروج <code>0</code> (نجاح) إلى
+نظام التشغيل.</p>
+<p>في C99 وما بعده: إذا وصل التنفيذ إلى <code>}</code> الختامي دون
+<code>return</code>، يُعيد المُصرِّح <code>0</code> ضمنياً — لكن الكتابة
+<strong>الصريحة</strong> (Explicit — إكسبليسِت) توثِّق نيتك. ينطبق على
+<code>main</code> فقط دون سائر الدوال.</p>
+<p>ملاحظة: <code>/* ... */</code> هو <strong>تعليق</strong> (Comment —
+كومِنت) في C — نص تشرحه للقارئ ويتجاهله المُصرِّح تماماً.</p>
+<hr />
+<h2 id="دورة-التحرير-التصريف-التشغيل-التنقيح">7. دورة التحرير — التصريف
+— التشغيل — التنقيح</h2>
+<p>كل مهمة برمجية ستؤديها هذا الفصل تتبع هذه الدورة:</p>
+<pre><code>[تحرير] → [تصريف] → [تشغيل] → [تنقيح] → [تحرير] → ...
+[Edit]  →  [Compile] →  [Run]  →  [Debug]  →  [Edit]  → ...</code></pre>
+<p><strong>تحرير</strong> (Edit — إيديت): كتابة <strong>الكود
+المصدري</strong> (Source Code — سورس كود) أو تعديله في <strong>محرر
+النصوص</strong> (Text Editor — تيكست إيديتِر) أو <strong>بيئة التطوير
+المتكاملة</strong> (IDE — آي-دي-إي).</p>
+<p><strong>تصريف</strong> (Compile — كومبايل): ترجمة الكود.
+<strong>أخطاء التركيب النحوي</strong> (Syntax Errors — سينتاكس إيررز)
+توقف هذه المرحلة — لا يمكن تشغيل برنامج لا يُصرَّح.</p>
+<p><strong>تشغيل</strong> (Run — رن): تنفيذ البرنامج. <strong>الأخطاء
+المنطقية</strong> (Logic Errors — لوجِك إيررز) تظهر هنا — البرنامج يعمل
+لكن النتائج خاطئة.</p>
+<p><strong>تنقيح</strong> (Debug — دي-باغ): إيجاد المشكلة وإصلاحها.
+أدوات أساسية: - أوامر <code>printf</code> لطباعة <strong>القيم
+الوسيطة</strong> (Intermediate Values — إنترميديِت فاليوز) -
+<strong>المُنقِّح</strong> (Debugger — دي-باغر): تنفيذ البرنامج سطراً بسطر
+وفحص <strong>المتغيرات</strong> (Variables — فيريابِلز) - الخيار
+<code>-Wall</code> يكتشف أخطاء شائعة كثيرة قبل التشغيل</p>
+<h3 id="أنواع-الأخطاء-الثلاثة">أنواع الأخطاء الثلاثة</h3>
+<table>
+<colgroup>
+<col style="width: 42%" />
+<col style="width: 34%" />
+<col style="width: 23%" />
+</colgroup>
+<thead>
+<tr>
+<th>نوع الخطأ</th>
+<th>متى يظهر</th>
+<th>مثال</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>خطأ المُصرِّف</strong> (Compiler Error — كومبايلر إيرر)</td>
+<td>أثناء التصريف</td>
+<td>فاصلة منقوطة مفقودة، <strong>متغير</strong> (Variable — فيريابِل) غير
+مُعرَّف</td>
+</tr>
+<tr>
+<td><strong>خطأ وقت التشغيل</strong> (Runtime Error — رانتايم إيرر)</td>
+<td>أثناء التشغيل</td>
+<td>القسمة على صفر، الوصول لذاكرة غير مخصصة</td>
+</tr>
+<tr>
+<td><strong>خطأ منطقي</strong> (Logic Error — لوجِك إيرر)</td>
+<td>البرنامج يعمل لكن مخرجاته خاطئة</td>
+<td>استخدام <code>+</code> بدل <code>*</code>، خطأ في حدود الحلقة</td>
+</tr>
+</tbody>
+</table>
+<p><strong>الأخطاء المنطقية هي الأصعب تشخيصاً:</strong> لا شيء ينهار —
+البرنامج ينتج نتائج خاطئة بصمت.</p>
+<hr />
+<h2 id="هيكل-المقرر">8. هيكل المقرر</h2>
+<table>
+<colgroup>
+<col style="width: 28%" />
+<col style="width: 39%" />
+<col style="width: 32%" />
+</colgroup>
+<thead>
+<tr>
+<th>الوحدة</th>
+<th>المحاضرات</th>
+<th>الموضوع</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>L01–L04</td>
+<td>أساسيات C: أنواع البيانات، الإدخال/الإخراج، الحساب</td>
+</tr>
+<tr>
+<td>2</td>
+<td>L05</td>
+<td>التفرع والحلقات</td>
+</tr>
+<tr>
+<td>3</td>
+<td>L06–L07</td>
+<td>المصفوفات، المؤشرات، السلاسل النصية</td>
+</tr>
+<tr>
+<td>4</td>
+<td>L08</td>
+<td>الدوال والتعاود</td>
+</tr>
+<tr>
+<td>5</td>
+<td>L09</td>
+<td>قراءة وكتابة الملفات</td>
+</tr>
+<tr>
+<td>6</td>
+<td>L10–L11</td>
+<td>الذاكرة الديناميكية، أنواع البيانات المعرَّفة من قِبل المستخدم</td>
+</tr>
+<tr>
+<td>7</td>
+<td>L12–L15</td>
+<td>البرمجة المتوازية (Multithreading — مالتي-ثريدينغ)، خوارزميات الذكاء
+الاصطناعي، GPU، vibe coding</td>
+</tr>
+<tr>
+<td>8</td>
+<td>L16–L18</td>
+<td>المكتبات، هياكل البيانات، تعقيد الخوارزميات</td>
+</tr>
+</tbody>
+</table>
+<p><strong>التقييم:</strong> امتحان نهاية الفصل — أسئلة نظرية ومسائل
+برمجية.</p>
+<hr />
+<h2 id="ملخص">ملخص</h2>
+<ol type="1">
+<li><strong>البرنامج</strong> (Program — بروغرام): مجموعة تعليمات تُنفِّذها
+الآلة. ما تكتبه هو <strong>الكود المصدري</strong> (Source Code — سورس
+كود).</li>
+<li><strong>الخوارزمية</strong> (Algorithm — ألغُوريذم): إجراء متناهٍ
+ومحدد وفعّال. الخصائص الأربع: التحديد، التناهي، المدخلات/المخرجات،
+الفعالية.</li>
+<li><strong>شبه الكود</strong> (Pseudocode — سيودو-كود) <strong>والمخطط
+الانسيابي</strong> (Flowchart — فلو-تشارت): طريقتان للتعبير عن
+الخوارزمية قبل كتابة الكود.</li>
+<li><strong>عالية مقابل منخفضة المستوى</strong>: C/C++ في المنتصف —
+قريبة من العتاد، سريعة، ذات صلة بالصناعة والذكاء الاصطناعي.</li>
+<li><strong>مُصرَّح مقابل مُفسَّر</strong> (Compiled vs Interpreted —
+كومبايلد/إنترِبريتِد): C تُصرَّح مرة واحدة؛ Python تُفسَّر في كل تشغيل؛ الأول
+أسرع بنحو 50 مرة.</li>
+<li><strong>تاريخ C</strong>: 1972، مختبرات Bell، صُمِّمت لكتابة Unix بشكل
+قابل للنقل. C++ = C + كائنية التوجه (1983).</li>
+<li><strong>سلسلة الأدوات</strong> (Toolchain — تول-تشين): كود المصدر ←
+المُعالج المسبق ← المُصرِّح ← المُجمِّع ← الرابط ← الملف التنفيذي.</li>
+<li><strong>Hello World سطراً بسطر</strong>: <code>#include</code>،
+<code>main</code>، <code>printf</code>، <code>\n</code>،
+<code>return 0</code> — لا شيء غامض.</li>
+<li><strong>دورة التحرير-التصريف-التشغيل-التنقيح</strong>
+(Edit-Compile-Run-Debug): منهجية عملك طوال الفصل.</li>
+<li><strong>الأخطاء الثلاثة</strong>: خطأ المُصرِّح، وقت التشغيل، المنطقي —
+أسباب مختلفة وتشخيص مختلف.</li>
+</ol>
+<hr />
+<h2 id="المصطلحات-الأساسية">المصطلحات الأساسية</h2>
+<table>
+<colgroup>
+<col style="width: 36%" />
+<col style="width: 41%" />
+<col style="width: 21%" />
+</colgroup>
+<thead>
+<tr>
+<th>المصطلح العربي</th>
+<th>الإنجليزي (نطق)</th>
+<th>التعريف</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>برنامج</td>
+<td>Program (بروغرام)</td>
+<td>مجموعة تعليمات تُنفِّذها الآلة لأداء مهمة</td>
+</tr>
+<tr>
+<td>كود مصدري</td>
+<td>Source Code (سورس كود)</td>
+<td>النص البرمجي الذي يكتبه المبرمج</td>
+</tr>
+<tr>
+<td>كود الآلة</td>
+<td>Machine Code (ماشين كود)</td>
+<td>التعليمات الثنائية التي يُنفِّذها المعالج</td>
+</tr>
+<tr>
+<td>تصريف</td>
+<td>Compilation (كومبيليشن)</td>
+<td>ترجمة الكود المصدري إلى كود الآلة</td>
+</tr>
+<tr>
+<td>خوارزمية</td>
+<td>Algorithm (ألغُوريذم)</td>
+<td>إجراء متناهٍ ومحدد وفعّال ينتج مخرجاً من مُدخَل</td>
+</tr>
+<tr>
+<td>شبه الكود</td>
+<td>Pseudocode (سيودو-كود)</td>
+<td>صياغة غير رسمية للتعبير عن خوارزمية بلغة طبيعية</td>
+</tr>
+<tr>
+<td>مخطط انسيابي</td>
+<td>Flowchart (فلو-تشارت)</td>
+<td>تمثيل رسومي للخوارزمية برموز قياسية</td>
+</tr>
+<tr>
+<td>لغة مُصرَّحة</td>
+<td>Compiled Language (كومبايلد لانغويج)</td>
+<td>الكود يُترجَم مرة واحدة قبل التنفيذ</td>
+</tr>
+<tr>
+<td>لغة مُفسَّرة</td>
+<td>Interpreted Language (إنترِبريتِد لانغويج)</td>
+<td>الكود يُترجَم سطراً بسطر أثناء التشغيل</td>
+</tr>
+<tr>
+<td>سلسلة الأدوات</td>
+<td>Toolchain (تول-تشين)</td>
+<td>مجموعة البرامج التي تُحوِّل الكود المصدري إلى ملف تنفيذي</td>
+</tr>
+<tr>
+<td>مُعالج مسبق</td>
+<td>Preprocessor (بري-بروسيسر)</td>
+<td>يُعالج توجيهات <code>#include</code> و<code>#define</code> قبل
+التصريف</td>
+</tr>
+<tr>
+<td>ملف ترويسة</td>
+<td>Header File (هيدر فايل)</td>
+<td>ملف <code>.h</code> يحتوي تصريحات الدوال والمكتبات</td>
+</tr>
+<tr>
+<td>مُصرِّف</td>
+<td>Compiler (كومبايلر)</td>
+<td>يُترجم كود C إلى أسمبلي ويتحقق من التركيب النحوي</td>
+</tr>
+<tr>
+<td>تركيب نحوي</td>
+<td>Syntax (سينتاكس)</td>
+<td>قواعد كتابة الكود الصحيحة التي يفرضها المُصرِّح</td>
+</tr>
+<tr>
+<td>مُجمِّع</td>
+<td>Assembler (أسيمبلر)</td>
+<td>يُترجم الأسمبلي إلى كود كائن ثنائي</td>
+</tr>
+<tr>
+<td>ملف كائن</td>
+<td>Object File (أوبجيكت فايل)</td>
+<td>مخرج المُجمِّع — ثنائي لكن غير مكتمل</td>
+</tr>
+<tr>
+<td>رابط</td>
+<td>Linker (لينكر)</td>
+<td>يجمع ملفات الكائن مع المكتبات لينتج الملف التنفيذي</td>
+</tr>
+<tr>
+<td>مكتبة</td>
+<td>Library (لايبريري)</td>
+<td>مجموعة دوال مُصرَّحة مسبقاً لإعادة الاستخدام</td>
+</tr>
+<tr>
+<td>ملف تنفيذي</td>
+<td>Executable (إكزيكيوتِبل)</td>
+<td>ملف ثنائي يُشغِّله نظام التشغيل مباشرةً</td>
+</tr>
+<tr>
+<td>نقطة الدخول</td>
+<td>Entry Point (إنتري بوينت)</td>
+<td>الدالة التي يبدأ منها التنفيذ — <code>main</code> في C/C++</td>
+</tr>
+<tr>
+<td>دالة</td>
+<td>Function (فانكشن)</td>
+<td>كتلة كود مُسمَّاة تُنفِّذ مهمة محددة ويمكن استدعاؤها</td>
+</tr>
+<tr>
+<td>متغير</td>
+<td>Variable (فيريابِل)</td>
+<td>اسم يشير إلى موقع في الذاكرة يخزن قيمة</td>
+</tr>
+<tr>
+<td>نوع القيمة المُعادة</td>
+<td>Return Type (ريترن تايب)</td>
+<td>نوع البيانات الذي تُعيده الدالة عند اكتمالها</td>
+</tr>
+<tr>
+<td>رمز الخروج</td>
+<td>Exit Code (إكزيت كود)</td>
+<td>العدد الذي تُعيده <code>main</code> لنظام التشغيل: 0 = نجاح</td>
+</tr>
+<tr>
+<td>تسلسل هروب</td>
+<td>Escape Sequence (إيسكيب سيكوِنس)</td>
+<td>رمزان كـ<code>\n</code> للتعبير عن أحرف خاصة</td>
+</tr>
+<tr>
+<td>تعليق</td>
+<td>Comment (كومِنت)</td>
+<td>نص في الكود للقارئ — يتجاهله المُصرِّح (<code>/* */</code> أو
+<code>//</code>)</td>
+</tr>
+<tr>
+<td>جملة</td>
+<td>Statement (ستيتمِنت)</td>
+<td>تعليمة واحدة في C تنتهي بفاصلة منقوطة</td>
+</tr>
+<tr>
+<td>إخراج قياسي</td>
+<td>Standard Output (ستاندرد أوتبوت)</td>
+<td>القناة الافتراضية للطباعة — الطرفية في معظم الحالات</td>
+</tr>
+<tr>
+<td>طرفية</td>
+<td>Terminal (ترمينال)</td>
+<td>البيئة النصية لتشغيل أوامر التصريف والتشغيل</td>
+</tr>
+<tr>
+<td>خطأ مُصرِّف</td>
+<td>Compiler Error (كومبايلر إيرر)</td>
+<td>خطأ يُكتشَف أثناء التصريف — البرنامج لا يُبنى</td>
+</tr>
+<tr>
+<td>خطأ وقت التشغيل</td>
+<td>Runtime Error (رانتايم إيرر)</td>
+<td>خطأ يحدث أثناء التنفيذ — البرنامج ينهار</td>
+</tr>
+<tr>
+<td>خطأ منطقي</td>
+<td>Logic Error (لوجِك إيرر)</td>
+<td>البرنامج يعمل لكن مخرجاته غير صحيحة</td>
+</tr>
+<tr>
+<td>تنقيح</td>
+<td>Debugging (دي-باغينغ)</td>
+<td>عملية إيجاد الأخطاء وإصلاحها</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="أمثلة-محلولة">أمثلة محلولة</h2>
+<h3 id="مثال-1-خوارزمية-إيجاد-أكبر-عددين">مثال 1 — خوارزمية إيجاد أكبر
+عددين</h3>
+<p><strong>شبه الكود:</strong></p>
+<pre><code>المُدخَل (Input): عددان a و b
+إذا a &gt; b إذن
+    أَخرِج a
+وإلا
+    أَخرِج b
+انتهاء الشرط</code></pre>
+<p><strong>المخطط الانسيابي:</strong></p>
+<pre><code>[البداية]
+   ↓
+[أَدخِل a، b]
+   ↓
+[هل a &gt; b؟]
+   ├─ نعم → [أَخرِج a] → [النهاية]
+   └─ لا  → [أَخرِج b] → [النهاية]</code></pre>
+<p><strong>تمديد:</strong> اكتب شبه الكود لإيجاد أكبر ثلاثة أعداد a و b
+و c.</p>
+<hr />
+<h3 id="مثال-2-تصريف-وتشغيل-hello.c">مثال 2 — تصريف وتشغيل hello.c</h3>
+<pre class="bash"><code>gcc -Wall -std=c11 -o hello hello.c
+./hello</code></pre>
+<p>المخرج المتوقع:</p>
+<pre><code>Hello, world!</code></pre>
+<hr />
+<h3 id="مثال-3-قراءة-خطأ-مصرف">مثال 3 — قراءة خطأ مُصرِّف</h3>
+<p><strong>برنامج به خطأ متعمد:</strong></p>
+<pre class="c"><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    printf(&quot;Hello, world!\n&quot;)   /* التعليق: الفاصلة المنقوطة مفقودة هنا */
+    return 0;
+}</code></pre>
+<p><strong>مخرج المُصرِّح:</strong></p>
+<pre><code>hello.c: In function &#39;main&#39;:
+hello.c:5:5: error: expected &#39;;&#39; before &#39;return&#39;
+     return 0;
+     ^~~~~~</code></pre>
+<p><strong>كيف تقرأ هذا الخطأ:</strong> - <code>hello.c:5:5</code> —
+الملف <code>hello.c</code>، السطر 5، العمود 5 -
+<code>expected ';'</code> — المُصرِّح توقَّع فاصلة منقوطة - الخطأ الفعلي في
+السطر 4 — المُصرِّح أبلغ عن السطر 5 لأنه <em>هناك</em> اكتشف المشكلة</p>
+<p><strong>قاعدة:</strong> رقم السطر في خطأ المُصرِّح هو حيث
+<em>اكتُشفت</em> المشكلة، وليس دائماً حيث <em>وقع</em> الخطأ — انظر إلى
+السطر السابق عند الشك.</p>
+<hr />
+<h2 id="أسئلة-للنقاش-والمراجعة">أسئلة للنقاش والمراجعة</h2>
+<ol type="1">
+<li>ما الخصائص الأربع للخوارزمية؟ هل يمكن أن تكون وصفة الطبخ
+خوارزمية؟</li>
+<li>ما الفرق بين لغة مُصرَّحة ولغة مُفسَّرة؟ اذكر سبباً لاختيار كل منهما.</li>
+<li>صِف المراحل الأربع لسلسلة تصريف C. ما الذي تُنتجه كل مرحلة؟</li>
+<li>ماذا يفعل <code>#include &lt;stdio.h&gt;</code> فعلاً؟ ماذا يحدث إذا
+حذفته؟</li>
+<li>ماذا يُخبر <code>return 0</code> في <code>main</code> نظامَ
+التشغيل؟</li>
+<li>ما الفرق بين خطأ المُصرِّح وخطأ وقت التشغيل؟ أيهما أسهل تشخيصاً
+ولماذا؟</li>
+</ol>
+<hr />
+<h2 id="التحضير-للمحاضرة-الثانية">التحضير للمحاضرة الثانية</h2>
+<p>المحاضرة القادمة: <strong>أنواع البيانات، التصريحات، المعاملات،
+والعمليات.</strong></p>
+<p>قبل المحاضرة 2: 1. تحقق من أن <code>gcc</code> (جي-سي-سي) مثبَّت: شغِّل
+<code>gcc --version</code> في الطرفية. 2. عدِّل <code>hello.c</code>
+لطباعة اسمك. صرِّح وشغِّل. 3. <em>(تحدٍّ اختياري)</em> اجعل البرنامج يطبع
+ثلاثة أسطر — اسمك، قسمك، والسنة — باستخدام <code>printf</code> واحد
+فقط.</p>
+
+</main>
+<footer>© 2025–2026 علي محمود منصور. جميع الحقوق محفوظة.</footer>
+</body>
+</html>

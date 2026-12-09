@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2025-2026 Ali Mansour (A. M. Mansour, ICTIS SFedU). All rights reserved. Proprietary work protected by copyright law (Civil Code of the Russian Federation, Part IV; Berne Convention). Viewing on the author's site only. No copying, modification, redistribution, reuse of this code or use for training machine-learning models without the author's prior written permission. See COPYRIGHT.md. -->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المحاضرة 5: أساسيات أمن
+المعلومات — Intuitio</title>
+<style>
+  :root { color-scheme: light dark; --bg: #fbfaf7; --fg: #1d1f24; --muted: #5d6470; --line: #dcdfe5; --card: #f1f0ec; --accent: #0b6fa4; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0d1117; --fg: #e6edf3; --muted: #9aa4b2; --line: #2a313c; --card: #161b22; --accent: #4cc9f0; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: "Segoe UI", Tahoma, "Noto Naskh Arabic", "Geeza Pro", sans-serif;
+         font-size: 1.08rem; line-height: 1.95; }
+  header { position: sticky; top: 0; display: flex; gap: 14px; align-items: center; padding: 10px 18px; background: var(--card);
+           border-bottom: 1px solid var(--line); font-size: .92rem; }
+  header a { color: var(--accent); text-decoration: none; }
+  header b { color: var(--accent); letter-spacing: .03em; }
+  main { max-width: 860px; margin: 0 auto; padding: 26px 20px 70px; }
+  h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 6px; }
+  h2 { font-size: 1.3rem; margin: 2.1em 0 .5em; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 1.1rem; margin: 1.6em 0 .4em; }
+  a { color: var(--accent); }
+  blockquote { margin: 1em 0; padding: 8px 16px; border-inline-start: 3px solid var(--accent); background: var(--card); color: var(--muted); }
+  blockquote p { margin: .3em 0; }
+  code { font-family: Consolas, "Cascadia Code", monospace; font-size: .92em; direction: ltr; unicode-bidi: embed;
+         background: var(--card); padding: 1px 5px; border-radius: 4px; }
+  pre { direction: ltr; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px;
+        overflow-x: auto; line-height: 1.55; font-size: .9rem; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  table { border-collapse: collapse; width: 100%; margin: 1.2em 0; font-size: .96rem; display: block; overflow-x: auto; }
+  th, td { border: 1px solid var(--line); padding: 7px 11px; text-align: start; vertical-align: top; }
+  th { background: var(--card); }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
+  footer { max-width: 860px; margin: 0 auto; padding: 0 20px 40px; color: var(--muted); font-size: .85rem; }
+</style>
+</head>
+<body>
+<header><b>Intuitio</b><a href="../../index.html#/course/cs-ai">→ العودة إلى المقرر</a></header>
+<main>
+<h1 id="المحاضرة-5-أساسيات-أمن-المعلومات">المحاضرة 5: أساسيات أمن
+المعلومات</h1>
+<h2 id="أساسيات-علوم-الحاسوب-والذكاء-الاصطناعي">أساسيات علوم الحاسوب
+والذكاء الاصطناعي</h2>
+<h3 id="جامعة-الجنوب-الفيدرالية-الفصل-الدراسي-الأول">جامعة الجنوب
+الفيدرالية — الفصل الدراسي الأول</h3>
+<hr />
+<h2 id="أهداف-التعلم">أهداف التعلّم</h2>
+<p>بنهاية هذه المحاضرة ستكون قادرًا على أن:</p>
+<ul>
+<li>تذكر الأهداف الثلاثة لأمن المعلومات — <strong>ثالوث CIA</strong>
+(السرية، السلامة، التوافر) — مع مثال على كل منها</li>
+<li>تصنّف أهم <strong>التهديدات والهجمات</strong>: البرمجيات الخبيثة،
+التصيّد والهندسة الاجتماعية، حجب الخدمة، وهجمات الويب الشائعة (SQL
+injection وXSS وCSRF)</li>
+<li>تشرح عائلتَي <strong>التشفير</strong> — التشفير <strong>المتماثل
+(symmetric)</strong> والتشفير <strong>غير المتماثل (asymmetric /
+public-key)</strong> — ومتى تُستخدم كل منهما</li>
+<li>تصف ما هي <strong>دالة التجزئة (hash function)</strong> وكيف يوفّر
+<strong>التوقيع الرقمي (الإلكتروني)</strong> الأصالة والسلامة وعدم
+الإنكار</li>
+<li>تطبّق <strong>الدفاعات</strong> العملية: كلمات المرور القوية،
+المصادقة الثنائية، الجدران النارية، شبكات VPN، بروتوكول HTTPS/TLS،
+التحديثات والنسخ الاحتياطي</li>
+<li>تدرك دور الأمن <strong>المادي</strong> و<strong>التنظيمي</strong>
+إلى جانب الإجراءات التقنية</li>
+</ul>
+<hr />
+<h2 id="ماذا-يحمي-أمن-المعلومات-ثالوث-cia">1. ماذا يحمي أمن المعلومات —
+ثالوث CIA</h2>
+<p><strong>أمن المعلومات</strong> هو ممارسة حماية المعلومات وأنظمتها من
+الوصول أو الاستخدام أو الإفشاء أو التعطيل أو التعديل أو التدمير غير
+المصرَّح به. وتُلخَّص أهدافه في ثلاث خصائص تُسمّى معًا <strong>ثالوث
+CIA</strong>.</p>
+<table>
+<colgroup>
+<col style="width: 17%" />
+<col style="width: 17%" />
+<col style="width: 27%" />
+<col style="width: 38%" />
+</colgroup>
+<thead>
+<tr>
+<th>الخاصية</th>
+<th>المعنى</th>
+<th>تفشل عندما…</th>
+<th>مثال على الحماية</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>السرية (Confidentiality)</strong></td>
+<td>لا يقرأ المعلومة إلا المصرَّح لهم</td>
+<td>تُسرَّب قاعدة بيانات كلمات المرور</td>
+<td>التشفير، التحكم في الوصول</td>
+</tr>
+<tr>
+<td><strong>السلامة (Integrity)</strong></td>
+<td>المعلومة دقيقة ولم تُعدَّل</td>
+<td>يغيّر مهاجم مبلغ حوالة بنكية</td>
+<td>التجزئة، التواقيع الرقمية</td>
+</tr>
+<tr>
+<td><strong>التوافر (Availability)</strong></td>
+<td>المعلومة والخدمة متاحتان عند الحاجة</td>
+<td>يُعطَّل خادم بهجوم</td>
+<td>النسخ الاحتياطي، التكرار، الحماية من DDoS</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>الخصائص الثلاث مترابطة.</strong> تشفير البيانات (السرية) بلا
+فائدة إذا استطاع المهاجم تحريفها بصمت (السلامة) أو جعل الخدمة كلها غير
+متاحة (التوافر). الأمن الجيّد يوازن بين الثلاثة معًا.</p>
+</blockquote>
+<p>وكثيرًا ما تُضاف فكرة رابعة للمساءلة:</p>
+<ul>
+<li><strong>المصادقة (Authentication)</strong> — إثبات <em>مَن</em> أنت
+(أنك المستخدم الحقيقي).</li>
+<li><strong>التفويض (Authorisation)</strong> — تحديد <em>ما</em> يُسمح لك
+به بعد المصادقة.</li>
+<li><strong>عدم الإنكار (Non-repudiation)</strong> — عدم قدرة الطرف على
+إنكار قيامه بعملٍ لاحقًا (توفّره التواقيع الرقمية، §4.3).</li>
+</ul>
+<hr />
+<h2 id="التهديدات-والهجمات">2. التهديدات والهجمات</h2>
+<p><strong>التهديد (threat)</strong> هو أي شيء قد يُلحق ضررًا بالنظام؛
+و<strong>الثغرة (vulnerability)</strong> ضعفٌ يستطيع التهديد استغلاله؛
+و<strong>الهجوم (attack)</strong> محاولة لاستغلال ثغرة. ويُسمّى مَن ينفّذ
+الهجوم <strong>الفاعل المهدِّد (threat actor)</strong>.</p>
+<h3 id="البرمجيات-الخبيثة-malware">2.1 البرمجيات الخبيثة (Malware)</h3>
+<p><strong>البرمجية الخبيثة</strong> هي أي برنامج كُتِب لإلحاق الضرر
+بالنظام أو السيطرة عليه دون إذن.</p>
+<table>
+<colgroup>
+<col style="width: 35%" />
+<col style="width: 64%" />
+</colgroup>
+<thead>
+<tr>
+<th>النوع</th>
+<th>كيف يتصرّف</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Virus (فيروس)</strong></td>
+<td>يلتصق بملف أو برنامج وينتشر عند تشغيله</td>
+</tr>
+<tr>
+<td><strong>Worm (دودة)</strong></td>
+<td>ذاتي التكاثر؛ ينتشر عبر الشبكة <strong>دون</strong> تدخّل
+المستخدم</td>
+</tr>
+<tr>
+<td><strong>Trojan (حصان طروادة)</strong></td>
+<td>يتنكّر ببرنامج مفيد ويخفي حمولة خبيثة</td>
+</tr>
+<tr>
+<td><strong>Ransomware (فدية)</strong></td>
+<td>يشفّر ملفات الضحية ويطلب دفعًا مقابل المفتاح</td>
+</tr>
+<tr>
+<td><strong>Spyware (تجسّس)</strong></td>
+<td>يجمع المعلومات سرًّا (ضغطات المفاتيح، التصفّح، بيانات الدخول)</td>
+</tr>
+<tr>
+<td><strong>Rootkit</strong></td>
+<td>يختبئ عميقًا في النظام ليمنح المهاجم سيطرة خفيّة ومستمرة</td>
+</tr>
+</tbody>
+</table>
+<h3 id="الهندسة-الاجتماعية-social-engineering">2.2 الهندسة الاجتماعية
+(Social Engineering)</h3>
+<p>ليست كل الهجمات تقنية. <strong>الهندسة الاجتماعية</strong> تتلاعب
+بـ<em>الأشخاص</em> لدفعهم إلى خرق قواعد الأمن.</p>
+<ul>
+<li><strong>التصيّد (Phishing)</strong> — رسائل احتيالية تنتحل مرسِلًا
+موثوقًا لسرقة بيانات الدخول أو نشر برمجية خبيثة. و<strong>التصيّد الموجّه
+(spear phishing)</strong> يستهدف شخصًا بعينه.</li>
+<li><strong>انتحال ذريعة (Pretexting)</strong> — اختلاق سيناريو مُقنِع
+(“أنا من الدعم الفني”) لانتزاع المعلومات.</li>
+<li><strong>الإغراء (Baiting)</strong> — ترك وسائط مصابة (مثل ذاكرة USB)
+ليوصلها ضحية فضولي بجهازه.</li>
+</ul>
+<blockquote>
+<p><strong>الإنسان هو الحلقة الأضعف.</strong> يُتجاوَز أقوى تشفير إذا أخبر
+المستخدم المهاجمَ بكلمة مروره ببساطة. لذا فالتوعية الأمنية دفاعٌ حقيقي لا
+رفاهية.</p>
+</blockquote>
+<h3 id="حجب-الخدمة-denial-of-service">2.3 حجب الخدمة (Denial of
+Service)</h3>
+<p>هجوم <strong>حجب الخدمة (DoS)</strong> يُغرق النظام بحركة مرور أو
+طلبات حتى يعجز المستخدمون الشرعيون عن استخدامه — وهو هجوم على
+<strong>التوافر</strong>. أما <strong>الموزَّع (DDoS)</strong> فيُطلق
+الطوفان من آلاف الأجهزة المخترَقة (<strong>botnet</strong>) دفعةً واحدة،
+ما يجعل صدّه أصعب بكثير.</p>
+<h3 id="هجمات-الويب-الشائعة">2.4 هجمات الويب الشائعة</h3>
+<p>تطبيقات الويب مكشوفة للإنترنت كله، فهي هدف متكرّر.</p>
+<table>
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 22%" />
+<col style="width: 28%" />
+<col style="width: 32%" />
+</colgroup>
+<thead>
+<tr>
+<th>الهجوم</th>
+<th>ماذا يفعل</th>
+<th>السبب الجذري</th>
+<th>الدفاع الأساسي</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SQL injection (SQLi)</strong></td>
+<td>يحقن SQL خبيثًا في حقل إدخال لقراءة قاعدة البيانات أو تعديلها</td>
+<td>إدخال غير مُتحقَّق منه يُدمج في الاستعلام</td>
+<td><strong>Parameterised queries</strong>، التحقّق من الإدخال</td>
+</tr>
+<tr>
+<td><strong>XSS (Cross-Site Scripting)</strong></td>
+<td>يحقن JavaScript خبيثًا يُنفَّذ في متصفّح مستخدم آخر</td>
+<td>محتوى مستخدم غير مُهرَّب يُعرَض في الصفحة</td>
+<td><strong>تهريب/تنقية المخرجات</strong></td>
+</tr>
+<tr>
+<td><strong>CSRF (Cross-Site Request Forgery)</strong></td>
+<td>يخدع متصفّح مستخدم مسجَّل ليرسل طلبًا غير مرغوب</td>
+<td>الثقة العمياء بكوكي الجلسة</td>
+<td><strong>رموز anti-CSRF</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>مثال — كيف يعمل SQL injection.</strong> استعلام تسجيل دخول
+مبنيّ بدمج النصوص:</p>
+<pre><code>&quot;SELECT * FROM users WHERE name = &#39;&quot; + input + &quot;&#39;&quot;</code></pre>
+<p>إذا كتب المستخدم <code>' OR '1'='1</code> كاسم، يصبح الاستعلام
+<code>... WHERE name = '' OR '1'='1'</code>، وهو صحيح دائمًا — فيدخل
+المهاجم دون كلمة مرور. الحل ألّا تُبنى الاستعلامات بلصق نص المستخدم
+داخلها؛ بل تُستخدم <strong>parameterised queries</strong> التي تفصل
+البيانات عن الشيفرة.</p>
+<hr />
+<h2 id="التشفير-حماية-السرية">3. التشفير — حماية السرية</h2>
+<p><strong>التشفير (Cryptography)</strong> علمُ تحويل المعلومة كي لا
+يقرأها إلا الأطراف المقصودون. <strong>التشفير (Encryption)</strong> يحوّل
+النص المقروء <strong>plaintext</strong> إلى نص غير مقروء
+<strong>ciphertext</strong> باستخدام خوارزمية و<strong>مفتاح
+(key)</strong>؛ و<strong>فكّ التشفير (Decryption)</strong> يعكسه. والأمان
+في <strong>المفتاح</strong> لا في إخفاء الخوارزمية (مبدأ
+Kerckhoffs).</p>
+<h3 id="التشفير-المتماثل-symmetric">3.1 التشفير المتماثل
+(Symmetric)</h3>
+<p>في التشفير <strong>المتماثل</strong> يُستخدم <strong>المفتاح السرّي
+نفسه</strong> للتشفير وفكّ التشفير.</p>
+<pre><code>Plaintext ──[ Encrypt with key K ]──▶ Ciphertext ──[ Decrypt with key K ]──▶ Plaintext</code></pre>
+<ul>
+<li><strong>الخوارزميات:</strong> <strong>AES</strong> (المعيار الحالي)،
+وDES/3DES (أقدم).</li>
+<li><strong>الميزة:</strong> سريع جدًّا؛ مثالي لكميات البيانات
+الكبيرة.</li>
+<li><strong>العيب — توزيع المفتاح:</strong> يجب أن يتشارك الطرفان
+المفتاح السرّي مسبقًا. فكيف تُسلّم المفتاح بأمان عبر شبكة غير آمنة؟ هذه
+المشكلة يحلّها التشفير غير المتماثل.</li>
+</ul>
+<h3 id="التشفير-غير-المتماثل-public-key">3.2 التشفير غير المتماثل
+(Public-Key)</h3>
+<p>لكل طرف <strong>زوج مفاتيح</strong>: <strong>مفتاح عام (public
+key)</strong> يُشارَك مع الجميع، و<strong>مفتاح خاص (private key)</strong>
+يبقى سرًّا. وما يقفله أحد المفتاحين لا يفتحه إلا <em>الآخر</em>.</p>
+<pre><code>لإرسال سرٍّ إلى Alice:
+   Encrypt with Alice&#39;s PUBLIC key ──▶ لا يفكّه إلا Alice&#39;s PRIVATE key</code></pre>
+<ul>
+<li><strong>الخوارزميات:</strong> <strong>RSA</strong>
+و<strong>ECC</strong> (تشفير المنحنيات الإهليلجية) وDiffie–Hellman
+(تبادل المفاتيح).</li>
+<li><strong>الميزة:</strong> لا حاجة لنقل سرٍّ مشترك — يمكنك نشر مفتاحك
+العام بحرية.</li>
+<li><strong>العيب:</strong> أبطأ بكثير من التشفير المتماثل.</li>
+</ul>
+<blockquote>
+<p><strong>عمليًّا يُجمَع الاثنان (hybrid encryption).</strong> يستخدم
+الموقع التشفير <strong>غير المتماثل</strong> البطيء مرة واحدة فقط
+للاتفاق على مفتاح جلسة <strong>متماثل</strong> جديد؛ ثم تُشفَّر بيانات
+الصفحة كلها بالمفتاح المتماثل السريع. وهذا بالضبط ما يحدث حين يفتح
+متصفّحك اتصال <strong>HTTPS</strong> (§5.3).</p>
+</blockquote>
+<h3 id="دوال-التجزئة-hash-functions">3.3 دوال التجزئة (Hash
+Functions)</h3>
+<p><strong>دالة التجزئة التشفيرية</strong> تأخذ مدخلًا بأي حجم وتنتج
+<strong>بصمة (digest)</strong> ثابتة الطول. وهي:</p>
+<ul>
+<li><strong>حتمية (Deterministic)</strong> — المدخل نفسه ينتج البصمة
+نفسها دائمًا.</li>
+<li><strong>أحادية الاتجاه (One-way)</strong> — لا يمكن استرجاع المدخل
+من البصمة.</li>
+<li><strong>مقاوِمة للتصادم</strong> — يتعذّر إيجاد مدخلين مختلفين لهما
+البصمة نفسها.</li>
+<li><strong>أثر الانهيار (Avalanche)</strong> — تغيير بتّ واحد من المدخل
+يغيّر البصمة كلها.</li>
+</ul>
+<p><strong>الخوارزميات:</strong> <strong>SHA-256</strong> وSHA-3 (آمنة)؛
+أما MD5 وSHA-1 فمكسورتان ولا تُستخدمان للأمن.</p>
+<p><strong>الاستخدامات:</strong> التحقّق من أن ملفًا نُزِّل لم يُعدَّل
+(السلامة)، وتخزين كلمات المرور — إذ يخزّن النظام <strong>تجزئة</strong>
+كلمة المرور (مع <strong>salt</strong> عشوائي) لا كلمة المرور نفسها، فلا
+يكشف تسريب قاعدة البيانات كلمات المرور مباشرة.</p>
+<h3 id="التواقيع-الرقمية-الإلكترونية">3.4 التواقيع الرقمية
+(الإلكترونية)</h3>
+<p><strong>التوقيع الرقمي</strong> يستخدم التشفير غير المتماثل
+<em>بالعكس</em> لإثبات مَن أنشأ الرسالة وأنها لم تتغيّر. يقوم الموقِّع بحساب
+<strong>تجزئة</strong> المستند ثم <strong>تشفير التجزئة بمفتاحه
+الخاص</strong>؛ ويستطيع أي أحد التحقّق باستخدام <strong>المفتاح
+العام</strong> للموقِّع.</p>
+<pre><code>Sign:   hash(document) ──[ encrypt with SIGNER&#39;S PRIVATE key ]──▶ signature
+Verify: decrypt signature with signer&#39;s PUBLIC key  →  قارن بـ hash(document)
+        تطابُق  →  أصيل وغير مُعدَّل</code></pre>
+<p>فيوفّر التوقيع الرقمي ثلاث ضمانات دفعةً واحدة:</p>
+<ul>
+<li><strong>المصادقة</strong> — لا أحد سوى مالك المفتاح الخاص يستطيع
+إنتاجه.</li>
+<li><strong>السلامة</strong> — لو تغيّر المستند لَما تطابقت
+التجزئتان.</li>
+<li><strong>عدم الإنكار</strong> — لا يستطيع الموقِّع إنكار توقيعه
+لاحقًا.</li>
+</ul>
+<p>و<strong>الشهادة الرقمية (digital certificate)</strong> الصادرة عن
+<strong>سلطة تصديق (CA)</strong> موثوقة تربط المفتاح العام بهويّة حقيقية،
+فتعرف أن مفتاحًا عامًّا يخصّ مصرفك فعلًا. وهذا أساس الثقة على الويب.</p>
+<hr />
+<h2 id="المصادقة-والتحكم-في-الوصول">4. المصادقة والتحكم في الوصول</h2>
+<p><strong>المصادقة</strong> تجيب عن سؤال <em>“هل أنت مَن تدّعي؟”</em>
+باستخدام <strong>عامل</strong> أو أكثر:</p>
+<table>
+<thead>
+<tr>
+<th>العامل</th>
+<th>“شيء…”</th>
+<th>مثال</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>المعرفة</td>
+<td><strong>تعرفه</strong></td>
+<td>كلمة مرور، PIN</td>
+</tr>
+<tr>
+<td>الحيازة</td>
+<td><strong>تملكه</strong></td>
+<td>هاتف، رمز أمان، بطاقة ذكية</td>
+</tr>
+<tr>
+<td>الذات</td>
+<td><strong>تكونه</strong></td>
+<td>بصمة، وجه، قزحية (biometrics)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>المصادقة الثنائية/متعددة العوامل (2FA / MFA)</strong> تجمع
+عوامل من فئات <strong>مختلفة</strong> (كلمة مرور <em>و</em> رمز من
+هاتفك). فحتى لو سُرقت كلمة مرورك يظل المهاجم يفتقر إلى العامل
+الثاني.</li>
+<li><strong>كلمات المرور القوية</strong> طويلة وغير متوقَّعة؛ ويتيح
+<strong>مدير كلمات المرور</strong> أن يكون لكل موقع كلمة فريدة. لا تُعِد
+استخدام الكلمة نفسها عبر المواقع.</li>
+</ul>
+<p>ثم يقرّر <strong>التحكم في الوصول</strong> <em>ما</em> يُسمح للمستخدم
+المُصادَق عليه بفعله، مسترشدًا بـ<strong>مبدأ الحدّ الأدنى من
+الامتيازات</strong>: امنح كل مستخدم (وبرنامج) الصلاحيات التي يحتاجها
+فعلًا لا أكثر.</p>
+<hr />
+<h2 id="الدفاعات-العملية">5. الدفاعات العملية</h2>
+<p>يُبنى الأمن على <strong>طبقات</strong> — وهذا ما يُسمّى <strong>الدفاع
+في العمق (defence in depth)</strong>. فلا يكفي عنصر تحكّم واحد.</p>
+<h3 id="الجدران-النارية-firewalls">5.1 الجدران النارية (Firewalls)</h3>
+<p><strong>الجدار الناري</strong> يراقب حركة الشبكة ويرشّحها سماحًا أو
+منعًا وفق مجموعة قواعد — بوابة محكومة بين الشبكة الداخلية الموثوقة
+والإنترنت غير الموثوق.</p>
+<h3 id="الشبكات-الخاصة-الافتراضية-vpn">5.2 الشبكات الخاصة الافتراضية
+(VPN)</h3>
+<p>تُنشئ <strong>VPN</strong> <strong>نفقًا مشفَّرًا</strong> عبر شبكة عامة،
+فلا تُقرأ البيانات المنتقلة بينك وبين خادم VPN ولا تُعبَث — وهو ضروري على
+شبكات Wi-Fi غير الموثوقة.</p>
+<h3 id="https-وtls">5.3 HTTPS وTLS</h3>
+<p><strong>HTTPS</strong> هو HTTP يعمل داخل قناة <strong>TLS</strong>
+(أمن طبقة النقل) المشفَّرة. حين ترى القفل، يكون متصفّحك قد استخدم المخطّط
+<strong>الهجين</strong> في §3.2: تحقّق من <strong>شهادة</strong> الموقع،
+واتّفق على <strong>مفتاح جلسة</strong> متماثل، ثم يشفّر كل شيء أثناء النقل
+— حاميًا السرية والسلامة معًا.</p>
+<h3 id="نظافة-يومية">5.4 نظافة يومية</h3>
+<ul>
+<li><strong>حدّث البرمجيات</strong> — معظم الهجمات تستغلّ ثغرات معروفة سبق
+أن أصلحها تحديث.</li>
+<li><strong>انسخ احتياطيًّا بانتظام</strong> — الدفاع الوحيد الموثوق ضد
+الفدية وأعطال العتاد. اتّبع قاعدة <strong>3-2-1</strong>: 3 نسخ، على
+نوعين من الوسائط، نسخة خارج الموقع.</li>
+<li><strong>الحدّ الأدنى من الامتيازات</strong> — لا تعمل يوميًّا بصلاحيات
+مدير.</li>
+<li>برمجيات <strong>مكافحة البرمجيات الخبيثة</strong> ومرشّحات
+<strong>البريد المزعج/التصيّد</strong>.</li>
+</ul>
+<hr />
+<h2 id="الأمن-المادي-والتنظيمي">6. الأمن المادي والتنظيمي</h2>
+<p>تنهار الضوابط التقنية إذا استطاع المهاجم الوصول إلى الجهاز فعليًّا.</p>
+<ul>
+<li><strong>الأمن المادي</strong> — غرف خوادم مقفلة، بطاقات دخول،
+مراقبة، وحماية بيئية (طاقة، تبريد، إطفاء حريق).</li>
+<li><strong>الأمن التنظيمي</strong> — <strong>سياسات أمنية</strong>
+واضحة، <strong>تدريب توعوي</strong> للموظفين، <strong>خطة استجابة
+للحوادث</strong>، و<strong>تدقيقات</strong> دورية. ومعايير مثل
+<strong>ISO/IEC 27001</strong> ومتطلّبات <strong>ФСТЭК/ГОСТ</strong>
+الروسية تحدّد كيف تدير المؤسسات أمن المعلومات بشكل منهجي.</li>
+</ul>
+<hr />
+<h2 id="جدول-الملخص">7. جدول الملخّص</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 66%" />
+</colgroup>
+<thead>
+<tr>
+<th>المفهوم</th>
+<th>الحقيقة الأساسية</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ثالوث CIA</td>
+<td>السرية · السلامة · التوافر — أهداف الأمن الثلاثة</td>
+</tr>
+<tr>
+<td>ثغرة/تهديد/هجوم</td>
+<td>ضعف · ضرر محتمل · محاولة استغلال الضعف</td>
+</tr>
+<tr>
+<td>البرمجيات الخبيثة</td>
+<td>Virus, Worm, Trojan, Ransomware, Spyware, Rootkit</td>
+</tr>
+<tr>
+<td>الهندسة الاجتماعية</td>
+<td>تهاجم الإنسان (phishing, pretexting, baiting) — الحلقة الأضعف</td>
+</tr>
+<tr>
+<td>DoS / DDoS</td>
+<td>إغراق خدمة لتدمير <strong>التوافر</strong>؛ وDDoS يستخدم botnet</td>
+</tr>
+<tr>
+<td>SQLi / XSS / CSRF</td>
+<td>SQL محقون · JavaScript محقون · طلب مزوَّر من مستخدم مسجَّل</td>
+</tr>
+<tr>
+<td>التشفير المتماثل</td>
+<td>مفتاح مشترك واحد (AES) — سريع؛ ومشكلته توزيع المفتاح</td>
+</tr>
+<tr>
+<td>التشفير غير المتماثل</td>
+<td>زوج مفتاح عام/خاص (RSA, ECC) — يحلّ توزيع المفتاح؛ أبطأ</td>
+</tr>
+<tr>
+<td>دالة التجزئة</td>
+<td>بصمة أحادية الاتجاه ثابتة الطول (SHA-256)؛ السلامة وتخزين كلمات
+المرور</td>
+</tr>
+<tr>
+<td>التوقيع الرقمي</td>
+<td>تجزئة مشفَّرة بالمفتاح الخاص → مصادقة + سلامة + عدم إنكار</td>
+</tr>
+<tr>
+<td>عوامل المصادقة</td>
+<td>شيء تعرفه/تملكه/تكونه؛ و2FA يجمع فئتين</td>
+</tr>
+<tr>
+<td>الدفاع في العمق</td>
+<td>ضوابط متعدّدة الطبقات: firewall, VPN, HTTPS/TLS, تحديثات, نسخ
+احتياطي, أقل امتياز</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="تمارين">تمارين</h2>
+<ol type="1">
+<li>عرّف <strong>ثالوث CIA</strong> واذكر مثالًا واقعيًّا لفشل كل خاصية من
+الثلاث.</li>
+<li>ميّز بين <strong>الثغرة</strong> و<strong>التهديد</strong>
+و<strong>الهجوم</strong>، مع مثال على كلٍّ منها في نموذج تسجيل دخول.</li>
+<li>اشرح الفرق بين <strong>Virus</strong> و<strong>Worm</strong>. أيّهما
+يحتاج أن يشغّل المستخدم ملفًا؟</li>
+<li>لماذا تنجح <strong>الهندسة الاجتماعية</strong> حتى ضد نظام قويّ
+التشفير؟ اذكر دفاعًا واحدًا.</li>
+<li>بيّن بالاستعلام في §2.4 كيف يتيح <strong>SQL injection</strong>
+الدخول دون كلمة مرور، واذكر الحلّ الصحيح.</li>
+<li>قارن <strong>التشفير المتماثل</strong> و<strong>غير
+المتماثل</strong>. لماذا تستخدم الأنظمة الحقيقية (مثل HTTPS) الاثنين
+معًا؟</li>
+<li>اذكر الخصائص الأربع لـ<strong>دالة التجزئة</strong>. ولماذا تُخزَّن
+كلمة المرور كتجزئة مع salt لا كنص صريح؟</li>
+<li>صف كيف يُنشَأ <strong>التوقيع الرقمي</strong> ويُتحقَّق منه، واذكر
+ضماناته الثلاثة.</li>
+<li>ما <strong>المصادقة الثنائية</strong>، ولماذا تحميك حتى لو سُرقت كلمة
+مرورك؟</li>
+<li>اشرح قاعدة النسخ الاحتياطي <strong>3-2-1</strong> ولماذا تُعدّ النسخ
+الاحتياطي الدفاع الرئيس ضد <strong>الفدية</strong>.</li>
+</ol>
+<hr />
+<h2 id="المصطلحات-الأساسية">المصطلحات الأساسية</h2>
+<table>
+<colgroup>
+<col style="width: 47%" />
+<col style="width: 52%" />
+</colgroup>
+<thead>
+<tr>
+<th>المصطلح</th>
+<th>التعريف</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Information security (أمن المعلومات)</td>
+<td>حماية المعلومات والأنظمة من الوصول أو التعديل أو التعطيل غير المصرَّح
+به</td>
+</tr>
+<tr>
+<td>CIA triad</td>
+<td>السرية والسلامة والتوافر — أهداف الأمن الثلاثة</td>
+</tr>
+<tr>
+<td>Vulnerability (ثغرة)</td>
+<td>ضعف يستطيع تهديدٌ استغلاله</td>
+</tr>
+<tr>
+<td>Threat / Threat actor</td>
+<td>ما قد يُلحق ضررًا / مَن ينفّذ الهجوم</td>
+</tr>
+<tr>
+<td>Malware</td>
+<td>برمجية خبيثة (virus, worm, trojan, ransomware, spyware,
+rootkit)</td>
+</tr>
+<tr>
+<td>Virus / Worm</td>
+<td>برمجية تنتشر عبر ملف مصاب / برمجية ذاتية الانتشار دون تدخّل
+مستخدم</td>
+</tr>
+<tr>
+<td>Ransomware</td>
+<td>برمجية تشفّر الملفات وتطلب فدية</td>
+</tr>
+<tr>
+<td>Social engineering</td>
+<td>التلاعب بالأشخاص لخرق الأمن (phishing, pretexting, baiting)</td>
+</tr>
+<tr>
+<td>Phishing</td>
+<td>رسائل احتيالية تنتحل مرسِلًا موثوقًا لسرقة بيانات الدخول</td>
+</tr>
+<tr>
+<td>DoS / DDoS</td>
+<td>إغراق خدمة لمنع التوافر / إغراق موزَّع من botnet</td>
+</tr>
+<tr>
+<td>SQL injection</td>
+<td>حقن SQL خبيث عبر حقل إدخال</td>
+</tr>
+<tr>
+<td>XSS</td>
+<td>حقن JavaScript يُنفَّذ في متصفّح مستخدم آخر</td>
+</tr>
+<tr>
+<td>CSRF</td>
+<td>تزوير طلب من متصفّح مستخدم مسجَّل</td>
+</tr>
+<tr>
+<td>Cryptography</td>
+<td>علم تحويل المعلومة كي لا يقرأها إلا المقصودون</td>
+</tr>
+<tr>
+<td>Plaintext / Ciphertext</td>
+<td>الرسالة المقروءة / صورتها المشفَّرة غير المقروءة</td>
+</tr>
+<tr>
+<td>Symmetric encryption</td>
+<td>مفتاح سرّي واحد يشفّر ويفكّ (AES)</td>
+</tr>
+<tr>
+<td>Asymmetric / public-key</td>
+<td>زوج مفتاح عام/خاص؛ أحدهما يقفل والآخر يفتح (RSA, ECC)</td>
+</tr>
+<tr>
+<td>Hash function</td>
+<td>دالة أحادية الاتجاه تنتج بصمة ثابتة الطول (SHA-256)</td>
+</tr>
+<tr>
+<td>Salt</td>
+<td>بيانات عشوائية تُضاف قبل تجزئة كلمة المرور فتختلف تجزئة الكلمات
+المتساوية</td>
+</tr>
+<tr>
+<td>Digital signature</td>
+<td>تجزئة مشفَّرة بمفتاح الموقِّع الخاص — تثبت الأصالة والسلامة</td>
+</tr>
+<tr>
+<td>Certificate Authority (CA)</td>
+<td>جهة موثوقة تربط المفتاح العام بهويّة حقيقية</td>
+</tr>
+<tr>
+<td>Authentication / Authorisation</td>
+<td>إثبات مَن أنت / تحديد ما يُسمح لك به</td>
+</tr>
+<tr>
+<td>Two-factor authentication (2FA)</td>
+<td>مصادقة بعاملين من فئتين مختلفتين</td>
+</tr>
+<tr>
+<td>Firewall</td>
+<td>يرشّح حركة الشبكة وفق قواعد</td>
+</tr>
+<tr>
+<td>VPN</td>
+<td>نفق مشفَّر عبر شبكة عامة</td>
+</tr>
+<tr>
+<td>HTTPS / TLS</td>
+<td>HTTP داخل قناة مشفَّرة موثَّقة</td>
+</tr>
+<tr>
+<td>Defence in depth</td>
+<td>تركيب عدّة ضوابط أمنية مستقلة</td>
+</tr>
+<tr>
+<td>Least privilege</td>
+<td>منح كل مستخدم أو برنامج ما يحتاجه فقط من وصول</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p><em>الجلسة القادمة (المحاضرة 6، الوحدة 3): شبكات الحاسوب — كيف تنتقل
+البيانات بين الأجهزة: نماذج الشبكات (OSI وTCP/IP)، العنونة (IP)، أهم
+البروتوكولات، وكيف تنطبق أفكار أمن هذه المحاضرة على الشبكة.</em></p>
+
+</main>
+<footer>© 2025–2026 علي محمود منصور. جميع الحقوق محفوظة.</footer>
+</body>
+</html>

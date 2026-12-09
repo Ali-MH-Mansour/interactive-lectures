@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2025-2026 Ali Mansour (A. M. Mansour, ICTIS SFedU). All rights reserved. Proprietary work protected by copyright law (Civil Code of the Russian Federation, Part IV; Berne Convention). Viewing on the author's site only. No copying, modification, redistribution, reuse of this code or use for training machine-learning models without the author's prior written permission. See COPYRIGHT.md. -->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L08 — الدوال
+والتعامل العودي (Functions and Recursion) — Intuitio</title>
+<style>
+  :root { color-scheme: light dark; --bg: #fbfaf7; --fg: #1d1f24; --muted: #5d6470; --line: #dcdfe5; --card: #f1f0ec; --accent: #0b6fa4; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0d1117; --fg: #e6edf3; --muted: #9aa4b2; --line: #2a313c; --card: #161b22; --accent: #4cc9f0; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: "Segoe UI", Tahoma, "Noto Naskh Arabic", "Geeza Pro", sans-serif;
+         font-size: 1.08rem; line-height: 1.95; }
+  header { position: sticky; top: 0; display: flex; gap: 14px; align-items: center; padding: 10px 18px; background: var(--card);
+           border-bottom: 1px solid var(--line); font-size: .92rem; }
+  header a { color: var(--accent); text-decoration: none; }
+  header b { color: var(--accent); letter-spacing: .03em; }
+  main { max-width: 860px; margin: 0 auto; padding: 26px 20px 70px; }
+  h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 6px; }
+  h2 { font-size: 1.3rem; margin: 2.1em 0 .5em; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 1.1rem; margin: 1.6em 0 .4em; }
+  a { color: var(--accent); }
+  blockquote { margin: 1em 0; padding: 8px 16px; border-inline-start: 3px solid var(--accent); background: var(--card); color: var(--muted); }
+  blockquote p { margin: .3em 0; }
+  code { font-family: Consolas, "Cascadia Code", monospace; font-size: .92em; direction: ltr; unicode-bidi: embed;
+         background: var(--card); padding: 1px 5px; border-radius: 4px; }
+  pre { direction: ltr; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px;
+        overflow-x: auto; line-height: 1.55; font-size: .9rem; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  table { border-collapse: collapse; width: 100%; margin: 1.2em 0; font-size: .96rem; display: block; overflow-x: auto; }
+  th, td { border: 1px solid var(--line); padding: 7px 11px; text-align: start; vertical-align: top; }
+  th { background: var(--card); }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
+  footer { max-width: 860px; margin: 0 auto; padding: 0 20px 40px; color: var(--muted); font-size: .85rem; }
+</style>
+</head>
+<body>
+<header><b>Intuitio</b><a href="../../index.html#/course/programming">→ العودة إلى المقرر</a></header>
+<main>
+<h1 id="l08-الدوال-والتعامل-العودي-functions-and-recursion">L08 — الدوال
+والتعامل العودي (Functions and Recursion)</h1>
+<p><strong>المقرر:</strong> البرمجة (C/C++) — السنة الأولى · جامعة جنوب
+الاتحاد الفيدرالي، 2026 <strong>المحاضرة:</strong> L08 من 18 |
+<strong>المتطلبات السابقة:</strong> L01–L07</p>
+<hr />
+<h2 id="لماذا-الدوال">1. لماذا الدوال؟</h2>
+<p>تخيّل أنك بحاجة إلى حساب مكعّب عدد في خمسين موضعاً مختلفاً من برنامجك.
+إذا كتبت <code>n * n * n</code> في كل مرة، فأي خطأ في المنطق يعني
+التعديل في خمسين مكاناً. الحل هو <strong>الدالة (Function —
+فانكشن)</strong>: تكتب المنطق مرة واحدة، تعطيه اسماً، وتستدعيه (Call —
+كول) أينما تشاء.</p>
+<p>تقوم الدوال على مبدأ <strong>DRY (دي-آر-واي — Don’t Repeat
+Yourself)</strong>، أي «لا تكرر نفسك». هناك ثلاثة أسباب جوهرية
+لاستخدامها:</p>
+<ul>
+<li><strong>إعادة الاستخدام (Reuse — ريوز):</strong> اكتب مرة واحدة،
+استدعِها في أي مكان</li>
+<li><strong>قابلية القراءة (Readability — ريدابيليتي):</strong>
+<code>cube(5)</code> أوضح بكثير من <code>5 * 5 * 5</code></li>
+<li><strong>قابلية الاختبار (Testability — تيستابيليتي):</strong> وحدة
+منعزلة يسهل التحقق منها بمفردها</li>
+</ul>
+<hr />
+<h2 id="تعريف-الدالة-واستدعاؤها">2. تعريف الدالة واستدعاؤها</h2>
+<h3 id="تشريح-الدالة">2.1 تشريح الدالة</h3>
+<pre class="c"><code>int cube(int n) {
+    return n * n * n;
+}</code></pre>
+<p>كل جزء له دور محدد:</p>
+<ul>
+<li><strong>نوع الإرجاع (Return type — ريترن تايب)
+<code>int</code>:</strong> نوع القيمة التي تُرسلها الدالة إلى من
+استدعاها</li>
+<li><strong>الاسم <code>cube</code>:</strong> اسم الدالة الذي تُستدعى
+به</li>
+<li><strong>المعامل (Parameter — باراميتر) <code>int n</code>:</strong>
+متغير محلي يستقبل القيمة التي أرسلها المستدعي</li>
+<li><strong><code>return n * n * n;</code>:</strong> حساب النتيجة
+وإعادتها إلى مكان الاستدعاء</li>
+</ul>
+<h3 id="النموذج-الأولي-prototype-بروتوتايب">2.2 النموذج الأولي
+(Prototype — بروتوتايب)</h3>
+<p>إذا جاء تعريف الدالة بعد <code>main</code>، تحتاج إلى إعلان مسبق يُخبر
+المترجم بشكل الدالة قبل استخدامها:</p>
+<pre class="c"><code>int cube(int n);   /* prototype — ينتهي بفاصلة منقوطة، لا جسم */
+
+int main(void) {
+    printf(&quot;%d\n&quot;, cube(4));
+    return 0;
+}
+
+int cube(int n) {  /* التعريف الكامل يأتي بعد main */
+    return n * n * n;
+}</code></pre>
+<h3 id="نوع-الإرجاع-void">2.3 نوع الإرجاع <code>void</code></h3>
+<p>عندما لا تُعيد الدالة أي قيمة نستخدم <code>void</code> (فويد):</p>
+<pre class="c"><code>void print_greeting(char *name) {
+    printf(&quot;Hello, %s!\n&quot;, name);
+    /* لا حاجة لجملة return */
+}</code></pre>
+<p>نستدعيها بـ <code>print_greeting("Alice");</code> دون أن نُسند نتيجتها
+إلى متغير، لأنه لا توجد نتيجة.</p>
+<hr />
+<h2 id="المعاملات-وقيم-الإرجاع">3. المعاملات وقيم الإرجاع</h2>
+<h3 id="التمرير-بالقيمة-pass-by-value-باس-باي-فاليو">3.1 التمرير بالقيمة
+(Pass by value — باس باي فاليو)</h3>
+<p>تُمرّر C الوسيطة (Argument — أرغيومنت) كنسخة مستقلة. المتغير الأصلي لا
+يتأثر أبداً:</p>
+<pre class="c"><code>void double_it(int x) {
+    x = x * 2;   /* النسخة المحلية فقط تتغير */
+}
+
+int main(void) {
+    int a = 5;
+    double_it(a);
+    printf(&quot;%d\n&quot;, a);   /* لا يزال 5 */
+}</code></pre>
+<p>تخيّل صندوقاً باسم <code>a</code> في <code>main</code>، وصندوقاً منفصلاً
+تماماً باسم <code>x</code> داخل <code>double_it</code>. تغيير
+<code>x</code> لا يلمس <code>a</code> لأنهما موضعان مختلفان في
+الذاكرة.</p>
+<h3 id="الإرجاع-المبكر-early-return-ايرلي-ريترن">3.2 الإرجاع المبكر
+(Early return — ايرلي ريترن)</h3>
+<p>يمكن أن تحتوي الدالة على أكثر من جملة <code>return</code>؛ أول جملة
+يصلها التنفيذ تُنهي الدالة فوراً:</p>
+<pre class="c"><code>int max(int a, int b) {
+    if (a &gt; b) return a;   /* خروج فوري إذا تحقق الشرط */
+    return b;
+}</code></pre>
+<hr />
+<h2 id="النطاق-المتغيرات-المحلية-والعامة">4. النطاق: المتغيرات المحلية
+والعامة</h2>
+<p><strong>النطاق (Scope — سكوب)</strong> هو المنطقة من الكود التي يكون
+فيها المتغير مرئياً ويمكن استخدامه.</p>
+<table>
+<colgroup>
+<col style="width: 15%" />
+<col style="width: 28%" />
+<col style="width: 28%" />
+<col style="width: 26%" />
+</colgroup>
+<thead>
+<tr>
+<th>النوع</th>
+<th>مكان التعريف</th>
+<th>مكان الرؤية</th>
+<th>مدة الحياة</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>المحلي (Local — لوكال)</strong></td>
+<td>داخل دالة</td>
+<td>تلك الدالة فقط</td>
+<td>مدة استدعاء الدالة</td>
+</tr>
+<tr>
+<td><strong>العام (Global — غلوبال)</strong></td>
+<td>خارج جميع الدوال</td>
+<td>كل الدوال في الملف</td>
+<td>طوال عمر البرنامج</td>
+</tr>
+</tbody>
+</table>
+<p><strong>الإخفاء (Shadowing — شادووينغ):</strong> عندما يُعرَّف متغير
+محلي بنفس اسم متغير عام، يخفي المتغيرَ العامَ داخل نطاق الدالة:</p>
+<pre class="c"><code>int x = 10;            /* عام */
+void f(void) {
+    int x = 20;        /* محلي — يخفي العام */
+    printf(&quot;%d\n&quot;, x); /* يطبع 20 */
+}
+int main(void) {
+    printf(&quot;%d\n&quot;, x); /* يطبع 10 */
+    f();
+    printf(&quot;%d\n&quot;, x); /* لا يزال 10 */
+}</code></pre>
+<p>المتغيرات العامة مسموح بها في C لكنها ممارسة سيئة لأنها تخلق اعتمادية
+خفية بين الدوال. الأفضل دائماً تمرير البيانات كمعاملات.</p>
+<hr />
+<h2 id="مكدس-الاستدعاء-call-stack-كول-ستاك">5. مكدس الاستدعاء (Call
+Stack — كول ستاك)</h2>
+<p>عند كل استدعاء لدالة، تُضاف <strong>إطارة (Stack frame — ستاك
+فريم)</strong> إلى مكدس الاستدعاء. تحتوي هذه الإطارة على معاملات الدالة
+ومتغيراتها المحلية. عند انتهاء الدالة وإعادة الإرجاع، تُزال الإطارة
+وتختفي المتغيرات المحلية.</p>
+<pre><code>/* عند استدعاء cube(5) من main */
+[ cube: n=5 ]      ← قمة المكدس (أحدث إطارة)
+[ main: ... ]      ← أسفل</code></pre>
+<p><strong>فيضان المكدس (Stack overflow — ستاك أوفرفلو):</strong> إذا
+استمرت الدوال في استدعاء بعضها بلا توقف — كما يحدث في الاستدعاء العودي
+اللانهائي — تمتلئ ذاكرة المكدس وينهار البرنامج بخطأ
+<code>Segmentation fault</code>.</p>
+<hr />
+<h2 id="التعامل-العودي-recursion-ريكيرشن">6. التعامل العودي (Recursion —
+ريكيرشن)</h2>
+<p>الدالة العودية هي دالة تستدعي نفسها لحل مشكلة أصغر. كل دالة عودية
+صحيحة تحتاج إلى ركيزتين:</p>
+<ol type="1">
+<li><strong>حالة القاعدة (Base case — بيس كيس):</strong> شرط التوقف —
+يُعيد قيمة دون أي استدعاء ذاتي</li>
+<li><strong>الحالة العودية (Recursive case — ريكيرسيف كيس):</strong>
+استدعاء الدالة على مدخل أصغر، مما يضمن التقدم نحو حالة القاعدة</li>
+</ol>
+<p><strong>بدون حالة القاعدة → استدعاء عودي لا نهاية له → فيضان
+المكدس.</strong></p>
+<h3 id="المضروب-factorial-فاكتوريال">6.1 المضروب (Factorial —
+فاكتوريال)</h3>
+<p>التعريف الرياضي: <code>n! = n × (n-1) × ... × 1</code>،
+و<code>0! = 1</code></p>
+<pre class="c"><code>int factorial(int n) {
+    if (n == 0) return 1;            /* حالة القاعدة */
+    return n * factorial(n - 1);    /* الحالة العودية */
+}</code></pre>
+<p>تتبع <code>factorial(4)</code> — شكل «V»:</p>
+<pre><code>factorial(4) → 4 × factorial(3) → 4 × 3 × factorial(2) → 4 × 3 × 2 × factorial(1)
+→ 4 × 3 × 2 × 1 × factorial(0)  ← حالة القاعدة: إعادة 1
+→ 4 × 3 × 2 × 1 × 1 = 24</code></pre>
+<p><strong>تحذير:</strong> <code>factorial(-1)</code> يؤدي إلى استدعاء
+عودي لا نهاية له لأن <code>n == 0</code> لن يتحقق أبداً. تحقق دائماً من
+صحة المدخل قبل الاستدعاء العودي.</p>
+<h3 id="متتالية-فيبوناتشي-fibonacci-فيبوناتشي">6.2 متتالية فيبوناتشي
+(Fibonacci — فيبوناتشي)</h3>
+<pre class="c"><code>int fib(int n) {
+    if (n &lt;= 1) return n;            /* حالة القاعدة: fib(0)=0، fib(1)=1 */
+    return fib(n - 1) + fib(n - 2); /* الحالة العودية */
+}</code></pre>
+<p>إذا رسمنا شجرة الاستدعاءات لـ<code>fib(5)</code>، سنرى أن
+<code>fib(2)</code> يُحسب ثلاث مرات و<code>fib(3)</code> مرتين — هذا
+<strong>زمن أسي (Exponential time — إكسبونينشال تايم)</strong> O(2^n).
+نسخة الحلقة O(n). الاستدعاء العودي هنا أنيق لكنه غير كفء للقيم
+الكبيرة.</p>
+<h3
+id="البحث-الثنائي-العودي-recursive-binary-search-ريكيرسيف-بايناري-سيرش">6.3
+البحث الثنائي العودي (Recursive binary search — ريكيرسيف بايناري
+سيرش)</h3>
+<pre class="c"><code>int binary_search(int arr[], int low, int high, int target) {
+    if (low &gt; high) return -1;                    /* حالة القاعدة: لم يُوجد */
+    int mid = low + (high - low) / 2;
+    if (arr[mid] == target) return mid;           /* حالة القاعدة: وُجد */
+    if (arr[mid] &lt; target)
+        return binary_search(arr, mid + 1, high, target);
+    return binary_search(arr, low, mid - 1, target);
+}</code></pre>
+<p>كل استدعاء يُنصّف فضاء البحث → <strong>O(log n)</strong>. هذه
+الخوارزمية مناسبة للاستدعاء العودي لأن نفس المنطق ينطبق على كل مستوى مع
+نطاق أصغر.</p>
+<hr />
+<h2 id="أمثلة-عملية">أمثلة عملية</h2>
+<h3 id="مثال-1-طول-النص-يدويا-تغليف-الدالة">مثال 1 — طول النص يدوياً
+(تغليف الدالة)</h3>
+<pre class="c"><code>#include &lt;stdio.h&gt;
+
+int my_strlen(const char *s) {
+    int count = 0;
+    while (s[count] != &#39;\0&#39;) count++;
+    return count;
+}
+
+int main(void) {
+    char word[] = &quot;Hello&quot;;
+    printf(&quot;Length = %d\n&quot;, my_strlen(word));  /* 5 */
+    return 0;
+}</code></pre>
+<p>هذا هو المنطق الذي كتبناه مباشرة في L07؛ الآن نُغلّفه في دالة مُسمّاة
+قابلة لإعادة الاستخدام. دوال المكتبة مثل <code>strlen</code> هي فقط دوال
+كتبها شخص آخر وغلّفها.</p>
+<h3 id="مثال-2-القوة-تكرارية-ومقارنة-عودية">مثال 2 — القوة: تكرارية
+ومقارنة عودية</h3>
+<pre class="c"><code>double power_iter(double base, int exp) {
+    double r = 1.0;
+    for (int i = 0; i &lt; exp; i++) r *= base;
+    return r;
+}
+
+double power_rec(double base, int exp) {
+    if (exp == 0) return 1.0;
+    return base * power_rec(base, exp - 1);
+}</code></pre>
+<p>كلاهما يُنتج نفس النتيجة. النسخة العودية أقصر كتابةً، والتكرارية أوضح
+أحياناً في التتبع.</p>
+<h3 id="مثال-3-عدد-الأرقام-عودي">مثال 3 — عدد الأرقام (عودي)</h3>
+<pre class="c"><code>int count_digits(int n) {
+    if (n &lt; 0) n = -n;
+    if (n &lt; 10) return 1;
+    return 1 + count_digits(n / 10);
+}</code></pre>
+<p>تتبع: <code>count_digits(12345)</code> →
+<code>1 + count_digits(1234)</code> → … → 5.</p>
+<hr />
+<h2 id="جدول-المصطلحات-الثنائي">جدول المصطلحات الثنائي</h2>
+<table>
+<colgroup>
+<col style="width: 55%" />
+<col style="width: 20%" />
+<col style="width: 23%" />
+</colgroup>
+<thead>
+<tr>
+<th>المصطلح الإنجليزي</th>
+<th>النطق</th>
+<th>المعنى</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Function</td>
+<td>فانكشن</td>
+<td>دالة — وحدة كود مُسمّاة قابلة لإعادة الاستخدام</td>
+</tr>
+<tr>
+<td>Return type</td>
+<td>ريترن تايب</td>
+<td>نوع الإرجاع — نوع القيمة التي تُعيدها الدالة</td>
+</tr>
+<tr>
+<td>Parameter</td>
+<td>باراميتر</td>
+<td>معامل — متغير محلي يستقبل وسيطة الاستدعاء</td>
+</tr>
+<tr>
+<td>Argument</td>
+<td>أرغيومنت</td>
+<td>وسيطة — القيمة الفعلية المُمرَّرة عند الاستدعاء</td>
+</tr>
+<tr>
+<td>Prototype</td>
+<td>بروتوتايب</td>
+<td>نموذج أولي — إعلان مسبق بشكل الدالة</td>
+</tr>
+<tr>
+<td><code>void</code></td>
+<td>فويد</td>
+<td>لا إرجاع — نوع الإرجاع للدوال التي لا تُعيد قيمة</td>
+</tr>
+<tr>
+<td>Pass by value</td>
+<td>باس باي فاليو</td>
+<td>التمرير بالقيمة — C تُمرّر نسخة من الوسيطة</td>
+</tr>
+<tr>
+<td>Scope</td>
+<td>سكوب</td>
+<td>النطاق — المنطقة التي يكون فيها المتغير مرئياً</td>
+</tr>
+<tr>
+<td>Local variable</td>
+<td>لوكال فاريابل</td>
+<td>متغير محلي — مرئي داخل الدالة فقط</td>
+</tr>
+<tr>
+<td>Global variable</td>
+<td>غلوبال فاريابل</td>
+<td>متغير عام — مرئي لجميع دوال الملف</td>
+</tr>
+<tr>
+<td>Shadowing</td>
+<td>شادووينغ</td>
+<td>الإخفاء — متغير محلي يُخفي متغيراً عاماً بنفس الاسم</td>
+</tr>
+<tr>
+<td>Call stack</td>
+<td>كول ستاك</td>
+<td>مكدس الاستدعاء — بنية وقت التشغيل التي تخزن الإطارات</td>
+</tr>
+<tr>
+<td>Stack frame</td>
+<td>ستاك فريم</td>
+<td>إطارة المكدس — مساحة الدالة الواحدة النشطة في الذاكرة</td>
+</tr>
+<tr>
+<td>Stack overflow</td>
+<td>ستاك أوفرفلو</td>
+<td>فيضان المكدس — تجاوز ذاكرة المكدس بسبب استدعاءات لا نهاية</td>
+</tr>
+<tr>
+<td>Recursion</td>
+<td>ريكيرشن</td>
+<td>التعامل العودي — دالة تستدعي نفسها</td>
+</tr>
+<tr>
+<td>Base case</td>
+<td>بيس كيس</td>
+<td>حالة القاعدة — شرط التوقف في الدالة العودية</td>
+</tr>
+<tr>
+<td>Recursive case</td>
+<td>ريكيرسيف كيس</td>
+<td>الحالة العودية — الاستدعاء الذاتي على مدخل أصغر</td>
+</tr>
+<tr>
+<td>Exponential time</td>
+<td>إكسبونينشال تايم</td>
+<td>الزمن الأسي — تعقيد يتضاعف أسياً مع حجم المدخل</td>
+</tr>
+<tr>
+<td>DRY</td>
+<td>دي-آر-واي</td>
+<td>Don’t Repeat Yourself — مبدأ عدم تكرار الكود</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="أسئلة-للنقاش">أسئلة للنقاش</h2>
+<table>
+<colgroup>
+<col style="width: 27%" />
+<col style="width: 72%" />
+</colgroup>
+<thead>
+<tr>
+<th>#</th>
+<th>السؤال</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DQ01</td>
+<td>ماذا يحدث إذا نسيت حالة القاعدة في دالة عودية؟ كيف تكتشف الخطأ وقت
+التشغيل؟</td>
+</tr>
+<tr>
+<td>DQ02</td>
+<td>اكتب نموذجاً أولياً (prototype) لدالة تأخذ عددين من نوع
+<code>double</code> وتُعيد <code>double</code>.</td>
+</tr>
+<tr>
+<td>DQ03</td>
+<td>لماذا لا تُغيّر <code>double_it(a)</code> قيمة <code>a</code>؟</td>
+</tr>
+<tr>
+<td>DQ04</td>
+<td>ماذا يطبع هذا البرنامج؟
+<code>int x = 1; void f() { int x = 2; printf("%d ", x); } int main() { printf("%d ", x); f(); printf("%d\n", x); }</code></td>
+</tr>
+<tr>
+<td>DQ05</td>
+<td>لماذا <code>fib(40)</code> العودية بطيئة جداً بالمقارنة مع نسخة
+الحلقة؟</td>
+</tr>
+<tr>
+<td>DQ06</td>
+<td>كم إطارة (frame) نشطة في أعمق نقطة عند تنفيذ
+<code>factorial(5)</code>؟</td>
+</tr>
+<tr>
+<td>DQ07</td>
+<td>أعد كتابة <code>count_digits</code> باستخدام حلقة <code>while</code>
+بدلاً من الاستدعاء العودي.</td>
+</tr>
+<tr>
+<td>DQ08</td>
+<td>متى تُفضّل الاستدعاء العودي على الحلقة؟ أعطِ مثالاً.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="الاستعداد-للمحاضرة-l09">الاستعداد للمحاضرة L09</h2>
+<p><strong>الموضوع القادم:</strong> الإدخال والإخراج من الملفات —
+<code>fopen</code>، <code>fclose</code>، <code>fprintf</code>،
+<code>fscanf</code>، الملفات النصية والثنائية، معالجة الأخطاء.</p>
+<p>راجع محددات التنسيق في <code>printf</code>/<code>scanf</code> من L04
+— دوال الملفات تستخدم نفس الأنماط مع إضافة مقبض الملف (File handle).</p>
+
+</main>
+<footer>© 2025–2026 علي محمود منصور. جميع الحقوق محفوظة.</footer>
+</body>
+</html>

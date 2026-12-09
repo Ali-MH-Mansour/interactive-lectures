@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2025-2026 Ali Mansour (A. M. Mansour, ICTIS SFedU). All rights reserved. Proprietary work protected by copyright law (Civil Code of the Russian Federation, Part IV; Berne Convention). Viewing on the author's site only. No copying, modification, redistribution, reuse of this code or use for training machine-learning models without the author's prior written permission. See COPYRIGHT.md. -->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المحاضرة
+الثانية عشرة — البرمجة متعددة الخيوط في C/C++ — Intuitio</title>
+<style>
+  :root { color-scheme: light dark; --bg: #fbfaf7; --fg: #1d1f24; --muted: #5d6470; --line: #dcdfe5; --card: #f1f0ec; --accent: #0b6fa4; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0d1117; --fg: #e6edf3; --muted: #9aa4b2; --line: #2a313c; --card: #161b22; --accent: #4cc9f0; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: "Segoe UI", Tahoma, "Noto Naskh Arabic", "Geeza Pro", sans-serif;
+         font-size: 1.08rem; line-height: 1.95; }
+  header { position: sticky; top: 0; display: flex; gap: 14px; align-items: center; padding: 10px 18px; background: var(--card);
+           border-bottom: 1px solid var(--line); font-size: .92rem; }
+  header a { color: var(--accent); text-decoration: none; }
+  header b { color: var(--accent); letter-spacing: .03em; }
+  main { max-width: 860px; margin: 0 auto; padding: 26px 20px 70px; }
+  h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 6px; }
+  h2 { font-size: 1.3rem; margin: 2.1em 0 .5em; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 1.1rem; margin: 1.6em 0 .4em; }
+  a { color: var(--accent); }
+  blockquote { margin: 1em 0; padding: 8px 16px; border-inline-start: 3px solid var(--accent); background: var(--card); color: var(--muted); }
+  blockquote p { margin: .3em 0; }
+  code { font-family: Consolas, "Cascadia Code", monospace; font-size: .92em; direction: ltr; unicode-bidi: embed;
+         background: var(--card); padding: 1px 5px; border-radius: 4px; }
+  pre { direction: ltr; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px;
+        overflow-x: auto; line-height: 1.55; font-size: .9rem; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  table { border-collapse: collapse; width: 100%; margin: 1.2em 0; font-size: .96rem; display: block; overflow-x: auto; }
+  th, td { border: 1px solid var(--line); padding: 7px 11px; text-align: start; vertical-align: top; }
+  th { background: var(--card); }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
+  footer { max-width: 860px; margin: 0 auto; padding: 0 20px 40px; color: var(--muted); font-size: .85rem; }
+</style>
+</head>
+<body>
+<header><b>Intuitio</b><a href="../../index.html#/course/programming">→ العودة إلى المقرر</a></header>
+<main>
+<h1 id="المحاضرة-الثانية-عشرة-البرمجة-متعددة-الخيوط-في-cc">المحاضرة
+الثانية عشرة — البرمجة متعددة الخيوط في C/C++</h1>
+<blockquote>
+<p><strong>المُدرِّس:</strong> د. علي محمود منصور، دكتوراه في الذكاء
+الاصطناعي وتعلم الآلة</p>
+</blockquote>
+<h2 id="دليل-الطالب-المرجعي">دليل الطالب المرجعي</h2>
+<p><strong>الوحدة السابعة · المحاضرة 12</strong></p>
+<hr />
+<h2 id="لماذا-نستخدم-تعدد-الخيوط">1. لماذا نستخدم تعدد الخيوط؟</h2>
+<h3 id="واقع-المعالجات-متعددة-الأنوية">1.1 واقع المعالجات متعددة
+الأنوية</h3>
+<p>حتى منتصف العقد الأول من الألفية الثالثة، كانت شركات المعالجات تُسرِّع
+الحواسيب برفع سرعة النواة الواحدة. غير أن ذلك اصطدم بقيود فيزيائية
+(حرارة وطاقة)، فتحوّل المصمِّمون إلى إضافة المزيد من الأنوية: المعالجات
+الحديثة في الحواسيب المحمولة تحتوي على 4 إلى 16 نواة، وفي خوادم الإنتاج
+32 إلى 128 نواة.</p>
+<p>البرنامج أحادي الخيط (Single-threaded — سينغل ثريدد) يشغّل نواةً واحدة
+فقط في أي لحظة، بينما تبقى الأنوية الأخرى خاملة لا تؤدي عملاً نافعاً. تعدد
+الخيوط (Multithreading — مَلتي ثريدينغ) هو أسلوب البرمجة الذي يتيح
+لبرنامجك استغلال جميع الأنوية المتاحة في وقت واحد.</p>
+<h3 id="مفهومان-متشابكان">1.2 مفهومان متشابكان</h3>
+<table>
+<colgroup>
+<col style="width: 34%" />
+<col style="width: 34%" />
+<col style="width: 30%" />
+</colgroup>
+<thead>
+<tr>
+<th>المفهوم</th>
+<th>التعريف</th>
+<th>المثال</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>التزامن</strong> (Concurrency — كونكَرنسي)</td>
+<td>مهامّ متعددة قيد التنفيذ في الوقت ذاته، لكنها قد تتناوب على نواة
+واحدة. وهم التزامن.</td>
+<td>طاهٍ واحد يُعِدّ ثلاثة أطباق بالتبادل بينها.</td>
+</tr>
+<tr>
+<td><strong>التوازي</strong> (Parallelism — باراللِليزم)</td>
+<td>مهامّ متعددة تعمل في اللحظة ذاتها، كل منها على نواة مختلفة. تزامن
+حقيقي.</td>
+<td>ثلاثة طهاة، كل منهم يُعِدّ طبقاً في الوقت ذاته.</td>
+</tr>
+</tbody>
+</table>
+<p>التزامن يتعلق بـ <em>البنية</em> (كيف يُنظَّم البرنامج). التوازي يتعلق
+بـ <em>التنفيذ</em> (كيف تُشغِّله العتاد). البرنامج المتزامن يمكنه التنفيذ
+بشكل متواز إذا توفرت أنوية كافية.</p>
+<h3 id="ما-هو-الخيط">1.3 ما هو الخيط؟</h3>
+<p><strong>الخيط</strong> (Thread — ثريد) هو أصغر وحدة عمل يستطيع نظام
+التشغيل جدولتها لتعمل على نواة معالج.</p>
+<p>كل برنامج يبدأ بخيط واحد بالضبط — <strong>الخيط الرئيسي</strong>
+(Main thread — مَين ثريد). يمكنك إنشاء خيوط إضافية من داخل برنامجك،
+وسيجدول نظام التشغيل تشغيلها على الأنوية المتاحة.</p>
+<p>الخاصية المحورية: <strong>الخيوط داخل العملية الواحدة تتشارك ذاكرة
+العملية</strong> (الكومة، المتغيرات العامة، الملفات المفتوحة). هذا ما
+يجعلها قوية — وخطرة في الوقت ذاته.</p>
+<hr />
+<h2 id="العمليات-مقابل-الخيوط-نموذج-الذاكرة">2. العمليات مقابل الخيوط —
+نموذج الذاكرة</h2>
+<p>فهم الفرق بين العملية والخيط هو أساس البرمجة متعددة الخيوط.</p>
+<h3 id="ما-هي-العملية">2.1 ما هي العملية؟</h3>
+<p><strong>العملية</strong> (Process — بروسِس) هي برنامج قيد التشغيل مع
+فضاء عنونة (Address space — أدريس سبيس) معزول خاص به. يمنح نظام التشغيل
+كل عملية:</p>
+<ul>
+<li><strong>مقطع الكود</strong> الخاص بها (التعليمات المُصرَّفة).</li>
+<li><strong>مقطع البيانات العامة/الساكنة</strong> الخاص بها.</li>
+<li><strong>الكومة</strong> (Heap — هيب) الخاصة بها (الذاكرة المخصَّصة
+ديناميكياً).</li>
+<li><strong>المكدس</strong> (Stack — ستاك) الخاص بها (للخيط
+الرئيسي).</li>
+<li><strong>جدول واصفات الملفات</strong> الخاص بها (الملفات والمقابس
+المفتوحة).</li>
+</ul>
+<p>لا تستطيع عمليتان <strong>قراءة ذاكرة بعضهما أو الكتابة فيها
+مباشرةً</strong> — العزل مفروض بالعتاد. هذا يجعل التواصل بين العمليات
+(IPC — آي بي سي) مكلفاً (أنابيب، مقابس، واجهات الذاكرة المشتركة).</p>
+<h3 id="ما-يضيفه-الخيط">2.2 ما يُضيفه الخيط</h3>
+<p>حين تُنشئ خيطاً ثانياً داخل عملية، يمنح نظام التشغيل الخيط الجديد:</p>
+<ul>
+<li><strong>مكدسه الخاص</strong> — المتغيرات المحلية وإطارات استدعاء
+الدوال.</li>
+<li><strong>عدّاد برنامجه الخاص</strong> — التعليمة التي يُنفِّذها
+حالياً.</li>
+<li><strong>مجموعة سجلاته الخاصة</strong> — سجلات المعالج عند آخر جدولة
+له.</li>
+</ul>
+<p>لكن الخيط الجديد <strong>يشارك</strong> سائر الخيوط في العملية
+الواحدة:</p>
+<ul>
+<li><strong>الكومة</strong> — كل ذاكرة
+<code>malloc</code>/<code>new</code>.</li>
+<li><strong>المتغيرات العامة والساكنة</strong>.</li>
+<li><strong>مقابض الملفات المفتوحة</strong>.</li>
+<li><strong>الكود</strong> (جميع الخيوط تستطيع استدعاء أي دالة).</li>
+</ul>
+<pre><code>عملية واحدة
+┌──────────────────────────────────────┐
+│  الكود  │  المتغيرات العامة  │       │
+│─────────┴────────────────────│ الكومة │
+│  مكدس الخيط 1               │(مشتركة │
+│─────────────────────────────│ بين    │
+│  مكدس الخيط 2               │ جميع   │
+│─────────────────────────────│ الخيوط)│
+│  مكدس الخيط 3               │       │
+└──────────────────────────────────────┘</code></pre>
+<p>هذه الكومة المشتركة هي أكبر ميزة للخيوط (تواصل سريع — اكتب إلى متغير
+فحسب) وأكبر مصدر للأخطاء (إذا كتب خيطان إلى المتغير ذاته في وقت واحد دون
+تنسيق، فالنتيجة غير محددة).</p>
+<h3 id="دورة-حياة-الخيط">2.3 دورة حياة الخيط</h3>
+<p>يمر الخيط بالحالات التالية:</p>
+<ol type="1">
+<li><strong>جديد</strong> (New — نيو) — أُنشئ بـ
+<code>std::thread t(func)</code> لكن لم يُجدوَل بعد.</li>
+<li><strong>جاهز للتشغيل</strong> (Runnable — ران‌ابل) — مستعد للعمل؛
+ينتظر أن يمنحه نظام التشغيل نواة معالج.</li>
+<li><strong>قيد التشغيل</strong> (Running — رانينغ) — يُنفِّذ تعليمات فعلاً
+على نواة.</li>
+<li><strong>محجوب</strong> (Blocked — بلوكد) — ينتظر موردًا (مزمار،
+إدخال/إخراج، أو متغير شرط). لا يستهلك معالجاً.</li>
+<li><strong>منتهٍ</strong> (Terminated — تيرمينيتد) — الدالة أنهت
+تنفيذها؛ الخيط اكتمل. يجب استدعاء <code>join()</code> أو
+<code>detach()</code> قبل تدمير كائن <code>std::thread</code>.</li>
+</ol>
+<p>مُجدوِل نظام التشغيل يُنقل الخيوط بين الحالات. لا يمكن لبرنامجك التحكم
+في موعد تشغيل الخيط بدقة — فقط ضمان تشغيله في نهاية المطاف.</p>
+<hr />
+<h2 id="stdthread-إنشاء-الخيوط-وإدارتها">3. <code>std::thread</code> —
+إنشاء الخيوط وإدارتها</h2>
+<h3 id="الإنشاء-الأساسي">3.1 الإنشاء الأساسي</h3>
+<pre class="cpp"><code>#include &lt;iostream&gt;
+#include &lt;thread&gt;
+
+// دالة حرة لتعمل في خيط
+void work(int id) {
+    std::cout &lt;&lt; &quot;Thread &quot; &lt;&lt; id &lt;&lt; &quot; running\n&quot;;
+}
+
+int main() {
+    std::thread t1(work, 1);   // يبدأ فوراً؛ يمرر id=1 كمعامل
+    std::thread t2(work, 2);   // يبدأ فوراً؛ يمرر id=2 كمعامل
+
+    t1.join();   // الخيط الرئيسي يتوقف هنا حتى ينتهي t1
+    t2.join();   // الخيط الرئيسي يتوقف هنا حتى ينتهي t2
+
+    std::cout &lt;&lt; &quot;Both threads done\n&quot;;
+    return 0;
+}</code></pre>
+<p>يبدأ الخيط <strong>فوراً</strong> بعد استدعاء المُنشئ
+<code>std::thread</code>. لا يوجد استدعاء “start” منفصل.</p>
+<h3 id="join-مقابل-detach">3.2 <code>join()</code> مقابل
+<code>detach()</code></h3>
+<p>يجب استدعاء <code>join()</code> أو <code>detach()</code> على كل كائن
+<code>std::thread</code> قبل خروجه من النطاق. إن لم يُستدعَ أيٌّ منهما،
+يستدعي المُدمِّر <code>std::terminate()</code> وينهار البرنامج.</p>
+<table>
+<colgroup>
+<col style="width: 8%" />
+<col style="width: 41%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th></th>
+<th><code>join()</code></th>
+<th><code>detach()</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>هل ينتظر الخيط الرئيسي؟</td>
+<td>نعم — يتوقف حتى ينتهي الخيط</td>
+<td>لا — الخيط الرئيسي يكمل فوراً</td>
+</tr>
+<tr>
+<td>هل يعمل الخيط باستقلالية؟</td>
+<td>لا</td>
+<td>نعم — يعمل حتى تنتهي دالته</td>
+</tr>
+<tr>
+<td>أمان استخدام المتغيرات المحلية من main؟</td>
+<td>نعم</td>
+<td>خطر — قد تُتلَف المتغيرات بينما يستخدمها الخيط</td>
+</tr>
+<tr>
+<td>متى تستخدمه</td>
+<td>دائماً تقريباً</td>
+<td>مهام خلفية لا تحتاج إعادة نتيجة</td>
+</tr>
+</tbody>
+</table>
+<p><strong>القاعدة:</strong> افضّل <code>join()</code> إلا حين لا يحتاج
+الخيط فعلاً إلى إعادة أي نتيجة.</p>
+<h3 id="استخدام-التعبيرات-اللامدائية-lambdas">3.3 استخدام التعبيرات
+اللامدائية (Lambdas)</h3>
+<p>التعبير اللامدائي (Lambda — لامبدا) غالباً ما يكون أنظف أسلوب لتعريف
+مهمة خيط قصيرة:</p>
+<pre class="cpp"><code>#include &lt;thread&gt;
+
+int main() {
+    int x = 42;
+
+    // التقاط x بالقيمة — الخيط يحصل على نسخته الخاصة
+    std::thread t([x]() {
+        // x هنا نسخة؛ تغييره لا يؤثر على الأصل
+        int result = x * 2;
+        (void)result;
+    });
+    t.join();
+    return 0;
+}</code></pre>
+<p><strong>التقاط بالمرجع في خيط أمر خطير</strong> — إذا التقط اللامبدا
+متغيراً محلياً بالمرجع وعادت الدالة المُنشِئة قبل انتهاء الخيط، يصبح المرجع
+معلّقاً (يشير إلى ذاكرة مُتلَفة).</p>
+<h3 id="تمرير-مرجع-stdref">3.4 تمرير مرجع — <code>std::ref</code></h3>
+<p><code>std::thread</code> دائماً ينسخ معاملاته. لتمرير مرجع، استخدم
+<code>std::ref</code>:</p>
+<pre class="cpp"><code>#include &lt;thread&gt;
+#include &lt;functional&gt;   // std::ref
+
+void increment(int &amp;n) { n++; }
+
+int main() {
+    int count = 0;
+    std::thread t(increment, std::ref(count));   // std::ref يُخبر الخيط بتمرير مرجع
+    t.join();
+    // count الآن = 1
+    return 0;
+}</code></pre>
+<h3 id="استعلام-عن-عدد-الأنوية">3.5 استعلام عن عدد الأنوية</h3>
+<pre class="cpp"><code>#include &lt;thread&gt;
+unsigned int n = std::thread::hardware_concurrency();
+// يُعيد عدد أنوية المعالج المنطقية (قد يكون 0 إن لم يمكن تحديده)</code></pre>
+<p>نمط شائع: إنشاء خيوط عمل بعدد <code>hardware_concurrency()</code>
+بالضبط لتعيين خيط واحد لكل نواة.</p>
+<hr />
+<h2 id="حالات-السباق-وسباق-البيانات">4. حالات السباق وسباق البيانات</h2>
+<h3 id="ما-هي-حالة-السباق">4.1 ما هي حالة السباق؟</h3>
+<p><strong>حالة السباق</strong> (Race condition — ريس كونديشن) تحدث حين
+تعتمد نتيجة الحساب على <strong>الترتيب الذي تُجدوَل به الخيوط</strong>.
+بما أن الجدولة غير حتمية (يتحكم بها نظام التشغيل، وتتأثر بمقاطعات
+العتاد، وتختلف بين كل تشغيل)، تُنتج حالة السباق نتائج مختلفة في كل
+مرة.</p>
+<p>حالات السباق هي أكثر أخطاء التعدد شيوعاً وأصعبها اكتشافاً.</p>
+<h3 id="counter-ليست-تعليمة-واحدة">4.2 <code>counter++</code> ليست
+تعليمة واحدة</h3>
+<p>تبدو هذه عملية واحدة:</p>
+<pre class="cpp"><code>counter++;</code></pre>
+<p>لكن المعالج يُنفِّذها كـ <strong>ثلاث تعليمات مكنية منفصلة</strong>:</p>
+<pre><code>LOAD   register, [counter]   // الخطوة 1: اقرأ القيمة من الذاكرة إلى سجل
+ADD    register, 1            // الخطوة 2: أضف 1 إلى السجل
+STORE  [counter], register   // الخطوة 3: اكتب القيمة الجديدة في الذاكرة</code></pre>
+<p>يمكن لخيطين يعملان في آنٍ واحد أن تتشابك خطواتهما:</p>
+<pre><code>الخيط A:   LOAD counter ← يحصل على 5
+الخيط B:   LOAD counter ← يحصل على 5   ← يقرأ قبل أن يُخزِّن A
+الخيط A:   ADD 1 ← 6
+الخيط B:   ADD 1 ← 6
+الخيط A:   STORE 6
+الخيط B:   STORE 6                      ← يُكتِّب فوق تخزين A بنفس القيمة!</code></pre>
+<p>كلا الخيطين زادا، لكن العداد انتقل من 5 إلى 6 فقط لا إلى 7. ضاعت
+زيادة واحدة.</p>
+<h3 id="سباق-البيانات-سلوك-غير-محدد-في-c">4.3 سباق البيانات — سلوك غير
+محدد في C++</h3>
+<p>يُعرِّف معيار C++ <strong>سباق البيانات</strong> (Data race — داتا ريس)
+على أنه: &gt; خيطان يصلان إلى <strong>موقع ذاكرة ذاته في وقت
+واحد</strong>، أحدهما على الأقل <strong>يكتب</strong>، ولا توجد
+<strong>مزامنة</strong> بينهما.</p>
+<p>سباق البيانات هو <strong>سلوك غير محدد</strong> (Undefined behaviour
+— أندِفايند بيهيفيَر) — قد يُنتج البرنامج نتائج خاطئة، أو ينهار، أو يبدو
+صحيحاً في بعض التشغيلات. يُجيز المُصرِّف والمعالج إعادة ترتيب الوصول وتخزينه
+مؤقتاً وتحسينه بافتراض عدم وجود وصول متزامن.</p>
+<pre class="cpp"><code>int counter = 0;
+
+void bad_increment() {
+    for (int i = 0; i &lt; 1&#39;000&#39;000; i++)
+        counter++;   // سباق بيانات — سلوك غير محدد
+}
+
+// إذا شغّل خيطان bad_increment() بالتزامن،
+// ليس مضموناً أن يكون counter النهائي = 2,000,000.
+// قد يكون أي قيمة — وتتغير النتيجة في كل تشغيل.</code></pre>
+<h3 id="تشخيص-سباقات-البيانات">4.4 تشخيص سباقات البيانات</h3>
+<p>السباقات <strong>غير حتمية</strong> — قد لا تظهر في كل تشغيل، وقد
+تبرز فقط تحت حمل ثقيل. هذا ما يجعلها بالغة الصعوبة في الاكتشاف بالاختبار
+وحده.</p>
+<hr />
+<h2 id="الاستبعاد-المتبادل-stdmutex">5. الاستبعاد المتبادل:
+<code>std::mutex</code></h2>
+<h3 id="مفهوم-القسم-الحرج">5.1 مفهوم القسم الحرج</h3>
+<p><strong>القسم الحرج</strong> (Critical section — كريتيكال سيكشن) هو
+منطقة من الكود تصل إلى مورد مشترَك ويجب ألا يُنفِّذها أكثر من خيط واحد في أي
+وقت.</p>
+<p>الحل لحالة السباق: حماية كل قسم حرج بـ <strong>قفل</strong> (Lock —
+لوك). القفل يضمن أنه حين يكون خيطٌ داخل القسم الحرج، يُجبَر كل خيط آخر يريد
+الدخول على الانتظار.</p>
+<pre><code>الخيط A:  احصل على القفل ← ادخل القسم الحرج ← حرِّر القفل
+الخيط B:            ينتظر القفل ──────────────────────────────&gt; احصل على القفل ← ادخل القسم الحرج ← حرِّر القفل</code></pre>
+<h3 id="stdmutex">5.2 <code>std::mutex</code></h3>
+<p><strong>المزمار</strong> (Mutex — ميوتِكس، اختصار Mutual Exclusion أي
+استبعاد متبادل) هو نوع القفل الأساسي في C++:</p>
+<pre class="cpp"><code>#include &lt;iostream&gt;
+#include &lt;thread&gt;
+#include &lt;mutex&gt;
+
+int counter = 0;
+std::mutex mtx;        // مزمار واحد يحمي العداد المشترَك
+
+void safe_increment() {
+    for (int i = 0; i &lt; 1&#39;000&#39;000; i++) {
+        mtx.lock();    // انتظر هنا حتى لا يحمل أي خيط آخر mtx
+        counter++;     // آمن الآن — خيط واحد فقط يمكنه أن يكون هنا
+        mtx.unlock();  // حرِّر mtx؛ خيط آخر قد يحصل عليه الآن
+    }
+}
+
+int main() {
+    std::thread t1(safe_increment);
+    std::thread t2(safe_increment);
+    t1.join();
+    t2.join();
+    std::cout &lt;&lt; &quot;Final counter: &quot; &lt;&lt; counter &lt;&lt; &quot;\n&quot;;   // دائماً 2,000,000
+    return 0;
+}</code></pre>
+<p><strong>مشكلة القفل/الفتح اليدوي:</strong> إذا رُمي استثناء بين
+<code>lock()</code> و <code>unlock()</code>، لا يُنفَّذ الفتح — يبقى
+المزمار مقفلاً إلى الأبد، ويتوقف كل خيط يحاول الحصول عليه. يُسمى هذا
+<strong>تسرب القفل</strong> (Lock leak — لوك ليك).</p>
+<h3 id="القفل-بـ-raii-stdlock_guard">5.3 القفل بـ RAII:
+<code>std::lock_guard</code></h3>
+<p>نمط <strong>RAII</strong> (راي — Resource Acquisition Is
+Initialization) يحل مشكلة تسرب القفل:</p>
+<pre class="cpp"><code>#include &lt;mutex&gt;
+
+std::mutex mtx;
+int counter = 0;
+
+void safe_increment() {
+    for (int i = 0; i &lt; 1&#39;000&#39;000; i++) {
+        std::lock_guard&lt;std::mutex&gt; guard(mtx);  // يحصل على القفل في المُنشئ
+        counter++;                                // القسم الحرج
+    }                                             // guard يُتلَف هنا: يُحرِّر القفل تلقائياً
+}</code></pre>
+<p><code>std::lock_guard</code> (لوك غارد) <strong>يُحرِّر المزمار
+دائماً</strong> حين يخرج من النطاق — سواء انتهى الكتلة بشكل طبيعي أو برمي
+استثناء. هذا هو الأسلوب المعياري لقفل مزمار. لا تستخدم
+<code>lock()</code>/<code>unlock()</code> مباشرةً أبداً.</p>
+<h3 id="stdunique_lock-raii-أكثر-مرونة">5.4
+<code>std::unique_lock</code> — RAII أكثر مرونة</h3>
+<p><code>std::unique_lock</code> (يونيك لوك) يشبه
+<code>lock_guard</code> لكنه أكثر مرونة:</p>
+<pre class="cpp"><code>#include &lt;mutex&gt;
+std::mutex mtx;
+
+void flexible() {
+    std::unique_lock&lt;std::mutex&gt; lk(mtx);   // يُحصَل عليه عند البناء
+    // ... القسم الحرج ...
+    lk.unlock();                            // يمكن الإفراج مبكراً
+    // ... عمل غير حرج ...
+    lk.lock();                              // يمكن الحصول عليه مجدداً
+}                                           // يُحرَّر عند التدمير إن كان لا يزال محجوزاً</code></pre>
+<p>يُشترَط استخدام <code>std::unique_lock</code> مع
+<code>std::condition_variable</code> (انظر القسم 8). للحالات البسيطة،
+افضّل <code>lock_guard</code>.</p>
+<h3 id="أنواع-المزامير-في-c">5.5 أنواع المزامير في C++</h3>
+<table>
+<colgroup>
+<col style="width: 15%" />
+<col style="width: 84%" />
+</colgroup>
+<thead>
+<tr>
+<th>النوع</th>
+<th>ما يُضيفه على <code>std::mutex</code> الأساسي</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>std::mutex</code></td>
+<td>قفل أساسي غير تكراري</td>
+</tr>
+<tr>
+<td><code>std::recursive_mutex</code></td>
+<td>نفس الخيط يمكنه قفله عدة مرات (يجب فتحه نفس عدد المرات)</td>
+</tr>
+<tr>
+<td><code>std::timed_mutex</code></td>
+<td><code>try_lock_for(duration)</code> — يتخلى إذا لم يُتَح القفل خلال
+مهلة زمنية</td>
+</tr>
+<tr>
+<td><code>std::shared_mutex</code> (C++17)</td>
+<td>قراء متعددون أو كاتب واحد — <code>shared_lock</code> للقراء،
+<code>unique_lock</code> للكاتب</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="الجمود-حين-تتوقف-الخيوط-إلى-الأبد">6. الجمود — حين تتوقف الخيوط
+إلى الأبد</h2>
+<h3 id="ما-هو-الجمود">6.1 ما هو الجمود؟</h3>
+<p><strong>الجمود</strong> (Deadlock — دِدلوك) حالة يكون فيها خيطان أو
+أكثر ينتظر كل منهما موردًا يحمله الآخر، ولا يستطيع أيٌّ منهما المتابعة.</p>
+<p>المثال الكلاسيكي بمزمارين M1 و M2:</p>
+<pre><code>الخيط A:  lock(M1) ← ينتظر M2 الآن
+الخيط B:  lock(M2) ← ينتظر M1 الآن</code></pre>
+<p>الخيط A لن يُحرِّر M1 لأنه يحتاج M2 أولاً. الخيط B لن يُحرِّر M2 لأنه يحتاج
+M1 أولاً. كلا الخيطين عالقان إلى الأبد.</p>
+<h3 id="شروط-كوفمان-الأربعة">6.2 شروط كوفمان الأربعة</h3>
+<p>لا يمكن للجمود أن يحدث إلا حين تتحقق <strong>جميع الشروط
+الأربعة</strong> في وقت واحد:</p>
+<ol type="1">
+<li><strong>الاستبعاد المتبادل</strong> (Mutual exclusion) — المورد لا
+يمكن مشاركته (خيط واحد في كل مرة).</li>
+<li><strong>الحيازة والانتظار</strong> (Hold and wait) — خيط يحمل موردًا
+بينما ينتظر المزيد.</li>
+<li><strong>عدم الانتزاع</strong> (No preemption) — لا يمكن إجبار الخيط
+على التخلي عن مورد.</li>
+<li><strong>الانتظار الدائري</strong> (Circular wait) — حلقة من الخيوط،
+كل منها ينتظر موردًا يحمله التالي.</li>
+</ol>
+<p>كسر أي شرط واحد يمنع الجمود.</p>
+<h3 id="استراتيجيات-الوقاية">6.3 استراتيجيات الوقاية</h3>
+<p><strong>الاستراتيجية 1 — ترتيب القفل:</strong> احصل دائماً على مزامير
+متعددة بنفس الترتيب العالمي. إذا حصل كل خيط على M1 قبل M2، لا يمكن تشكيل
+انتظار دائري.</p>
+<pre class="cpp"><code>// دائماً أقفل بهذا الترتيب: mtx_A أولاً ثم mtx_B
+std::lock_guard&lt;std::mutex&gt; g1(mtx_A);  // أولاً
+std::lock_guard&lt;std::mutex&gt; g2(mtx_B);  // ثانياً</code></pre>
+<p><strong>الاستراتيجية 2 — <code>std::lock</code> (C++11):</strong>
+احصل على أقفال متعددة في وقت واحد بطريقة خالية من الجمود:</p>
+<pre class="cpp"><code>#include &lt;mutex&gt;
+std::mutex m1, m2;
+
+void swap_safely() {
+    std::lock(m1, m2);                          // يحصل على كليهما ذرياً، لا جمود ممكن
+    std::lock_guard&lt;std::mutex&gt; g1(m1, std::adopt_lock);  // adopt: القفل محجوز بالفعل
+    std::lock_guard&lt;std::mutex&gt; g2(m2, std::adopt_lock);
+    // ... إجراء العمل ...
+}</code></pre>
+<p><strong>الاستراتيجية 3 — <code>std::scoped_lock</code>
+(C++17):</strong> الحل الأنظف — يحصل على أي عدد من المزامير ذرياً:</p>
+<pre class="cpp"><code>void swap_safely() {
+    std::scoped_lock lock(m1, m2);   // يحصل على كليهما؛ يُحرِّر كليهما عند التدمير
+    // ... إجراء العمل ...
+}</code></pre>
+<hr />
+<h2 id="stdatomic-المزامنة-الخفيفة">7. <code>std::atomic</code> —
+المزامنة الخفيفة</h2>
+<h3 id="المفهوم">7.1 المفهوم</h3>
+<p>المزمار يحمي قسماً حرجاً بتسلسل جميع الخيوط عبر نقطة دخول واحدة. هذا هو
+الأداة المناسبة حين يكون القسم الحرج معقداً (متغيرات متعددة، عمليات
+مركّبة). لكن إذا كنت تريد فقط زيادة عدد صحيح أو قراءته بأمان، فالمزمار
+مبالغ فيه — يتضمن توقف على مستوى نظام التشغيل وهو بطيء نسبياً.</p>
+<p><code>std::atomic&lt;T&gt;</code> (أتوميك) يحل هذا بـ <strong>ذرية
+على مستوى العتاد</strong>: المعالج يضمن أن خطوات التحميل والتعديل
+والتخزين لا تُقاطَع أبداً بخيط آخر. لا يلزم قفل.</p>
+<h3 id="الاستخدام">7.2 الاستخدام</h3>
+<pre class="cpp"><code>#include &lt;iostream&gt;
+#include &lt;thread&gt;
+#include &lt;atomic&gt;
+
+std::atomic&lt;int&gt; counter(0);   // عدد صحيح ذري، مُهيَّأ بالقيمة 0
+
+void increment() {
+    for (int i = 0; i &lt; 1&#39;000&#39;000; i++)
+        counter++;   // العملية ++ غير قابلة للتجزئة على مستوى العتاد
+}
+
+int main() {
+    std::thread t1(increment);
+    std::thread t2(increment);
+    t1.join();
+    t2.join();
+    std::cout &lt;&lt; &quot;Final: &quot; &lt;&lt; counter &lt;&lt; &quot;\n&quot;;   // دائماً 2,000,000
+    return 0;
+}</code></pre>
+<h3 id="العمليات-المدعومة">7.3 العمليات المدعومة</h3>
+<pre class="cpp"><code>std::atomic&lt;int&gt; a(0);
+a.store(5);              // كتابة (ذرية)
+int v = a.load();        // قراءة  (ذرية)
+a++;  a--;  a += 3;      // زيادة / إنقاص / جمع (ذري)
+int old = a.exchange(10); // يضع 10 ذرياً ويُعيد القيمة القديمة
+// مقارنة وتبادل: إذا كان a == expected، يضع desired؛ يُعيد true إذا حدث التبادل
+bool ok = a.compare_exchange_strong(expected, desired);</code></pre>
+<h3 id="متى-تستخدم-stdatomic-مقابل-stdmutex">7.4 متى تستخدم
+<code>std::atomic</code> مقابل <code>std::mutex</code>؟</h3>
+<table>
+<thead>
+<tr>
+<th>السيناريو</th>
+<th>استخدم</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>متغير واحد، عمليات بسيطة (++، –، قراءة، كتابة)</td>
+<td><code>std::atomic</code></td>
+</tr>
+<tr>
+<td>متغيرات متعددة يجب تحديثها معاً باتساق</td>
+<td><code>std::mutex</code></td>
+</tr>
+<tr>
+<td>قراءة-تعديل-كتابة مركّبة على متغيرات متعددة</td>
+<td><code>std::mutex</code></td>
+</tr>
+<tr>
+<td>عداد حساس للأداء بمنافسة منخفضة</td>
+<td><code>std::atomic</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="متغيرات-الشرط-أنماط-المزامنة">8. متغيرات الشرط — أنماط
+المزامنة</h2>
+<h3 id="المشكلة-الانتظار-النشط">8.1 المشكلة: الانتظار النشط</h3>
+<p>لنفترض أن الخيط B لا يستطيع المتابعة حتى يُنتج الخيط A بيانات. أحد
+الحلول: الخيط B يدور باستمرار يتحقق من راية:</p>
+<pre class="cpp"><code>while (!data_ready) { /* دوران */ }   // انتظار نشط — يُهدر المعالج</code></pre>
+<p>يُسمى هذا <strong>الانتظار النشط</strong> (Busy-wait — بيزي ويت) أو
+<strong>الانتظار الدوّار</strong> (Spin-wait — سبين ويت). يعمل لكنه
+يستهلك 100% من نواة معالج دون فائدة.</p>
+<h3 id="stdcondition_variable-الانتظار-الكفوء">8.2
+<code>std::condition_variable</code> — الانتظار الكفوء</h3>
+<p><strong>متغير الشرط</strong> (Condition variable — كونديشن فاريَبل)
+يتيح لخيط <strong>النوم</strong> (تحرير المعالج) حتى يُنبَّه صراحةً من خيط
+آخر. هذا هو الحل الصحيح.</p>
+<pre class="cpp"><code>#include &lt;iostream&gt;
+#include &lt;thread&gt;
+#include &lt;mutex&gt;
+#include &lt;condition_variable&gt;
+#include &lt;queue&gt;
+
+const int MAX_BUFFER = 5;
+std::queue&lt;int&gt;         buffer;
+std::mutex              mtx;
+std::condition_variable cv_producer;   // المُنتِج ينتظر هنا حين يمتلئ المخزن
+std::condition_variable cv_consumer;   // المُستهلِك ينتظر هنا حين يفرغ المخزن
+
+// ----- خيط المُنتِج -----
+void producer(int items_to_send) {
+    for (int i = 0; i &lt; items_to_send; i++) {
+        std::unique_lock&lt;std::mutex&gt; lk(mtx);   // القفل يجب أن يكون unique_lock مع cv
+        cv_producer.wait(lk, []{ return (int)buffer.size() &lt; MAX_BUFFER; });
+        // اللامبدا هي الشرط: cv.wait يُحرِّر القفل وينام
+        // حتى يصبح buffer.size() &lt; MAX_BUFFER صحيحاً.
+        buffer.push(i);           // أضف عنصراً إلى المخزن
+        std::cout &lt;&lt; &quot;Produced: &quot; &lt;&lt; i &lt;&lt; &quot;\n&quot;;
+        cv_consumer.notify_one(); // أيقظ مستهلكاً نائماً
+    }
+}
+
+// ----- خيط المُستهلِك -----
+void consumer(int items_to_receive) {
+    for (int i = 0; i &lt; items_to_receive; i++) {
+        std::unique_lock&lt;std::mutex&gt; lk(mtx);
+        cv_consumer.wait(lk, []{ return !buffer.empty(); });
+        // ينام حتى لا يكون المخزن فارغاً
+        int v = buffer.front();
+        buffer.pop();
+        std::cout &lt;&lt; &quot;Consumed: &quot; &lt;&lt; v &lt;&lt; &quot;\n&quot;;
+        cv_producer.notify_one(); // أيقظ مُنتِجاً نائماً
+    }
+}
+
+int main() {
+    const int N = 10;
+    std::thread prod(producer, N);
+    std::thread cons(consumer, N);
+    prod.join();
+    cons.join();
+    return 0;
+}</code></pre>
+<h3 id="لماذا-الشرط-إلزامي">8.3 لماذا الشرط إلزامي</h3>
+<p>يُسمح لنظام التشغيل بإيقاظ خيط نائم حتى دون استدعاء
+<code>notify_*</code> — يُعرف هذا بـ <strong>الاستيقاظ الزائف</strong>
+(Spurious wakeup — سبيوريَس ويكاب). بدون الشرط، سيتابع الخيط حتى لو لم
+يتحقق الشرط فعلاً.</p>
+<pre class="cpp"><code>// خطأ — بلا شرط، عرضة للاستيقاظ الزائف:
+cv.wait(lk);                           // قد يستيقظ بشكل زائف
+process(buffer.front());               // المخزن قد يكون فارغاً!
+
+// صواب — يُعاد التحقق من الشرط في كل استيقاظ:
+cv.wait(lk, []{ return !buffer.empty(); });
+process(buffer.front());               // آمن — المخزن غير فارغ مؤكداً</code></pre>
+<p><strong>القاعدة:</strong> مرِّر دائماً شرطاً لـ
+<code>cv.wait()</code>.</p>
+<h3 id="notify_one-مقابل-notify_all">8.4 <code>notify_one()</code> مقابل
+<code>notify_all()</code></h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>يُوقظ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cv.notify_one()</code></td>
+<td>خيطاً نائماً واحداً (نظام التشغيل يختار أيهم)</td>
+</tr>
+<tr>
+<td><code>cv.notify_all()</code></td>
+<td>جميع الخيوط النائمة</td>
+</tr>
+</tbody>
+</table>
+<p>استخدم <code>notify_one()</code> حين يجب أن يعالج خيط واحد بالضبط
+الحدث (مُنتِج-مُستهلِك). استخدم <code>notify_all()</code> حين يمكن لتغيير ما
+أن يرفع الحجب عن خيوط متعددة.</p>
+<hr />
+<h2 id="مجمعات-الخيوط">9. مجمّعات الخيوط</h2>
+<h3 id="تكلفة-إنشاء-الخيوط">9.1 تكلفة إنشاء الخيوط</h3>
+<p>إنشاء خيط ليس مجانياً. يجب على نظام التشغيل تخصيص مكدس، وإعداد هياكل
+بيانات داخلية، وتسجيل الخيط مع المُجدوِل. على نظام حديث يستغرق هذا
+<strong>10 إلى 50 ميكروثانية</strong> تقريباً. للمهام التي تستغرق هي
+نفسها ميكروثانيات، تهيمن تكلفة إنشاء الخيط.</p>
+<h3 id="نمط-مجمع-الخيوط">9.2 نمط مجمّع الخيوط</h3>
+<p><strong>مجمّع الخيوط</strong> (Thread pool — ثريد بول) يُنشئ N خيطاً
+عاملاً مسبقاً عند بدء التشغيل. تنام الخيوط حتى تُرسَل مهمة. حين تصل مهمة،
+يُوقظ المجمّع خيطاً نائماً لتنفيذها. حين ينتهي الخيط من المهمة، يعود إلى
+النوم منتظراً التالية.</p>
+<pre><code>قائمة المهام:  [مهمة3] [مهمة2] [مهمة1]
+                                 ↓
+خيط العمل 1: ← يأخذ مهمة1 → ينفذ → يعود إلى المجمّع
+خيط العمل 2: ← يأخذ مهمة2 → ينفذ → يعود إلى المجمّع
+خيط العمل 3: نائم...</code></pre>
+<p>الفوائد: - <strong>يتجنب تكرار تكاليف الإنشاء والتدمير</strong>. -
+<strong>يحدّ إجمالي عدد الخيوط</strong> (يمنع إرهاق نظام التشغيل بآلاف
+الخيوط). - <strong>يُصفَّف العمل</strong> إذا كانت جميع الخيوط مشغولة — لا
+تُفقَد المهام.</p>
+<p>المكتبة المعيارية لـ C++ (قبل C++26) لا تتضمن مجمّع خيوط جاهزاً. عملياً،
+استخدم: - <code>std::async</code> مع <code>std::launch::async</code>
+للمهام المتوازية البسيطة. - Intel TBB (Threading Building Blocks) — مجمّع
+خيوط للإنتاج. - تنفيذ يدوي بـ <code>std::queue</code> محمية بمزمار
+ومتغير شرط.</p>
+<hr />
+<h2 id="قانون-أمدال-الحد-الأقصى-للتسريع">10. قانون أمدال — الحد الأقصى
+للتسريع</h2>
+<h3 id="ليس-كل-شيء-قابلا-للتوازي">10.1 ليس كل شيء قابلاً للتوازي</h3>
+<p>حتى في البرنامج متعدد الخيوط، تُوجَد أجزاء <strong>يجب تشغيلها بشكل
+تسلسلي</strong>: قراءة ملف مدخلات واحد، حساب مجموع نهائي، طباعة مخرجات
+بترتيب معين. بغض النظر عن عدد الخيوط التي تضيفها، تلك الأجزاء التسلسلية
+ستستغرق دائماً نفس المقدار من الوقت.</p>
+<h3 id="قانون-أمدال">10.2 قانون أمدال</h3>
+<p>إذا كان <strong>الجزء التسلسلي</strong> من البرنامج هو <code>s</code>
+(عدد بين 0 و 1)، فأقصى تسريع ممكن بـ <code>N</code> نواة متوازية هو:</p>
+<pre><code>                  1
+التسريع  =  ─────────────
+             s + (1-s)/N</code></pre>
+<p>حيث <code>(1-s)</code> هو الجزء القابل للتوازي.</p>
+<p><strong>مثال:</strong> برنامج 20% منه تسلسلي و80% قابل للتوازي
+(<code>s = 0.20</code>).</p>
+<table>
+<thead>
+<tr>
+<th>الأنوية (N)</th>
+<th>أقصى تسريع نظري</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>1×</td>
+</tr>
+<tr>
+<td>2</td>
+<td>1.67×</td>
+</tr>
+<tr>
+<td>4</td>
+<td>2.5×</td>
+</tr>
+<tr>
+<td>8</td>
+<td>3.33×</td>
+</tr>
+<tr>
+<td>16</td>
+<td>4.0×</td>
+</tr>
+<tr>
+<td>∞</td>
+<td><strong>5× — السقف الصلب</strong></td>
+</tr>
+</tbody>
+</table>
+<p>بغض النظر عن عدد الأنوية التي تضيفها، لا يمكن للتسريع تجاوز
+<code>1/s</code>. إذا كان 20% من الكود تسلسلياً، لا يمكن للبرنامج أن يعمل
+أسرع من 5× حتى مع أنوية لا نهائية.</p>
+<p><strong>الاستنتاج:</strong> للحصول على تسريع توازٍ جيد، يجب تقليل
+الجزء التسلسلي — لا مجرد إضافة المزيد من الخيوط.</p>
+<hr />
+<h2 id="اختبار-الكود-متعدد-الخيوط">11. اختبار الكود متعدد الخيوط</h2>
+<h3 id="لماذا-السباقات-يصعب-اكتشافها">11.1 لماذا السباقات يصعب
+اكتشافها</h3>
+<p>حالة السباق <strong>غير حتمية</strong>: تعتمد على التوقيت الدقيق
+لجدولة الخيوط، الذي يتغير بين التشغيلات وبين الأجهزة وبين مستويات تحسين
+المُصرِّف. قد يجتاز البرنامج 1000 اختبار ولا يزال لديه سباق يظهر فقط تحت
+حمل ثقيل في خادم إنتاج.</p>
+<h3 id="اختبارات-الإجهاد">11.2 اختبارات الإجهاد</h3>
+<p>شغّل البرنامج مرات عديدة بأعداد خيوط كبيرة وعدد تكرارات ضخم. كلما زادت
+العمليات المتزامنة في الثانية، زادت احتمالية وقوع تشابك يكشف السباق.</p>
+<h3 id="threadsanitizer-tsan">11.3 ThreadSanitizer (TSan)</h3>
+<p>ThreadSanitizer (ثريد سانيتايزر) هو كاشف سباقات على مستوى المُصرِّف،
+مضمَّن في GCC وClang. يُجهِّز كل وصول للذاكرة ويكشف سباقات البيانات في وقت
+التشغيل.</p>
+<pre class="bash"><code># البناء مع ThreadSanitizer:
+g++ -std=c++17 -fsanitize=thread -g -o program program.cpp -lpthread
+
+# التشغيل بشكل طبيعي — TSan سيطبع تقريراً إذا رصد سباقاً:
+./program</code></pre>
+<p>مثال على مخرجات TSan:</p>
+<pre><code>WARNING: ThreadSanitizer: data race (pid=12345)
+  Write of size 4 at 0x... by thread T2:
+    #0 bad_increment() program.cpp:10
+  Previous read of size 4 at 0x... by thread T1:
+    #0 bad_increment() program.cpp:10</code></pre>
+<p><strong>TSan هو الأداة الأكثر قيمةً لاكتشاف السباقات.</strong> شغِّله
+دائماً أثناء التطوير.</p>
+<h3 id="قائمة-مراجعة-كود-الخيوط">11.4 قائمة مراجعة كود الخيوط</h3>
+<p>عند مراجعة أي كود يستخدم الخيوط، تحقق من كل متغير مشترَك:</p>
+<ul class="task-list">
+<li><label><input type="checkbox" />هل يصل أكثر من خيط إلى هذا
+المتغير؟</label></li>
+<li><label><input type="checkbox" />إذا نعم: هل كل وصول محمي بنفس
+المزمار أو هل المتغير <code>std::atomic</code>؟</label></li>
+<li><label><input type="checkbox" />هل توجد مزامير متعددة تُحصَل عليها
+معاً؟ إذا نعم: هل ترتيب الحصول عليها متسق؟</label></li>
+<li><label><input type="checkbox" />هل جميع كائنات
+<code>std::thread</code> مُعالَجة بـ <code>join()</code> أو
+<code>detach()</code> قبل التدمير؟</label></li>
+<li><label><input type="checkbox" />هل يلتقط أي لامبدا متغيراً محلياً
+بالمرجع ويمرره لخيط قد يعيش أطول من نطاق المتغير المحلي؟</label></li>
+</ul>
+<hr />
+<h2 id="قاموس-المصطلحات">قاموس المصطلحات</h2>
+<table>
+<thead>
+<tr>
+<th>المصطلح العربي</th>
+<th>المصطلح الإنجليزي</th>
+<th>اللفظ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>عملية</td>
+<td>Process</td>
+<td>بروسِس</td>
+</tr>
+<tr>
+<td>خيط</td>
+<td>Thread</td>
+<td>ثريد</td>
+</tr>
+<tr>
+<td>الخيط الرئيسي</td>
+<td>Main thread</td>
+<td>مَين ثريد</td>
+</tr>
+<tr>
+<td>تزامن</td>
+<td>Concurrency</td>
+<td>كونكَرنسي</td>
+</tr>
+<tr>
+<td>توازي</td>
+<td>Parallelism</td>
+<td>باراللِليزم</td>
+</tr>
+<tr>
+<td><code>std::thread</code></td>
+<td><code>std::thread</code></td>
+<td>ستد ثريد</td>
+</tr>
+<tr>
+<td>انتظار (join)</td>
+<td>Join</td>
+<td>جوين</td>
+</tr>
+<tr>
+<td>فصل (detach)</td>
+<td>Detach</td>
+<td>ديتاش</td>
+</tr>
+<tr>
+<td>حالة سباق</td>
+<td>Race condition</td>
+<td>ريس كونديشن</td>
+</tr>
+<tr>
+<td>سباق البيانات</td>
+<td>Data race</td>
+<td>داتا ريس</td>
+</tr>
+<tr>
+<td>قسم حرج</td>
+<td>Critical section</td>
+<td>كريتيكال سيكشن</td>
+</tr>
+<tr>
+<td>مزمار</td>
+<td>Mutex</td>
+<td>ميوتِكس</td>
+</tr>
+<tr>
+<td>حارس القفل</td>
+<td>Lock guard</td>
+<td>لوك غارد</td>
+</tr>
+<tr>
+<td>قفل فريد</td>
+<td>Unique lock</td>
+<td>يونيك لوك</td>
+</tr>
+<tr>
+<td>جمود</td>
+<td>Deadlock</td>
+<td>دِدلوك</td>
+</tr>
+<tr>
+<td>شروط كوفمان</td>
+<td>Coffman conditions</td>
+<td>كوفمان كونديشنز</td>
+</tr>
+<tr>
+<td>ذري / لا يتجزأ</td>
+<td>Atomic</td>
+<td>أتوميك</td>
+</tr>
+<tr>
+<td>متغير الشرط</td>
+<td>Condition variable</td>
+<td>كونديشن فاريَبل</td>
+</tr>
+<tr>
+<td>استيقاظ زائف</td>
+<td>Spurious wakeup</td>
+<td>سبيوريَس ويكاب</td>
+</tr>
+<tr>
+<td>مجمّع الخيوط</td>
+<td>Thread pool</td>
+<td>ثريد بول</td>
+</tr>
+<tr>
+<td>قانون أمدال</td>
+<td>Amdahl’s Law</td>
+<td>أمدال لو</td>
+</tr>
+<tr>
+<td>كاشف السباقات</td>
+<td>ThreadSanitizer</td>
+<td>ثريد سانيتايزر</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="أمثلة-مطولة">أمثلة مُطوَّلة</h2>
+<h3 id="المثال-الأول-جمع-مصفوفة-بشكل-متواز">المثال الأول — جمع مصفوفة
+بشكل متواز</h3>
+<p><strong>المشكلة:</strong> اجمع مليون عدد صحيح أسرع ما يمكن باستخدام
+خيطين.</p>
+<p><strong>الاستراتيجية:</strong> قسّم المصفوفة إلى نصفين. الخيط 1 يجمع
+النصف الأول، الخيط 2 يجمع الثاني. الخيط الرئيسي يضيف النتيجتين
+الجزئيتين.</p>
+<pre class="cpp"><code>#include &lt;iostream&gt;
+#include &lt;thread&gt;
+#include &lt;vector&gt;
+#include &lt;numeric&gt;      // std::iota
+
+// كل خيط يجمع النطاق الفرعي [lo, hi) ويخزن النتيجة في &#39;result&#39;
+void partial_sum(const std::vector&lt;int&gt; &amp;v, int lo, int hi, long long &amp;result) {
+    result = 0;
+    for (int i = lo; i &lt; hi; i++)
+        result += v[i];
+}
+
+int main() {
+    const int N = 1&#39;000&#39;000;
+    std::vector&lt;int&gt; v(N);
+    std::iota(v.begin(), v.end(), 1);   // املأ بـ 1, 2, 3, ..., N
+
+    long long sum1 = 0, sum2 = 0;
+
+    // sum1 و sum2 متغيران منفصلان — لا حالة مشتركة، لا سباق، لا مزمار لازم
+    std::thread t1(partial_sum, std::ref(v), 0, N/2, std::ref(sum1));
+    std::thread t2(partial_sum, std::ref(v), N/2, N, std::ref(sum2));
+
+    t1.join();
+    t2.join();
+
+    long long total = sum1 + sum2;
+    std::cout &lt;&lt; &quot;Sum = &quot; &lt;&lt; total &lt;&lt; &quot;\n&quot;;   // 500000500000
+    return 0;
+}</code></pre>
+<p><strong>الفكرة الجوهرية:</strong> تقسيم العمل بحيث يكتب كل خيط في
+متغيره الخاص المنفصل يُزيل المشاركة — لا مزمار لازم، والكود يتوسع بشكل
+مثالي.</p>
+<hr />
+<h3 id="المثال-الثاني-فئة-عداد-آمنة-للخيوط">المثال الثاني — فئة عداد
+آمنة للخيوط</h3>
+<p><strong>المشكلة:</strong> ابنِ عداداً يمكن زيادته وقراءته بأمان من خيوط
+متعددة.</p>
+<pre class="cpp"><code>#include &lt;iostream&gt;
+#include &lt;thread&gt;
+#include &lt;mutex&gt;
+
+// كبّل العداد ومزماره في فئة
+class SafeCounter {
+    int value = 0;
+    std::mutex mtx;                      // مزمار خاص — تمتلكه الفئة
+
+public:
+    void increment() {
+        std::lock_guard&lt;std::mutex&gt; g(mtx);  // قفل أثناء الزيادة
+        value++;
+    }
+
+    int get() const {                    // ملاحظة: لا يمكن أن يكون const لأن lock_guard يحتاج mutex قابلاً للتعديل
+        return value;                    // تبسيط: لـ const get، استخدم mutable std::mutex
+    }
+};
+
+void worker(SafeCounter &amp;c, int times) {
+    for (int i = 0; i &lt; times; i++)
+        c.increment();
+}
+
+int main() {
+    SafeCounter c;
+    std::thread t1(worker, std::ref(c), 500&#39;000);
+    std::thread t2(worker, std::ref(c), 500&#39;000);
+    t1.join();
+    t2.join();
+    std::cout &lt;&lt; &quot;Count: &quot; &lt;&lt; c.get() &lt;&lt; &quot;\n&quot;;   // دائماً 1,000,000
+    return 0;
+}</code></pre>
+<p><strong>مبدأ التصميم:</strong> ضع المورد المشترَك ومزماره معاً داخل
+فئة. الكود الخارجي لا يحتاج إلى تذكر القفل — الفئة تُطبّقه.</p>
+<hr />
+<h3 id="المثال-الثالث-مخزن-منتج-مستهلك-محدود-السعة">المثال الثالث — مخزن
+مُنتِج-مُستهلِك محدود السعة</h3>
+<p><strong>المشكلة:</strong> خيط مُنتِج يُولِّد أعداداً من 0 إلى 9. خيط مُستهلِك
+يطبعها. المخزن يتسع لـ 3 عناصر كحد أقصى — المُنتِج ينتظر حين يمتلئ،
+المُستهلِك ينتظر حين يفرغ.</p>
+<pre class="cpp"><code>#include &lt;iostream&gt;
+#include &lt;thread&gt;
+#include &lt;mutex&gt;
+#include &lt;condition_variable&gt;
+#include &lt;queue&gt;
+
+const int CAPACITY = 3;
+std::queue&lt;int&gt;         buf;
+std::mutex              mtx;
+std::condition_variable cv_full;    // المُنتِج ينتظر هنا حين يمتلئ buf
+std::condition_variable cv_empty;   // المُستهلِك ينتظر هنا حين يفرغ buf
+
+void producer() {
+    for (int i = 0; i &lt; 10; i++) {
+        std::unique_lock&lt;std::mutex&gt; lk(mtx);
+        // انتظر طالما المخزن ممتلئ
+        cv_full.wait(lk, []{ return (int)buf.size() &lt; CAPACITY; });
+        buf.push(i);
+        std::cout &lt;&lt; &quot;Produced &quot; &lt;&lt; i &lt;&lt; &quot; (size=&quot; &lt;&lt; buf.size() &lt;&lt; &quot;)\n&quot;;
+        cv_empty.notify_one();   // أخبر المُستهلِك: البيانات متاحة
+    }
+}
+
+void consumer() {
+    for (int i = 0; i &lt; 10; i++) {
+        std::unique_lock&lt;std::mutex&gt; lk(mtx);
+        // انتظر طالما المخزن فارغ
+        cv_empty.wait(lk, []{ return !buf.empty(); });
+        int v = buf.front(); buf.pop();
+        std::cout &lt;&lt; &quot;Consumed &quot; &lt;&lt; v &lt;&lt; &quot; (size=&quot; &lt;&lt; buf.size() &lt;&lt; &quot;)\n&quot;;
+        cv_full.notify_one();    // أخبر المُنتِج: يوجد مكان الآن
+    }
+}
+
+int main() {
+    std::thread prod(producer);
+    std::thread cons(consumer);
+    prod.join();
+    cons.join();
+    return 0;
+}
+// البناء: g++ -std=c++17 -o ex3 ex3.cpp -lpthread</code></pre>
+<hr />
+<h2 id="اقتراحات-الصور">اقتراحات الصور</h2>
+<blockquote>
+<p>هذه اقتراحات لتوليد صور بصرية مساعدة. ولِّد كل منها بأداة صور ذكاء
+اصطناعي.</p>
+</blockquote>
+<p><strong>الصورة 1 — تخطيط ذاكرة العملية مقابل الخيط</strong> &gt;
+Prompt: “A clean technical diagram showing two scenarios side by side.
+Left side labeled ‘Two Processes’: two separate rectangles, each
+containing Code, Globals, Heap, and Stack — with a thick wall between
+them and a label ‘No direct access’. Right side labeled ‘Two Threads in
+One Process’: one large rectangle containing Code, Globals, one large
+shared Heap (labeled ‘Shared’), and two separate Stack blocks at the
+bottom (labeled ‘Thread 1 Stack’ and ‘Thread 2 Stack’). Flat design,
+blue and grey color palette, educational style, white background.”</p>
+<p><strong>الصورة 2 — حالة السباق خطوة بخطوة</strong> &gt; Prompt: “A
+vertical timeline diagram showing two threads racing on a shared
+counter. Thread A (blue, left column) and Thread B (red, right column)
+each show the three steps: LOAD → ADD → STORE. The diagram shows Thread
+A reading value=5, then Thread B reading value=5 (before A stores), then
+both storing 6. An annotation points to the final value saying
+‘Expected: 7, Got: 6 — one increment lost!’ Clean technical style, white
+background, labeled arrows.”</p>
+<p><strong>الصورة 3 — جدول زمني لقفل المزمار</strong> &gt; Prompt: “A
+horizontal timeline showing three horizontal bars: Thread A (blue),
+Thread B (orange), and the Mutex State (green/red). Thread A acquires
+the lock (green), enters the critical section (hatched), releases.
+Thread B tries to lock (shown waiting with a red ‘blocked’ bar) until
+Thread A releases, then enters its critical section. Labels: ‘lock()’,
+‘critical section’, ‘unlock()’, ‘waiting’. Clean Gantt-chart style,
+white background.”</p>
+<p><strong>الصورة 4 — تبعية دائرية في الجمود</strong> &gt; Prompt: “A
+simple circular diagram showing Deadlock. Two boxes labeled ‘Thread A’
+and ‘Thread B’. Two diamond shapes labeled ‘Mutex M1’ and ‘Mutex M2’.
+Thread A has a solid arrow to M1 (holding) and a dashed arrow to M2
+(waiting). Thread B has a solid arrow to M2 (holding) and a dashed arrow
+to M1 (waiting). A circular arrow around the whole diagram labeled
+‘Deadlock — neither can proceed’. Red and orange color scheme, white
+background, flat design.”</p>
+<p><strong>الصورة 5 — رسم بياني لقانون أمدال</strong> &gt; Prompt: “A
+line graph titled ‘Amdahl’s Law — Theoretical Speedup’. X-axis: Number
+of cores (1 to 64, logarithmic scale). Y-axis: Speedup (1× to 10×). Four
+curves for serial fractions s=0.05, s=0.10, s=0.20, s=0.50. Each curve
+flattens at its theoretical maximum (1/s). A horizontal dashed line for
+each maximum. Labels for each curve. Grid lines. Clean academic style,
+white background, color-coded curves.”</p>
+<hr />
+<h2 id="أسئلة-للنقاش">أسئلة للنقاش</h2>
+<ol type="1">
+<li>ما الفرق بين التزامن (Concurrency) والتوازي (Parallelism)؟ أعطِ مثالاً
+من الحياة الواقعية لكل منهما.</li>
+<li>المعالج يحتوي على 8 أنوية. كم عدد الخيوط الحقيقية القادرة على العمل
+بالتوازي الحقيقي في نفس اللحظة؟</li>
+<li><code>counter++</code> تبدو جملة واحدة. فسّر بعبارة تعليمات الآلة
+لماذا تُسبب سباق بيانات.</li>
+<li>ماذا يحدث إذا خرج كائن <code>std::thread</code> من نطاقه دون استدعاء
+<code>join()</code> أو <code>detach()</code>؟</li>
+<li>متى يكون <code>std::atomic&lt;int&gt;</code> أفضل من
+<code>std::mutex</code>؟ متى يكون المزمار ضرورياً؟</li>
+<li>ما الاستيقاظ الزائف، وكيف يحمي منه الشرط في
+<code>cv.wait()</code>؟</li>
+<li>صِف سيناريو جمود بخيطين ومزمارين. أيّ شرط من شروط كوفمان الأربعة يمكنك
+كسره لمنعه؟</li>
+<li>يقول قانون أمدال إن برنامجاً بـ 25% كود تسلسلي لا يمكنه التسريع أكثر
+من ×4 على أنوية لا نهائية. فسّر السبب بأسلوبك الخاص.</li>
+<li>جمع متواز على 4 أنوية يُعطي تسريعاً ×3.2. هل هذا جيد؟ ما الحد الأقصى
+النظري لكود متواز بالكامل على 4 أنوية؟</li>
+<li>لماذا تصعب إعادة إنتاج أخطاء سباق البيانات في الاختبارات، وما الأداة
+التي تستطيع الكشف عنها بشكل موثوق؟</li>
+</ol>
+<hr />
+<h2 id="التحضير-للمحاضرة-13">التحضير للمحاضرة 13</h2>
+<p>تغطي المحاضرة 13 خوارزميات الذكاء الاصطناعي (الانحدار الخطي، k-means،
+أشجار القرار) مُنفَّذة في C++. راجع: - مصفوفات البنى (المحاضرة 11) — متجهات
+الميزات تُخزَّن بهذه الطريقة. - المصفوفات الديناميكية بـ
+<code>malloc</code>/<code>new</code> (المحاضرة 10) — حجم بيانات التدريب
+مجهول وقت التصريف. - الدوال والتكرار (المحاضرة 8) — خوارزميات الأشجار
+تستخدم التكرار. - تعدد الخيوط (هذه المحاضرة) — حلقات التدريب يمكن
+تشغيلها بشكل متواز بـ <code>std::thread</code>.</p>
+
+</main>
+<footer>© 2025–2026 علي محمود منصور. جميع الحقوق محفوظة.</footer>
+</body>
+</html>

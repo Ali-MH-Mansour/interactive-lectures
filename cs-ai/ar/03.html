@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2025-2026 Ali Mansour (A. M. Mansour, ICTIS SFedU). All rights reserved. Proprietary work protected by copyright law (Civil Code of the Russian Federation, Part IV; Berne Convention). Viewing on the author's site only. No copying, modification, redistribution, reuse of this code or use for training machine-learning models without the author's prior written permission. See COPYRIGHT.md. -->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المحاضرة 3: الخوارزميات
+وأسس البرمجة — Intuitio</title>
+<style>
+  :root { color-scheme: light dark; --bg: #fbfaf7; --fg: #1d1f24; --muted: #5d6470; --line: #dcdfe5; --card: #f1f0ec; --accent: #0b6fa4; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0d1117; --fg: #e6edf3; --muted: #9aa4b2; --line: #2a313c; --card: #161b22; --accent: #4cc9f0; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: "Segoe UI", Tahoma, "Noto Naskh Arabic", "Geeza Pro", sans-serif;
+         font-size: 1.08rem; line-height: 1.95; }
+  header { position: sticky; top: 0; display: flex; gap: 14px; align-items: center; padding: 10px 18px; background: var(--card);
+           border-bottom: 1px solid var(--line); font-size: .92rem; }
+  header a { color: var(--accent); text-decoration: none; }
+  header b { color: var(--accent); letter-spacing: .03em; }
+  main { max-width: 860px; margin: 0 auto; padding: 26px 20px 70px; }
+  h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 6px; }
+  h2 { font-size: 1.3rem; margin: 2.1em 0 .5em; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 1.1rem; margin: 1.6em 0 .4em; }
+  a { color: var(--accent); }
+  blockquote { margin: 1em 0; padding: 8px 16px; border-inline-start: 3px solid var(--accent); background: var(--card); color: var(--muted); }
+  blockquote p { margin: .3em 0; }
+  code { font-family: Consolas, "Cascadia Code", monospace; font-size: .92em; direction: ltr; unicode-bidi: embed;
+         background: var(--card); padding: 1px 5px; border-radius: 4px; }
+  pre { direction: ltr; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px;
+        overflow-x: auto; line-height: 1.55; font-size: .9rem; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  table { border-collapse: collapse; width: 100%; margin: 1.2em 0; font-size: .96rem; display: block; overflow-x: auto; }
+  th, td { border: 1px solid var(--line); padding: 7px 11px; text-align: start; vertical-align: top; }
+  th { background: var(--card); }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
+  footer { max-width: 860px; margin: 0 auto; padding: 0 20px 40px; color: var(--muted); font-size: .85rem; }
+</style>
+</head>
+<body>
+<header><b>Intuitio</b><a href="../../index.html#/course/cs-ai">→ العودة إلى المقرر</a></header>
+<main>
+<h1 id="المحاضرة-3-الخوارزميات-وأسس-البرمجة">المحاضرة 3: الخوارزميات
+وأسس البرمجة</h1>
+<h2 id="أساسيات-علوم-الحاسوب-والذكاء-الاصطناعي">أساسيات علوم الحاسوب
+والذكاء الاصطناعي</h2>
+<h3 id="جامعة-جنوب-الاتحاد-الروسي-الفيدرالية-الفصل-الدراسي-الأول">جامعة
+جنوب الاتحاد الروسي الفيدرالية — الفصل الدراسي الأول</h3>
+<hr />
+<h2 id="الأهداف-التعليمية">الأهداف التعليمية</h2>
+<p>بنهاية هذه المحاضرة ستكون قادرًا على:</p>
+<ul>
+<li>تعريف مفهوم <strong>الخوارزمية</strong> وعدّ خصائصها الأساسية</li>
+<li>تمثيل الخوارزميات باستخدام <strong>مخططات التدفق</strong>
+و<strong>الشفرة الزائفة</strong></li>
+<li>التعرف على <strong>الهياكل الخوارزمية الثلاثة الأساسية</strong>
+وبنائها: التسلسل، والتحديد، والتكرار</li>
+<li>تقدير <strong>تعقيد الزمن والمساحة</strong> للخوارزميات البسيطة
+باستخدام ترميز Big-O</li>
+<li>وصف الغرض من <strong>بيئة التطوير المتكاملة (IDE)</strong> وإعداد
+بيئة تطوير أساسية</li>
+</ul>
+<hr />
+<h2 id="ما-هي-الخوارزمية">1. ما هي الخوارزمية؟</h2>
+<p><strong>الخوارزمية</strong> مجموعة منتهية ومرتبة من التعليمات غير
+الملتبسة، تحل — عند اتباعها — فئةً من المسائل، وتنتهي دائمًا في عدد منتهٍ
+من الخطوات.</p>
+<p>يعود مصطلح «خوارزمية» إلى اسم العالم الرياضي الفارسي من القرن التاسع
+الميلادي <strong>محمد بن موسى الخوارزمي</strong>، الذي قدّم في كتابه
+منهجًا منظمًا للعمليات الحسابية أسهم في نشر الأرقام العربية في أوروبا.</p>
+<h3 id="الخصائص-الأساسية-للخوارزمية">1.1 الخصائص الأساسية
+للخوارزمية</h3>
+<p>لكي تُعدّ الإجراءات خوارزميةً، يجب أن تستوفي الخصائص الخمس التالية:</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 22%" />
+<col style="width: 52%" />
+</colgroup>
+<thead>
+<tr>
+<th>الخاصية</th>
+<th>المعنى</th>
+<th>مثال على الانتهاك</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>الانتهاء (Finiteness)</strong></td>
+<td>يجب أن تنتهي بعد عدد منتهٍ من الخطوات</td>
+<td>حلقة لا نهائية بلا شرط خروج</td>
+</tr>
+<tr>
+<td><strong>الوضوح (Definiteness)</strong></td>
+<td>كل خطوة لا تحتمل إلا تفسيرًا واحدًا</td>
+<td>«رتّب تقريبًا»</td>
+</tr>
+<tr>
+<td><strong>المدخلات (Input)</strong></td>
+<td>صفر أو أكثر من المدخلات المحددة</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>المخرجات (Output)</strong></td>
+<td>نتيجة واحدة أو أكثر تُجيب عن المسألة</td>
+<td>إجراء يحسب لكنه لا يُرجع شيئًا</td>
+</tr>
+<tr>
+<td><strong>الفعالية (Effectiveness)</strong></td>
+<td>كل خطوة قابلة للتنفيذ بعمليات أولية</td>
+<td>«ابحث عن أفضل مسار» (دون تعريف «الأفضل»)</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>لماذا هذه الخمس؟</strong> إنها الشروط التي في ضوئها يتوقف
+جهاز تورنج بنتيجة صحيحة. أي لغة برمجة حقيقية تستوفي هذه الخصائص
+تلقائيًا.</p>
+</blockquote>
+<h3 id="الخوارزمية-مقابل-البرنامج-مقابل-العملية">1.2 الخوارزمية مقابل
+البرنامج مقابل العملية</h3>
+<table>
+<colgroup>
+<col style="width: 40%" />
+<col style="width: 27%" />
+<col style="width: 31%" />
+</colgroup>
+<thead>
+<tr>
+<th>المفهوم</th>
+<th>ما هو</th>
+<th>القياس</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>الخوارزمية</strong></td>
+<td>وصف مجرد لطريقة الحل</td>
+<td>وصفة طعام</td>
+</tr>
+<tr>
+<td><strong>البرنامج</strong></td>
+<td>الخوارزمية معبَّرًا عنها بلغة محددة</td>
+<td>الوصفة مكتوبةً بالعربية</td>
+</tr>
+<tr>
+<td><strong>العملية (Process)</strong></td>
+<td>برنامج يعمل فعليًا ويستهلك موارد حقيقية</td>
+<td>الطاهي يطبّق الوصفة</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="تمثيل-الخوارزميات">2. تمثيل الخوارزميات</h2>
+<p>قبل كتابة الكود، يُعبَّر عن الخوارزمية عادةً بإحدى طريقتين:
+<strong>مخططات التدفق</strong> (بيانية) أو <strong>الشفرة
+الزائفة</strong> (نصية).</p>
+<h3 id="مخططات-التدفق">2.1 مخططات التدفق</h3>
+<p>يستخدم مخطط التدفق أشكالًا هندسية قياسية مترابطة بأسهم موجَّهة.</p>
+<table>
+<thead>
+<tr>
+<th>الشكل</th>
+<th>الاسم</th>
+<th>الاستخدام</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>بيضاوي / مستطيل مدوَّر</td>
+<td>طرفية</td>
+<td>بداية الخوارزمية ونهايتها</td>
+</tr>
+<tr>
+<td>مستطيل</td>
+<td>عملية</td>
+<td>خطوة حساب أو تعيين</td>
+</tr>
+<tr>
+<td>معيَّن</td>
+<td>قرار</td>
+<td>شرط بفرعين (نعم/لا)</td>
+</tr>
+<tr>
+<td>متوازي الأضلاع</td>
+<td>إدخال/إخراج</td>
+<td>قراءة مدخل أو طباعة مخرج</td>
+</tr>
+<tr>
+<td>سهم</td>
+<td>خط تدفق</td>
+<td>اتجاه التنفيذ</td>
+</tr>
+</tbody>
+</table>
+<p><strong>مثال — مخطط تدفق لإيجاد أكبر عددين:</strong></p>
+<pre><code>       ┌──────────┐
+       │  البداية  │
+       └─────┬────┘
+             ↓
+    ┌─────────────────┐
+    │   أدخل A و B    │
+    └─────────┬───────┘
+              ↓
+        ┌─────┴─────┐
+        │  A &gt; B ؟  │
+        └──┬─────┬──┘
+          نعم    لا
+           ↓      ↓
+    ┌──────┐  ┌──────┐
+    │max=A │  │max=B │
+    └──┬───┘  └──┬───┘
+       └──────┬──┘
+              ↓
+    ┌──────────────────┐
+    │   اطبع max       │
+    └──────────┬───────┘
+               ↓
+          ┌────────┐
+          │  النهاية │
+          └────────┘</code></pre>
+<h3 id="الشفرة-الزائفة">2.2 الشفرة الزائفة</h3>
+<p>الشفرة الزائفة لغة غير رسمية تجمع بين بنية اللغة البشرية وصياغة تشبه
+البرمجة. ليست قابلة للتنفيذ مباشرةً، لكنها تجسر الفجوة بين التفكير
+الخوارزمي والكود الفعلي.</p>
+<p><strong>الاصطلاحات المستخدمة في هذا المقرر:</strong></p>
+<pre><code>أدخل  x          ← اقرأ قيمة
+أخرج  x          ← اطبع/أرجع قيمة
+اضبط x ← قيمة   ← تعيين
+إذا شرط إذن      ← تفرُّع شرطي
+  …
+وإلا
+  …
+نهاية إذا
+لكل i من 1 إلى n  ← حلقة عَدّية
+  …
+نهاية لكل
+طالما شرط         ← حلقة شرطية
+  …
+نهاية طالما
+دالة اسم(معاملات)
+  …
+  أرجع قيمة
+نهاية دالة</code></pre>
+<p><strong>مثال — إيجاد أكبر عددين:</strong></p>
+<pre><code>دالة أكبر(A, B)
+  إذا A &gt; B إذن
+    أرجع A
+  وإلا
+    أرجع B
+  نهاية إذا
+نهاية دالة</code></pre>
+<hr />
+<h2 id="الهياكل-الخوارزمية-الأساسية">3. الهياكل الخوارزمية الأساسية</h2>
+<p>تتركب كل خوارزمية — مهما بلغت من التعقيد — من ثلاثة هياكل تحكم أساسية
+فحسب. أثبت ذلك بوم وياكوبيني عام 1966 في <strong>نظرية البرنامج المنظَّم
+(Structured Program Theorem)</strong>.</p>
+<h3 id="التسلسل-sequence">3.1 التسلسل (Sequence)</h3>
+<p>تنفَّذ التعليمات الواحدة تلو الأخرى بالترتيب، دون أي تفرعات أو
+قفزات.</p>
+<pre><code>اضبط المجموع ← 0
+أدخل a
+أدخل b
+اضبط المجموع ← a + b
+أخرج المجموع</code></pre>
+<p><strong>الخصائص:</strong> - أبسط هيكل؛ مسار تنفيذ يمكن التنبؤ به
+تمامًا. - تقضي البرامج الفعلية معظم وقتها في تسلسلات.</p>
+<h3 id="التحديد-التفرع-selection">3.2 التحديد / التفرع (Selection)</h3>
+<p>يحدد شرطٌ أيَّ مسارين (أو أكثر) يُسلَك، وبعد التفرع يعود التحكم في الغالب
+إلى مسار واحد.</p>
+<p><strong>تفرع ثنائي:</strong></p>
+<pre><code>إذا درجة الحرارة &gt; 36.5 إذن
+  أخرج &quot;حُمَّى&quot;
+وإلا
+  أخرج &quot;طبيعي&quot;
+نهاية إذا</code></pre>
+<p><strong>تفرع متعدد (حالة/مفتاح):</strong></p>
+<pre><code>اختر رقم_اليوم من
+  1: أخرج &quot;الاثنين&quot;
+  2: أخرج &quot;الثلاثاء&quot;
+  3: أخرج &quot;الأربعاء&quot;
+  …
+  افتراضي: أخرج &quot;يوم غير صالح&quot;
+نهاية اختر</code></pre>
+<p><strong>التقييم القصير الدارة.</strong> في أغلب اللغات، يتوقف
+<code>AND</code> عند أول <code>False</code>؛ ويتوقف <code>OR</code> عند
+أول <code>True</code>. هذا مهم للأداء ولتجنب أخطاء المؤشر الفارغ.</p>
+<h3 id="التكرار-الحلقات-iteration">3.3 التكرار / الحلقات
+(Iteration)</h3>
+<p>تتكرر مجموعة من التعليمات حتى يُحقَّق شرط معين.</p>
+<p><strong>حلقة عَدّية (FOR)</strong> — عدد التكرارات معروف مسبقًا:</p>
+<pre><code>اضبط المجموع ← 0
+لكل i من 1 إلى 10
+  اضبط المجموع ← المجموع + i
+نهاية لكل
+أخرج المجموع          ← يطبع 55</code></pre>
+<p><strong>حلقة شرطية (WHILE)</strong> — تتكرر طالما الشرط محقق:</p>
+<pre><code>أدخل n
+طالما n &gt; 0
+  أخرج n
+  اضبط n ← n − 1
+نهاية طالما</code></pre>
+<p><strong>حلقة ما بعد الاختبار (DO-WHILE / REPEAT-UNTIL)</strong> —
+تُنفَّذ مرةً على الأقل:</p>
+<pre><code>كرّر
+  أدخل x
+حتى x &gt; 0</code></pre>
+<table>
+<thead>
+<tr>
+<th>الهيكل</th>
+<th>هل يُنفَّذ مرة بالضرورة؟</th>
+<th>هل عدد التكرارات معروف مسبقًا؟</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FOR</td>
+<td>نعم (إذا كان النطاق غير فارغ)</td>
+<td>نعم</td>
+</tr>
+<tr>
+<td>WHILE</td>
+<td>لا</td>
+<td>لا</td>
+</tr>
+<tr>
+<td>DO-WHILE</td>
+<td>نعم (دائمًا)</td>
+<td>لا</td>
+</tr>
+</tbody>
+</table>
+<p><strong>الحلقات المتداخلة.</strong> حلقة بداخل حلقة أخرى. إجمالي
+التكرارات = الخارجية × الداخلية.</p>
+<pre><code>لكل صف من 1 إلى m
+  لكل عمود من 1 إلى n
+    أخرج صف × عمود
+  نهاية لكل
+نهاية لكل</code></pre>
+<hr />
+<h2 id="أساسيات-تعقيد-الخوارزميات">4. أساسيات تعقيد الخوارزميات</h2>
+<p>كتابة خوارزمية صحيحة شرط ضروري لكنه غير كافٍ — يجب أن تكون أيضًا
+<strong>كفوءة</strong>. يقيس تحليل التعقيد كيف ينمو استهلاك الموارد مع
+حجم المدخلات.</p>
+<h3 id="تعقيد-الزمن">4.1 تعقيد الزمن</h3>
+<p><strong>تعقيد الزمن</strong> يعدّ عدد العمليات الأساسية التي تؤديها
+الخوارزمية كدالة في حجم المدخلات <em>n</em>.</p>
+<p>نعبّر عنه بـ<strong>ترميز Big-O</strong>، الذي يصف الحدّ الأعلى (معدل
+النمو في أسوأ الحالات) متجاهلًا الثوابت والحدود الصغرى.</p>
+<table>
+<thead>
+<tr>
+<th>Big-O</th>
+<th>الاسم</th>
+<th>مثال</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>O(1)</td>
+<td>ثابت</td>
+<td>الوصول إلى عنصر مصفوفة بالفهرس</td>
+</tr>
+<tr>
+<td>O(log n)</td>
+<td>لوغاريتمي</td>
+<td>البحث الثنائي</td>
+</tr>
+<tr>
+<td>O(n)</td>
+<td>خطي</td>
+<td>البحث الخطي، المرور الواحد</td>
+</tr>
+<tr>
+<td>O(n log n)</td>
+<td>خطي-لوغاريتمي</td>
+<td>فرز الدمج، فرز الكومة</td>
+</tr>
+<tr>
+<td>O(n²)</td>
+<td>تربيعي</td>
+<td>فرز الفقاعة، حلقتان متداخلتان فوق n</td>
+</tr>
+<tr>
+<td>O(2ⁿ)</td>
+<td>أسي</td>
+<td>استعراض المجموعات الجزئية بالقوة العمياء</td>
+</tr>
+</tbody>
+</table>
+<p><strong>مقارنة النمو (n = 1,000):</strong></p>
+<table>
+<thead>
+<tr>
+<th>O(1)</th>
+<th>O(log n)</th>
+<th>O(n)</th>
+<th>O(n²)</th>
+<th>O(2ⁿ)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>~10</td>
+<td>1,000</td>
+<td>1,000,000</td>
+<td>2¹⁰⁰⁰ (غير محسوب)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="تعقيد-المساحة">4.2 تعقيد المساحة</h3>
+<p><strong>تعقيد المساحة</strong> يقيس كمية الذاكرة الإضافية التي
+تحتاجها الخوارزمية (فوق حجم المدخلات).</p>
+<ul>
+<li><strong>O(1) مساحة</strong> — خوارزمية في الموضع؛ عدد ثابت من
+المتغيرات الإضافية.</li>
+<li><strong>O(n) مساحة</strong> — نسخة من المدخلات، أو مصفوفة مساعدة
+بحجم n.</li>
+<li><strong>O(log n) مساحة</strong> — خوارزميات تعاودية (recursive) عمق
+مكدس الاستدعاء فيها لوغاريتمي.</li>
+</ul>
+<h3 id="مثال-عملي-البحث-الخطي-مقابل-البحث-الثنائي">4.3 مثال عملي: البحث
+الخطي مقابل البحث الثنائي</h3>
+<p><strong>البحث الخطي</strong> — فحص كل عنصر بالترتيب:</p>
+<pre><code>دالة بحثخطي(مصفوفة, هدف)
+  لكل i من 0 إلى طول(مصفوفة) − 1
+    إذا مصفوفة[i] = هدف إذن
+      أرجع i
+    نهاية إذا
+  نهاية لكل
+  أرجع −1    ← غير موجود
+نهاية دالة</code></pre>
+<p>التعقيد الزمني: <strong>O(n)</strong> — في أسوأ الحالات يُفحص كل
+عنصر.</p>
+<p><strong>البحث الثنائي</strong> — يشترط مصفوفة مرتبة؛ يُنصّف فضاء البحث
+في كل خطوة:</p>
+<pre><code>دالة بحثثنائي(مصفوفة, هدف)
+  اضبط أدنى ← 0
+  اضبط أعلى ← طول(مصفوفة) − 1
+  طالما أدنى ≤ أعلى
+    اضبط وسط ← (أدنى + أعلى) ÷ 2
+    إذا مصفوفة[وسط] = هدف إذن
+      أرجع وسط
+    وإلا إذا مصفوفة[وسط] &lt; هدف إذن
+      اضبط أدنى ← وسط + 1
+    وإلا
+      اضبط أعلى ← وسط − 1
+    نهاية إذا
+  نهاية طالما
+  أرجع −1
+نهاية دالة</code></pre>
+<p>التعقيد الزمني: <strong>O(log n)</strong> — مصفوفة مرتبة من مليون
+عنصر لا تحتاج أكثر من 20 مقارنة.</p>
+<hr />
+<h2 id="بيئة-تطوير-البرمجيات">5. بيئة تطوير البرمجيات</h2>
+<h3 id="من-الكود-المصدري-إلى-البرنامج-المشغل">5.1 من الكود المصدري إلى
+البرنامج المُشغَّل</h3>
+<pre><code>كود مصدري (.py / .c / .java)
+       ↓  (مُصرِّف أو مُفسِّر)
+تعليمات الآلة (أو بايتكود)
+       ↓  (محمّل نظام التشغيل)
+عملية جارية (ذاكرة، معالج)</code></pre>
+<table>
+<colgroup>
+<col style="width: 57%" />
+<col style="width: 42%" />
+</colgroup>
+<thead>
+<tr>
+<th>الأداة</th>
+<th>الدور</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>محرر / IDE</strong></td>
+<td>كتابة الكود المصدري وتعديله</td>
+</tr>
+<tr>
+<td><strong>المُصرِّف (Compiler)</strong></td>
+<td>يترجم الملف المصدري بأكمله إلى كود الآلة (C, C++, Go)</td>
+</tr>
+<tr>
+<td><strong>المُفسِّر (Interpreter)</strong></td>
+<td>ينفّذ الكود سطرًا سطرًا (Python)</td>
+</tr>
+<tr>
+<td><strong>بايتكود + آلة افتراضية</strong></td>
+<td>يُصرِّف إلى بايتكود وسيط، تُشغِّله الآلة الافتراضية (Java, Python
+.pyc)</td>
+</tr>
+<tr>
+<td><strong>المُصحِّح (Debugger)</strong></td>
+<td>التنقل خطوةً بخطوة عبر الكود وفحص المتغيرات</td>
+</tr>
+<tr>
+<td><strong>إدارة الإصدارات</strong></td>
+<td>تتبع التغييرات عبر الزمن (Git)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="بيئة-التطوير-المتكاملة-ide">5.2 بيئة التطوير المتكاملة
+(IDE)</h3>
+<p>تجمع <strong>IDE</strong> الأدوات الأساسية في تطبيق واحد:</p>
+<ul>
+<li><strong>محرر كود</strong> مع إبراز صياغي وإكمال تلقائي</li>
+<li><strong>نظام بناء</strong> — تصريف البرنامج أو تشغيله بنقرة /
+اختصار</li>
+<li><strong>مُصحِّح</strong> — نقاط إيقاف، التنقل خطوة خطوة، مراقبة
+المتغيرات</li>
+<li><strong>إبراز الأخطاء</strong> — تسطير المشاكل قبل التشغيل</li>
+<li><strong>طرفية / كونسول</strong> — إخراج ومدخلات تفاعلية في النافذة
+ذاتها</li>
+</ul>
+<p><strong>بيئات IDE شائعة لهذا المقرر:</strong></p>
+<table>
+<thead>
+<tr>
+<th>البيئة</th>
+<th>اللغة/اللغات</th>
+<th>المنصة</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VS Code</td>
+<td>Python, C, وغيرها كثير</td>
+<td>ويندوز، ماك، لينكس</td>
+</tr>
+<tr>
+<td>PyCharm (Community)</td>
+<td>Python</td>
+<td>ويندوز، ماك، لينكس</td>
+</tr>
+<tr>
+<td>IDLE</td>
+<td>Python</td>
+<td>ويندوز، ماك، لينكس</td>
+</tr>
+<tr>
+<td>CLion</td>
+<td>C / C++</td>
+<td>ويندوز، ماك، لينكس</td>
+</tr>
+</tbody>
+</table>
+<h3 id="إعداد-python-الأساسي">5.3 إعداد Python الأساسي</h3>
+<p>نستخدم في هذا المقرر <strong>Python 3</strong>:</p>
+<ol type="1">
+<li>حمِّل المُثبِّت من <a href="https://python.org">python.org</a> وثبِّته مع
+تفعيل خيار «Add to PATH».</li>
+<li>تحقق في الطرفية: <code>python --version</code> → يجب أن يظهر
+<code>Python 3.x.x</code></li>
+<li>افتح VS Code → ثبِّت <strong>ملحق Python</strong> (من Microsoft).</li>
+<li>أنشئ ملف <code>hello.py</code>:</li>
+</ol>
+<pre class="python"><code>print(&quot;مرحبًا بالعالم!&quot;)</code></pre>
+<ol start="5" type="1">
+<li>شغِّله بزر ▶ أو بكتابة <code>python hello.py</code> في الطرفية.</li>
+</ol>
+<h3 id="لماذا-إدارة-الإصدارات-منذ-البداية">5.4 لماذا إدارة الإصدارات منذ
+البداية؟</h3>
+<p><strong>Git</strong> نظام إدارة الإصدارات الصناعي القياسي. حتى في
+المشاريع الفردية يوفر:</p>
+<ul>
+<li>سجلًا كاملًا بكل تغيير أجريته</li>
+<li>إمكانية التراجع عن أي خطأ بأمر واحد</li>
+<li>مكانًا آمنًا للتجريب في فرع (branch) منفصل</li>
+</ul>
+<pre class="bash"><code>git init           # أنشئ مستودعًا جديدًا في المجلد الحالي
+git add hello.py   # أضف الملف إلى منطقة التدريج
+git commit -m &quot;البداية الأولى&quot;  # احفظ لقطة</code></pre>
+<hr />
+<h2 id="جدول-الملخص">6. جدول الملخص</h2>
+<table>
+<thead>
+<tr>
+<th>المفهوم</th>
+<th>الحقيقة الجوهرية</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>الخوارزمية</td>
+<td>منتهية، محددة، فعّالة؛ يجب أن تنتهي</td>
+</tr>
+<tr>
+<td>الخصائص الخمس</td>
+<td>الانتهاء · الوضوح · المدخلات · المخرجات · الفعالية</td>
+</tr>
+<tr>
+<td>أشكال مخطط التدفق</td>
+<td>بيضاوي = طرفية · مستطيل = عملية · معيَّن = قرار</td>
+</tr>
+<tr>
+<td>الهياكل الأساسية</td>
+<td>تسلسل · تحديد · تكرار</td>
+</tr>
+<tr>
+<td>Big-O</td>
+<td>O(1) ثابت · O(n) خطي · O(n²) تربيعي · O(log n) لوغاريتمي</td>
+</tr>
+<tr>
+<td>البحث الثنائي مقابل الخطي</td>
+<td>O(log n) مقابل O(n) — يشترط مصفوفة مرتبة</td>
+</tr>
+<tr>
+<td>IDE</td>
+<td>محرر + مُصرِّف/مُفسِّر + مُصحِّح في أداة واحدة</td>
+</tr>
+<tr>
+<td>تشغيل Python</td>
+<td><code>python filename.py</code> أو زر ▶ في IDE</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="أسئلة-التدريب">أسئلة التدريب</h2>
+<ol type="1">
+<li><p>اكتب شفرةً زائفةً تقرأ 10 أعداد وتطبع متوسطها.</p></li>
+<li><p>ارسم مخطط تدفق لخوارزمية تطبع جميع الأعداد الأولية من 2 إلى
+<em>n</em>.</p></li>
+<li><p>تتبّع خوارزمية البحث الثنائي على المصفوفة المرتبة
+<code>[3, 7, 11, 15, 22, 31, 45]</code> بحثًا عن القيمة
+<strong>15</strong>. كم مقارنة تحتاج؟</p></li>
+<li><p>ما تعقيد الزمن لخوارزمية تحتوي على حلقتين متداخلتين تعملان من 1
+إلى <em>n</em>؟ علِّل إجابتك.</p></li>
+<li><p>أعد كتابة الشفرة الزائفة التالية باستخدام حلقة WHILE بدلًا من
+FOR:</p>
+<pre><code>لكل i من 1 إلى n
+  أخرج i × i
+نهاية لكل</code></pre></li>
+<li><p>ثبِّت Python 3 وVS Code على جهازك. اكتب برنامجًا يطبع جدول ضرب العدد
+7 (من 7×1 حتى 7×10).</p></li>
+</ol>
+<hr />
+<h2 id="المصطلحات-الرئيسية">المصطلحات الرئيسية</h2>
+<table>
+<thead>
+<tr>
+<th>المصطلح</th>
+<th>التعريف</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>الخوارزمية</td>
+<td>مجموعة منتهية ومرتبة وغير ملتبسة من التعليمات لحل مسألة</td>
+</tr>
+<tr>
+<td>الشفرة الزائفة</td>
+<td>تدوين نصي غير رسمي للخوارزميات</td>
+</tr>
+<tr>
+<td>مخطط التدفق</td>
+<td>تدوين بياني بأشكال قياسية وأسهم</td>
+</tr>
+<tr>
+<td>التسلسل</td>
+<td>تعليمات تُنفَّذ بالترتيب الصارم</td>
+</tr>
+<tr>
+<td>التحديد</td>
+<td>تفرع شرطي (إذا-إذن-وإلا، اختر)</td>
+</tr>
+<tr>
+<td>التكرار</td>
+<td>تكرار مقطع حتى يُحقَّق شرط (FOR, WHILE, DO-WHILE)</td>
+</tr>
+<tr>
+<td>ترميز Big-O</td>
+<td>وصف الحد الأعلى لمعدل نمو الخوارزمية</td>
+</tr>
+<tr>
+<td>تعقيد الزمن</td>
+<td>كيف ينمو عدد العمليات مع حجم المدخلات</td>
+</tr>
+<tr>
+<td>تعقيد المساحة</td>
+<td>كيف ينمو استهلاك الذاكرة مع حجم المدخلات</td>
+</tr>
+<tr>
+<td>IDE</td>
+<td>بيئة التطوير المتكاملة</td>
+</tr>
+<tr>
+<td>المُصرِّف</td>
+<td>يترجم الملف المصدري بالكامل إلى كود الآلة</td>
+</tr>
+<tr>
+<td>المُفسِّر</td>
+<td>ينفّذ الكود مباشرةً سطرًا سطرًا</td>
+</tr>
+<tr>
+<td>المُصحِّح</td>
+<td>أداة للتنقل خطوة خطوة وفحص الكود الجاري</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p><em>الجلسة التالية (التطبيق 3.1): كتابة الخوارزميات وتتبعها — تمارين
+الشفرة الزائفة وبناء مخططات التدفق.</em></p>
+
+</main>
+<footer>© 2025–2026 علي محمود منصور. جميع الحقوق محفوظة.</footer>
+</body>
+</html>

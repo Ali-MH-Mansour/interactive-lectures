@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2025-2026 Ali Mansour (A. M. Mansour, ICTIS SFedU). All rights reserved. Proprietary work protected by copyright law (Civil Code of the Russian Federation, Part IV; Berne Convention). Viewing on the author's site only. No copying, modification, redistribution, reuse of this code or use for training machine-learning models without the author's prior written permission. See COPYRIGHT.md. -->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المحاضرة
+الثانية — أنواع البيانات والتصريحات والمعاملات والعمليات — Intuitio</title>
+<style>
+  :root { color-scheme: light dark; --bg: #fbfaf7; --fg: #1d1f24; --muted: #5d6470; --line: #dcdfe5; --card: #f1f0ec; --accent: #0b6fa4; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0d1117; --fg: #e6edf3; --muted: #9aa4b2; --line: #2a313c; --card: #161b22; --accent: #4cc9f0; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: "Segoe UI", Tahoma, "Noto Naskh Arabic", "Geeza Pro", sans-serif;
+         font-size: 1.08rem; line-height: 1.95; }
+  header { position: sticky; top: 0; display: flex; gap: 14px; align-items: center; padding: 10px 18px; background: var(--card);
+           border-bottom: 1px solid var(--line); font-size: .92rem; }
+  header a { color: var(--accent); text-decoration: none; }
+  header b { color: var(--accent); letter-spacing: .03em; }
+  main { max-width: 860px; margin: 0 auto; padding: 26px 20px 70px; }
+  h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 6px; }
+  h2 { font-size: 1.3rem; margin: 2.1em 0 .5em; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 1.1rem; margin: 1.6em 0 .4em; }
+  a { color: var(--accent); }
+  blockquote { margin: 1em 0; padding: 8px 16px; border-inline-start: 3px solid var(--accent); background: var(--card); color: var(--muted); }
+  blockquote p { margin: .3em 0; }
+  code { font-family: Consolas, "Cascadia Code", monospace; font-size: .92em; direction: ltr; unicode-bidi: embed;
+         background: var(--card); padding: 1px 5px; border-radius: 4px; }
+  pre { direction: ltr; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px;
+        overflow-x: auto; line-height: 1.55; font-size: .9rem; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  table { border-collapse: collapse; width: 100%; margin: 1.2em 0; font-size: .96rem; display: block; overflow-x: auto; }
+  th, td { border: 1px solid var(--line); padding: 7px 11px; text-align: start; vertical-align: top; }
+  th { background: var(--card); }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
+  footer { max-width: 860px; margin: 0 auto; padding: 0 20px 40px; color: var(--muted); font-size: .85rem; }
+</style>
+</head>
+<body>
+<header><b>Intuitio</b><a href="../../index.html#/course/programming">→ العودة إلى المقرر</a></header>
+<main>
+<h1
+id="المحاضرة-الثانية-أنواع-البيانات-والتصريحات-والمعاملات-والعمليات">المحاضرة
+الثانية — أنواع البيانات والتصريحات والمعاملات والعمليات</h1>
+<h2 id="لغة-c-وسلسلة-الأدوات-وسير-العمل-البرمجي">لغة C وسلسلة الأدوات
+وسير العمل البرمجي</h2>
+<blockquote>
+<p><strong>الوحدة:</strong> 1 — أساسيات C/C++ والإدخال/الإخراج
+والخوارزميات الخطية <strong>المدة:</strong> ساعتان أكاديميتان</p>
+</blockquote>
+<hr />
+<h2 id="ما-ستتعلمه-في-هذه-المحاضرة">ما ستتعلمه في هذه المحاضرة</h2>
+<p>بنهاية هذه المحاضرة، ستكون قادراً على:</p>
+<ul>
+<li>شرح كيفية تخزين القيمة في <strong>الذاكرة</strong> (Memory — ميموري)
+على هيئة <strong>بتّات</strong> (Bits — بِتس) و<strong>بايتات</strong>
+(Bytes — بايتس)</li>
+<li>تصريح وتهيئة <strong>المتغيرات</strong> (Variables — فيريابِلز) من كل
+<strong>الأنواع الأولية</strong> (Primitive Types — بريمِتِف تايبس)</li>
+<li>استخدام <strong>المعامل</strong> <code>sizeof</code> (سايز-أوف)
+و<code>&lt;limits.h&gt;</code> لفحص حجم النوع ومداه</li>
+<li>تطبيق المعاملات الحسابية والعلائقية والمنطقية والبتّية ومعاملات
+الإسناد</li>
+<li>توقّع قيمة <strong>التعبير</strong> (Expression — إكسبريشن) باستخدام
+قواعد <strong>الأولوية</strong> (Precedence — بريسيدِنس) والتقييم
+القصير</li>
+</ul>
+<p><strong>الفكرة الجوهرية:</strong> <strong>نوع البيانات</strong> (Data
+Type — داتا تايب) هو <strong>عقد</strong> حول الحجم وطريقة التفسير.
+الذاكرة تخزن بتّات فقط — والنوع الذي تُصرِّح به يُخبر <strong>المُصرِّف</strong>
+(Compiler — كومبايلر) بعدد البايتات التي يحجزها وكيف يقرأ تلك
+البتّات.</p>
+<hr />
+<h2 id="كيف-تخزن-القيمة">1. كيف تُخزَّن القيمة؟</h2>
+<p>الذاكرة تخزن <strong>البتّات</strong> فقط — أصفاراً وآحاداً. أما
+<em>معنى</em> نمط البتّات فيأتي من <strong>النوع</strong> (Type — تايب).
+النمط <code>01000001</code> قد يكون العدد <code>65</code> أو الحرف
+<code>'A'</code> أو شيئاً آخر تماماً — بحسب النوع الذي صرّح به المبرمج.</p>
+<p><strong>تدرّج التخزين</strong> (Storage Hierarchy — ستوريج
+هايراركي):</p>
+<pre><code>بِتّة (Bit — بِت)      →  صفر أو واحد واحد
+بايت (Byte — بايت)    →  8 بتّات (يخزن 2^8 = 256 قيمة مختلفة)
+كلمة (Word — وورد)    →  الوحدة الطبيعية للمعالج (عادةً 4 أو 8 بايتات)</code></pre>
+<p>البايت الواحد يخزن 256 قيمة مختلفة فقط — لذلك توفّر C أنواعاً تستخدم
+بايتات أكثر لتخزين أعداد أكبر، وهذا سبب وجود عدة أنواع للأعداد
+الصحيحة.</p>
+<p><strong>النظام الثنائي والست عشري:</strong></p>
+<pre><code>العدد العشري 65  =  الثنائي 0100 0001  =  الست عشري 0x41</code></pre>
+<p><strong>النظام الثنائي</strong> (Binary — بايناري) هو كيف تُخزِّن الآلة
+كل شيء. <strong>النظام الست عشري</strong> (Hexadecimal — هيكساديسيمال)
+اختصار للثنائي: كل رقم ست عشري = أربع بتّات، فالبايت الواحد = رقمان ست
+عشريان. لذلك تُعرَض عناوين الذاكرة وقيم البايتات بالست عشري عادةً.</p>
+<hr />
+<h2 id="الأنواع-الأولية">2. الأنواع الأولية</h2>
+<p><strong>النوع الأولي</strong> (Primitive Type — بريمِتِف تايب): ما هو؟
+هو نوع مدمج في اللغة — عقد يحدد كم بايتاً تشغل القيمة وكيف تُفسَّر
+البتّات.</p>
+<h3 id="الأنواع-الصحيحة">الأنواع الصحيحة</h3>
+<table>
+<thead>
+<tr>
+<th>النوع</th>
+<th>الحجم المعتاد</th>
+<th>المدى المعتاد (بإشارة)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>char</code></td>
+<td>بايت واحد</td>
+<td>−128 … 127</td>
+</tr>
+<tr>
+<td><code>short</code></td>
+<td>بايتان</td>
+<td>−32 768 … 32 767</td>
+</tr>
+<tr>
+<td><code>int</code></td>
+<td>4 بايتات</td>
+<td>−2 147 483 648 … 2 147 483 647</td>
+</tr>
+<tr>
+<td><code>long</code></td>
+<td>4 أو 8 بايتات</td>
+<td>يعتمد على المنصة</td>
+</tr>
+<tr>
+<td><code>long long</code></td>
+<td>8 بايتات</td>
+<td>±9.2 × 10¹⁸</td>
+</tr>
+</tbody>
+</table>
+<p><strong>بإشارة مقابل بلا إشارة:</strong></p>
+<ul>
+<li><strong>بإشارة</strong> (Signed — ساينِد): بتّة واحدة تسجّل الإشارة،
+فيمتد المدى على جانبَي الصفر — وهو الوضع الافتراضي لـ<code>int</code>
+و<code>short</code> و<code>long</code>.</li>
+<li><strong>بلا إشارة</strong> (Unsigned — أن-ساينِد): لا بتّة إشارة، فيُعدّ
+التخزين كله تصاعدياً — فمثلاً <code>unsigned char</code> مداه
+<code>0 … 255</code>.</li>
+</ul>
+<blockquote>
+<p>⚠️ الأحجام أعلاه <strong>معتادة، لا مضمونة.</strong> تضمن C فقط
+الترتيب <code>char ≤ short ≤ int ≤ long ≤ long long</code> وحدوداً دنيا
+للمدى. <strong>لا تفترض أبداً أن <code>int</code> يساوي 4 بايتات
+بالضبط</strong> — اسأل المُصرِّف بـ<code>sizeof</code>.</p>
+</blockquote>
+<h3 id="الأنواع-ذات-الفاصلة-العائمة">الأنواع ذات الفاصلة العائمة</h3>
+<table>
+<thead>
+<tr>
+<th>النوع</th>
+<th>الحجم المعتاد</th>
+<th>الدقة (تقريباً)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>float</code></td>
+<td>4 بايتات</td>
+<td>~7 أرقام معنوية</td>
+</tr>
+<tr>
+<td><code>double</code></td>
+<td>8 بايتات</td>
+<td>~15 رقماً معنوياً</td>
+</tr>
+<tr>
+<td><code>long double</code></td>
+<td>8–16 بايت</td>
+<td>يعتمد على المنصة</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>⚠️ <strong>الفاصلة العائمة</strong> (Floating-Point — فلوتينغ بوينت)
+تخزن <strong>تقريباً</strong> للقيمة. <code>0.1 + 0.2</code> لا يساوي
+<code>0.3</code> بالضبط — لأن <code>0.1</code> لا يمكن تمثيله تماماً في
+الثنائي، تماماً كما لا يمكن كتابة <code>1/3</code> تماماً في العشري.
+<strong>لا تقارن أبداً عددين عائمين بـ<code>==</code>.</strong> (النموذج
+الكامل في المحاضرة 3.)</p>
+</blockquote>
+<h3 id="النوعان-char-وbool">النوعان <code>char</code>
+و<code>bool</code></h3>
+<p><strong>المحرف</strong> <code>char</code> (تشار): ما هو؟ يخزن حرفاً
+واحداً عبر تخزين <strong>رمزه العددي</strong> (ASCII Code — أسكي كود).
+فالحرف <code>'A'</code> يُخزَّن كالعدد <code>65</code>:</p>
+<pre class="c"><code>char c = &#39;A&#39;;
+printf(&quot;%c %d\n&quot;, c, c);    // يطبع:  A 65
+printf(&quot;%c\n&quot;, &#39;A&#39; + 1);    // يطبع:  B   — المحارف أعداد، يمكن إجراء الحساب عليها</code></pre>
+<p><strong>القيمة المنطقية</strong> <code>bool</code> (بول): من
+<code>&lt;stdbool.h&gt;</code> في C ومدمجة في C++، تخزن
+<code>true</code> أو <code>false</code> (تُخزَّن <code>1</code> أو
+<code>0</code>). في C القديمة بلا <code>bool</code>: الصفر خطأ،
+و<strong>أي قيمة غير صفرية صحيحة</strong>.</p>
+<hr />
+<h2 id="الأحجام-والمدى-اسأل-المصرف">3. الأحجام والمدى: اسأل المُصرِّف</h2>
+<h3 id="المعامل-sizeof">المعامل <code>sizeof</code></h3>
+<p><strong><code>sizeof</code></strong> (سايز-أوف): ما هو؟
+<strong>معامل</strong> (Operator — أوبريتر) — لا <strong>دالة</strong>
+(Function — فانكشن) — يُعطي حجم النوع أو القيمة بالبايتات، ويُحسَب وقت
+التصريف:</p>
+<pre class="c"><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    printf(&quot;int    : %zu bytes\n&quot;, sizeof(int));
+    printf(&quot;double : %zu bytes\n&quot;, sizeof(double));
+    return 0;
+}</code></pre>
+<blockquote>
+<p>استخدم <code>%zu</code> للقيمة التي يُعيدها <code>sizeof</code> (نوعها
+<code>size_t</code>). استخدام <code>%d</code> هنا خطأ حقيقي.</p>
+</blockquote>
+<h3 id="الملفان-limits.h-وfloat.h">الملفان <code>&lt;limits.h&gt;</code>
+و<code>&lt;float.h&gt;</code></h3>
+<p>المدى يأتي من <strong>المكتبة القياسية</strong> (Standard Library —
+ستاندرد لايبريري)، فلا تكتب أبداً عدداً سحرياً بيدك:</p>
+<pre class="c"><code>#include &lt;limits.h&gt;
+
+printf(&quot;%d .. %d\n&quot;, INT_MIN, INT_MAX);   // مدى int على هذه المنصة
+printf(&quot;%u\n&quot;, UINT_MAX);                  // أقصى قيمة لـ unsigned int</code></pre>
+<p><code>INT_MAX</code> ليس عدداً تحفظه — بل اسم تُعرِّفه المكتبة لهذه
+المنصة تحديداً. الكود <strong>القابل للنقل</strong> (Portable — بورتِبل)
+يستخدم الاسم لا العدد. و<code>&lt;float.h&gt;</code> يؤدي الدور نفسه
+للفاصلة العائمة (<code>FLT_MAX</code>، <code>DBL_MAX</code>).</p>
+<hr />
+<h2 id="التصريحات-والتهيئة">4. التصريحات والتهيئة</h2>
+<h3 id="تشريح-التصريح">تشريح التصريح</h3>
+<pre class="c"><code>int count = 0;
+//  │     │    │
+//  │     │    └── القيمة الابتدائية
+//  │     └────── الاسم (Identifier — أيدنتيفاير)
+//  └──────────── النوع</code></pre>
+<p><strong>التصريح</strong> (Declaration — ديكليريشن): يُدخِل اسماً ونوعه
+ويحجز التخزين. <strong>التهيئة</strong> (Initialization —
+إنيشيالايزيشن): تُعطي المتغير قيمته الأولى في الجملة نفسها.
+<strong>الإسناد</strong> (Assignment — أسايمنت): يُغيّر قيمة متغير موجود
+بالفعل (<code>count = 5;</code> لاحقاً).</p>
+<h3 id="فخ-المتغير-غير-المهيأ">فخّ المتغير غير المُهيَّأ</h3>
+<pre class="c"><code>int x;              // مُصرَّح لكن غير مُهيَّأ
+printf(&quot;%d\n&quot;, x);  // يطبع قيمة عشوائية — ما كان في تلك الذاكرة (سلوك غير معرَّف)</code></pre>
+<blockquote>
+<p>⚠️ المتغير المحلي المُصرَّح دون تهيئة يحمل <strong>قيمة عشوائية، لا
+صفراً.</strong> هيّئ دائماً — ويُفضَّل في السطر نفسه:
+<code>int x = 0;</code>.</p>
+</blockquote>
+<h3 id="قواعد-التسمية-والأعراف">قواعد التسمية والأعراف</h3>
+<ul>
+<li><strong>قواعد يفرضها المُصرِّف:</strong> حروف وأرقام وشرطة سفلية؛ لا
+يبدأ برقم؛ حساس لحالة الأحرف (<code>count</code> ≠ <code>Count</code>)؛
+ليس <strong>كلمة محجوزة</strong> (Keyword — كي-وورد).</li>
+<li><strong>أعراف يفرضها حسن الذوق:</strong> أسماء وصفية
+(<code>studentCount</code> لا <code>sc</code>) — فالاسم توثيق.</li>
+</ul>
+<h3 id="الكلمة-المفتاحية-const">الكلمة المفتاحية <code>const</code></h3>
+<pre class="c"><code>const double PI = 3.14159;
+PI = 3.2;   // خطأ مُصرِّف — لا يمكن تغيير const</code></pre>
+<p><strong><code>const</code></strong> (كونست): تُعلِّم قيمة لا تتغير بعد
+التهيئة. يفرضها المُصرِّف — استخدمها للثوابت الحقيقية: توثّق النية وتلتقط
+الكتابة العرضية.</p>
+<hr />
+<h2 id="المعاملات">5. المعاملات</h2>
+<h3 id="المعاملات-الحسابية--">المعاملات الحسابية:
+<code>+  -  *  /  %</code></h3>
+<pre class="c"><code>printf(&quot;%d\n&quot;, 7 / 2);      // 3    — القسمة الصحيحة تقتطع (لا تقرّب)
+printf(&quot;%f\n&quot;, 7.0 / 2);    // 3.5  — أحد المعاملَين عائم
+printf(&quot;%d\n&quot;, 7 % 2);      // 1    — باقي القسمة (Modulo — مودولو): للأعداد الصحيحة فقط</code></pre>
+<blockquote>
+<p>⚠️ حين يكون <strong>كلا</strong> المعاملَين صحيحاً، <code>/</code> تُهمِل
+الجزء الكسري (<strong>القسمة الصحيحة</strong> — Integer Division — إنتِجر
+ديفيجن). للحصول على نتيجة كسرية اجعل أحد المعاملَين على الأقل عائماً.
+لاختبار الزوجية: <code>n % 2 == 0</code>.</p>
+</blockquote>
+<h3 id="المعاملات-العلائقية-والمنطقية">المعاملات العلائقية
+والمنطقية</h3>
+<p><strong>العلائقية</strong> (Relational — ريليشنال):
+<code>==  !=  &lt;  &gt;  &lt;=  &gt;=</code> — كل منها يُعطي
+<code>1</code> (صحيح) أو <code>0</code> (خطأ). <strong>المنطقية</strong>
+(Logical — لوجِكال): <code>&amp;&amp;</code> (و)، <code>||</code> (أو)،
+<code>!</code> (نفي).</p>
+<pre class="c"><code>if (x = 3) { ... }   // ⚠️ خطأ: يُسنِد 3 إلى x ثم يختبر قيمة غير صفرية ← صحيح دائماً
+if (x == 3) { ... }  // صحيح: يقارن x بـ 3</code></pre>
+<blockquote>
+<p>⚠️ <code>=</code> تُسنِد و<code>==</code> تقارن.
+<code>if (x = 3)</code> كود C سليم نحوياً، فقد لا يحذّرك المُصرِّف. هذا
+<strong>خطأ منطقي</strong> (Logic Error — لوجِك إيرر): البرنامج يعمل لكنه
+خاطئ.</p>
+</blockquote>
+<h3 id="المعاملات-البتية">المعاملات البتّية:
+<code>&amp;  |  ^  ~  &lt;&lt;  &gt;&gt;</code></h3>
+<p>تعمل على البتّات المفردة — في هذه المرحلة تحتاج التعرّف عليها لا
+إتقانها:</p>
+<pre class="c"><code>printf(&quot;%d\n&quot;, 6 &amp; 3);   // 2   (0110 &amp; 0011 = 0010)
+printf(&quot;%d\n&quot;, 1 &lt;&lt; 4);  // 16  (الإزاحة يساراً 4 = الضرب في 2^4)</code></pre>
+<p>الحدس المفيد: <code>&lt;&lt; n</code> يضرب في 2ⁿ
+و<code>&gt;&gt; n</code> يقسم على 2ⁿ. تهمّ المعاملات البتّية في
+<strong>الأنظمة المدمجة</strong> (Embedded Systems — إمبِدِد سيستِمز) وعمل
+الذكاء الاصطناعي على العتاد (الوحدة 7).</p>
+<h3 id="الإسناد-والإسناد-المركب">الإسناد والإسناد المركّب</h3>
+<pre class="c"><code>x += 5;   // مثل  x = x + 5;
+x *= 2;   // مثل  x = x * 2;
+x++;      // زيادة بمقدار 1  (تفصيل البادئة/اللاحقة في المحاضرة 3)</code></pre>
+<hr />
+<h2 id="الأولوية-والترابط-والتقييم-القصير">6. الأولوية والترابط والتقييم
+القصير</h2>
+<h3 id="الأولوية-والترابط">الأولوية والترابط</h3>
+<pre class="c"><code>printf(&quot;%d\n&quot;, 2 + 3 * 4);   // 14 — * ترتبط أقوى من +</code></pre>
+<p><strong>الأولوية</strong> (Precedence — بريسيدِنس): تحدد أي معامل
+يرتبط أولاً (<code>*</code> قبل <code>+</code>، كما في الرياضيات).
+<strong>الترابط</strong> (Associativity — أسوسييتيفيتي): يحدد اتجاه فضّ
+التعادل (معظم المعاملات من اليسار لليمين).</p>
+<blockquote>
+<p><strong>قاعدة هندسية:</strong> لا تحفظ الجدول كله. <strong>عند الشك،
+استخدم الأقواس.</strong> <code>2 + (3 * 4)</code> يقول بالضبط ما
+تقصده.</p>
+</blockquote>
+<h3 id="التقييم-القصير">التقييم القصير</h3>
+<p><strong>التقييم القصير</strong> (Short-Circuit — شورت-سيركِت):
+<code>&amp;&amp;</code> تتوقف عند أول قيمة خطأ (فالنتيجة صارت خطأ)،
+و<code>||</code> تتوقف عند أول قيمة صحيحة. هذا يُتيح <strong>نمط
+الحارس</strong> (Guard Pattern — غارد باتِرن):</p>
+<pre class="c"><code>if (n != 0 &amp;&amp; total / n &gt; 5) { ... }   // شرط n != 0 يحمي القسمة</code></pre>
+<p>إن كان <code>n</code> يساوي <code>0</code>، فالطرف الأيسر خطأ، فلا
+تُقيَّم <code>total / n</code> أبداً — لا انهيار من القسمة على صفر.
+<strong>الترتيب مهم: ضع الحارس أولاً.</strong></p>
+<hr />
+<h2 id="ملخص">ملخص</h2>
+<ol type="1">
+<li><strong>البتّات والبايتات والكلمات</strong>: الذاكرة تخزن بتّات فقط،
+والنوع يمنحها المعنى.</li>
+<li><strong>الأنواع الأولية</strong>: صحيحة (بإشارة/بلا إشارة)، عائمة،
+<code>char</code>، <code>bool</code> — كل منها عقد حول الحجم
+والتفسير.</li>
+<li><strong>الأحجام والمدى</strong>: لا تفترض؛ استخدم
+<code>sizeof</code> و<code>&lt;limits.h&gt;</code>.</li>
+<li><strong>التصريح والتهيئة</strong>: هيّئ دائماً (المتغيرات المحلية غير
+المُهيَّأة تحمل قيماً عشوائية)؛ <code>const</code> للثوابت.</li>
+<li><strong>المعاملات</strong>: الحسابية (انتبه للقسمة الصحيحة
+و<code>%</code>)، العلائقية، المنطقية، البتّية، الإسناد.</li>
+<li><strong>الأولوية والترابط والتقييم القصير</strong>: <code>*</code>
+قبل <code>+</code>؛ استخدم الأقواس عند الشك؛
+<code>&amp;&amp;</code>/<code>||</code> تتوقفان مبكراً، ما يُتيح نمط
+الحارس.</li>
+</ol>
+<hr />
+<h2 id="المصطلحات-الأساسية">المصطلحات الأساسية</h2>
+<table>
+<colgroup>
+<col style="width: 36%" />
+<col style="width: 41%" />
+<col style="width: 21%" />
+</colgroup>
+<thead>
+<tr>
+<th>المصطلح العربي</th>
+<th>الإنجليزي (نطق)</th>
+<th>التعريف</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>بتّة</td>
+<td>Bit (بِت)</td>
+<td>أصغر وحدة تخزين — صفر أو واحد</td>
+</tr>
+<tr>
+<td>بايت</td>
+<td>Byte (بايت)</td>
+<td>ثماني بتّات — يخزن 256 قيمة</td>
+</tr>
+<tr>
+<td>كلمة</td>
+<td>Word (وورد)</td>
+<td>الوحدة الطبيعية للمعالج — عادةً 4 أو 8 بايتات</td>
+</tr>
+<tr>
+<td>ذاكرة</td>
+<td>Memory (ميموري)</td>
+<td>حيث تُخزَّن البيانات والبرامج أثناء التشغيل</td>
+</tr>
+<tr>
+<td>نوع البيانات</td>
+<td>Data Type (داتا تايب)</td>
+<td>عقد يحدد حجم القيمة وطريقة تفسير بتّاتها</td>
+</tr>
+<tr>
+<td>نوع أولي</td>
+<td>Primitive Type (بريمِتِف تايب)</td>
+<td>نوع مدمج كـ<code>int</code> و<code>float</code> و<code>char</code>
+و<code>bool</code></td>
+</tr>
+<tr>
+<td>بإشارة</td>
+<td>Signed (ساينِد)</td>
+<td>نوع يُخصِّص بتّة للإشارة فيمتد المدى على جانبَي الصفر</td>
+</tr>
+<tr>
+<td>بلا إشارة</td>
+<td>Unsigned (أن-ساينِد)</td>
+<td>نوع بلا بتّة إشارة فيبدأ المدى من الصفر تصاعدياً</td>
+</tr>
+<tr>
+<td>فاصلة عائمة</td>
+<td>Floating-Point (فلوتينغ بوينت)</td>
+<td>تمثيل تقريبي للأعداد ذات الكسور</td>
+</tr>
+<tr>
+<td>النظام الثنائي</td>
+<td>Binary (بايناري)</td>
+<td>نظام العد بالأساس 2 — كيف تخزن الآلة كل شيء</td>
+</tr>
+<tr>
+<td>النظام الست عشري</td>
+<td>Hexadecimal (هيكساديسيمال)</td>
+<td>نظام العد بالأساس 16 — اختصار للثنائي</td>
+</tr>
+<tr>
+<td>رمز أسكي</td>
+<td>ASCII Code (أسكي كود)</td>
+<td>العدد الذي يُمثِّل محرفاً — <code>'A'</code> هو 65</td>
+</tr>
+<tr>
+<td>معامل</td>
+<td>Operator (أوبريتر)</td>
+<td>رمز يُجري عملية على قيمة أو أكثر (معاملات)</td>
+</tr>
+<tr>
+<td>sizeof</td>
+<td>sizeof (سايز-أوف)</td>
+<td>معامل يُعطي حجم النوع أو القيمة بالبايتات</td>
+</tr>
+<tr>
+<td>تعبير</td>
+<td>Expression (إكسبريشن)</td>
+<td>تركيب من قيم ومعاملات يُنتج قيمة واحدة</td>
+</tr>
+<tr>
+<td>تصريح</td>
+<td>Declaration (ديكليريشن)</td>
+<td>جملة تُدخِل اسماً ونوعه وتحجز التخزين</td>
+</tr>
+<tr>
+<td>تهيئة</td>
+<td>Initialization (إنيشيالايزيشن)</td>
+<td>إعطاء المتغير قيمته الأولى عند تصريحه</td>
+</tr>
+<tr>
+<td>إسناد</td>
+<td>Assignment (أسايمنت)</td>
+<td>تغيير قيمة متغير موجود بالفعل</td>
+</tr>
+<tr>
+<td>معرّف</td>
+<td>Identifier (أيدنتيفاير)</td>
+<td>اسم المتغير أو الدالة الذي يختاره المبرمج</td>
+</tr>
+<tr>
+<td>كلمة محجوزة</td>
+<td>Keyword (كي-وورد)</td>
+<td>كلمة تحجزها اللغة كـ<code>int</code> و<code>return</code> — لا
+تُستخدم اسماً</td>
+</tr>
+<tr>
+<td>const</td>
+<td>const (كونست)</td>
+<td>مُعرِّف لقيمة لا تتغير بعد التهيئة</td>
+</tr>
+<tr>
+<td>باقي القسمة</td>
+<td>Modulo (مودولو)</td>
+<td>المعامل <code>%</code> — باقي القسمة الصحيحة</td>
+</tr>
+<tr>
+<td>قسمة صحيحة</td>
+<td>Integer Division (إنتِجر ديفيجن)</td>
+<td><code>/</code> على عددين صحيحين تقتطع الجزء الكسري</td>
+</tr>
+<tr>
+<td>أولوية المعاملات</td>
+<td>Precedence (بريسيدِنس)</td>
+<td>القاعدة التي تحدد أي معامل يرتبط أولاً</td>
+</tr>
+<tr>
+<td>ترابط</td>
+<td>Associativity (أسوسييتيفيتي)</td>
+<td>اتجاه فضّ التعادل بين معاملات متساوية الأولوية</td>
+</tr>
+<tr>
+<td>تقييم قصير</td>
+<td>Short-Circuit (شورت-سيركِت)</td>
+<td>توقّف <code>&amp;&amp;</code>/<code>||</code> فور معرفة النتيجة</td>
+</tr>
+<tr>
+<td>متغير</td>
+<td>Variable (فيريابِل)</td>
+<td>اسم يشير إلى موقع في الذاكرة يخزن قيمة</td>
+</tr>
+<tr>
+<td>قابل للنقل</td>
+<td>Portable (بورتِبل)</td>
+<td>كود يعمل على منصات مختلفة دون تعديل</td>
+</tr>
+<tr>
+<td>خطأ منطقي</td>
+<td>Logic Error (لوجِك إيرر)</td>
+<td>البرنامج يعمل لكن مخرجاته غير صحيحة</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="أمثلة-محلولة">أمثلة محلولة</h2>
+<h3 id="مثال-1-فحص-حجم-النوع-ومداه">مثال 1 — فحص حجم النوع ومداه</h3>
+<pre class="c"><code>#include &lt;stdio.h&gt;
+#include &lt;limits.h&gt;
+
+int main(void) {
+    printf(&quot;int  : %zu bytes, range %d .. %d\n&quot;,
+           sizeof(int), INT_MIN, INT_MAX);
+    printf(&quot;char : %zu byte,  range %d .. %d\n&quot;,
+           sizeof(char), CHAR_MIN, CHAR_MAX);
+    printf(&quot;unsigned int : max %u\n&quot;, UINT_MAX);
+    return 0;
+}</code></pre>
+<p>شغّل هذا على جهازين مختلفين. إن اختلف حجم <code>long</code> بينهما،
+فقد رأيت لماذا لا يكتب الكود القابل للنقل حجم النوع بيده أبداً.</p>
+<hr />
+<h3 id="مثال-2-خطأ-القسمة-الصحيحة-وإصلاحه">مثال 2 — خطأ القسمة الصحيحة
+وإصلاحه</h3>
+<p><strong>النسخة الخاطئة</strong> — متوسط ثلاثة أعداد صحيحة:</p>
+<pre class="c"><code>int a = 7, b = 8, c = 10;
+double avg = (a + b + c) / 3;   // خطأ: (a+b+c) صحيح، و/3 قسمة صحيحة
+printf(&quot;%f\n&quot;, avg);            // يطبع 8.000000 — اقتُطع الكسر قبل الإسناد</code></pre>
+<p><code>(a + b + c)</code> يساوي <code>25</code> (عدد صحيح)؛
+و<code>25 / 3</code> قسمة صحيحة = <code>8</code>. جعل <code>avg</code>
+من نوع <code>double</code> لا يفيد — فالاقتطاع حدث بالفعل.</p>
+<p><strong>النسخة المُصحَّحة</strong> — إجبار القسمة العائمة:</p>
+<pre class="c"><code>double avg = (a + b + c) / 3.0;   // 3.0 تجعل القسمة عائمة
+printf(&quot;%f\n&quot;, avg);              // يطبع 8.333333</code></pre>
+<hr />
+<h3 id="مثال-3-تقييم-تعبير-مركب-خطوة-بخطوة">مثال 3 — تقييم تعبير مركّب
+خطوة بخطوة</h3>
+<pre class="c"><code>int a = 1, b = 2, c = 3, d = 4, e = 0;
+int result = a + b * c &gt; d &amp;&amp; !e;</code></pre>
+<p>التتبّع (بترتيب الأولوية):</p>
+<pre><code>b * c   = 6            (* الأقوى ارتباطاً)
+a + 6   = 7            (+ التالية)
+!e      = !0 = 1       (النفي ! أحادي وأولويته عالية)
+7 &gt; d   = 7 &gt; 4 = 1    (علائقي)
+1 &amp;&amp; 1  = 1            (المنطقي &amp;&amp; الأدنى أولويةً)
+result  = 1  (صحيح)</code></pre>
+<p>بالأقواس الصريحة لا يحتاج أي قارئ لجدول الأولوية:
+<code>((a + (b * c)) &gt; d) &amp;&amp; (!e)</code>.</p>
+<hr />
+<h2 id="أسئلة-للنقاش-والمراجعة">أسئلة للنقاش والمراجعة</h2>
+<ol type="1">
+<li>العدد 65 والحرف ‘A’ قد يكونان البتّات نفسها في الذاكرة. ما الذي يجعل
+أحدهما عدداً والآخر محرفاً؟</li>
+<li>لماذا توفّر C الأنواع <code>short</code> و<code>int</code>
+و<code>long</code> و<code>long long</code> بدل نوع صحيح واحد؟</li>
+<li>ما الفرق بين نوع بإشارة ونوع بلا إشارة من الحجم نفسه؟</li>
+<li>ماذا يفعل <code>if (x = 3)</code> فعلاً، ولماذا هو خطير؟</li>
+<li><code>7 / 2</code> تُعطي <code>3</code> لكن <code>7.0 / 2</code> تُعطي
+<code>3.5</code>. اشرح السبب، وكيف تُصلِح خطأ القسمة الصحيحة.</li>
+<li>في <code>n != 0 &amp;&amp; total / n &gt; 5</code>، لماذا يهمّ ترتيب
+الشرطين؟</li>
+</ol>
+<hr />
+<h2 id="التحضير-للمحاضرة-الثالثة">التحضير للمحاضرة الثالثة</h2>
+<p>المحاضرة القادمة: <strong>العمليات الحسابية والحوسبية في C</strong> —
+الحساب الصحيح مقابل العائم، التحويلات بين الأنواع،
+<code>++</code>/<code>--</code> بالتفصيل، ومكتبة
+<code>&lt;math.h&gt;</code>.</p>
+<p>قبل المحاضرة 3: 1. صرِّف المثال المحلول 1 وشغّله على جهاز المختبر. سجّل
+حجم كل نوع. 2. توقّع ثم تحقّق: ماذا يطبع
+<code>printf("%d\n", 10 % 3);</code>؟ وماذا عن
+<code>printf("%d\n", -10 % 3);</code>؟ 3. <em>(تحدٍّ اختياري)</em> اقرأ
+محرفاً بـ<code>scanf(" %c", &amp;ch);</code> واطبع رمزه الأسكي والحرف
+التالي في الأبجدية.</p>
+
+</main>
+<footer>© 2025–2026 علي محمود منصور. جميع الحقوق محفوظة.</footer>
+</body>
+</html>

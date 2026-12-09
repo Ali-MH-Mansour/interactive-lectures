@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2025-2026 Ali Mansour (A. M. Mansour, ICTIS SFedU). All rights reserved. Proprietary work protected by copyright law (Civil Code of the Russian Federation, Part IV; Berne Convention). Viewing on the author's site only. No copying, modification, redistribution, reuse of this code or use for training machine-learning models without the author's prior written permission. See COPYRIGHT.md. -->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المحاضرة 8: رياضيات تعلّم
+الآلة — Intuitio</title>
+<style>
+  :root { color-scheme: light dark; --bg: #fbfaf7; --fg: #1d1f24; --muted: #5d6470; --line: #dcdfe5; --card: #f1f0ec; --accent: #0b6fa4; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0d1117; --fg: #e6edf3; --muted: #9aa4b2; --line: #2a313c; --card: #161b22; --accent: #4cc9f0; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: "Segoe UI", Tahoma, "Noto Naskh Arabic", "Geeza Pro", sans-serif;
+         font-size: 1.08rem; line-height: 1.95; }
+  header { position: sticky; top: 0; display: flex; gap: 14px; align-items: center; padding: 10px 18px; background: var(--card);
+           border-bottom: 1px solid var(--line); font-size: .92rem; }
+  header a { color: var(--accent); text-decoration: none; }
+  header b { color: var(--accent); letter-spacing: .03em; }
+  main { max-width: 860px; margin: 0 auto; padding: 26px 20px 70px; }
+  h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 6px; }
+  h2 { font-size: 1.3rem; margin: 2.1em 0 .5em; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 1.1rem; margin: 1.6em 0 .4em; }
+  a { color: var(--accent); }
+  blockquote { margin: 1em 0; padding: 8px 16px; border-inline-start: 3px solid var(--accent); background: var(--card); color: var(--muted); }
+  blockquote p { margin: .3em 0; }
+  code { font-family: Consolas, "Cascadia Code", monospace; font-size: .92em; direction: ltr; unicode-bidi: embed;
+         background: var(--card); padding: 1px 5px; border-radius: 4px; }
+  pre { direction: ltr; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px;
+        overflow-x: auto; line-height: 1.55; font-size: .9rem; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  table { border-collapse: collapse; width: 100%; margin: 1.2em 0; font-size: .96rem; display: block; overflow-x: auto; }
+  th, td { border: 1px solid var(--line); padding: 7px 11px; text-align: start; vertical-align: top; }
+  th { background: var(--card); }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
+  footer { max-width: 860px; margin: 0 auto; padding: 0 20px 40px; color: var(--muted); font-size: .85rem; }
+</style>
+</head>
+<body>
+<header><b>Intuitio</b><a href="../../index.html#/course/cs-ai">→ العودة إلى المقرر</a></header>
+<main>
+<h1 id="المحاضرة-8-رياضيات-تعلم-الآلة">المحاضرة 8: رياضيات تعلّم
+الآلة</h1>
+<h2 id="أساسيات-علوم-الحاسوب-والذكاء-الاصطناعي">أساسيات علوم الحاسوب
+والذكاء الاصطناعي</h2>
+<h3 id="جامعة-الجنوب-الفيدرالية-الفصل-الدراسي-الأول">جامعة الجنوب
+الفيدرالية — الفصل الدراسي الأول</h3>
+<hr />
+<h2 id="أهداف-التعلم">أهداف التعلّم</h2>
+<p>بنهاية هذه المحاضرة ستكون قادرًا على أن:</p>
+<ul>
+<li>تشرح لماذا يكون <strong>التعلّم مسألة تحسين (optimisation)</strong> —
+تحويل “التحسّن” إلى “تصغير رقم”</li>
+<li>تعرّف <strong>دالة الخسارة (loss function)</strong> وتحسب يدويًا
+<strong>متوسط مربّع الخطأ (Mean Squared Error, MSE)</strong> للانحدار
+(regression) و<strong>الإنتروبيا المتقاطعة (cross-entropy / log
+loss)</strong> للتصنيف (classification)</li>
+<li>تشرح ما هو <strong>التدرّج (gradient)</strong> — ميل الخسارة بالنسبة
+لوزن — ولماذا يشير <strong>التدرّج السالب إلى اتجاه النزول</strong></li>
+<li>تذكر وتطبّق <strong>قاعدة تحديث النزول الاشتقاقي (gradient
+descent)</strong> <code>w := w − η·(∂L/∂w)</code>، وتشرح دور
+<strong>معدّل التعلّم (learning rate) η</strong></li>
+<li>تنفّذ <strong>خطوة تحديث وزن كاملة</strong> يدويًا لخلية عصبية بسيطة:
+التمرير الأمامي (forward pass) ← الخسارة ← التدرّج ← التحديث</li>
+<li>تميّز بين <strong>batch وstochastic وmini-batch</strong> gradient
+descent، وتشرح <strong>الحِقب (epochs) والتقارب (convergence) ومفاضلة
+معدّل التعلّم</strong> في التدريب الواقعي</li>
+<li>تقرأ منحنى <strong>الخسارة مقابل الحِقب (loss vs epoch)</strong>
+وتتعرّف على <strong>نقص المطابقة (underfitting) وفرط المطابقة
+(overfitting)</strong> وأثر <strong>التنظيم
+(regularisation)</strong></li>
+</ul>
+<hr />
+<h2 id="التعلم-بوصفه-تحسينا">1. التعلّم بوصفه تحسينًا</h2>
+<p>قالت المحاضرة 7، مفهوميًا، إن الشبكة <strong>تعدّل أوزانها حتى تصبح
+الإجابات جيدة</strong>. وهذه المحاضرة تجعل ذلك دقيقًا. فـ”الجيد” يُقاس
+برقم واحد — <strong>الخسارة (loss)</strong> — و”التعلّم” هو العملية
+الرياضية لـ<strong>اختيار الأوزان التي تجعل الخسارة أصغر ما
+يمكن</strong>. وهذه <strong>مسألة تحسين (optimisation)</strong>: إيجاد
+المدخلات (الأوزان) التي تُصغّر دالةً (الخسارة).</p>
+<p>كل إجراء تدريب في تعلّم الآلة، من perceptron بخلية واحدة إلى نموذج
+بمليارات المعاملات، هو الآلة الثلاثية نفسها:</p>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 78%" />
+</colgroup>
+<thead>
+<tr>
+<th>الجزء</th>
+<th>السؤال الذي يجيب عنه</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>النموذج (Model)</strong></td>
+<td>بمعلومية المدخلات والأوزان، ما التنبؤ؟ (التمرير الأمامي)</td>
+</tr>
+<tr>
+<td><strong>دالة الخسارة (Loss)</strong></td>
+<td>كم يبلغ خطأ ذلك التنبؤ، برقم واحد؟</td>
+</tr>
+<tr>
+<td><strong>المُحسِّن (Optimiser)</strong></td>
+<td>كيف ينبغي أن تتغيّر الأوزان لتصغير الخسارة؟</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>كل التدريب حلقة بين دالة الخسارة والمُحسِّن.</strong> الخسارة
+تقول <em>كم نحن سيئون الآن</em>؛ والمُحسِّن يقول <em>في أي اتجاه
+نتحرّك</em>. وكل ما يلي هو رياضيات هذين الصندوقين.</p>
+</blockquote>
+<h3 id="الترميز">1.1 الترميز</h3>
+<p>نكتب التنبؤ <code>ŷ</code> (“y-hat”) والإجابة الصحيحة <code>y</code>.
+ونموذجٌ بأوزان <code>w₁ … wₙ</code> وانحياز <code>b</code> يُنتج
+<code>ŷ</code> من السمات (features) <code>x₁ … xₙ</code>. والخسارة
+<code>L</code> دالة في الأوزان؛ والتدريب يغيّر الأوزان لتصغير
+<code>L</code>.</p>
+<hr />
+<h2 id="دوال-الخسارة-قياس-مقدار-الخطأ">2. دوال الخسارة — قياس مقدار
+الخطأ</h2>
+<p>تأخذ <strong>دالة الخسارة (loss function)</strong> تنبؤًا
+<code>ŷ</code> والحقيقة <code>y</code> وتُرجع رقمًا غير سالب:
+<strong>الصفر يعني الكمال، والأكبر يعني الأسوأ</strong>. وتستخدم المهامّ
+المختلفة دوال خسارة مختلفة.</p>
+<h3 id="متوسط-مربع-الخطأ-mse-للانحدار-regression">2.1 متوسط مربّع الخطأ
+(MSE) — للانحدار (regression)</h3>
+<p>حين يتنبأ النموذج بـ<strong>رقم</strong> (سعر، درجة حرارة)، تكون
+الخسارة الطبيعية هي <strong>مربّع الفرق</strong> بين التنبؤ والحقيقة،
+مُتوسَّطًا على كل الأمثلة <code>N</code>:</p>
+<pre><code>   MSE = (1/N) · Σ (ŷᵢ − yᵢ)²</code></pre>
+<p>للتربيع وظيفتان: يجعل كل خطأ <strong>موجبًا</strong> (فيُحسب التجاوز
+والتقصير كلاهما)، و<strong>يعاقب الأخطاء الكبيرة أكثر بكثير</strong> من
+الصغيرة (خطأ مقداره 4 يكلّف 16، وخطأ مقداره 2 يكلّف 4 فقط).</p>
+<p><strong>مثال محلول.</strong> يتنبأ نموذج بأسعار منازل (بالآلاف):
+التنبؤات <code>ŷ = [210, 195, 250]</code>، والحقائق
+<code>y = [200, 200, 240]</code>.</p>
+<pre><code>   الأخطاء      = 210−200, 195−200, 250−240  =  10, −5, 10
+   المربّعات    = 100, 25, 100
+   MSE = (100 + 25 + 100) / 3  =  225 / 3  =  75</code></pre>
+<h3 id="الإنتروبيا-المتقاطعة-cross-entropy-log-loss-للتصنيف">2.2
+الإنتروبيا المتقاطعة (Cross-Entropy / Log Loss) — للتصنيف</h3>
+<p>حين يتنبأ النموذج بـ<strong>احتمال</strong> (spam / not spam)، يكون
+MSE خيارًا رديئًا. فنستخدم بدله <strong>الإنتروبيا المتقاطعة
+(cross-entropy)</strong>، وهي صغيرة حين يكون النموذج <strong>واثقًا
+ومصيبًا</strong> وكبيرة حين يكون <strong>واثقًا ومخطئًا</strong>. لمثال
+واحد بعلامة حقيقية <code>y ∈ {0,1}</code> واحتمال متنبأ به
+<code>p</code>:</p>
+<pre><code>   L = −[ y·log(p) + (1−y)·log(1−p) ]</code></pre>
+<ul>
+<li>إذا كانت الحقيقة <code>y = 1</code> وقال النموذج
+<code>p = 0.9</code>، فالخسارة <code>= −log(0.9) ≈ 0.105</code> (صغيرة —
+جيّد).</li>
+<li>إذا كانت الحقيقة <code>y = 1</code> وقال النموذج
+<code>p = 0.1</code>، فالخسارة <code>= −log(0.1) ≈ 2.303</code> (كبيرة —
+خطأ فادح).</li>
+</ul>
+<blockquote>
+<p><strong>لماذا يهمّ شكلها.</strong> تنفجر الإنتروبيا المتقاطعة كلما
+تبيّن خطأ تنبؤ واثق (<code>log(0) → −∞</code>). وهذه العقوبة الحادّة هي
+بالضبط ما يجعل المصنّف يتعلّم أن يكون <strong>مُعايَرًا
+(calibrated)</strong>، لا “مصيبًا في الغالب” فحسب.</p>
+</blockquote>
+<h3 id="سطح-الخسارة-loss-surface">2.3 سطح الخسارة (Loss Surface)</h3>
+<p>لأن الخسارة تعتمد على الأوزان، يمكننا تصوّرها <strong>سطحًا (منظرًا
+طبيعيًا)</strong>: كل مجموعة أوزان نقطة على الأرض، والارتفاع هو الخسارة
+عندها. والتدريب بحثٌ عن <strong>أخفض نقطة</strong> في ذلك السطح. بوزنٍ
+واحد يكون السطح منحنى؛ وبوزنين واديًا ثلاثي الأبعاد؛ وبملايين الأوزان
+وعاءً عالي الأبعاد يستحيل تخيّله — لكن رياضيات “اخطُ نزولًا” واحدة في كل
+الأبعاد.</p>
+<hr />
+<h2 id="التدرج-gradient-أين-اتجاه-النزول">3. التدرّج (Gradient) — أين
+اتجاه النزول</h2>
+<p>لنخطو نزولًا يجب أن نعرف <strong>أي اتجاه هو النزول</strong>. وهذا ما
+يخبرنا به <strong>التدرّج (gradient)</strong>.</p>
+<h3 id="ميل-وزن-واحد">3.1 ميل وزن واحد</h3>
+<p>لوزنٍ واحد <code>w</code>، المقدار <code>∂L/∂w</code> (<strong>المشتقّة
+الجزئية (partial derivative)</strong> للخسارة بالنسبة لـ<code>w</code>)
+هو <strong>ميل</strong> منحنى الخسارة عند القيمة الحالية
+لـ<code>w</code>:</p>
+<ul>
+<li><strong>ميل موجب</strong> ← الخسارة <strong>ترتفع</strong> كلما نما
+<code>w</code> ← لتصغير الخسارة، <strong>أنقِص</strong>
+<code>w</code>.</li>
+<li><strong>ميل سالب</strong> ← الخسارة <strong>تنخفض</strong> كلما نما
+<code>w</code> ← لتصغير الخسارة، <strong>زِد</strong>
+<code>w</code>.</li>
+</ul>
+<p>وفي الحالتين الحلّ واحد: <strong>حرّك <code>w</code> في الاتجاه المعاكس
+للميل.</strong> هذه القاعدة الوحيدة هي محرّك كل تعلّم.</p>
+<h3 id="متجه-التدرج-gradient-vector">3.2 متّجه التدرّج (Gradient
+Vector)</h3>
+<p>للنموذج الواقعي أوزان كثيرة. ويجمع <strong>التدرّج</strong>
+<code>∇L</code> الميلَ لـ<strong>كل</strong> وزن دفعة واحدة:</p>
+<pre><code>   ∇L = [ ∂L/∂w₁ , ∂L/∂w₂ , … , ∂L/∂wₙ , ∂L/∂b ]</code></pre>
+<p>وهو متّجه يشير إلى اتجاه <strong>أشدّ ازدياد</strong> للخسارة. فاتجاه
+أشدّ <strong>انخفاض</strong> — الاتجاه الذي نريد التحرّك نحوه فعلًا — هو
+<strong>التدرّج السالب</strong>، <code>−∇L</code>.</p>
+<blockquote>
+<p><strong>هذه هي الفكرة الهندسية كاملةً.</strong> التدرّج سهمٌ يشير إلى
+أعلى مباشرة. اعكسه فتحصل على أسرع طريق نزولًا. ولا يفعل النزول الاشتقاقي
+إلا أن يواصل الخطو على طول ذلك السهم المعكوس.</p>
+</blockquote>
+<h3 id="من-أين-يأتي-التدرج">3.3 من أين يأتي التدرّج</h3>
+<p>في الشبكة العصبية يُحسب تدرّج كل وزن بواسطة <strong>الانتشار العكسي
+(backpropagation)</strong> (المحاضرة 7، §5.3): يُدفَع الخطأ عند المخرج
+للخلف عبر الطبقات باستخدام <strong>قاعدة السلسلة (chain rule)</strong>
+في التفاضل، فيُعطى كل وزن <code>∂L/∂w</code> الخاصّة به. أنت لا تحسب هذه
+يدويًا عمليًا — يفعلها الإطار البرمجي — لكن معرفة أنها مشتقّات عادية تزيل
+الغموض عن العملية.</p>
+<hr />
+<h2 id="النزول-الاشتقاقي-gradient-descent-قاعدة-التحديث">4. النزول
+الاشتقاقي (Gradient Descent) — قاعدة التحديث</h2>
+<p>بمجرد امتلاك التدرّج، يصير تحديث الوزن سطرًا واحدًا:</p>
+<pre><code>   w := w − η · (∂L/∂w)</code></pre>
+<p>اقرأها: <strong>الوزن الجديد = الوزن القديم − (معدّل التعلّم ×
+الميل).</strong> إشارة الطرح هي ما يجعله ينزل؛ ومعدّل التعلّم
+<code>η</code> (الحرف اليوناني “eta”) يضبط <strong>حجم
+الخطوة</strong>.</p>
+<h3 id="معدل-التعلم-η">4.1 معدّل التعلّم η</h3>
+<p>معدّل التعلّم هو أهمّ مقبض في التدريب:</p>
+<table>
+<colgroup>
+<col style="width: 39%" />
+<col style="width: 20%" />
+<col style="width: 39%" />
+</colgroup>
+<thead>
+<tr>
+<th>η <strong>صغير</strong> جدًا</th>
+<th>η مضبوط</th>
+<th>η <strong>كبير</strong> جدًا</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>خطوات ضئيلة؛ التدريب صحيح لكنه <strong>بطيء مؤلم</strong></td>
+<td>نزول مطّرد نحو الوادي</td>
+<td>الخطوات <strong>تتجاوز</strong> الوادي؛ الخسارة تتأرجح أو
+<strong>تتباعد (diverge)</strong> نحو اللانهاية</td>
+</tr>
+</tbody>
+</table>
+<p>قيمة بدء نموذجية نحو <code>0.1</code> أو <code>0.01</code> أو
+<code>0.001</code>، تُضبط بمراقبة منحنى الخسارة (§6).</p>
+<h3 id="خطوة-واحدة-مصورة">4.2 خطوة واحدة، مصوَّرة</h3>
+<pre><code>   Loss
+    |        .              w الحالي  (ميل موجب، حادّ)
+    |         \            ← اخطُ يسارًا خطوة كبيرة (الحدّة = تدرّج كبير)
+    |          \.
+    |            \___.      قرب القاع  (الميل ≈ 0)
+    |                \_.    ← الخطوات تصغر تلقائيًا
+    +---------------------- w</code></pre>
+<p>لاحظ أن النزول الاشتقاقي <strong>يتباطأ من تلقاء نفسه</strong> قرب
+الأدنى: مع استواء الميل يصير <code>∂L/∂w → 0</code>، فتنكمش الخطوة
+<code>η·(∂L/∂w)</code>. لا حاجة لأن يأمره أحد بالتوقّف.</p>
+<hr />
+<h2 id="خطوة-تحديث-وزن-محلولة-يدويا">5. خطوة تحديث وزن محلولة يدويًا</h2>
+<p>خُذ أبسط مُتعلِّم ممكن: خلية واحدة <strong>بلا دالة تنشيط</strong> (وحدة
+خطّية linear unit)، مدخل واحد <code>x</code>، وزن واحد <code>w</code>،
+وانحياز <code>b</code>، مُدرَّبة بـMSE على مثال واحد.</p>
+<p><strong>الإعداد.</strong> المدخل <code>x = 2</code>، الإجابة الصحيحة
+<code>y = 10</code>. نبدأ بـ<code>w = 1</code>، <code>b = 0</code>،
+ومعدّل التعلّم <code>η = 0.1</code>.</p>
+<p><strong>الخطوة 1 — التمرير الأمامي</strong> (التنبؤ):</p>
+<pre><code>   ŷ = w·x + b = 1·2 + 0 = 2</code></pre>
+<p><strong>الخطوة 2 — الخسارة</strong> (مربّع الخطأ لمثال واحد):</p>
+<pre><code>   L = (ŷ − y)² = (2 − 10)² = (−8)² = 64</code></pre>
+<p><strong>الخطوة 3 — التدرّجات</strong> (كيف تتغيّر الخسارة مع
+<code>w</code> و<code>b</code>). بتطبيق قاعدة السلسلة على
+<code>L = (w·x + b − y)²</code>:</p>
+<pre><code>   ∂L/∂w = 2·(ŷ − y)·x = 2·(−8)·2 = −32
+   ∂L/∂b = 2·(ŷ − y)   = 2·(−8)   = −16</code></pre>
+<p>كلا الميلين <strong>سالب</strong>، فزيادة <code>w</code>
+و<code>b</code> ستُنقِص الخسارة.</p>
+<p><strong>الخطوة 4 — التحديث</strong>
+(<code>الجديد = القديم − η·التدرّج</code>):</p>
+<pre><code>   w := 1 − 0.1·(−32) = 1 + 3.2 = 4.2
+   b := 0 − 0.1·(−16) = 0 + 1.6 = 1.6</code></pre>
+<p><strong>التحقّق — هل انخفضت الخسارة فعلًا؟</strong> أعِد التمرير الأمامي
+بالأوزان الجديدة:</p>
+<pre><code>   ŷ = 4.2·2 + 1.6 = 10.0   →   L = (10.0 − 10)² = 0</code></pre>
+<p>في خطوة واحدة هبطت الخسارة من <strong>64 إلى 0</strong>. (على بيانات
+واقعية بأمثلة كثيرة نادرًا ما تصيب خطوة واحدة الجواب تمامًا — تكرّر الحلقة
+آلاف المرات — لكن كل خطوة صحيحة تحرّك الخسارة
+<strong>نزولًا</strong>.)</p>
+<blockquote>
+<p><strong>هذه الدورة الرباعية — أمامي ← خسارة ← تدرّج ← تحديث — هي
+<em>كل</em> التدريب.</strong> يفعل النموذج الضخم هذا بالضبط، فقط بملايين
+الأوزان وبتدرّجات يوفّرها الانتشار العكسي.</p>
+</blockquote>
+<hr />
+<h2 id="التدريب-في-الممارسة">6. التدريب في الممارسة</h2>
+<p>تُحدّث الرياضيات أعلاه الأوزان <strong>مرة واحدة</strong>. والتدريب
+الواقعي يكرّرها أعدادًا هائلة من المرات، وتتحكّم في كيفية ذلك عدة خيارات
+عملية.</p>
+<h3 id="الحقب-epochs-والتكرارات-iterations">6.1 الحِقب (Epochs)
+والتكرارات (Iterations)</h3>
+<ul>
+<li><strong>تكرار (iteration)</strong> واحد = تحديث وزن واحد (مرور واحد
+لأمامي ← خسارة ← تدرّج ← تحديث).</li>
+<li><strong>حِقبة (epoch)</strong> واحدة = مسحٌ كامل واحد عبر
+<strong>كامل</strong> مجموعة التدريب.</li>
+</ul>
+<p>تُدرَّب الشبكات لـ<strong>حِقب كثيرة</strong> — تنخفض الخسارة قليلًا كل
+مرور حتى تستوي.</p>
+<h3 id="batch-وstochastic-وmini-batch">6.2 Batch وStochastic
+وMini-Batch</h3>
+<p>كم مثالًا نستخدم لحساب التدرّج لتحديث واحد؟</p>
+<table>
+<colgroup>
+<col style="width: 18%" />
+<col style="width: 51%" />
+<col style="width: 30%" />
+</colgroup>
+<thead>
+<tr>
+<th>النوع</th>
+<th>أمثلة لكل تحديث</th>
+<th>المفاضلة</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Batch GD</strong></td>
+<td><strong>كامل</strong> مجموعة البيانات</td>
+<td>خطوات ناعمة دقيقة، لكن بطيئة ونهِمة للذاكرة</td>
+</tr>
+<tr>
+<td><strong>Stochastic GD (SGD)</strong></td>
+<td>مثال <strong>واحد</strong></td>
+<td>سريع جدًا، مشوّش، يقفز — والتشويش قد يساعد على الهروب من الحُفَر
+الرديئة</td>
+</tr>
+<tr>
+<td><strong>Mini-batch GD</strong></td>
+<td>دفعة <strong>صغيرة</strong> (مثلًا 32، 64)</td>
+<td>الوسط العملي — يُستخدم في كل مكان تقريبًا</td>
+</tr>
+</tbody>
+</table>
+<h3 id="التقارب-convergence-والتوقف">6.3 التقارب (Convergence)
+والتوقّف</h3>
+<p>يـ<strong>تقارب (converge)</strong> التدريب حين تتوقّف الحِقب الإضافية
+عن خفض الخسارة بمقدار ذي معنى — يستوي المنحنى. عمليًا نتوقّف حين تتوقّف
+الخسارة على مجموعة <strong>تحقّق (validation)</strong> محجوزة عن التحسّن
+(<strong>التوقّف المبكّر early stopping</strong>)، وهذا يحمي أيضًا من فرط
+المطابقة.</p>
+<h3 id="الخطر-المركزي-فرط-المطابقة-overfitting">6.4 الخطر المركزي: فرط
+المطابقة (Overfitting)</h3>
+<p>النموذج الذي يواصل دفع خسارة <strong>التدريب</strong> نحو الصفر قد
+يكون <strong>يحفظ</strong> أمثلة التدريب بدل تعلّم النمط العام (المحاضرة
+7، §2.2). والعلامة الفارقة أن <strong>خسارة التدريب تواصل الانخفاض بينما
+تبدأ خسارة التحقّق بالارتفاع</strong>. ومن الدفاعين القياسيين:</p>
+<ul>
+<li><strong>التنظيم (regularisation)</strong> — إضافة عقوبة للأوزان
+الكبيرة إلى الخسارة (مثل <code>L + λ·Σw²</code>)، دفعًا للنموذج نحو حلول
+أبسط.</li>
+<li><strong>بيانات أكثر / توقّف مبكّر / dropout</strong> — أعطِه ما يحفظه
+أقلّ، أو أوقفه قبل أن يفعل.</li>
+</ul>
+<hr />
+<h2 id="قراءة-منحنى-التدريب">7. قراءة منحنى التدريب</h2>
+<p>منحنى <strong>الخسارة مقابل الحِقب (loss vs epoch)</strong> هو لوحة
+قيادة التدريب. ورسم <strong>خسارة التدريب</strong> و<strong>خسارة
+التحقّق</strong> معًا يشخّص كل شيء تقريبًا:</p>
+<pre><code> Loss
+  |\
+  | \___              جيّد: كلاهما ينخفض ويستوي معًا
+  |     \_____ val
+  |      \____ train
+  +------------------- epochs
+
+ Loss
+  |\
+  | \____ train        فرط مطابقة: التدريب يواصل الهبوط،
+  |   __/  val         والتحقّق ينعطف صاعدًا ← توقّف أبكر / نظِّم
+  |  /
+  +------------------- epochs
+
+ Loss
+  |  ____________      نقص مطابقة: الخسارة تبقى عالية ومستوية
+  |                    ← نموذج بسيط جدًا، η صغير، أو حِقب قليلة
+  +------------------- epochs</code></pre>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 46%" />
+<col style="width: 28%" />
+</colgroup>
+<thead>
+<tr>
+<th>ما تراه</th>
+<th>السبب المرجّح</th>
+<th>الإصلاح</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>خسارة مستوية و<strong>عالية</strong></td>
+<td>نقص مطابقة؛ η صغير؛ نموذج بسيط</td>
+<td>نموذج أكبر، η أعلى، حِقب أكثر</td>
+</tr>
+<tr>
+<td>خسارة <strong>تتأرجح / تنفجر</strong></td>
+<td>η كبير جدًا</td>
+<td>اخفض معدّل التعلّم</td>
+</tr>
+<tr>
+<td>خسارة تدريب ↓ لكن تحقّق ↑</td>
+<td>فرط مطابقة</td>
+<td>توقّف مبكّر، تنظيم، بيانات أكثر</td>
+</tr>
+<tr>
+<td>كلاهما ↓ ثم يستويان منخفضَين</td>
+<td>تقارب صحّي</td>
+<td>توقّف هنا — انتهى</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>عادة المهندس:</strong> لا تحكم على التدريب بخسارة التدريب
+وحدها أبدًا. الفجوة بين خسارة التدريب وخسارة التحقّق هي حيث تقيم كل حقيقة
+التعميم (generalisation).</p>
+</blockquote>
+<hr />
+<h2 id="جدول-التلخيص">جدول التلخيص</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 66%" />
+</colgroup>
+<thead>
+<tr>
+<th>المفهوم</th>
+<th>الحقيقة الأساسية</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>التعلّم = تحسين</td>
+<td>اختيار الأوزان التي تُصغّر الخسارة</td>
+</tr>
+<tr>
+<td>دالة الخسارة</td>
+<td>رقم واحد غير سالب: 0 = كمال، الأكبر = أسوأ</td>
+</tr>
+<tr>
+<td>MSE</td>
+<td>متوسط مربّعات الأخطاء؛ للانحدار؛ يعاقب الأخطاء الكبيرة أكثر</td>
+</tr>
+<tr>
+<td>Cross-entropy (log loss)</td>
+<td>للتصنيف؛ تنفجر حين يكون واثقًا ومخطئًا</td>
+</tr>
+<tr>
+<td>سطح الخسارة</td>
+<td>الخسارة بوصفها منظرًا طبيعيًا فوق الأوزان؛ التدريب يقصد أخفض نقطة</td>
+</tr>
+<tr>
+<td>التدرّج ∇L</td>
+<td>متّجه الميول ∂L/∂w؛ يشير <strong>صعودًا</strong> (أشدّ ازدياد)</td>
+</tr>
+<tr>
+<td>التدرّج السالب −∇L</td>
+<td>اتجاه النزول الذي نخطو نحوه</td>
+</tr>
+<tr>
+<td>قاعدة التحديث</td>
+<td><code>w := w − η·(∂L/∂w)</code></td>
+</tr>
+<tr>
+<td>معدّل التعلّم η</td>
+<td>حجم الخطوة: صغير = بطيء، كبير = تجاوز/تباعد</td>
+</tr>
+<tr>
+<td>حلقة التدريب</td>
+<td>أمامي ← خسارة ← تدرّج ← تحديث، مكرَّرة</td>
+</tr>
+<tr>
+<td>Backpropagation</td>
+<td>يوفّر تدرّج كل وزن عبر قاعدة السلسلة</td>
+</tr>
+<tr>
+<td>تكرار / حِقبة</td>
+<td>تحديث واحد / مرور كامل واحد على مجموعة التدريب</td>
+</tr>
+<tr>
+<td>Batch / SGD / mini-batch</td>
+<td>كل البيانات / مثال واحد / دفعة صغيرة لكل تحديث</td>
+</tr>
+<tr>
+<td>التقارب</td>
+<td>توقّف الخسارة عن الانخفاض؛ استواء المنحنى</td>
+</tr>
+<tr>
+<td>فرط المطابقة</td>
+<td>خسارة التدريب ↓ بينما خسارة التحقّق ↑ (حفظ)</td>
+</tr>
+<tr>
+<td>التنظيم</td>
+<td>معاقبة الأوزان الكبيرة لمقاومة فرط المطابقة</td>
+</tr>
+<tr>
+<td>منحنى التدريب</td>
+<td>خسارة التدريب + التحقّق مقابل الحِقب — التشخيص الأهمّ</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="مسائل-تطبيقية">مسائل تطبيقية</h2>
+<ol type="1">
+<li>اشرح، في جملة أو جملتين، لماذا يمكن وصف “التعلّم” بأنه <strong>مسألة
+تحسين</strong>. ما الذي يُحسَّن، وبتغيير ماذا؟</li>
+<li>اذكر سببين لاستخدام <strong>مربّع</strong> الفرق في MSE بدل الفرق
+المجرّد <code>ŷ − y</code>.</li>
+<li>يتنبأ نموذج انحدار بـ<code>ŷ = [5, 8, 12]</code> لقيم حقيقية
+<code>y = [6, 6, 10]</code>. احسب <strong>MSE</strong>.</li>
+<li>لمصنّف، العلامة الحقيقية <code>y = 1</code>. احسب <strong>خسارة
+cross-entropy</strong> لتنبؤ <code>p = 0.8</code> ولتنبؤ
+<code>p = 0.2</code> (استخدم <code>−log(p)</code>؛
+<code>log(0.8) ≈ −0.223</code>، <code>log(0.2) ≈ −1.609</code>). أيّ تنبؤ
+يُعاقَب أكثر، ولماذا هذا هو السلوك المطلوب؟</li>
+<li>عرّف <strong>التدرّج</strong> <code>∂L/∂w</code>. إذا كان الميل عند
+الوزن الحالي <strong>موجبًا</strong>، فهل تزيد <code>w</code> أم تنقصها
+لتصغير الخسارة؟ ولماذا؟</li>
+<li>اشرح لماذا يكون الاتجاه الذي نخطو نحوه أثناء التدريب هو التدرّج
+<strong>السالب</strong> لا التدرّج نفسه.</li>
+<li>اكتب <strong>قاعدة تحديث النزول الاشتقاقي</strong> وعنون كل رمز.
+ماذا تحقّق إشارة الطرح؟</li>
+<li>صف ما يحدث للتدريب إذا كان <strong>معدّل التعلّم</strong> (أ) صغيرًا
+جدًا و(ب) كبيرًا جدًا.</li>
+<li><strong>خطوة محلولة كاملة.</strong> خلية خطّية
+<code>ŷ = w·x + b</code>، مع <code>x = 3</code>، <code>y = 12</code>،
+بدايةً <code>w = 2</code>، <code>b = 1</code>، و<code>η = 0.1</code>.
+احسب (أ) التنبؤ <code>ŷ</code>، (ب) الخسارة <code>(ŷ − y)²</code>، (ج)
+التدرّجين <code>∂L/∂w = 2(ŷ−y)x</code> و<code>∂L/∂b = 2(ŷ−y)</code>، و(د)
+<code>w</code> و<code>b</code> بعد التحديث. ثم أعد حساب <code>ŷ</code>
+وأكّد أن الخسارة انخفضت.</li>
+<li>اشرح لماذا يأخذ النزول الاشتقاقي <strong>خطوات أصغر تلقائيًا</strong>
+كلما اقترب من الأدنى، حتى بمعدّل تعلّم ثابت.</li>
+<li>ميّز بين <strong>التكرار (iteration)</strong> و<strong>الحِقبة
+(epoch)</strong>. إذا كانت البيانات 1000 مثال وحجم mini-batch مئة، فكم
+تكرارًا تصنع حِقبة واحدة؟</li>
+<li>قارن بين <strong>batch وstochastic وmini-batch</strong> gradient
+descent بسطر لكلٍّ. أيّها الأكثر استخدامًا عمليًا، ولماذا؟</li>
+<li>ترسم خسارة التدريب والتحقّق: <strong>خسارة التدريب تواصل الهبوط لكن
+خسارة التحقّق تبدأ بالصعود</strong>. سمِّ المشكلة واذكر طريقتين
+لإصلاحها.</li>
+<li>يبقى منحنى تدريب <strong>عاليًا ومستويًا</strong> من أول حِقبة. اذكر
+سببين محتملين والإصلاح المقابل لكلٍّ.</li>
+</ol>
+<hr />
+<h2 id="المصطلحات-الأساسية">المصطلحات الأساسية</h2>
+<table>
+<colgroup>
+<col style="width: 47%" />
+<col style="width: 52%" />
+</colgroup>
+<thead>
+<tr>
+<th>المصطلح</th>
+<th>التعريف</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Optimisation (التحسين)</td>
+<td>إيجاد المدخلات التي تُصغّر (أو تُكبّر) دالة</td>
+</tr>
+<tr>
+<td>Loss function (دالة الخسارة)</td>
+<td>رقم يقيس مقدار خطأ التنبؤ؛ 0 = كمال</td>
+</tr>
+<tr>
+<td>Prediction ŷ (التنبؤ)</td>
+<td>مخرج النموذج لمدخل</td>
+</tr>
+<tr>
+<td>Mean Squared Error (MSE)</td>
+<td>متوسط مربّعات أخطاء التنبؤ؛ خسارة انحدار</td>
+</tr>
+<tr>
+<td>Cross-entropy (log loss)</td>
+<td>خسارة تصنيف، صغيرة عند الثقة والإصابة</td>
+</tr>
+<tr>
+<td>Loss surface (سطح الخسارة)</td>
+<td>الخسارة منظورًا إليها كمنظر فوق قيم الأوزان</td>
+</tr>
+<tr>
+<td>Partial derivative ∂L/∂w</td>
+<td>ميل الخسارة بالنسبة لوزن واحد</td>
+</tr>
+<tr>
+<td>Gradient ∇L (التدرّج)</td>
+<td>متّجه كل المشتقّات الجزئية؛ يشير صعودًا</td>
+</tr>
+<tr>
+<td>Negative gradient (التدرّج السالب)</td>
+<td>اتجاه النزول الذي يخطو نحوه gradient descent</td>
+</tr>
+<tr>
+<td>Gradient descent (النزول الاشتقاقي)</td>
+<td>تحديث الأوزان تكراريًا عكس التدرّج لتصغير الخسارة</td>
+</tr>
+<tr>
+<td>Update rule (قاعدة التحديث)</td>
+<td><code>w := w − η·(∂L/∂w)</code></td>
+</tr>
+<tr>
+<td>Learning rate η (معدّل التعلّم)</td>
+<td>حجم كل خطوة نزول اشتقاقي</td>
+</tr>
+<tr>
+<td>Backpropagation (الانتشار العكسي)</td>
+<td>حساب تدرّج كل وزن عبر قاعدة السلسلة</td>
+</tr>
+<tr>
+<td>Forward pass (التمرير الأمامي)</td>
+<td>تمرير مدخل عبر النموذج للحصول على تنبؤ</td>
+</tr>
+<tr>
+<td>Iteration (تكرار)</td>
+<td>تحديث وزن واحد</td>
+</tr>
+<tr>
+<td>Epoch (حِقبة)</td>
+<td>مرور كامل واحد على كامل مجموعة التدريب</td>
+</tr>
+<tr>
+<td>Batch gradient descent</td>
+<td>استخدام كامل مجموعة البيانات لكل تحديث</td>
+</tr>
+<tr>
+<td>Stochastic gradient descent (SGD)</td>
+<td>استخدام مثال واحد لكل تحديث</td>
+</tr>
+<tr>
+<td>Mini-batch gradient descent</td>
+<td>استخدام دفعة صغيرة لكل تحديث — الخيار الشائع</td>
+</tr>
+<tr>
+<td>Convergence (التقارب)</td>
+<td>النقطة التي تتوقّف عندها الحِقب الإضافية عن خفض الخسارة</td>
+</tr>
+<tr>
+<td>Overfitting (فرط المطابقة)</td>
+<td>خسارة تدريب تهبط بينما خسارة تحقّق تصعد (حفظ)</td>
+</tr>
+<tr>
+<td>Regularisation (التنظيم)</td>
+<td>معاقبة الأوزان الكبيرة لمكافحة فرط المطابقة</td>
+</tr>
+<tr>
+<td>Validation set (مجموعة التحقّق)</td>
+<td>بيانات محجوزة لكشف فرط المطابقة وتقرير موعد التوقّف</td>
+</tr>
+<tr>
+<td>Early stopping (التوقّف المبكّر)</td>
+<td>إيقاف التدريب حين تتوقّف خسارة التحقّق عن التحسّن</td>
+</tr>
+<tr>
+<td>Training curve (منحنى التدريب)</td>
+<td>رسم الخسارة مقابل الحِقب — تشخيص التدريب الرئيس</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p><em>الجلسة القادمة (المحاضرة 9، الوحدة 4): تعلّم الآلة في الممارسة —
+سير عمل مشروع ML واقعي من طرفه إلى طرفه: جمع البيانات وتنظيفها، تقسيم
+train/validation/test، اختيار نموذج وتدريبه، وتقييمه بـaccuracy
+وprecision وrecall والمقاييس المرتبطة.</em></p>
+
+</main>
+<footer>© 2025–2026 علي محمود منصور. جميع الحقوق محفوظة.</footer>
+</body>
+</html>

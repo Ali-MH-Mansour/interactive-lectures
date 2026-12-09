@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2025-2026 Ali Mansour (A. M. Mansour, ICTIS SFedU). All rights reserved. Proprietary work protected by copyright law (Civil Code of the Russian Federation, Part IV; Berne Convention). Viewing on the author's site only. No copying, modification, redistribution, reuse of this code or use for training machine-learning models without the author's prior written permission. See COPYRIGHT.md. -->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المحاضرة 16
+— المعالج المسبق وبناء البرامج متعددة الوحدات — Intuitio</title>
+<style>
+  :root { color-scheme: light dark; --bg: #fbfaf7; --fg: #1d1f24; --muted: #5d6470; --line: #dcdfe5; --card: #f1f0ec; --accent: #0b6fa4; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0d1117; --fg: #e6edf3; --muted: #9aa4b2; --line: #2a313c; --card: #161b22; --accent: #4cc9f0; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: "Segoe UI", Tahoma, "Noto Naskh Arabic", "Geeza Pro", sans-serif;
+         font-size: 1.08rem; line-height: 1.95; }
+  header { position: sticky; top: 0; display: flex; gap: 14px; align-items: center; padding: 10px 18px; background: var(--card);
+           border-bottom: 1px solid var(--line); font-size: .92rem; }
+  header a { color: var(--accent); text-decoration: none; }
+  header b { color: var(--accent); letter-spacing: .03em; }
+  main { max-width: 860px; margin: 0 auto; padding: 26px 20px 70px; }
+  h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 6px; }
+  h2 { font-size: 1.3rem; margin: 2.1em 0 .5em; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 1.1rem; margin: 1.6em 0 .4em; }
+  a { color: var(--accent); }
+  blockquote { margin: 1em 0; padding: 8px 16px; border-inline-start: 3px solid var(--accent); background: var(--card); color: var(--muted); }
+  blockquote p { margin: .3em 0; }
+  code { font-family: Consolas, "Cascadia Code", monospace; font-size: .92em; direction: ltr; unicode-bidi: embed;
+         background: var(--card); padding: 1px 5px; border-radius: 4px; }
+  pre { direction: ltr; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px;
+        overflow-x: auto; line-height: 1.55; font-size: .9rem; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  table { border-collapse: collapse; width: 100%; margin: 1.2em 0; font-size: .96rem; display: block; overflow-x: auto; }
+  th, td { border: 1px solid var(--line); padding: 7px 11px; text-align: start; vertical-align: top; }
+  th { background: var(--card); }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
+  footer { max-width: 860px; margin: 0 auto; padding: 0 20px 40px; color: var(--muted); font-size: .85rem; }
+</style>
+</head>
+<body>
+<header><b>Intuitio</b><a href="../../index.html#/course/programming">→ العودة إلى المقرر</a></header>
+<main>
+<h1
+id="المحاضرة-16-المعالج-المسبق-وبناء-البرامج-متعددة-الوحدات">المحاضرة 16
+— المعالج المسبق وبناء البرامج متعددة الوحدات</h1>
+<blockquote>
+<p><strong>المحاضر:</strong> د. علي محمود منصور، دكتوراه في الذكاء
+الاصطناعي والتعلم الآلي</p>
+</blockquote>
+<h2 id="ملاحظات-الطالب">ملاحظات الطالب</h2>
+<p><strong>الوحدة 8 · المحاضرة 16</strong></p>
+<hr />
+<h2 id="لماذا-نحتاج-إلى-البرامج-متعددة-الوحدات">0. لماذا نحتاج إلى
+البرامج متعددة الوحدات؟</h2>
+<p>عندما يكبر البرنامج ويتجاوز بضع مئات من الأسطر، يصبح وضع كل الكود في
+ملف واحد مشكلة حقيقية تعيق التطوير وتجعل صيانة الكود أمراً شاقاً. تخيّل
+برنامجاً لإدارة درجات الطلاب، أو نظاماً مصرفياً مبسطاً، أو متحكماً في أجهزة
+الاستشعار — كل هذه البرامج تنمو بمرور الوقت لتصبح آلاف الأسطر.</p>
+<p><strong>مشكلة الملف الواحد الضخم:</strong></p>
+<pre class="c"><code>/* main.c — ملف واحد يحتوي 1000 سطر من كل شيء مختلط */
+#include &lt;stdio.h&gt;     /* الإدخال والإخراج القياسي */
+#include &lt;string.h&gt;    /* دوال المعالجة النصية */
+#include &lt;math.h&gt;      /* الدوال الرياضية */
+
+typedef struct { int id; char name[50]; double grade; } Student;
+/* عشرون دالة كلها في ملف واحد — لا أحد يعرف أين يجد ما يحتاج */
+void sort_students(Student *a, int n) { /* 40 سطراً */ }
+/* ... 15 دالة أخرى ... */
+int main() { /* ... */ }</code></pre>
+<p>في كل مرة تعدّل دالة <code>sort_students</code>، يجب إعادة ترجمة الملف
+كاملاً الذي يحتوي 1000 سطر. وإذا كان شخصان يعملان عليه في الوقت نفسه،
+فسيتعارض عملهما في كل سطر.</p>
+<p><strong>الحل — التقسيم حسب المسؤولية:</strong></p>
+<table>
+<thead>
+<tr>
+<th>الملف</th>
+<th>المسؤولية</th>
+<th>الحجم التقريبي</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>students.h</code></td>
+<td>تعريفات الأنواع وإعلانات الدوال</td>
+<td>20 سطراً</td>
+</tr>
+<tr>
+<td><code>students.c</code></td>
+<td>عمليات الطلاب (ترتيب، بحث، متوسط)</td>
+<td>150 سطراً</td>
+</tr>
+<tr>
+<td><code>report.c</code></td>
+<td>الطباعة والتنسيق</td>
+<td>80 سطراً</td>
+</tr>
+<tr>
+<td><code>main.c</code></td>
+<td>نقطة دخول البرنامج</td>
+<td>40 سطراً</td>
+</tr>
+</tbody>
+</table>
+<p><strong>الفوائد الرئيسية:</strong></p>
+<table>
+<colgroup>
+<col style="width: 34%" />
+<col style="width: 65%" />
+</colgroup>
+<thead>
+<tr>
+<th>الفائدة</th>
+<th>ما يعنيه عملياً</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>سرعة الترجمة</strong></td>
+<td>تعديل <code>report.c</code> يُعيد ترجمة هذا الملف فقط دون الملفات
+الأخرى</td>
+</tr>
+<tr>
+<td><strong>إعادة الاستخدام</strong></td>
+<td>يمكن نقل <code>students.c</code> + <code>students.h</code> إلى مشروع
+آخر بدون تعديل</td>
+</tr>
+<tr>
+<td><strong>العمل الجماعي</strong></td>
+<td>المبرمج (أ) يعدّل <code>students.c</code> والمبرمج (ب) يعدّل
+<code>report.c</code> بدون تعارض</td>
+</tr>
+<tr>
+<td><strong>قابلية الصيانة</strong></td>
+<td>ملفات أصغر = أسهل في القراءة والاختبار والتصحيح</td>
+</tr>
+<tr>
+<td><strong>الكبسلة</strong></td>
+<td>تفاصيل التنفيذ مخفية، والملف الرأسي هو العقد العام الوحيد</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="المعالج-المسبق">1. المعالج المسبق</h2>
+<p>(Preprocessor — نطق: بري-بروسيسور) يعمل <strong>قبل</strong> أن يرى
+المُصرِّف كودك. إنه أداة استبدال نصي لا تعرف شيئاً عن الأنواع أو المتغيرات
+أو بنية لغة C، فهي تعمل على الأسطر لا على المعنى.</p>
+<p><strong>ثلاث مراحل للمعالج المسبق:</strong></p>
+<ol type="1">
+<li><strong>تضمين الملفات</strong> — يستبدل <code>#include</code> بمحتوى
+الملف</li>
+<li><strong>توسيع الماكرو</strong> — يستبدل كل ظهور لاسم ماكرو
+بتعريفه</li>
+<li><strong>الترجمة الشرطية</strong> — يُضمّن أو يستثني كتلاً من الكود</li>
+</ol>
+<pre class="c"><code>/* demo_preprocessor.c — يوضح المراحل الثلاث للمعالج المسبق */
+#include &lt;stdio.h&gt;          /* المرحلة 1: الصق محتوى stdio.h هنا */
+#include &lt;stdlib.h&gt;         /* المرحلة 1: الصق محتوى stdlib.h هنا */
+
+#define PI     3.14159265   /* المرحلة 2: PI اسم نصي بديل */
+#define MAX(a,b)  ((a)&gt;(b)?(a):(b))  /* ماكرو يشبه الدالة */
+
+#define DEBUG 1             /* تعريف علامة التنقيح */
+
+int main(void) {
+    double r = 5.0;                   /* متغير نصف القطر */
+    double area = PI * r * r;         /* PI يُوسَّع إلى 3.14159265 */
+    int x = 10, y = 20;               /* عددان صحيحان */
+    int bigger = MAX(x, y);           /* يُوسَّع إلى ((x)&gt;(y)?(x):(y)) */
+
+    printf(&quot;Area = %.2f\n&quot;, area);    /* طباعة مساحة الدائرة */
+    printf(&quot;Bigger = %d\n&quot;, bigger);  /* طباعة أكبر القيمتين */
+
+#ifdef DEBUG                          /* المرحلة 3: أضف فقط إذا كان DEBUG معرّفاً */
+    printf(&quot;[debug] r=%.1f area=%.2f bigger=%d\n&quot;, r, area, bigger);
+#endif                                /* نهاية الكتلة الشرطية */
+
+    return 0;                         /* خروج ناجح */
+}</code></pre>
+<p>لرؤية مخرج المعالج المسبق فقط دون الترجمة، استخدم:</p>
+<pre class="sh"><code>gcc -E demo_preprocessor.c -o demo_preprocessor.i</code></pre>
+<hr />
+<h2 id="حراس-التضمين">2. حراس التضمين</h2>
+<p>ملف الرأس مُصمَّم ليُضمَّن من قبل ملفات <code>.c</code> متعددة. بدون حارس
+تضمين، تضمينه مرتين في وحدة ترجمة واحدة يسبب تعريفات مكررة للأنواع — وهو
+خطأ مُصرِّف صعب.</p>
+<p><strong>المشكلة:</strong></p>
+<pre class="c"><code>/* students.h — بدون حارس */
+typedef struct { int id; char name[50]; } Student;  /* تعريف البنية */</code></pre>
+<pre class="c"><code>/* report.c — يُضمّن students.h مرتين بالخطأ */
+#include &quot;students.h&quot;       /* OK: تعريف Student مرة واحدة */
+#include &quot;students.h&quot;       /* خطأ: تعريف Student مرة ثانية */</code></pre>
+<p><strong>الحل — حارس التضمين:</strong></p>
+<pre class="c"><code>/* students.h — مع حارس التضمين */
+#ifndef STUDENTS_H          /* إذا لم يكن STUDENTS_H معرّفاً بعد... */
+#define STUDENTS_H          /* ...عرّفه الآن (ماكرو &quot;علامة&quot;) */
+
+#include &lt;string.h&gt;         /* ضروري لعمليات النصوص */
+
+typedef struct {            /* تعريف بنية الطالب */
+    int id;                 /* رقم الطالب */
+    char name[50];          /* اسم الطالب */
+    double grade;           /* الدرجة */
+} Student;
+
+void sort_students(Student *arr, int n);            /* إعلان فقط */
+double average_grade(const Student *arr, int n);    /* إعلان فقط */
+
+#endif /* STUDENTS_H */     /* نهاية كتلة الحارس */</code></pre>
+<p><strong>البديل الحديث — <code>#pragma once</code>:</strong></p>
+<pre class="c"><code>#pragma once                /* المُصرِّف: ضمّن هذا الملف مرة واحدة فقط */
+
+typedef struct { int id; char name[50]; double grade; } Student;
+void sort_students(Student *arr, int n);
+double average_grade(const Student *arr, int n);</code></pre>
+<p><code>#pragma once</code> مدعوم من GCC وClang وMSVC. إنه أقصر ولا
+يمكن أن يُخطئ في كتابة اسم الماكرو.</p>
+<hr />
+<h2 id="توجيهات-المعالج-المسبق-المتقدمة">2.5. توجيهات المعالج المسبق
+المتقدمة</h2>
+<p><strong><code>#error</code> و<code>#warning</code> — فحوصات وقت
+الترجمة:</strong></p>
+<pre class="c"><code>/* version_check.c — التحقق من إصدار المُصرِّف وقت الترجمة */
+#include &lt;stdio.h&gt;          /* الإدخال والإخراج */
+
+#if __STDC_VERSION__ &lt; 199901L          /* تحقق من معيار C99 */
+    #error &quot;هذا الكود يتطلب C99 أو أحدث (-std=c99)&quot;
+#endif
+
+#if defined(__GNUC__) &amp;&amp; (__GNUC__ &lt; 7)
+    #warning &quot;يُنصح باستخدام GCC 7 أو أحدث للتشخيص الأفضل&quot;
+#endif
+
+int main(void) {
+    printf(&quot;معيار C المستخدم: %ld\n&quot;, __STDC_VERSION__);  /* طباعة المعيار */
+    return 0;                           /* نجاح */
+}</code></pre>
+<p><strong>عمليتا stringify (‎<code>#</code>‎) وtoken-paste
+(‎<code>##</code>‎) — تحويل إلى نص والدمج:</strong></p>
+<pre class="c"><code>/* stringify_demo.c — عمليتا الماكرو المتقدمتان */
+#include &lt;stdio.h&gt;          /* الإدخال والإخراج */
+
+/* stringify: تحوّل الوسيط إلى سلسلة نصية حرفية */
+#define SHOW(x)   printf(#x &quot; = %d\n&quot;, (x))
+
+/* token-paste: تدمج رمزين في معرّف واحد */
+#define MAKE_VAR(prefix, num)   prefix##num
+
+int main(void) {
+    int temperature = 42;             /* متغير للفحص */
+    SHOW(temperature);                /* تُوسَّع إلى: printf(&quot;temperature = %d\n&quot;, temperature) */
+
+    int MAKE_VAR(sensor, 1) = 100;    /* ينشئ المتغير sensor1 */
+    int MAKE_VAR(sensor, 2) = 200;    /* ينشئ المتغير sensor2 */
+    printf(&quot;sensor1=%d sensor2=%d\n&quot;, sensor1, sensor2);  /* استخدامهما */
+
+    return 0;                         /* نجاح */
+}</code></pre>
+<p><strong>الماكرو متعددة الوسطاء <code>__VA_ARGS__</code>:</strong></p>
+<pre class="c"><code>/* variadic_macro.c — ماكرو يقبل عدداً متغيراً من الوسطاء */
+#include &lt;stdio.h&gt;          /* الإدخال والإخراج */
+
+/* مُسجّل تنقيح يطبع أيضاً اسم الملف والسطر */
+#define LOG(fmt, ...)   printf(&quot;[%s:%d] &quot; fmt &quot;\n&quot;, __FILE__, __LINE__, ##__VA_ARGS__)
+
+int main(void) {
+    int x = 5, y = 10;              /* قيم اختبار */
+    LOG(&quot;بدء الحساب&quot;);              /* بدون وسطاء إضافية */
+    LOG(&quot;x=%d, y=%d, مجموع=%d&quot;, x, y, x+y);  /* وسطاء متعددة */
+    return 0;                       /* نجاح */
+}</code></pre>
+<p><strong>الماكرو المُعرَّفة مسبقاً — مُدمجة في المُصرِّف:</strong></p>
+<table>
+<thead>
+<tr>
+<th>الماكرو</th>
+<th>النوع</th>
+<th>يُوسَّع إلى</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>__FILE__</code></td>
+<td><code>const char*</code></td>
+<td>اسم ملف الكود الحالي</td>
+</tr>
+<tr>
+<td><code>__LINE__</code></td>
+<td><code>int</code></td>
+<td>رقم السطر الحالي</td>
+</tr>
+<tr>
+<td><code>__DATE__</code></td>
+<td><code>const char*</code></td>
+<td>تاريخ الترجمة</td>
+</tr>
+<tr>
+<td><code>__TIME__</code></td>
+<td><code>const char*</code></td>
+<td>وقت الترجمة</td>
+</tr>
+<tr>
+<td><code>__func__</code></td>
+<td><code>const char*</code></td>
+<td>اسم الدالة الحالية (C99+)</td>
+</tr>
+</tbody>
+</table>
+<pre class="c"><code>/* predefined_macros.c — استخدام الماكرو المُدمجة للتشخيص */
+#include &lt;stdio.h&gt;          /* الإدخال والإخراج */
+
+void my_function(void) {
+    printf(&quot;في الدالة: %s\n&quot;, __func__);    /* طباعة اسم الدالة */
+    printf(&quot;الملف: %s، السطر: %d\n&quot;, __FILE__, __LINE__);  /* الموقع */
+}
+
+int main(void) {
+    printf(&quot;بُني في %s الساعة %s\n&quot;, __DATE__, __TIME__);   /* ختم البناء */
+    my_function();          /* استدعاء الدالة */
+    return 0;               /* نجاح */
+}</code></pre>
+<hr />
+<h2 id="مشاكل-الماكرو-يفضل-استخدام-بدائل-c">3. مشاكل الماكرو — يُفضَّل
+استخدام بدائل C++</h2>
+<p>الماكرو التي تشبه الدوال تبدو كالدوال لكنها تتصرف بشكل مختلف، مما
+يسبب أخطاء دقيقة يصعب اكتشافها.</p>
+<p><strong>المشكلة — التقييم المزدوج:</strong></p>
+<pre class="c"><code>/* macro_pitfall.c — لماذا الماكرو خطيرة */
+#include &lt;stdio.h&gt;          /* الإدخال والإخراج */
+
+#define BAD_MAX(a,b)   (a &gt; b ? a : b)   /* سيئ: بدون أقواس */
+#define SAFE_MAX(a,b)  ((a)&gt;(b)?(a):(b)) /* آمن: جميع الوسطاء بين أقواس */
+
+int next(int *p) {
+    (*p)++;                 /* زيادة القيمة المُشار إليها */
+    return *p;              /* إرجاع القيمة الجديدة */
+}
+
+int main(void) {
+    int x = 3, y = 4;      /* قيم ابتدائية */
+    /* سيئ: يُستدعى next(&amp;x) مرتين لأن a يُوسَّع مرتين */
+    int r1 = BAD_MAX(next(&amp;x), y);   /* next(&amp;x) يُستدعى مرتين! x يصبح 5 */
+
+    x = 3;                  /* إعادة تعيين x */
+    int r2 = SAFE_MAX(next(&amp;x), y);  /* لا يزال يُستدعى مرتين — الأقواس لا تحل المشكلة */
+
+    printf(&quot;r1=%d x=%d\n&quot;, r1, x);  /* غير متوقع: x زاد مرتين */
+    printf(&quot;r2=%d x=%d\n&quot;, r2, x);
+    return 0;               /* انتهى */
+}</code></pre>
+<p><strong>الحل في C++ — الدوال المضمّنة:</strong></p>
+<pre class="cpp"><code>/* cpp_alternatives.cpp — آمنة وذات نوع، بدون تقييم مزدوج */
+#include &lt;iostream&gt;         /* الإدخال/الإخراج في C++ */
+
+/* inline: المُصرِّف يستبدل الاستدعاء بالجسم دون تكلفة */
+inline int safe_max(int a, int b) { return (a &gt; b) ? a : b; }
+
+/* constexpr: تُحسب في وقت الترجمة — صفر تكلفة وقت التشغيل */
+constexpr double PI = 3.14159265358979;
+constexpr int BUFFER_SIZE = 256;
+
+/* const: بالنوع، محدودة النطاق — على عكس #define */
+const int MAX_STUDENTS = 100;
+
+int main() {
+    int x = 7, y = 3;
+    std::cout &lt;&lt; safe_max(x, y) &lt;&lt; &quot;\n&quot;;   /* آمن، بدون تقييم مزدوج */
+    std::cout &lt;&lt; PI * 2 &lt;&lt; &quot;\n&quot;;           /* ثابت وقت الترجمة */
+    return 0;
+}</code></pre>
+<hr />
+<h2 id="وحدات-الترجمة-قاعدة-التعريف-الواحد-والارتباط">4. وحدات الترجمة،
+قاعدة التعريف الواحد، والارتباط</h2>
+<p>فهم هذه المفاهيم ضروري لبناء برامج متعددة الملفات بشكل صحيح.</p>
+<p><strong>وحدة الترجمة (Translation Unit — TU):</strong> الشكل الموسَّع
+من قبل المعالج المسبق لملف <code>.c</code>/<code>.cpp</code> واحد — النص
+الفعلي الذي يتلقاه المُصرِّف بعد جميع عمليات استبدال
+<code>#include</code>.</p>
+<p><strong>الإعلان مقابل التعريف — الفرق الأساسي:</strong></p>
+<pre class="c"><code>/* linkage_demo.c — الإعلانات والتعريفات والارتباط */
+#include &lt;stdio.h&gt;          /* الإدخال والإخراج */
+
+extern int counter;         /* إعلان: يقول &quot;counter موجود في مكان ما&quot; */
+                            /* لا تخزين يُنشأ — مجرد وعد */
+
+int counter = 0;            /* تعريف: ينشئ التخزين ويحدد القيمة */
+                            /* مسموح بتعريف واحد فقط في البرنامج كله */
+
+extern void increment(void); /* إعلان: نموذج أولي للدالة */
+
+void increment(void) {      /* تعريف: ينشئ جسم الدالة */
+    counter++;              /* تعديل العداد المُعرَّف عالمياً */
+}
+
+int main(void) {
+    increment();            /* استدعاء الدالة */
+    increment();
+    printf(&quot;counter = %d\n&quot;, counter);  /* طباعة النتيجة */
+    return 0;               /* انتهى */
+}</code></pre>
+<p><strong>قاعدة التعريف الواحد (ODR — One Definition Rule):</strong>
+يمكن <strong>إعلان</strong> رمز في ملفات كثيرة، لكن يجب <strong>تعريفه
+مرة واحدة فقط</strong> في البرنامج كله.</p>
+<p><strong>الارتباط — التحكم في الرؤية بين وحدات الترجمة:</strong></p>
+<pre class="c"><code>/* linkage_example.c — static يحصر الرؤية في هذا الملف */
+#include &lt;stdio.h&gt;          /* الإدخال والإخراج */
+
+static int private_count = 0;   /* ارتباط داخلي — غير مرئي لملفات .c أخرى */
+int public_count = 0;           /* ارتباط خارجي — مرئي لملفات .c أخرى */
+
+static void private_helper(void) {   /* لا يمكن استدعاؤها إلا من هذا الملف */
+    private_count++;                  /* زيادة العداد الخاص */
+}
+
+void public_api(void) {         /* يمكن استدعاؤها من ملفات .c أخرى */
+    private_helper();           /* مسموح: نفس وحدة الترجمة */
+    public_count++;             /* زيادة العداد العام */
+    printf(&quot;استدعاءات: %d\n&quot;, public_count);  /* طباعة العدد */
+}
+
+int main(void) {
+    public_api();               /* استخدام الدالة العامة */
+    public_api();
+    return 0;                   /* انتهى */
+}</code></pre>
+<hr />
+<h2 id="استكشاف-عميق-لمسار-الترجمة">4.5. استكشاف عميق لمسار الترجمة</h2>
+<p>فهم المسار الكامل من الكود المصدري إلى الملف التنفيذي يساعدك في تشخيص
+أخطاء الرابط وتحسين أوقات البناء.</p>
+<p><strong>المراحل الأربع:</strong></p>
+<pre><code>source.c
+   │
+   ▼ [المعالج المسبق]  gcc -E source.c -o source.i
+source.i  (نص C بعد التوسيع)
+   │
+   ▼ [المُصرِّف]      gcc -S source.i -o source.s
+source.s  (لغة التجميع)
+   │
+   ▼ [المُجمِّع]      gcc -c source.s -o source.o
+source.o  (ملف كائن: كود الآلة + جدول الرموز)
+   │
+   ▼ [الرابط]         gcc source.o other.o -o program
+program   (ملف تنفيذي: جميع الكائنات مدمجة، الرموز محلولة)</code></pre>
+<p><strong>أدوات الفحص:</strong></p>
+<pre class="sh"><code># مرحلة المعالج المسبق فقط
+gcc -E main.c -o main.i
+
+# توليد لغة التجميع للفهم
+gcc -S main.c -o main.s
+
+# ترجمة بدون ربط
+gcc -c main.c -o main.o
+
+# فحص جدول الرموز في الملف الكائن
+nm main.o    # T=معرَّف في قسم الكود، U=غير معرَّف (يحتاجه الرابط)</code></pre>
+<p><strong>الربط الساكن مقابل الديناميكي:</strong></p>
+<table>
+<thead>
+<tr>
+<th>نوع الربط</th>
+<th>حجم الملف التنفيذي</th>
+<th>وقت البدء</th>
+<th>التبعية</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ساكن</strong> (<code>.a</code>)</td>
+<td>كبير</td>
+<td>أسرع</td>
+<td>مكتفٍ بذاته</td>
+</tr>
+<tr>
+<td><strong>ديناميكي</strong> (<code>.so</code>/<code>.dll</code>)</td>
+<td>صغير</td>
+<td>أبطأ قليلاً</td>
+<td>يتطلب وجود المكتبة</td>
+</tr>
+</tbody>
+</table>
+<pre class="c"><code>/* static_vs_dynamic.c — مقارنة نموذجين الربط */
+#include &lt;stdio.h&gt;          /* جزء من glibc — ديناميكي عادةً */
+#include &lt;math.h&gt;           /* مكتبة الرياضيات — قد تحتاج -lm */
+
+int main(void) {
+    double x = 2.0;             /* القيمة الأساسية */
+    double root = sqrt(x);      /* sqrt من libm */
+    printf(&quot;sqrt(%.1f) = %.6f\n&quot;, x, root);  /* طباعة النتيجة */
+    return 0;                   /* انتهى */
+}</code></pre>
+<pre class="sh"><code># ربط ديناميكي (الافتراضي)
+gcc static_vs_dynamic.c -lm -o dynamic_prog
+
+# ربط ساكن: نسخ libm.a إلى داخل الملف التنفيذي
+gcc static_vs_dynamic.c -lm -static -o static_prog</code></pre>
+<hr />
+<h2 id="تقسيم-الرأس-والمصدر">5. تقسيم الرأس والمصدر</h2>
+<p>الملف الرأسي هو <strong>العقد</strong>، والملف المصدري هو
+<strong>التنفيذ</strong>. مستخدمو وحدتك يُضمّنون الرأس فقط، لا المصدر.</p>
+<p><strong>مثال كامل بثلاثة ملفات:</strong></p>
+<p><code>students.h</code> — الواجهة العامة:</p>
+<pre class="c"><code>/* students.h — الواجهة العامة لوحدة الطلاب */
+#pragma once                        /* حارس تضمين — الأسلوب الحديث */
+#include &lt;string.h&gt;                 /* لـ size_t */
+
+#define MAX_NAME_LEN  50            /* الحد الأقصى لطول الاسم */
+#define MAX_STUDENTS 200            /* العدد الأقصى للطلاب */
+
+typedef struct {                    /* نوع سجل الطالب */
+    int    id;                      /* رقم الطالب الفريد */
+    char   name[MAX_NAME_LEN];      /* الاسم الكامل */
+    double grade;                   /* الدرجة (0.0–100.0) */
+} Student;
+
+/* إعلانات الدوال — وعود، ليست تنفيذات */
+void   sort_students   (Student *arr, int n);
+double average_grade   (const Student *arr, int n);
+int    find_student    (const Student *arr, int n, int id);
+void   print_roster    (const Student *arr, int n);</code></pre>
+<p><code>students.c</code> — التنفيذ:</p>
+<pre class="c"><code>/* students.c — تنفيذ وحدة الطلاب */
+#include &quot;students.h&quot;       /* رأسنا أولاً */
+#include &lt;stdio.h&gt;          /* printf */
+
+void sort_students(Student *arr, int n) {
+    for (int i = 0; i &lt; n - 1; i++) {       /* المرور الخارجي */
+        int max_j = i;                        /* نفترض أن الحالي هو الأكبر */
+        for (int j = i + 1; j &lt; n; j++)     /* نجد الأكبر الحقيقي */
+            if (arr[j].grade &gt; arr[max_j].grade)
+                max_j = j;
+        if (max_j != i) {                    /* نبادل إذا لزم */
+            Student tmp = arr[i];
+            arr[i] = arr[max_j];
+            arr[max_j] = tmp;
+        }
+    }
+}
+
+double average_grade(const Student *arr, int n) {
+    if (n &lt;= 0) return 0.0;             /* حارس: مصفوفة فارغة */
+    double sum = 0.0;                   /* مجمّع */
+    for (int i = 0; i &lt; n; i++)
+        sum += arr[i].grade;
+    return sum / n;                     /* المتوسط */
+}
+
+int find_student(const Student *arr, int n, int id) {
+    for (int i = 0; i &lt; n; i++)         /* بحث خطي */
+        if (arr[i].id == id)
+            return i;                   /* وُجد */
+    return -1;                          /* غير موجود */
+}
+
+void print_roster(const Student *arr, int n) {
+    printf(&quot;%-6s %-20s %s\n&quot;, &quot;الرقم&quot;, &quot;الاسم&quot;, &quot;الدرجة&quot;);
+    printf(&quot;%-6s %-20s %s\n&quot;, &quot;------&quot;, &quot;--------------------&quot;, &quot;-----&quot;);
+    for (int i = 0; i &lt; n; i++)
+        printf(&quot;%-6d %-20s %.1f\n&quot;, arr[i].id, arr[i].name, arr[i].grade);
+}</code></pre>
+<p><code>main.c</code> — مُستخدم الوحدة:</p>
+<pre class="c"><code>/* main.c — البرنامج الذي يستخدم وحدة الطلاب */
+#include &quot;students.h&quot;       /* استيراد واجهة وحدة الطلاب */
+#include &lt;stdio.h&gt;          /* printf */
+
+int main(void) {
+    Student roster[] = {                    /* قائمة طلاب نموذجية */
+        {1001, &quot;أحمد محمد&quot;,   88.5},
+        {1002, &quot;فاطمة علي&quot;,   72.0},
+        {1003, &quot;خالد إبراهيم&quot;, 95.5},
+        {1004, &quot;منى سعيد&quot;,    61.0},
+    };
+    int n = 4;                              /* عدد الطلاب */
+
+    printf(&quot;=== الترتيب الأصلي ===\n&quot;);
+    print_roster(roster, n);
+
+    sort_students(roster, n);               /* ترتيب حسب الدرجة تنازلياً */
+    printf(&quot;\n=== مرتب حسب الدرجة (تنازلي) ===\n&quot;);
+    print_roster(roster, n);
+
+    printf(&quot;\nمتوسط الصف: %.2f\n&quot;, average_grade(roster, n));
+
+    int idx = find_student(roster, n, 1003);
+    if (idx &gt;= 0)
+        printf(&quot;وُجد: %s في المرتبة %d\n&quot;, roster[idx].name, idx + 1);
+
+    return 0;                               /* نجاح */
+}</code></pre>
+<hr />
+<h2 id="أنظمة-البناء">6. أنظمة البناء</h2>
+<p><strong>الترجمة اليدوية — مُرهقة لكن تعليمية:</strong></p>
+<pre class="sh"><code># ترجمة كل ملف مصدري إلى ملف كائن
+gcc -Wall -Wextra -g -c students.c -o students.o
+gcc -Wall -Wextra -g -c main.c     -o main.o
+
+# ربط الملفات الكائنة لإنتاج الملف التنفيذي
+gcc students.o main.o -o grade_manager</code></pre>
+<p><strong>Makefile — أتمتة عملية البناء:</strong></p>
+<pre class="makefile"><code># Makefile — قواعد البناء لمدير درجات الطلاب
+CC      = gcc                   # المُصرِّف المستخدم
+CFLAGS  = -Wall -Wextra -g      # خيارات التحذير وبيانات التنقيح
+TARGET  = grade_manager         # اسم الملف التنفيذي النهائي
+
+all: $(TARGET)
+
+$(TARGET): main.o students.o
+    $(CC) main.o students.o -o $(TARGET)
+
+main.o: main.c students.h
+    $(CC) $(CFLAGS) -c main.c
+
+students.o: students.c students.h
+    $(CC) $(CFLAGS) -c students.c
+
+clean:
+    rm -f *.o $(TARGET)
+
+.PHONY: all clean</code></pre>
+<pre class="sh"><code>make        # بناء كل شيء
+make clean  # حذف جميع الملفات المُولَّدة</code></pre>
+<p><strong>الفكرة الرئيسية:</strong> الهدف يُعاد بناؤه فقط إذا كانت
+تبعياته <strong>أحدث</strong> منه. تعديل <code>students.c</code> →
+<code>make</code> يُعيد بناء <code>students.o</code>
+و<code>grade_manager</code> فقط، دون <code>main.o</code>.</p>
+<hr />
+<h2 id="cmake-المتقدم">6.5. CMake المتقدم</h2>
+<p>(CMake — نطق: سي-ميك) هو مُولِّد نظام بناء — يُنشئ Makefiles أو ملفات
+Ninja أو مشاريع Visual Studio من وصف رفيع المستوى.</p>
+<p><strong>مشروع CMake أساسي:</strong></p>
+<pre class="cmake"><code># CMakeLists.txt — مشروع أساسي
+cmake_minimum_required(VERSION 3.20)    # الحد الأدنى لإصدار CMake
+project(GradeManager C)                # اسم المشروع واللغة
+
+set(CMAKE_C_STANDARD 11)               # استخدام C11
+set(CMAKE_C_STANDARD_REQUIRED ON)      # إلزامي
+
+add_executable(grade_manager main.c students.c)  # إنشاء الملف التنفيذي</code></pre>
+<p><strong>متقدم — مجلدات التضمين وربط المكتبات:</strong></p>
+<pre class="cmake"><code># CMakeLists.txt — متقدم مع مكتبات
+cmake_minimum_required(VERSION 3.20)
+project(AdvancedApp C CXX)
+
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_CXX_STANDARD 17)
+
+add_library(students_lib STATIC students.c)                  # مكتبة ساكنة
+target_include_directories(students_lib PUBLIC ${CMAKE_SOURCE_DIR}/include)
+
+add_executable(grade_manager main.c)
+target_link_libraries(grade_manager PRIVATE students_lib)    # ربط المكتبة
+
+target_compile_options(grade_manager PRIVATE
+    $&lt;$&lt;CONFIG:Debug&gt;:-g -DDEBUG&gt;                            # خيارات التنقيح
+    $&lt;$&lt;CONFIG:Release&gt;:-O3 -DNDEBUG&gt;                        # خيارات الإصدار
+)</code></pre>
+<p><strong>البناء خارج المصدر — الممارسة المعيارية:</strong></p>
+<pre class="sh"><code>mkdir build                                      # مجلد بناء منفصل
+cmake -S . -B build                              # ضبط: المصدر=. البناء=build
+cmake --build build                              # ترجمة كل شيء
+
+cmake -S . -B build-debug -DCMAKE_BUILD_TYPE=Debug
+cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release</code></pre>
+<p>البناء خارج المصدر يُبقي الملفات المُولَّدة (Makefile، ملفات
+<code>.o</code>، الملف التنفيذي) <strong>مفصولةً</strong> عن ملفات
+المصدر.</p>
+<hr />
+<h2 id="الدولية-والتعامل-مع-الأحرف">7. الدولية والتعامل مع الأحرف</h2>
+<p>(Internationalization — نطق: إنترناشيوناليزيشن) قد تحتاج برامج C إلى
+معالجة نصوص بلغات غير الإنجليزية. توفر المكتبة القياسية آليات لذلك.</p>
+<p><strong>المشكلة الأساسية:</strong></p>
+<pre class="c"><code>/* utf8_demo.c — UTF-8 ويونيكود في C */
+#include &lt;stdio.h&gt;          /* printf */
+#include &lt;string.h&gt;         /* strlen */
+#include &lt;locale.h&gt;         /* setlocale */
+#include &lt;wchar.h&gt;          /* wchar_t, wprintf */
+
+int main(void) {
+    /* سلسلة UTF-8 — مخزنة كبايتات، ليس أحرافاً */
+    const char *utf8 = &quot;مرحباً&quot;;       /* عربي &quot;مرحباً&quot; */
+    printf(&quot;بايتات في السلسلة: %zu\n&quot;, strlen(utf8));   /* ليست 6 */
+    printf(&quot;UTF-8: %s\n&quot;, utf8);       /* يطبع بشكل صحيح على طرفية UTF-8 */
+
+    /* سلسلة الأحرف العريضة — كل حرف wchar_t */
+    setlocale(LC_ALL, &quot;&quot;);             /* استخدام locale النظام */
+    const wchar_t *wide = L&quot;مرحباً&quot;;  /* البادئة L للسلاسل العريضة */
+    wprintf(L&quot;أحرف: %zu\n&quot;, wcslen(wide));  /* يعدّ الأحرف */
+    wprintf(L&quot;عريض: %ls\n&quot;, wide);    /* طباعة السلسلة العريضة */
+
+    return 0;                          /* انتهى */
+}</code></pre>
+<table>
+<colgroup>
+<col style="width: 15%" />
+<col style="width: 20%" />
+<col style="width: 34%" />
+<col style="width: 29%" />
+</colgroup>
+<thead>
+<tr>
+<th>النوع</th>
+<th>التخزين</th>
+<th>مجموعة الدوال</th>
+<th>متى تستخدمه</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>char</code> / <code>char*</code></td>
+<td>1 بايت/حرف (ASCII)</td>
+<td><code>strlen</code>, <code>strcpy</code></td>
+<td>نص ASCII فقط</td>
+</tr>
+<tr>
+<td><code>char*</code> (UTF-8)</td>
+<td>1–4 بايت/حرف</td>
+<td><code>strlen</code> يعدّ البايتات</td>
+<td>النص الحديث</td>
+</tr>
+<tr>
+<td><code>wchar_t</code> / <code>wchar_t*</code></td>
+<td>2 أو 4 بايتات/حرف</td>
+<td><code>wcslen</code>, <code>wcscpy</code></td>
+<td>Windows API</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="مقترحات-الصور-التوضيحية">مقترحات الصور التوضيحية</h2>
+<p>للمحاضرين الذين يرغبون في إضافة عناصر بصرية:</p>
+<ol type="1">
+<li><p><strong>مخطط مسار الترجمة</strong> — مخطط تدفق رأسي يوضح:
+<code>source.c</code> ← المعالج المسبق ← <code>source.i</code> ← المُصرِّف
+← <code>source.s</code> ← المُجمِّع ← <code>source.o</code> ← الرابط (مع
+<code>other.o</code> و<code>libm.a</code>) ←
+<code>program</code>.</p></li>
+<li><p><strong>رسم بياني لتبعيات الرأس والمصدر</strong> — رسم موجّه بعقد
+لـ <code>main.c</code>، <code>students.c</code>،
+<code>students.h</code>، <code>report.c</code>. أسهم تُظهر علاقات
+<code>#include</code>.</p></li>
+<li><p><strong>شجرة تبعيات Makefile</strong> — شجرة بجذر
+<code>grade_manager</code>، وفرعين <code>main.o</code>
+و<code>students.o</code>، وأوراق
+<code>main.c</code>+<code>students.h</code> /
+<code>students.c</code>+<code>students.h</code>.</p></li>
+<li><p><strong>الربط الساكن مقابل الديناميكي</strong> — عمودان متجاوران.
+اليسار: “الساكن: محتوى <code>.a</code> مُنسخ إلى الملف التنفيذي.” اليمين:
+“الديناميكي: الملف التنفيذي يحتوي إشارة إلى <code>.so</code>.”</p></li>
+<li><p><strong>خرق قاعدة التعريف الواحد</strong> — ملفا <code>.c</code>
+يُضمّنان رأساً يحتوي <strong>تعريفاً</strong> للدالة. سهم من كلٍّ منهما إلى
+الرابط مع رمز ✗ أحمر.</p></li>
+</ol>
+<hr />
+<h2 id="قاموس-المصطلحات">قاموس المصطلحات</h2>
+<table>
+<colgroup>
+<col style="width: 35%" />
+<col style="width: 45%" />
+<col style="width: 19%" />
+</colgroup>
+<thead>
+<tr>
+<th>المصطلح العربي</th>
+<th>المصطلح الإنجليزي</th>
+<th>المعنى</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>المعالج المسبق</td>
+<td>Preprocessor</td>
+<td>مرحلة الاستبدال النصي قبل المُصرِّف</td>
+</tr>
+<tr>
+<td>تضمين الملف</td>
+<td>File inclusion</td>
+<td>لصق محتوى الملف الرأسي</td>
+</tr>
+<tr>
+<td>توجيه</td>
+<td>Directive</td>
+<td>أمر للمعالج المسبق يبدأ بـ #</td>
+</tr>
+<tr>
+<td>تعريف ماكرو</td>
+<td>Macro definition</td>
+<td>قاعدة استبدال نصي (#define)</td>
+</tr>
+<tr>
+<td>حارس التضمين</td>
+<td>Include guard</td>
+<td>نمط #ifndef للحماية من التضمين المزدوج</td>
+</tr>
+<tr>
+<td><code>#pragma once</code></td>
+<td>#pragma once</td>
+<td>حارس تضمين بسطر واحد</td>
+</tr>
+<tr>
+<td>الترجمة الشرطية</td>
+<td>Conditional compilation</td>
+<td>تضمين كود فقط عند شرط معيّن</td>
+</tr>
+<tr>
+<td>stringify</td>
+<td>Stringify operator</td>
+<td>تحويل وسيط الماكرو إلى سلسلة نصية (#)</td>
+</tr>
+<tr>
+<td>دمج الرموز</td>
+<td>Token-paste</td>
+<td>دمج رمزين في معرّف واحد (##)</td>
+</tr>
+<tr>
+<td>ماكرو متعدد الوسطاء</td>
+<td>Variadic macro</td>
+<td>ماكرو يقبل عدداً غير محدد من الوسطاء</td>
+</tr>
+<tr>
+<td>وحدة الترجمة</td>
+<td>Translation unit</td>
+<td>ملف .c + جميع رؤوسه بعد التوسيع</td>
+</tr>
+<tr>
+<td>إعلان</td>
+<td>Declaration</td>
+<td>إخبار المُصرِّف بوجود رمز دون إنشاء تخزين</td>
+</tr>
+<tr>
+<td>تعريف</td>
+<td>Definition</td>
+<td>إنشاء التخزين أو جسم الدالة</td>
+</tr>
+<tr>
+<td>قاعدة التعريف الواحد</td>
+<td>One Definition Rule (ODR)</td>
+<td>يُعرَّف كل رمز مرة واحدة فقط في البرنامج</td>
+</tr>
+<tr>
+<td>الارتباط الخارجي</td>
+<td>External linkage</td>
+<td>الرمز مرئي لوحدات الترجمة الأخرى</td>
+</tr>
+<tr>
+<td>الارتباط الداخلي</td>
+<td>Internal linkage</td>
+<td>static — مرئي فقط في وحدة الترجمة الخاصة به</td>
+</tr>
+<tr>
+<td>الملف الكائن</td>
+<td>Object file (.o)</td>
+<td>ملف مُترجم غير مرتبط يحتوي كود الآلة</td>
+</tr>
+<tr>
+<td>جدول الرموز</td>
+<td>Symbol table</td>
+<td>جدول في .o يُدرج الرموز المُعرَّفة والمطلوبة</td>
+</tr>
+<tr>
+<td>nm</td>
+<td>nm</td>
+<td>أداة لفحص جدول رموز الملف الكائن</td>
+</tr>
+<tr>
+<td>المكتبة الساكنة</td>
+<td>Static library (.a)</td>
+<td>أرشيف من ملفات .o يُنسخ إلى الملف التنفيذي</td>
+</tr>
+<tr>
+<td>المكتبة الديناميكية</td>
+<td>Dynamic library (.so/.dll)</td>
+<td>تُحمَّل في وقت التشغيل</td>
+</tr>
+<tr>
+<td>Makefile</td>
+<td>Makefile</td>
+<td>ملف أتمتة البناء: القواعد والتبعيات</td>
+</tr>
+<tr>
+<td>CMake</td>
+<td>CMake</td>
+<td>مُولِّد نظام بناء مستقل عن المنصة</td>
+</tr>
+<tr>
+<td>البناء خارج المصدر</td>
+<td>Out-of-source build</td>
+<td>مجلد بناء منفصل عن المصدر</td>
+</tr>
+<tr>
+<td>UTF-8</td>
+<td>UTF-8</td>
+<td>ترميز يونيكود بعرض متغير: 1–4 بايتات</td>
+</tr>
+<tr>
+<td>حرف عريض</td>
+<td>Wide character (wchar_t)</td>
+<td>حرف يُخصَّص له 2 أو 4 بايتات</td>
+</tr>
+<tr>
+<td>setlocale</td>
+<td>setlocale</td>
+<td>ضبط locale للدوال المعتمدة على اللغة</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="أمثلة-عملية">أمثلة عملية</h2>
+<h3 id="المثال-1-اكتشاف-خرق-قاعدة-التعريف-الواحد">المثال 1 — اكتشاف خرق
+قاعدة التعريف الواحد</h3>
+<p><strong>السيناريو:</strong> وضعت تعريف دالة <code>clamp</code> في
+الملف الرأسي وأضفته في ملفين:</p>
+<pre class="c"><code>/* utils.h — خطأ: دالة مُعرَّفة في الرأس */
+#pragma once
+int clamp(int v, int lo, int hi) {   /* جسم الدالة هنا — خرق لـ ODR! */
+    if (v &lt; lo) return lo;
+    if (v &gt; hi) return hi;
+    return v;
+}</code></pre>
+<pre class="sh"><code>gcc -c a.c -o a.o &amp;&amp; gcc -c b.c -o b.o
+gcc a.o b.o -o program
+# خطأ: رمز مكرر &#39;clamp&#39; في a.o وb.o</code></pre>
+<p><strong>الحل:</strong> انقل التعريف إلى <code>utils.c</code>، واحتفظ
+بالإعلان فقط في <code>utils.h</code>.</p>
+<hr />
+<h3 id="المثال-2-إعادة-هيكلة-الرأس-والمصدر-خطوة-بخطوة">المثال 2 — إعادة
+هيكلة الرأس والمصدر خطوة بخطوة</h3>
+<p>تبدأ من برنامج بـ150 سطراً في ملف واحد وتقسمه إلى 3 ملفات مع Makefile.
+الخطوات: إنشاء <code>utils.h</code> بالنموذج الأولي والبنية، ثم
+<code>utils.c</code> بالتنفيذ، ثم <code>main.c</code> بدالة main، ثم
+<code>Makefile</code> بالأهداف الأربعة. تأكيد: تعديل
+<code>utils.c</code> → <code>make</code> يُعيد بناء <code>utils.o</code>
+والملف التنفيذي فقط.</p>
+<hr />
+<h3 id="المثال-3-بناء-cmake-متعدد-المنصات">المثال 3 — بناء CMake متعدد
+المنصات</h3>
+<pre class="sh"><code># لينكس — توليد Makefile وبناء
+cmake -S . -B build-linux
+cmake --build build-linux -- -j4    # 4 مهام متوازية
+
+# ويندوز (PowerShell) — توليد مشروع Visual Studio
+cmake -S . -B build-win -G &quot;Visual Studio 17 2022&quot;
+cmake --build build-win --config Release</code></pre>
+<p>كلاهما ينتج ملفاً تنفيذياً من نفس <code>CMakeLists.txt</code>.</p>
+<hr />
+<h2 id="أسئلة-النقاش">أسئلة النقاش</h2>
+<ol type="1">
+<li>ما الذي يفعله المعالج المسبق، ولماذا يعمل قبل المُصرِّف؟ أعطِ مثالاً على
+معلومة لا يفهمها المعالج المسبق.</li>
+<li>لماذا تحتاج الماكرو التي تشبه الدوال إلى أقواس حول كل وسيط؟ اكتب
+ماكرو <code>SQUARE(x)</code> صحيحاً وآخر يحتوي خطأً دقيقاً.</li>
+<li>ما هي قاعدة التعريف الواحد؟ ما خطأ الرابط الذي تحصل عليه إذا عرّفت
+دالة في ملف <code>.h</code> يُضمَّن من ملفَي <code>.c</code>؟</li>
+<li>ما الفرق بين الإعلان والتعريف؟ هل يمكن أن يكون لديك إعلانات كثيرة
+وتعريف واحد؟</li>
+<li>ما الذي يفعله <code>static</code> في نطاق الملف للمتغير؟ كيف يختلف
+عن <code>static</code> المحلي داخل دالة؟</li>
+<li>عندما تُعدّل <code>students.c</code> وتُشغّل <code>make</code>، ما
+الملفات التي يُعيد بناءها؟ لماذا يُعاد بناء <code>main.o</code> أيضاً؟</li>
+<li>ما ميزة البناء خارج المصدر في CMake مقارنةً بالبناء مباشرةً في مجلد
+المصدر؟</li>
+<li>لماذا تُرجع <code>strlen("مرحباً")</code> رقماً أكبر من عدد الأحرف
+المرئية؟</li>
+<li>ما الذي تُظهره أداة <code>nm</code>؟ كيف تستخدمها لتشخيص خطأ “مرجع
+غير مُعرَّف”؟</li>
+<li>متى تختار الربط الساكن على الديناميكي، والعكس؟</li>
+</ol>
+<hr />
+<h2 id="التحضير-للمحاضرة-17">التحضير للمحاضرة 17</h2>
+<p>المحاضرة 17 تتناول المكتبة القياسية لـ C/C++ بعمق:
+<code>qsort</code>/<code>bsearch</code> من
+<code>&lt;stdlib.h&gt;</code>، دوال الذاكرة من
+<code>&lt;string.h&gt;</code>، <code>&lt;math.h&gt;</code>،
+<code>&lt;time.h&gt;</code> (التوقيت والتنسيق)،
+<code>&lt;ctype.h&gt;</code> (تصنيف الأحرف)، تحويل النصوص إلى أرقام
+بأمان (<code>strtol</code>/<code>strtod</code>)، ولمحة عن STL في C++
+(<code>&lt;vector&gt;</code>, <code>&lt;algorithm&gt;</code>,
+<code>&lt;string&gt;</code>).</p>
+
+</main>
+<footer>© 2025–2026 علي محمود منصور. جميع الحقوق محفوظة.</footer>
+</body>
+</html>

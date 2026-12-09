@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2025-2026 Ali Mansour (A. M. Mansour, ICTIS SFedU). All rights reserved. Proprietary work protected by copyright law (Civil Code of the Russian Federation, Part IV; Berne Convention). Viewing on the author's site only. No copying, modification, redistribution, reuse of this code or use for training machine-learning models without the author's prior written permission. See COPYRIGHT.md. -->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المحاضرة
+الثالثة عشرة — خوارزميات الذكاء الاصطناعي على الأجهزة المحدودة
+الموارد — Intuitio</title>
+<style>
+  :root { color-scheme: light dark; --bg: #fbfaf7; --fg: #1d1f24; --muted: #5d6470; --line: #dcdfe5; --card: #f1f0ec; --accent: #0b6fa4; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0d1117; --fg: #e6edf3; --muted: #9aa4b2; --line: #2a313c; --card: #161b22; --accent: #4cc9f0; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: "Segoe UI", Tahoma, "Noto Naskh Arabic", "Geeza Pro", sans-serif;
+         font-size: 1.08rem; line-height: 1.95; }
+  header { position: sticky; top: 0; display: flex; gap: 14px; align-items: center; padding: 10px 18px; background: var(--card);
+           border-bottom: 1px solid var(--line); font-size: .92rem; }
+  header a { color: var(--accent); text-decoration: none; }
+  header b { color: var(--accent); letter-spacing: .03em; }
+  main { max-width: 860px; margin: 0 auto; padding: 26px 20px 70px; }
+  h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 6px; }
+  h2 { font-size: 1.3rem; margin: 2.1em 0 .5em; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 1.1rem; margin: 1.6em 0 .4em; }
+  a { color: var(--accent); }
+  blockquote { margin: 1em 0; padding: 8px 16px; border-inline-start: 3px solid var(--accent); background: var(--card); color: var(--muted); }
+  blockquote p { margin: .3em 0; }
+  code { font-family: Consolas, "Cascadia Code", monospace; font-size: .92em; direction: ltr; unicode-bidi: embed;
+         background: var(--card); padding: 1px 5px; border-radius: 4px; }
+  pre { direction: ltr; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px;
+        overflow-x: auto; line-height: 1.55; font-size: .9rem; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  table { border-collapse: collapse; width: 100%; margin: 1.2em 0; font-size: .96rem; display: block; overflow-x: auto; }
+  th, td { border: 1px solid var(--line); padding: 7px 11px; text-align: start; vertical-align: top; }
+  th { background: var(--card); }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
+  footer { max-width: 860px; margin: 0 auto; padding: 0 20px 40px; color: var(--muted); font-size: .85rem; }
+</style>
+</head>
+<body>
+<header><b>Intuitio</b><a href="../../index.html#/course/programming">→ العودة إلى المقرر</a></header>
+<main>
+<h1
+id="المحاضرة-الثالثة-عشرة-خوارزميات-الذكاء-الاصطناعي-على-الأجهزة-المحدودة-الموارد">المحاضرة
+الثالثة عشرة — خوارزميات الذكاء الاصطناعي على الأجهزة المحدودة
+الموارد</h1>
+<blockquote>
+<p><strong>المُدرِّس:</strong> د. علي محمود منصور، دكتوراه في الذكاء
+الاصطناعي وتعلم الآلة</p>
+</blockquote>
+<h2 id="دليل-الطالب-المرجعي">دليل الطالب المرجعي</h2>
+<p><strong>الوحدة السابعة · المحاضرة 13</strong></p>
+<hr />
+<h2 id="لماذا-cc-للذكاء-الاصطناعي-على-الأجهزة-المحدودة">1. لماذا C/C++
+للذكاء الاصطناعي على الأجهزة المحدودة؟</h2>
+<h3 id="ما-معنى-محدود-الموارد">1.1 ما معنى “محدود الموارد”؟</h3>
+<p>الحاسوب المحمول الحديث يمتلك 16 غيغابايت من ذاكرة الوصول العشوائي
+ومعالجاً متعدد الأنوية يعمل بسرعة 4 جيجاهرتز. أما الأنظمة المدمجة
+(Embedded systems — إمبيدد سيستمز) كالروبوتات والمستشعرات الذكية
+والأجهزة الطبية، فقد تعمل في ظل القيود التالية:</p>
+<table>
+<colgroup>
+<col style="width: 17%" />
+<col style="width: 35%" />
+<col style="width: 46%" />
+</colgroup>
+<thead>
+<tr>
+<th>المورد</th>
+<th>الحاسوب المحمول</th>
+<th>معالج مصغّر نموذجي</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ذاكرة RAM</td>
+<td>16 غيغابايت</td>
+<td>256 كيلوبايت – 1 ميغابايت</td>
+</tr>
+<tr>
+<td>فلاش (تخزين)</td>
+<td>512 غيغابايت</td>
+<td>1 – 4 ميغابايت</td>
+</tr>
+<tr>
+<td>سرعة المعالج</td>
+<td>3–4 غيغاهرتز (متعدد الأنوية)</td>
+<td>48–400 ميغاهرتز (نواة واحدة)</td>
+</tr>
+<tr>
+<td>ميزانية الطاقة</td>
+<td>15–45 واط</td>
+<td>1–100 ميلي واط</td>
+</tr>
+<tr>
+<td>نظام التشغيل</td>
+<td>نظام كامل + مكتبات تشغيل</td>
+<td>بدون نظام أو RTOS</td>
+</tr>
+</tbody>
+</table>
+<p>تُشغِّل هذه الأجهزة مرحلة <strong>الاستدلال</strong> (Inference —
+إنفِرِنس) فقط — أي استخدام النموذج المُدرَّب مسبقاً — لا التدريب. التدريب يحدث
+على الخوادم.</p>
+<h3 id="لماذا-لا-python">1.2 لماذا لا Python؟</h3>
+<p>Python وPyTorch ممتازان للتدريب، لكنهما غير صالحَين على الأجهزة
+المحدودة: - لا تسع مفسِّر Python في 256 كيلوبايت. - جامع المهملات (Garbage
+collector — غاربيج كولِكتر) يُسبِّب توقفات غير متوقعة — أمر كارثي في الأنظمة
+الحرجة. - حتى TensorFlow Lite Micro مكتوب بالكامل بلغة C تحت الغطاء.</p>
+<p>C/C++ توفّران: لا جامع مهملات، لا تخصيص مخفيّ، توقيت تنفيذ حتمي، وصول
+مباشر إلى السجلات.</p>
+<h3 id="مجالات-التطبيق">1.3 مجالات التطبيق</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>المجال</th>
+<th>المثال</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>المركبات ذاتية القيادة</td>
+<td>تصنيف نقاط سحابة LiDAR على FPGA</td>
+</tr>
+<tr>
+<td>الكاميرات الذكية</td>
+<td>كشف الوجوه على معالج ARM Cortex-M بذاكرة 1 ميغابايت</td>
+</tr>
+<tr>
+<td>الأجهزة الطبية</td>
+<td>كشف اضطراب النظم القلبي على معالج إشارات جهاز ضربات القلب</td>
+</tr>
+<tr>
+<td>الروبوتات الصناعية</td>
+<td>كشف الشذوذ على وحدة تحكم المحرك</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="الانحدار-الخطي-النظرية-والتطبيق">2. الانحدار الخطي — النظرية
+والتطبيق</h2>
+<h3 id="النموذج">2.1 النموذج</h3>
+<p>أبسط نماذج التعلم الخاضع للإشراف: التنبؤ بقيمة مستمرة من مدخل
+واحد.</p>
+<pre><code>y = w · x + b</code></pre>
+<ul>
+<li><code>w</code> — <strong>الوزن</strong> (Weight — وِيت): مقدار تغيّر y
+لكل وحدة زيادة في x.</li>
+<li><code>b</code> — <strong>الانحياز</strong> (Bias — بايَس): قيمة y حين
+x = 0.</li>
+<li>نتعلّم w و b من البيانات بتقليل دالة الخسارة.</li>
+</ul>
+<h3 id="دالة-الخسارة-متوسط-مربع-الخطأ">2.2 دالة الخسارة: متوسط مربع
+الخطأ</h3>
+<p>لمجموعة بيانات من n زوج (x, y)، يقيس MSE مدى بُعد التنبؤات عن
+الحقيقة:</p>
+<pre><code>MSE = (1/n) Σᵢ (w·xᵢ + b − yᵢ)²</code></pre>
+<p>هدف التدريب: إيجاد w و b يُقلِّلان MSE.</p>
+<h3 id="الهبوط-التدريجي">2.3 الهبوط التدريجي</h3>
+<p>المشتقات الجزئية لـ MSE بالنسبة لـ w وb:</p>
+<pre><code>∂MSE/∂w = (2/n) Σ (w·xᵢ + b − yᵢ) · xᵢ
+∂MSE/∂b = (2/n) Σ (w·xᵢ + b − yᵢ)</code></pre>
+<p>قاعدة التحديث (حقبة واحدة = مرور كامل على جميع البيانات):</p>
+<pre><code>w ← w − α · ∂MSE/∂w
+b ← b − α · ∂MSE/∂b</code></pre>
+<h3 id="التقارب-ومعدل-التعلم">2.4 التقارب ومعدل التعلم</h3>
+<table>
+<thead>
+<tr>
+<th>معدل التعلم α</th>
+<th>التأثير</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>كبير جداً</td>
+<td>الخسارة تتذبذب أو تتباعد</td>
+</tr>
+<tr>
+<td>صغير جداً</td>
+<td>يتقارب لكن ببطء شديد</td>
+</tr>
+<tr>
+<td>مناسب</td>
+<td>الخسارة تنخفض بسلاسة حتى الاستقرار</td>
+</tr>
+</tbody>
+</table>
+<p><strong>فحص التقارب</strong>: توقف حين
+<code>|loss_prev − loss_now| &lt; ε</code> (مثلاً ε = 1e-6).</p>
+<h3 id="البرنامج-الكامل">2.5 البرنامج الكامل</h3>
+<pre class="cpp"><code>#include &lt;stdio.h&gt;   // printf — للطباعة
+#include &lt;math.h&gt;    // fabs — للقيمة المطلقة
+
+#define N      6     // عدد عينات التدريب
+#define ALPHA  0.01  // معدل التعلم
+#define EPOCHS 1000  // الحد الأقصى للحقب
+
+int main(void) {
+    // بيانات التدريب: مساحة المنزل (م²) → السعر (بالآلاف)
+    double x[N] = {30, 50, 70, 90, 110, 130};  // مدخلات
+    double y[N] = {60, 90, 120, 145, 170, 200}; // مخرجات مستهدفة
+
+    double w = 0.0;          // الوزن (يبدأ من صفر)
+    double b = 0.0;          // الانحياز (يبدأ من صفر)
+    double prev_loss = 1e18; // الخسارة السابقة (كبيرة جداً في البداية)
+
+    for (int epoch = 0; epoch &lt; EPOCHS; epoch++) {
+        double dw = 0.0, db = 0.0, loss = 0.0;  // تراكم التدرجات والخسارة
+
+        for (int i = 0; i &lt; N; i++) {
+            double pred = w * x[i] + b;   // التنبؤ الحالي
+            double err  = pred - y[i];    // الخطأ
+            dw   += err * x[i];           // مساهمة ∂L/∂w
+            db   += err;                  // مساهمة ∂L/∂b
+            loss += err * err;            // الخطأ المربّع
+        }
+
+        loss /= N;                         // متوسط مربع الخطأ
+        w -= ALPHA * (2.0 / N) * dw;      // تحديث الوزن
+        b -= ALPHA * (2.0 / N) * db;      // تحديث الانحياز
+
+        if (fabs(prev_loss - loss) &lt; 1e-6) {     // فحص التقارب
+            printf(&quot;تقارب عند الحقبة %d\n&quot;, epoch); // طباعة الحقبة
+            break;
+        }
+        prev_loss = loss;                  // حفظ الخسارة للمقارنة
+
+        if (epoch % 100 == 0)
+            printf(&quot;حقبة %4d: خسارة=%.4f  w=%.4f  b=%.4f\n&quot;,
+                   epoch, loss, w, b);   // تقرير دوري
+    }
+
+    printf(&quot;التنبؤ لـ 100م²: %.1f ألف دولار\n&quot;, w * 100 + b);
+    return 0;
+}</code></pre>
+<hr />
+<h2 id="مصنف-بايز-الساذج">3. مُصنِّف بايز الساذج</h2>
+<h3 id="نظرية-بايز">3.1 نظرية بايز</h3>
+<pre><code>P(صنف | خصائص) = P(خصائص | صنف) · P(صنف) / P(خصائص)</code></pre>
+<p>بما أن <code>P(خصائص)</code> ثابت عبر الأصناف:</p>
+<pre><code>الصنف = argmax_c  P(خصائص | صنفc) · P(صنفc)</code></pre>
+<h3 id="فرضية-الاستقلالية-الساذجة">3.2 فرضية الاستقلالية الساذجة</h3>
+<p>حساب <code>P(جميع الخصائص معاً | صنف)</code> يتطلب بيانات ضخمة. بايز
+الساذج <strong>يفترض أن الخصائص مستقلة بشرط الصنف</strong>:</p>
+<pre><code>P(x₁, x₂, …, xₙ | صنف) ≈ P(x₁|صنف) · P(x₂|صنف) · … · P(xₙ|صنف)</code></pre>
+<p>هذا “ساذج” لأنه نادراً ما يكون صحيحاً، لكنه يعمل بفاعلية كبيرة في تصنيف
+النصوص وتصفية البريد المزعج.</p>
+<h3 id="خدعة-اللوغاريتم">3.3 خدعة اللوغاريتم</h3>
+<p>ضرب احتمالات صغيرة كثيرة ينتهي بـ <strong>تجاوز الحد الأدنى</strong>
+(Underflow — أندرفلو) وصولاً إلى 0.0. الحل: العمل في فضاء اللوغاريتم:</p>
+<pre><code>log P(صنف | خصائص) ∝ log P(صنف) + Σᵢ log P(xᵢ | صنف)</code></pre>
+<p>الجمع يحلّ محل الضرب — مستقر عددياً حتى مع آلاف الخصائص.</p>
+<h3 id="تمهيد-لابلاس">3.4 تمهيد لابلاس</h3>
+<p>إذا لم تظهر كلمة في التدريب: <code>P(كلمة | صنف) = 0</code> →
+اللوغاريتم <code>−∞</code>. تمهيد لابلاس (Laplace smoothing — لابلاس
+سمووثينغ) يُضيف 1 لكل كلمة:</p>
+<pre><code>P(كلمة | صنف) = (عدد(كلمة، صنف) + 1) / (مجموع_الكلمات_في_الصنف + حجم_المفردات)</code></pre>
+<h3 id="بايز-الساذج-الغاوسي-للخصائص-المستمرة">3.5 بايز الساذج الغاوسي
+(للخصائص المستمرة)</h3>
+<p>لقراءات المستشعرات المستمرة (درجة الحرارة، الضغط، التيار)، نفترض
+توزيعاً غاوسياً لكل خاصية لكل صنف:</p>
+<pre><code>P(xᵢ | صنف) = (1 / √(2π σ²)) · exp(−(xᵢ − μ)² / (2σ²))</code></pre>
+<p>نحسب μ (المتوسط) وσ² (التباين) لكل خاصية ولكل صنف من بيانات
+التدريب.</p>
+<h3 id="البرنامج-الكامل-مصنف-بريد-مزعج-بسيط">3.6 البرنامج الكامل (مصنِّف
+بريد مزعج بسيط)</h3>
+<pre class="cpp"><code>#include &lt;stdio.h&gt;   // printf — للطباعة
+#include &lt;math.h&gt;    // log — للوغاريتم الطبيعي
+
+#define VOCAB  5     // حجم المفردات: free, money, click, hello, friend
+#define SPAM   0     // مؤشر صنف البريد المزعج
+#define HAM    1     // مؤشر صنف البريد الطبيعي
+
+int main(void) {
+    // أعداد التكرار في التدريب: [صنف][كلمة]
+    int counts[2][VOCAB] = {
+        {2, 2, 2, 0, 0},   // مزعج: free×2, money×2, click×2
+        {0, 0, 0, 3, 2}    // طبيعي: hello×3, friend×2
+    };
+    int total[2]  = {6, 5};  // إجمالي الكلمات لكل صنف
+    int n_docs[2] = {3, 3};  // عدد المستندات لكل صنف
+    int n_total   = 6;       // إجمالي المستندات
+
+    // تصنيف رسالة جديدة: &quot;free money click&quot; → features[0,1,2] = 1
+    int features[VOCAB] = {1, 1, 1, 0, 0};  // وجود الكلمات
+
+    double best_score = -1e18;  // أفضل درجة حتى الآن
+    int    best_class = -1;     // الصنف الفائز
+
+    for (int c = 0; c &lt; 2; c++) {
+        // اللوغاريتم الاحتمالي المسبق: log P(صنف)
+        double score = log((double)n_docs[c] / n_total);
+
+        for (int f = 0; f &lt; VOCAB; f++) {
+            if (!features[f]) continue;   // تجاهل الكلمات الغائبة
+
+            // احتمال لوغاريتمي مُمهَّد بلابلاس
+            double p = (counts[c][f] + 1.0) /
+                       (total[c] + VOCAB);    // تمهيد add-1
+            score += log(p);              // تجميع الاحتمال اللوغاريتمي
+        }
+
+        printf(&quot;درجة الصنف %d: %.4f\n&quot;, c, score);  // طباعة الدرجة
+
+        if (score &gt; best_score) {         // تحديث الأفضل
+            best_score = score;
+            best_class = c;
+        }
+    }
+
+    printf(&quot;التصنيف: %s\n&quot;,
+           best_class == SPAM ? &quot;بريد مزعج&quot; : &quot;بريد طبيعي&quot;);
+    return 0;
+}</code></pre>
+<hr />
+<h2 id="تجميع-k-means">4. تجميع K-Means</h2>
+<h3 id="الخوارزمية">4.1 الخوارزمية</h3>
+<p>K-means <strong>غير خاضعة للإشراف</strong> — لا توصيفات، فقط
+بنية.</p>
+<p><strong>الخطوات:</strong> 1. اختر k مركز جاذبية (Centroid — سنترويد)
+مبدئياً. 2. <strong>خطوة التخصيص</strong>: كل نقطة تنتمي إلى أقرب مركز.
+3. <strong>خطوة التحديث</strong>: أعِد حساب كل مركز كمتوسط نقاطه المخصَّصة.
+4. كرّر 2–3 حتى تتوقف المراكز عن التحرك (التقارب).</p>
+<h3 id="تهيئة-k-means">4.2 تهيئة k-means++</h3>
+<p>التهيئة العشوائية قد تضع كل المراكز في مجموعة كثيفة واحدة. k-means++
+يُفرِّقها:</p>
+<ol type="1">
+<li>اختر المركز الأول عشوائياً.</li>
+<li>لكل مركز تالٍ: اختر نقطة بالتناسب مع <strong>المسافة المربَّعة من أقرب
+مركز موجود</strong>.</li>
+</ol>
+<p>النتيجة: مراكز أكثر تباعداً، تقارب أسرع، نتائج أكثر اتساقاً.</p>
+<h3 id="اختيار-k-طريقة-الكوع">4.3 اختيار k: طريقة الكوع</h3>
+<p>شغِّل k-means لقيم k = 1, 2, …, 10. ارسم <strong>القصور الذاتي</strong>
+(Inertia — إنِرشا — مجموع المسافات المربَّعة من النقاط إلى مراكزها) في
+مقابل k. ابحث عن “الكوع” — النقطة التي يُصبح عندها الكسب من إضافة مجموعة
+جديدة ضئيلاً.</p>
+<h3 id="البرنامج-الكامل-1">4.4 البرنامج الكامل</h3>
+<pre class="cpp"><code>#include &lt;stdio.h&gt;    // printf — للطباعة
+#include &lt;stdlib.h&gt;   // rand, srand — للعشوائية
+#include &lt;float.h&gt;    // DBL_MAX — أكبر قيمة double
+#include &lt;time.h&gt;     // time — لبذرة العشوائية
+
+#define N  8    // عدد النقاط
+#define K  2    // عدد المجموعات
+#define MAX_ITER 100  // الحد الأقصى للتكرارات
+
+typedef struct { double x, y; } Point;  // نقطة ثنائية الأبعاد
+
+// المسافة المربَّعة (بدون جذر تربيعي للمقارنة)
+double dist2(Point a, Point b) {
+    double dx = a.x - b.x;   // الفرق في x
+    double dy = a.y - b.y;   // الفرق في y
+    return dx*dx + dy*dy;     // المسافة المربَّعة
+}
+
+int main(void) {
+    srand((unsigned)time(NULL));  // تهيئة المولِّد العشوائي
+
+    // نقاط في مجموعتين طبيعيتين
+    Point pts[N] = {{1,1},{1,2},{2,1},{2,2},{8,8},{8,9},{9,8},{9,9}};
+
+    // تهيئة المراكز: نقطتان عشوائيتان
+    Point cents[K];
+    cents[0] = pts[rand() % N];   // المركز الأول عشوائي
+    cents[1] = pts[rand() % N];   // المركز الثاني عشوائي
+
+    int assign[N];  // تخصيص المجموعة لكل نقطة
+
+    for (int iter = 0; iter &lt; MAX_ITER; iter++) {
+        // خطوة التخصيص: كل نقطة → أقرب مركز
+        for (int i = 0; i &lt; N; i++) {
+            double best = DBL_MAX;           // أفضل (أصغر) مسافة
+            for (int c = 0; c &lt; K; c++) {
+                double d = dist2(pts[i], cents[c]);  // المسافة للمركز c
+                if (d &lt; best) { best = d; assign[i] = c; }  // تحديث
+            }
+        }
+
+        // خطوة التحديث: إعادة حساب المراكز
+        Point new_cents[K];
+        int   counts[K];
+        for (int c = 0; c &lt; K; c++) {
+            new_cents[c].x = 0; new_cents[c].y = 0;  // تصفير المجاميع
+            counts[c] = 0;                             // تصفير العداد
+        }
+        for (int i = 0; i &lt; N; i++) {
+            new_cents[assign[i]].x += pts[i].x;  // إضافة x
+            new_cents[assign[i]].y += pts[i].y;  // إضافة y
+            counts[assign[i]]++;                  // زيادة العداد
+        }
+        for (int c = 0; c &lt; K; c++) {
+            if (counts[c] &gt; 0) {
+                new_cents[c].x /= counts[c];  // متوسط x
+                new_cents[c].y /= counts[c];  // متوسط y
+            }
+        }
+
+        // فحص التقارب: توقف إذا لم تتحرك المراكز
+        double moved = 0;
+        for (int c = 0; c &lt; K; c++)
+            moved += dist2(cents[c], new_cents[c]);  // مجموع التحرك
+        for (int c = 0; c &lt; K; c++) cents[c] = new_cents[c]; // تحديث
+        if (moved &lt; 1e-10) break;  // تقارب
+    }
+
+    for (int i = 0; i &lt; N; i++)
+        printf(&quot;النقطة (%.0f,%.0f) → مجموعة %d\n&quot;,
+               pts[i].x, pts[i].y, assign[i]);   // طباعة النتائج
+    return 0;
+}</code></pre>
+<hr />
+<h2 id="شجرة-القرار">5. شجرة القرار</h2>
+<h3 id="مقاييس-جودة-الانقسام">5.1 مقاييس جودة الانقسام</h3>
+<p><strong>شائبة جيني</strong> (Gini impurity — جيني إمبيوريتي):</p>
+<pre><code>Gini(S) = 1 − Σ_c p_c²</code></pre>
+<ul>
+<li>عقدة نقية (صنف واحد): Gini = 0.</li>
+<li>انقسام متساوٍ بين صنفين: Gini = 0.5.</li>
+</ul>
+<p><strong>الإنتروبيا</strong> (Entropy — إنتروبي) — بديل من نظرية
+المعلومات:</p>
+<pre><code>H(S) = −Σ_c p_c · log₂(p_c)</code></pre>
+<ul>
+<li>عقدة نقية: H = 0. انقسام متساوٍ: H = 1 بت.</li>
+</ul>
+<p><strong>الكسب المعلوماتي</strong>:</p>
+<pre><code>IG = Gini(الأب) − (n_left/n)·Gini(left) − (n_right/n)·Gini(right)</code></pre>
+<h3 id="هيكل-العقدة-في-c">5.2 هيكل العقدة في C++</h3>
+<pre class="cpp"><code>// عقدة في شجرة القرار: إما انقسام أو ورقة
+typedef struct TreeNode {
+    int    feature;          // رقم الخاصية للانقسام (-1 إذا ورقة)
+    double threshold;        // عتبة الانقسام: يسار ≤ عتبة، يمين &gt; عتبة
+    int    leaf_class;       // الصنف المتوقَّع (صالح فقط إذا feature == -1)
+    struct TreeNode *left;   // الشجرة الفرعية اليسرى
+    struct TreeNode *right;  // الشجرة الفرعية اليمنى
+} TreeNode;</code></pre>
+<h3 id="خوارزمية-البناء-شبه-رمز">5.3 خوارزمية البناء (شبه رمز)</h3>
+<pre><code>build(data, depth):
+  if depth ≥ MAX_DEPTH or all_same_class(data) or |data| &lt; MIN_SAMPLES:
+      return leaf(majority_class(data))
+  
+  best_ig = 0, best_feat = -1, best_thresh = 0
+  for each feature f:
+      for each threshold t in unique_values(data, f):
+          قسِّم البيانات → left (feat ≤ t) و right (feat &gt; t)
+          ig = IG(data, left, right)
+          if ig &gt; best_ig: best_ig = ig; best_feat = f; best_thresh = t
+  
+  if best_ig == 0: return leaf(majority_class(data))
+  left_data, right_data = split(data, best_feat, best_thresh)
+  return node(best_feat, best_thresh,
+              left = build(left_data, depth+1),
+              right = build(right_data, depth+1))</code></pre>
+<h3 id="معايير-التوقف-والإفراط-في-التخصيص">5.4 معايير التوقف والإفراط في
+التخصيص</h3>
+<p>شجرة قرار بلا قيود تحفظ مجموعة التدريب كاملاً — كل ورقة عينة واحدة،
+دقة 100% في التدريب، دقة 0% في التعميم. معايير التوقف:</p>
+<table>
+<thead>
+<tr>
+<th>المعيار</th>
+<th>التأثير</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>max_depth</code></td>
+<td>يُقيِّد ارتفاع الشجرة</td>
+</tr>
+<tr>
+<td><code>min_samples_leaf</code></td>
+<td>الورقة تحتاج ≥ N عينة</td>
+</tr>
+<tr>
+<td><code>min_info_gain</code></td>
+<td>انقسام فقط إذا كان الكسب ذا أهمية</td>
+</tr>
+</tbody>
+</table>
+<h3 id="الغابات-العشوائية">5.5 الغابات العشوائية</h3>
+<p>الغابة العشوائية (Random Forest — رانِدم فوريست) تُدرِّب أشجاراً كثيرة، كل
+منها على <strong>عيِّنة بالاستبدال</strong> (Bootstrap sample — بوتستراب
+سامبل) من البيانات وعلى مجموعة عشوائية من الخصائص، ثم تأخذ التصويت
+بالأغلبية. أكثر استقراراً وأصعب إفراطاً في التخصيص.</p>
+<hr />
+<h2 id="خط-أنابيب-البيانات">6. خط أنابيب البيانات</h2>
+<h3 id="هيكل-متجه-الخصائص">6.1 هيكل متجه الخصائص</h3>
+<pre class="cpp"><code>#define NUM_FEATURES 4    // عدد الخصائص لكل عينة
+#define MAX_SAMPLES  200  // الحجم الأقصى للمجموعة (تخصيص ساكن للمعالجات المصغّرة)
+
+typedef struct {
+    double features[NUM_FEATURES];  // خصائص المدخل الرقمي
+    int    label;                   // الصنف الصحيح
+} Sample;
+
+Sample dataset[MAX_SAMPLES];  // كامل المجموعة على الكومة الساكنة</code></pre>
+<h3 id="تطبيع-الخصائص">6.2 تطبيع الخصائص</h3>
+<p>الخصائص ذات المقاييس المختلفة (العمر: 0–100، الراتب: 0–100000) تُربِك
+خوارزميات المسافة (k-means، kNN) وتبطّئ الهبوط التدريجي. طبِّع قبل
+التدريب.</p>
+<p><strong>مقياس Min-Max</strong> (النطاق → [0, 1]):</p>
+<pre><code>x_norm = (x − min) / (max − min)</code></pre>
+<p><strong>التوحيد القياسي Z-Score</strong> (متوسط 0، انحراف معياري
+1):</p>
+<pre><code>x_std = (x − μ) / σ</code></pre>
+<p>احسب الإحصائيات (min, max, μ, σ) من <strong>مجموعة التدريب
+فقط</strong> — لا من الاختبار أبداً.</p>
+<h3 id="تقسيم-التدريبالاختبار-والدقة">6.3 تقسيم التدريب/الاختبار
+والدقة</h3>
+<pre class="cpp"><code>#include &lt;stdio.h&gt;    // printf — للطباعة
+#include &lt;stdlib.h&gt;   // rand — للعشوائية
+
+// ترتيب عشوائي (Fisher-Yates — غير متحيّز)
+void shuffle(Sample *arr, int n) {
+    for (int i = n - 1; i &gt; 0; i--) {
+        int j = rand() % (i + 1);   // مؤشر عشوائي ≤ i
+        Sample tmp = arr[i];        // تبديل arr[i] وarr[j]
+        arr[i] = arr[j];
+        arr[j] = tmp;
+    }
+}</code></pre>
+<hr />
+<h2 id="التكميم-تقليص-تكلفة-الاستدلال">7. التكميم — تقليص تكلفة
+الاستدلال</h2>
+<h3 id="لماذا-نكمم">7.1 لماذا نُكمِّم؟</h3>
+<p>وزن شبكة عصبية يشغل 4 بايتات كـ float32. معالج مصغّر بذاكرة 1 ميغابايت
+يسع 250,000 وزن فقط — شبكة ضئيلة جداً. التكميم إلى int8 (بايت واحد) يُضاعف
+الاتساع 4 مرات، إضافةً إلى أن الضرب الصحيح أسرع من الفاصلة العائمة على
+المعالجات بدون وحدة FPU.</p>
+<h3 id="التكميم-المتماثل">7.2 التكميم المتماثل</h3>
+<p>ربط النطاق العائم [−R, +R] بنطاق int8 [−127, +127]:</p>
+<pre><code>scale       = R / 127
+مُكمَّم      = round(قيمة_عائمة / scale)   // اقتطاع إلى [-127, 127]
+مُرجَّع عائم = مُكمَّم × scale               // للتحقق</code></pre>
+<h3 id="البرنامج-الكامل-تكميم-استدلال-تحقق">7.3 البرنامج الكامل (تكميم +
+استدلال + تحقق)</h3>
+<pre class="cpp"><code>#include &lt;stdio.h&gt;   // printf — للطباعة
+#include &lt;math.h&gt;    // round, fabs — للتقريب والقيمة المطلقة
+
+#define CLIP(v, lo, hi) ((v)&lt;(lo)?(lo):((v)&gt;(hi)?(hi):(v)))  // اقتطاع
+
+void quantize_weights(const double *w, signed char *q, int n, double *scale_out) {
+    double max_val = 0;
+    for (int i = 0; i &lt; n; i++)
+        if (fabs(w[i]) &gt; max_val) max_val = fabs(w[i]);  // أكبر |w|
+
+    *scale_out = max_val / 127.0;  // عامل المقياس
+
+    for (int i = 0; i &lt; n; i++) {
+        int q_val = (int)round(w[i] / *scale_out);  // تكميم
+        q[i] = (signed char)CLIP(q_val, -127, 127); // اقتطاع إلى int8
+    }
+}
+
+int main(void) {
+    double      weights[4] = {0.8, -0.3, 0.15, -0.95};  // أوزان عائمة
+    signed char qw[4];                                    // مخرج مُكمَّم
+    double      scale;                                    // عامل المقياس
+
+    quantize_weights(weights, qw, 4, &amp;scale);   // تطبيق التكميم
+
+    printf(&quot;المقياس: %.6f\n&quot;, scale);           // طباعة المقياس
+    for (int i = 0; i &lt; 4; i++)
+        printf(&quot;w=%.2f → q=%d → مُرجَّع=%.4f\n&quot;,
+               weights[i], qw[i], qw[i] * scale);  // مقارنة القيم
+    return 0;
+}</code></pre>
+<h3 id="ما-بعد-التدريب-مقابل-التكميم-أثناء-التدريب">7.4 ما بعد التدريب
+مقابل التكميم أثناء التدريب</h3>
+<table>
+<colgroup>
+<col style="width: 27%" />
+<col style="width: 15%" />
+<col style="width: 57%" />
+</colgroup>
+<thead>
+<tr>
+<th>الطريقة</th>
+<th>متى</th>
+<th>التأثير على الدقة</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>تكميم ما بعد التدريب</strong></td>
+<td>بعد التدريب، لا حاجة لبيانات</td>
+<td>−0.1 إلى −1% عادةً</td>
+</tr>
+<tr>
+<td><strong>تكميم أثناء التدريب (QAT)</strong></td>
+<td>أثناء التدريب، يُحاكي تقريب int8</td>
+<td>شبه معدوم</td>
+</tr>
+</tbody>
+</table>
+<p>المعالجات المصغّرة تستخدم دائماً تكميم ما بعد التدريب.</p>
+<hr />
+<h2 id="مقاييس-تقييم-النموذج">8. مقاييس تقييم النموذج</h2>
+<h3 id="مصفوفة-الارتباك">8.1 مصفوفة الارتباك</h3>
+<p>لمصنِّف ثنائي (مزعج/طبيعي)، نعدّ النتائج على مجموعة الاختبار:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>متوقَّع إيجابي</th>
+<th>متوقَّع سلبي</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>فعلي إيجابي</strong></td>
+<td>TP (إيجابي صحيح)</td>
+<td>FN (سلبي خاطئ)</td>
+</tr>
+<tr>
+<td><strong>فعلي سلبي</strong></td>
+<td>FP (إيجابي خاطئ)</td>
+<td>TN (سلبي صحيح)</td>
+</tr>
+</tbody>
+</table>
+<p>الدقة وحدها مُضلِّلة حين تكون الأصناف غير متوازنة (97% من صنف واحد →
+تنبأ دائماً بـ “صنف 0” للحصول على 97% دقة بدون تعلم فعلي).</p>
+<h3 id="الدقة-والاستدعاء-وf1">8.2 الدقة والاستدعاء وF1</h3>
+<pre><code>الدقة (Precision)    = TP / (TP + FP)   — من كل التنبؤات الإيجابية، كم كانت صحيحة؟
+الاستدعاء (Recall)   = TP / (TP + FN)   — من كل الإيجابيات الفعلية، كم اكتشفنا؟
+F1-score             = 2 · P · R / (P + R)  — المتوسط التوافقي (توازن بين الاثنين)</code></pre>
+<table>
+<thead>
+<tr>
+<th>المقياس</th>
+<th>استخدمه حين</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>الدقة</td>
+<td>تكلفة الإنذار الزائف مرتفعة (فلتر يحجب بريداً مهماً)</td>
+</tr>
+<tr>
+<td>الاستدعاء</td>
+<td>تكلفة الفقدان مرتفعة (فحص السرطان)</td>
+</tr>
+<tr>
+<td>F1</td>
+<td>كلاهما مهم بالتساوي</td>
+</tr>
+</tbody>
+</table>
+<h3 id="الحساب-في-c">8.3 الحساب في C</h3>
+<pre class="cpp"><code>#include &lt;stdio.h&gt;   // printf — للطباعة
+
+void eval_binary(int *true_labels, int *pred_labels, int n) {
+    int tp = 0, fp = 0, fn = 0, tn = 0;  // خلايا مصفوفة الارتباك
+
+    for (int i = 0; i &lt; n; i++) {
+        int t = true_labels[i];    // الصنف الفعلي
+        int p = pred_labels[i];    // الصنف المتوقَّع
+        if      (t == 1 &amp;&amp; p == 1) tp++;  // إيجابي صحيح
+        else if (t == 0 &amp;&amp; p == 1) fp++;  // إيجابي خاطئ
+        else if (t == 1 &amp;&amp; p == 0) fn++;  // سلبي خاطئ
+        else                       tn++;  // سلبي صحيح
+    }
+
+    double prec = (tp + fp) &gt; 0 ? (double)tp / (tp + fp) : 0;  // الدقة
+    double rec  = (tp + fn) &gt; 0 ? (double)tp / (tp + fn) : 0;  // الاستدعاء
+    double f1   = (prec + rec) &gt; 0
+                  ? 2.0 * prec * rec / (prec + rec) : 0;        // F1
+
+    printf(&quot;TP=%d FP=%d FN=%d TN=%d\n&quot;, tp, fp, fn, tn);
+    printf(&quot;الدقة=%.3f  الاستدعاء=%.3f  F1=%.3f\n&quot;, prec, rec, f1);
+}</code></pre>
+<hr />
+<h2 id="خط-أنابيب-الاستدلال-على-الجهاز">9. خط أنابيب الاستدلال على
+الجهاز</h2>
+<h3 id="بنية-النموذج-المنشور">9.1 بنية النموذج المنشور</h3>
+<p>النموذج المُدرَّب المخزَّن على فلاش يتكون من: - <strong>البنية
+المعمارية</strong> (مُرمَّزة في مصدر C — أحجام الطبقات، دوال التفعيل). -
+<strong>الأوزان</strong> (مصفوفات float أو int8 مُكمَّمة، مُخزَّنة كملف رأس
+<code>.h</code> أو مُحمَّلة من بطاقة SD). - <strong>دالة الاستدلال</strong>
+(المرور الأمامي — سلسلة من ضرب المصفوفة بالمتجه وتطبيق دوال
+التفعيل).</p>
+<h3 id="قاعدة-التخصيص-الساكن">9.2 قاعدة التخصيص الساكن</h3>
+<p>برامج المعالجات المصغّرة يجب ألا تستخدم <code>malloc</code> أثناء
+التشغيل — تشتيت الكومة يُسبِّب أعطالاً غير متوقعة في الأنظمة التي تعمل لفترة
+طويلة. جميع المخازن مُعلَنة كمصفوفات عالمية أو على المكدس بأحجام ثابتة في
+وقت التصريف:</p>
+<pre class="cpp"><code>// مخازن الاستدلال — أحجام ثابتة، بدون malloc
+#define L1_SIZE  16   // الخلايا العصبية في الطبقة المخفية 1
+#define OUT_SIZE  2   // عدد الأصناف في المخرج
+
+static double layer1_out[L1_SIZE];  // مخزن تفعيل الطبقة 1
+static double output[OUT_SIZE];     // المخرج النهائي
+
+// الأوزان في ذاكرة فلاش (للقراءة فقط)
+static const double W1[L1_SIZE][4] = { /* … قيم مُدرَّبة … */ };
+static const double b1[L1_SIZE]    = { /* … */ };</code></pre>
+<h3 id="حلقة-الاستدلال">9.3 حلقة الاستدلال</h3>
+<pre class="cpp"><code>#include &lt;math.h&gt;   // exp — لـ sigmoid/softmax إذا لزم
+
+// ReLU: max(0, x)
+double relu(double x) { return x &gt; 0 ? x : 0; }  // دالة التفعيل
+
+// تشغيل المرور الأمامي؛ يُعيد مؤشر الصنف المتوقَّع
+int infer(const double *input) {
+    // الطبقة 1: ضرب المصفوفة بالمتجه + الانحياز + ReLU
+    for (int j = 0; j &lt; L1_SIZE; j++) {
+        double sum = b1[j];                     // ابدأ بالانحياز
+        for (int i = 0; i &lt; 4; i++)
+            sum += W1[j][i] * input[i];         // حاصل الضرب النقطي
+        layer1_out[j] = relu(sum);              // تطبيق التفعيل
+    }
+    // (الطبقات التالية تتبع نفس النمط)
+
+    // Argmax: أعِد مؤشر أعلى قيمة في المخرج
+    int best = 0;
+    for (int c = 1; c &lt; OUT_SIZE; c++)
+        if (output[c] &gt; output[best]) best = c;  // تتبع القيمة الأعلى
+    return best;                                  // الصنف المتوقَّع
+}</code></pre>
+<h3 id="قياس-زمن-الاستدلال">9.4 قياس زمن الاستدلال</h3>
+<pre class="cpp"><code>#include &lt;time.h&gt;   // clock_t — لقياس الوقت
+
+clock_t t0 = clock();                     // ابدأ المؤقت
+int predicted = infer(sensor_reading);    // تشغيل الاستدلال
+clock_t t1 = clock();                     // أوقف المؤقت
+
+double ms = 1000.0 * (t1 - t0) / CLOCKS_PER_SEC;  // تحويل إلى مللي ثانية
+printf(&quot;زمن الاستدلال: %d مللي ثانية\n&quot;, (int)ms); // طباعة الزمن</code></pre>
+<hr />
+<h2 id="تحسين-الذاكرة-والسرعة-في-المعالجات-المصغرة">10. تحسين الذاكرة
+والسرعة في المعالجات المصغّرة</h2>
+<h3 id="تجنب-الكومة-الديناميكية">10.1 تجنّب الكومة الديناميكية</h3>
+<table>
+<thead>
+<tr>
+<th>العملية</th>
+<th>آمنة على المعالج المصغّر؟</th>
+<th>السبب</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>malloc</code> / <code>new</code></td>
+<td>فقط أثناء التهيئة</td>
+<td>تشتيت الكومة مع الوقت</td>
+</tr>
+<tr>
+<td>مصفوفات المكدس</td>
+<td>نعم</td>
+<td>LIFO، بدون تشتيت</td>
+</tr>
+<tr>
+<td>المصفوفات العالمية/الساكنة</td>
+<td>نعم</td>
+<td>عنوان ثابت، بدون تخصيص</td>
+</tr>
+<tr>
+<td>حاويات STL (<code>vector</code>, <code>map</code>)</td>
+<td>لا</td>
+<td>تخصيص ديناميكي واستثناءات</td>
+</tr>
+</tbody>
+</table>
+<h3 id="الحساب-ذو-النقطة-الثابتة">10.2 الحساب ذو النقطة الثابتة</h3>
+<p>الحساب ذو الفاصلة العائمة مُكلِف على المعالجات بدون وحدة FPU. نستبدل
+<code>float</code> بأعداد صحيحة مُدرَّجة:</p>
+<pre class="cpp"><code>// Q8 نقطة ثابتة: القيمة مُخزَّنة كعدد صحيح × 2⁻⁸ (أي × 1/256)
+typedef int16_t q8_t;
+#define FLOAT_TO_Q8(x)  ((q8_t)((x) * 256))          // تحويل float → Q8
+#define Q8_TO_FLOAT(x)  ((double)(x) / 256.0)          // تحويل Q8 → float
+#define Q8_MUL(a,b)     ((q8_t)(((int32_t)(a) * (b)) &gt;&gt; 8))  // ضرب Q8</code></pre>
+<h3 id="فك-لف-الحلقة-وكفاءة-ذاكرة-التخزين-المؤقت">10.3 فكّ لف الحلقة
+وكفاءة ذاكرة التخزين المؤقت</h3>
+<p>فك اللف اليدوي الصغير (معالجة 4 عناصر في كل تكرار بدلاً من واحد) يُقلِّص
+تكاليف إدارة الحلقة ويُضاعف الإنتاجية:</p>
+<pre class="cpp"><code>// حلقة عادية
+for (int i = 0; i &lt; n; i++) sum += a[i] * b[i];
+
+// مفكوكة 4×× (لـ n قابل للقسمة على 4)
+for (int i = 0; i &lt; n; i += 4) {
+    sum += a[i]*b[i] + a[i+1]*b[i+1] + a[i+2]*b[i+2] + a[i+3]*b[i+3];
+}</code></pre>
+<p>اصل إلى الذاكرة بترتيب الصفوف (C مصفوفاته بترتيب الصفوف) لتعظيم إعادة
+استخدام سطر ذاكرة التخزين المؤقت.</p>
+<hr />
+<h2 id="اختبار-الشفرة-والتحقق-منها">11. اختبار الشفرة والتحقق منها</h2>
+<h3 id="اختبارات-الوحدة-للمدخلات-المعروفة">11.1 اختبارات الوحدة للمدخلات
+المعروفة</h3>
+<p>لكل نموذج، عرِّف مجموعة صغيرة من المدخلات بمخرجات متوقَّعة معروفة، وتحقق
+منها عند بدء التشغيل:</p>
+<pre class="cpp"><code>#include &lt;assert.h&gt;   // assert — للتأكيد
+#include &lt;math.h&gt;     // fabs — للقيمة المطلقة
+
+void test_linear_regression(void) {
+    // بعد التدريب على بيانات y = 2x + 1
+    double w = 2.0, b = 1.0;          // أوزان معروفة
+    double pred = w * 5.0 + b;        // التنبؤ لـ x=5: يجب أن يكون 11
+    assert(fabs(pred - 11.0) &lt; 0.01); // تأكيد ضمن الهامش
+    printf(&quot;اختبار الانحدار الخطي: ناجح\n&quot;);
+}</code></pre>
+<h3 id="معيار-الدقة-على-البيانات-المحجوبة">11.2 معيار الدقة على البيانات
+المحجوبة</h3>
+<p>احتفظ بـ 20% من المجموعة منفصلةً عن التدريب. بعد تحميل الأوزان على
+الجهاز، شغِّل مجموعة الاختبار عبر الاستدلال وتحقق من أن الدقة ≥ العتبة
+المحددة (مثلاً ≥ 90%).</p>
+<h3 id="قائمة-فحص-الملف-الشخصي">11.3 قائمة فحص الملف الشخصي</h3>
+<table>
+<thead>
+<tr>
+<th>الفحص</th>
+<th>الطريقة</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>زمن الاستدلال</td>
+<td>عداد الدورات بالعتاد أو <code>clock()</code></td>
+</tr>
+<tr>
+<td>ذروة استخدام RAM</td>
+<td>ملف الرابط: <code>.bss</code> + <code>.data</code> + أقصى عمق
+للمكدس</td>
+</tr>
+<tr>
+<td>استخدام الفلاش</td>
+<td><code>arm-none-eabi-size firmware.elf</code></td>
+</tr>
+<tr>
+<td>الدقة</td>
+<td>الاختبار على مجموعة محجوبة مع تقرير الدقة/الاستدعاء/F1</td>
+</tr>
+<tr>
+<td>الطاقة</td>
+<td>مسبار التيار خلال نافذة الاستدلال</td>
+</tr>
+</tbody>
+</table>
+<h3 id="قابلية-إعادة-الإنتاج">11.4 قابلية إعادة الإنتاج</h3>
+<ul>
+<li>زرع المولِّدات العشوائية ببذرة ثابتة للاختبار الحتمي.</li>
+<li>تسجيل التنبؤات على مجموعة ثابتة من المدخلات عبر المنفذ التسلسلي
+لمقارنة إصدارات البرامج الثابتة.</li>
+<li>تحقق من أن تبديل ترتيب بايتات مصفوفات الأوزان لا يُغيِّر التنبؤات بصمت
+(خطأ تسلسل البايت).</li>
+</ul>
+<hr />
+<h2 id="قاموس-المصطلحات">قاموس المصطلحات</h2>
+<table>
+<thead>
+<tr>
+<th>المصطلح العربي</th>
+<th>المصطلح الإنجليزي</th>
+<th>اللفظ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>انحدار خطي</td>
+<td>Linear regression</td>
+<td>لينير ريغريشن</td>
+</tr>
+<tr>
+<td>هبوط تدريجي</td>
+<td>Gradient descent</td>
+<td>غراديَنت ديسنت</td>
+</tr>
+<tr>
+<td>معدل التعلم</td>
+<td>Learning rate</td>
+<td>لِرنينغ ريت</td>
+</tr>
+<tr>
+<td>دالة الخسارة</td>
+<td>Loss function</td>
+<td>لوس فانكشن</td>
+</tr>
+<tr>
+<td>متوسط مربع الخطأ</td>
+<td>Mean squared error (MSE)</td>
+<td>مين سكوِرد إرور</td>
+</tr>
+<tr>
+<td>تقارب</td>
+<td>Convergence</td>
+<td>كونفِرجنس</td>
+</tr>
+<tr>
+<td>بايز الساذج</td>
+<td>Naïve Bayes</td>
+<td>نايف بايَز</td>
+</tr>
+<tr>
+<td>تمهيد لابلاس</td>
+<td>Laplace smoothing</td>
+<td>لابلاس سمووثينغ</td>
+</tr>
+<tr>
+<td>احتمالات لوغاريتمية</td>
+<td>Log probabilities</td>
+<td>لوغ بروباباليتيز</td>
+</tr>
+<tr>
+<td>بايز الساذج الغاوسي</td>
+<td>Gaussian Naïve Bayes</td>
+<td>غاوسيَن نايف بايَز</td>
+</tr>
+<tr>
+<td>تجميع K-Means</td>
+<td>K-means clustering</td>
+<td>كاي-مينز كلاسترينغ</td>
+</tr>
+<tr>
+<td>مركز جاذبية</td>
+<td>Centroid</td>
+<td>سنترويد</td>
+</tr>
+<tr>
+<td>قصور ذاتي</td>
+<td>Inertia</td>
+<td>إنِرشا</td>
+</tr>
+<tr>
+<td>شجرة القرار</td>
+<td>Decision tree</td>
+<td>ديسيجن تري</td>
+</tr>
+<tr>
+<td>شائبة جيني</td>
+<td>Gini impurity</td>
+<td>جيني إمبيوريتي</td>
+</tr>
+<tr>
+<td>إنتروبيا</td>
+<td>Entropy</td>
+<td>إنتروبي</td>
+</tr>
+<tr>
+<td>كسب معلوماتي</td>
+<td>Information gain</td>
+<td>إنفورميشن غين</td>
+</tr>
+<tr>
+<td>إفراط في التخصيص</td>
+<td>Overfitting</td>
+<td>أوفرفيتينغ</td>
+</tr>
+<tr>
+<td>غابة عشوائية</td>
+<td>Random Forest</td>
+<td>رانِدم فوريست</td>
+</tr>
+<tr>
+<td>متجه الخصائص</td>
+<td>Feature vector</td>
+<td>فيتشر فيكتور</td>
+</tr>
+<tr>
+<td>تكميم</td>
+<td>Quantization</td>
+<td>كوانتايزيشن</td>
+</tr>
+<tr>
+<td>عامل المقياس</td>
+<td>Scale factor</td>
+<td>سكيل فاكتور</td>
+</tr>
+<tr>
+<td>مصفوفة الارتباك</td>
+<td>Confusion matrix</td>
+<td>كونفيوجن ماتريكس</td>
+</tr>
+<tr>
+<td>دقة</td>
+<td>Precision</td>
+<td>بريسيجن</td>
+</tr>
+<tr>
+<td>استدعاء</td>
+<td>Recall</td>
+<td>ريكول</td>
+</tr>
+<tr>
+<td>F1-score</td>
+<td>F1-score</td>
+<td>إف-وَن سكور</td>
+</tr>
+<tr>
+<td>تخصيص ساكن</td>
+<td>Static allocation</td>
+<td>ستاتِك ألوكيشن</td>
+</tr>
+<tr>
+<td>نقطة ثابتة</td>
+<td>Fixed-point</td>
+<td>فيكسد-بوينت</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="أمثلة-عملية">أمثلة عملية</h2>
+<h3 id="المثال-1-حلقة-التدريب-الكاملة-للانحدار-الخطي">المثال 1 — حلقة
+التدريب الكاملة للانحدار الخطي</h3>
+<p>(انظر §2.5 أعلاه — برنامج هبوط التدرج لأسعار المنازل هو المثال العملي
+الكامل.)</p>
+<h3 id="المثال-2-k-means-على-قراءات-المستشعرات">المثال 2 — K-Means على
+قراءات المستشعرات</h3>
+<pre class="cpp"><code>#include &lt;stdio.h&gt;    // printf — للطباعة
+#include &lt;float.h&gt;    // DBL_MAX — أكبر قيمة double
+
+#define N   6    // عدد قراءات المستشعر
+#define K   2    // منطقتا تشغيل متوقَّعتان
+
+typedef struct { double temp; double hum; } Reading;  // قراءة مستشعر
+
+int main(void) {
+    // بيانات المستشعر: درجة حرارة (°م) + رطوبة (%)
+    Reading pts[N] = {{22,45},{23,47},{21,44},{35,80},{36,82},{34,79}};
+
+    // تهيئة المراكز: أول نقطة من كل &quot;نصف&quot;
+    Reading cents[K] = {pts[0], pts[N/2]};
+
+    int assign[N];  // تخصيص المجموعة لكل قراءة
+
+    for (int iter = 0; iter &lt; 50; iter++) {
+        // التخصيص: كل قراءة → أقرب مركز
+        for (int i = 0; i &lt; N; i++) {
+            double best = DBL_MAX;
+            for (int c = 0; c &lt; K; c++) {
+                double dt = pts[i].temp - cents[c].temp;  // فرق الحرارة
+                double dh = pts[i].hum  - cents[c].hum;   // فرق الرطوبة
+                double d  = dt*dt + dh*dh;                // مسافة مربَّعة
+                if (d &lt; best) { best = d; assign[i] = c; }
+            }
+        }
+
+        // التحديث: إعادة حساب المراكز
+        double st[K]={0}, sh[K]={0}; int cnt[K]={0};
+        for (int i = 0; i &lt; N; i++) {
+            st[assign[i]] += pts[i].temp;   // مجموع درجات الحرارة
+            sh[assign[i]] += pts[i].hum;    // مجموع الرطوبات
+            cnt[assign[i]]++;               // عداد النقاط
+        }
+        for (int c = 0; c &lt; K; c++) {
+            if (cnt[c]) {
+                cents[c].temp = st[c] / cnt[c];  // متوسط الحرارة
+                cents[c].hum  = sh[c] / cnt[c];  // متوسط الرطوبة
+            }
+        }
+    }
+
+    for (int i = 0; i &lt; N; i++)
+        printf(&quot;(%.0f°م، %.0f%%) → منطقة %d\n&quot;,
+               pts[i].temp, pts[i].hum, assign[i]);  // طباعة النتائج
+    return 0;
+}</code></pre>
+<h3 id="المثال-3-التكميم-والاستدلال-والتحقق">المثال 3 — التكميم
+والاستدلال والتحقق</h3>
+<p>(انظر §7.3 أعلاه — برنامج تكميم الوزن + الاستدلال بـ int8 + مقارنة مع
+الإصدار العائم هو المثال الكامل.)</p>
+<hr />
+<h2 id="مطبوعات-الصور">مطبوعات الصور</h2>
+<ol type="1">
+<li><p><strong>منحنى خسارة الهبوط التدريجي:</strong> منحنى سلس يُبيِّن
+الخسارة (المحور الرأسي) على الحقب (المحور الأفقي). ثلاثة منحنيات مختلفة
+مُعنوَنة: “معدل تعلم كبير جداً” (يتذبذب)، “صغير جداً” (يكاد لا ينخفض)،
+“مناسب” (هبوط سلس إلى استواء). خلفية بيضاء نظيفة.</p></li>
+<li><p><strong>خطوات تجميع K-Means:</strong> ثلاثة لوحات تُبيِّن نفس النقاط
+الثماني في فضاء ثنائي الأبعاد. اللوحة 1: موضع مركزَين عشوائيَّين بعلامة ×.
+اللوحة 2: نقاط ملوَّنة حسب أقرب مركز (خطوة التخصيص). اللوحة 3: انتقال
+المراكز إلى متوسطات مجموعاتها (خطوة التحديث). أسهم تصل بين
+اللوحات.</p></li>
+<li><p><strong>مخطط شجرة القرار:</strong> شجرة ثنائية بأربعة مستويات.
+العقد الداخلية تُبيِّن “خاصية X ≤ عتبة؟” كل ورقة مُعنوَنة بصنف (“مزعج” /
+“طبيعي”). قيم جيني مكتوبة داخل كل عقدة داخلية.</p></li>
+<li><p><strong>خط أعداد التكميم:</strong> خطا أعداد متوازيان. الأعلى:
+قيم float32 من −1.0 إلى +1.0 بعلامات مستمرة. الأسفل: قيم int8 من −127
+إلى +127 بعلامات منفصلة. أسهم تصل قيم float إلى أقرب تمثيل int8. عامل
+المقياس مُعنوَن.</p></li>
+<li><p><strong>خط أنابيب الاستدلال على الجهاز:</strong> صندوق أيسر
+“فلاش: أوزان (int8)”. سهم إلى صندوق أوسط “معالج مصغّر: مرور أمامي (ضرب
+صحيح)”. سهم إلى صندوق أيمن “مخرج: صنف مُتوقَّع”. أسفل الصندوق الأوسط مقياس
+يُبيِّن “ذاكرة مستخدَمة: 12 ك.بايت / 256 ك.بايت”. مخطط نظيف بعناوين بخط وحيد
+الاتساع.</p></li>
+</ol>
+<hr />
+<h2 id="أسئلة-للنقاش">أسئلة للنقاش</h2>
+<ol type="1">
+<li>لماذا نستخدم الاحتمالات اللوغاريتمية في بايز الساذج بدلاً من الضرب
+المباشر؟</li>
+<li>ما الذي يفعله k-means++ بشكل مختلف عن التهيئة العشوائية؟</li>
+<li>لماذا تُفرط شجرة القرار بلا معايير توقف في التخصيص؟</li>
+<li>ما شائبة جيني للعقدة النقية مقارنةً بالعقدة ذات الانقسام
+المتساوي؟</li>
+<li>لماذا التكميم int8 أسرع من float32 على المعالجات المصغّرة بدون وحدة
+FPU؟</li>
+<li>روبوت يحتاج إلى تصنيف بيانات مستشعر بأقل من ميلي ثانية — هل يمكن
+تشغيل التدريب على المعالج المصغّر أثناء التشغيل؟ برِّر إجابتك.</li>
+<li>ما الغرض من تقسيم البيانات إلى تدريب واختبار؟ ولماذا يجب أن تأتي
+إحصائيات التطبيع من مجموعة التدريب فقط؟</li>
+<li>الهبوط التدريجي يتباعد — كيف تكتشف ذلك من قيم الخسارة، وماذا
+ستُغيِّر؟</li>
+<li>مصنِّفك يحقق 98% دقة على مجموعة بيانات 97% منها من الصنف 0. هل هذا
+نموذج جيد؟ أي مقياس ستستخدم بدلاً من الدقة؟</li>
+<li>يقترح زميلك استخدام <code>malloc</code> لمخازن الاستدلال على معالج
+مصغّر توفيراً لمساحة المكدس. ما الخطر؟ وما البديل الصحيح؟</li>
+</ol>
+<hr />
+<h2 id="تحضير-للمحاضرة-الرابعة-عشرة">تحضير للمحاضرة الرابعة عشرة</h2>
+<p>المحاضرة 14 تتناول البرمجة على وحدة معالجة الرسوميات (GPU) والـ FPGA
+ولغة CUDA C++. راجع: - مفاهيم تعدد الخيوط من المحاضرة 12 — خيوط GPU تتبع
+نفس فكرة التوازي ولكن على نطاق أوسع بكثير (آلاف الخيوط). - المصفوفات
+وتخطيط الذاكرة (المحاضرات 6 و10) — إدارة ذاكرة GPU تعكس دلالات مصفوفات C
+مع نقل صريح بين المضيف والجهاز. - التكميم من هذه المحاضرة — وحدات Tensor
+Cores في وحدات GPU الحديثة تعمل على int8 وfloat16 لاستدلال الذكاء
+الاصطناعي.</p>
+
+</main>
+<footer>© 2025–2026 علي محمود منصور. جميع الحقوق محفوظة.</footer>
+</body>
+</html>

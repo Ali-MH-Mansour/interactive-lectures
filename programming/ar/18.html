@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2025-2026 Ali Mansour (A. M. Mansour, ICTIS SFedU). All rights reserved. Proprietary work protected by copyright law (Civil Code of the Russian Federation, Part IV; Berne Convention). Viewing on the author's site only. No copying, modification, redistribution, reuse of this code or use for training machine-learning models without the author's prior written permission. See COPYRIGHT.md. -->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المحاضرة 18 —
+هياكل البيانات والخوارزميات والتعقيد — Intuitio</title>
+<style>
+  :root { color-scheme: light dark; --bg: #fbfaf7; --fg: #1d1f24; --muted: #5d6470; --line: #dcdfe5; --card: #f1f0ec; --accent: #0b6fa4; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0d1117; --fg: #e6edf3; --muted: #9aa4b2; --line: #2a313c; --card: #161b22; --accent: #4cc9f0; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: "Segoe UI", Tahoma, "Noto Naskh Arabic", "Geeza Pro", sans-serif;
+         font-size: 1.08rem; line-height: 1.95; }
+  header { position: sticky; top: 0; display: flex; gap: 14px; align-items: center; padding: 10px 18px; background: var(--card);
+           border-bottom: 1px solid var(--line); font-size: .92rem; }
+  header a { color: var(--accent); text-decoration: none; }
+  header b { color: var(--accent); letter-spacing: .03em; }
+  main { max-width: 860px; margin: 0 auto; padding: 26px 20px 70px; }
+  h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 6px; }
+  h2 { font-size: 1.3rem; margin: 2.1em 0 .5em; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 1.1rem; margin: 1.6em 0 .4em; }
+  a { color: var(--accent); }
+  blockquote { margin: 1em 0; padding: 8px 16px; border-inline-start: 3px solid var(--accent); background: var(--card); color: var(--muted); }
+  blockquote p { margin: .3em 0; }
+  code { font-family: Consolas, "Cascadia Code", monospace; font-size: .92em; direction: ltr; unicode-bidi: embed;
+         background: var(--card); padding: 1px 5px; border-radius: 4px; }
+  pre { direction: ltr; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px;
+        overflow-x: auto; line-height: 1.55; font-size: .9rem; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  table { border-collapse: collapse; width: 100%; margin: 1.2em 0; font-size: .96rem; display: block; overflow-x: auto; }
+  th, td { border: 1px solid var(--line); padding: 7px 11px; text-align: start; vertical-align: top; }
+  th { background: var(--card); }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
+  footer { max-width: 860px; margin: 0 auto; padding: 0 20px 40px; color: var(--muted); font-size: .85rem; }
+</style>
+</head>
+<body>
+<header><b>Intuitio</b><a href="../../index.html#/course/programming">→ العودة إلى المقرر</a></header>
+<main>
+<h1 id="المحاضرة-18-هياكل-البيانات-والخوارزميات-والتعقيد">المحاضرة 18 —
+هياكل البيانات والخوارزميات والتعقيد</h1>
+<blockquote>
+<p><strong>المدرِّس:</strong> د. علي محمود منصور، دكتوراه في الذكاء
+الاصطناعي والتعلم الآلي</p>
+</blockquote>
+<h2 id="ملاحظات-الطالب-المحاضرة-الختامية">ملاحظات الطالب (المحاضرة
+الختامية)</h2>
+<p><strong>الوحدة 8 · المحاضرة 18</strong></p>
+<hr />
+<h2 id="هياكل-البيانات-والخوارزميات-لماذا-تهمنا">§0 — هياكل البيانات
+والخوارزميات: لماذا تهمّنا؟</h2>
+<p>تعلّمنا حتى الآن كيف نكتب برامج بلغتَي C وC++. تُعلّمنا هذه المحاضرة كيف
+نفكّر في <em>شكل</em> البيانات و<em>تكلفة</em> العمليات، وهو الأساس الذي
+تقوم عليه كل مقابلة عمل تقنية وكل قاعدة بيانات جادة.</p>
+<p><strong>تجربة دليل الهاتف.</strong> تخيّل دليلاً هاتفياً يحتوي على مليون
+مدخل مرتّبة أبجدياً، وتريد أن تجد الاسم “منصور، علي”:</p>
+<ul>
+<li><strong>البحث الخطي:</strong> تبدأ من المدخل الأول وتتقدّم واحداً تلو
+الآخر — في أسوأ الأحوال مليون مقارنة.</li>
+<li><strong>البحث الثنائي:</strong> تفتح المنتصف، تقرر أيّ النصفين يحتوي
+على الاسم، ثم تكرر. بعد عشرين خطوة فقط ستجد إجابتك، لأن:</li>
+</ul>
+<pre><code>log₂(1,000,000) ≈ 20</code></pre>
+<p>الفرق ليس نظرياً فحسب. لقاعدة بيانات تحتوي على مليار مدخل، يحتاج البحث
+الخطي إلى مليار مقارنة، في حين يحتاج البحث الثنائي إلى ثلاثين مقارنة
+فقط، بنفس الجهاز وبنفس جودة البرمجة — والفرق الوحيد هو الخوارزمية.</p>
+<p><strong>لماذا تهمّك في سوق العمل؟</strong> كل شركة تقنية كبرى تختبر
+هياكل البيانات والخوارزميات في مقابلاتها، ليس لأنك ستعيد كتابتها من
+الصفر (فمكتبة STL موجودة)، بل لأن: - اختيار البنية الخاطئة هو خطأ صحة
+متنكّر في هيئة مشكلة أداء. - تحليل التعقيد يخبرك هل الحل ممكن قبل أن تكتب
+سطراً واحداً. - هذه الأنماط موجودة في كل مكان: جداول الرموز في المترجمات
+هي جداول هاش، ومُجدِوِلات نظام التشغيل تستخدم طوابير الأولوية، وأنظمة
+الملفات تستخدم أشجار B.</p>
+<p><strong>الصلة بالذكاء الاصطناعي والتعلم الآلي:</strong> - الشبكات
+العصبية هي رسوم بيانية موجّهة وغير دورية (DAGs)، تُخزَّن كقوائم تجاور. -
+بيانات التدريب تعيش في مصفوفات؛ الوصول العشوائي O(1) ممكن فقط بفضل
+التخزين المتجاور. - خوارزمية k-أقرب جار (k-NN — نطق: كيه-إن-إن) تصبح
+عملية فقط مع بيانات مرتّبة أو مفهرسة بأشجار. - معجم الرموز في النماذج
+اللغوية الكبيرة (LLM — نطق: إل-إل-إم) هو جدول هاش (رمز ← فهرس
+تضمين).</p>
+<hr />
+<h2 id="التعقيد-ترميز-big-o">§1 — التعقيد — ترميز Big-O</h2>
+<p>يصف Big-O (نطق: بيغ-أو) كيف يتزايد وقت التشغيل (أو الذاكرة) مع تزايد
+حجم المدخلات n عندما يتجه n إلى ما لا نهاية، <strong>متجاهلاً الثوابت
+والحدود الأدنى ترتيباً</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>الصنف</th>
+<th>الاسم</th>
+<th>مثال</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>O(1)</td>
+<td>ثابت</td>
+<td>الوصول بالفهرس إلى مصفوفة</td>
+</tr>
+<tr>
+<td>O(log n)</td>
+<td>لوغاريتمي</td>
+<td>البحث الثنائي</td>
+</tr>
+<tr>
+<td>O(n)</td>
+<td>خطي</td>
+<td>البحث الخطي</td>
+</tr>
+<tr>
+<td>O(n log n)</td>
+<td>خطي لوغاريتمي</td>
+<td>الترتيب بالدمج</td>
+</tr>
+<tr>
+<td>O(n²)</td>
+<td>تربيعي</td>
+<td>الترتيب الفقاعي (أسوأ حالة)</td>
+</tr>
+<tr>
+<td>O(2ⁿ)</td>
+<td>أسّي</td>
+<td>فيبوناتشي العودي الساذج</td>
+</tr>
+</tbody>
+</table>
+<p><strong>مقارنة عملية عند n = 10,000:</strong></p>
+<table>
+<thead>
+<tr>
+<th>O(?)</th>
+<th>عدد العمليات</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>O(1)</td>
+<td>1</td>
+</tr>
+<tr>
+<td>O(log n)</td>
+<td>≈ 14</td>
+</tr>
+<tr>
+<td>O(n)</td>
+<td>10,000</td>
+</tr>
+<tr>
+<td>O(n log n)</td>
+<td>≈ 133,000</td>
+</tr>
+<tr>
+<td>O(n²)</td>
+<td>100,000,000</td>
+</tr>
+<tr>
+<td>O(2ⁿ)</td>
+<td>10^3010 (أكبر من عمر الكون)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>ثلاثة مستويات للتحليل:</strong> - <strong>أفضل حالة:</strong>
+المدخل الأكثر ملاءمةً للخوارزمية. - <strong>أسوأ حالة:</strong> المدخل
+الأقل ملاءمة — هذا ما نحلّله عادةً لأنه يعطي ضماناً علوياً. - <strong>الحالة
+المتوسطة:</strong> على جميع المدخلات الممكنة؛ الأصعب حساباً.</p>
+<p><strong>مثال عملي.</strong> تطبيق بحث عن جهات اتصال يحتوي على 100,000
+مدخل. عند استخدام البحث الخطي مع كل ضغطة مفتاح بمعدل 30 ضغطة في الثانية،
+يعني ذلك 3,000,000 مقارنة في الثانية — تأخّر ملحوظ. مع البحث الثنائي: 17
+مقارنة لكل ضغطة — غير محسوس.</p>
+<hr />
+<h2 id="القائمة-المترابطة-الأحادية">§2 — القائمة المترابطة الأحادية</h2>
+<p>تخزّن المصفوفة عناصرها في كتلة ذاكرة واحدة متجاورة. أما
+<strong>القائمة المترابطة</strong> (Linked List — نطق: لينكت ليست) فتربط
+عقداً منفصلة مخصّصة بشكل مستقل عبر مؤشرات.</p>
+<pre class="c"><code>#include &lt;stdio.h&gt;   /* printf */
+#include &lt;stdlib.h&gt;  /* malloc, free */
+
+/* عقدة تحمل عدداً صحيحاً ومؤشراً إلى العقدة التالية */
+typedef struct Node {
+    int data;           /* القيمة المخزّنة في هذه العقدة */
+    struct Node *next;  /* مؤشر إلى العقدة التالية (NULL = نهاية القائمة) */
+} Node;
+
+/* تخصيص عقدة جديدة في الكومة وإرجاع عنوانها */
+Node *create_node(int value) {
+    Node *n = malloc(sizeof(Node)); /* تخصيص مساحة لعقدة واحدة */
+    if (!n) { perror(&quot;malloc&quot;); return NULL; } /* تحقق دائماً */
+    n-&gt;data = value;    /* تخزين القيمة */
+    n-&gt;next = NULL;     /* العقدة الجديدة لا تشير إلى أي شيء بعد */
+    return n;
+}
+
+/* إدراج قيمة في مقدمة القائمة (O(1)) */
+void push_front(Node **head, int value) {
+    Node *n = create_node(value); /* إنشاء عقدة جديدة */
+    if (!n) return;
+    n-&gt;next = *head;              /* العقدة الجديدة تشير إلى الرأس القديم */
+    *head = n;                    /* الرأس يشير الآن إلى العقدة الجديدة */
+}
+
+/* حذف أول عقدة قيمتها == value (O(n)) */
+void delete_value(Node **head, int value) {
+    Node *cur = *head, *prev = NULL;
+    while (cur &amp;&amp; cur-&gt;data != value) { /* تقدّم حتى تجد القيمة */
+        prev = cur;
+        cur = cur-&gt;next;
+    }
+    if (!cur) return;                    /* القيمة غير موجودة */
+    if (!prev) *head = cur-&gt;next;        /* حذف العقدة الرأس */
+    else        prev-&gt;next = cur-&gt;next;  /* تخطّي العقدة المحذوفة */
+    free(cur);                           /* تحرير الذاكرة */
+}
+
+/* طباعة جميع العقد من الرأس إلى الذيل */
+void print_list(Node *head) {
+    for (Node *cur = head; cur; cur = cur-&gt;next)
+        printf(&quot;%d -&gt; &quot;, cur-&gt;data);
+    printf(&quot;NULL\n&quot;);
+}
+
+int main(void) {
+    Node *list = NULL;
+    push_front(&amp;list, 20); /* القائمة: 20 */
+    push_front(&amp;list, 10); /* القائمة: 10 -&gt; 20 */
+    push_front(&amp;list, 5);  /* القائمة: 5 -&gt; 10 -&gt; 20 */
+    print_list(list);      /* يطبع: 5 -&gt; 10 -&gt; 20 -&gt; NULL */
+    delete_value(&amp;list, 10);
+    print_list(list);      /* يطبع: 5 -&gt; 20 -&gt; NULL */
+    return 0;
+}</code></pre>
+<p><strong>ملخّص التعقيد:</strong></p>
+<table>
+<thead>
+<tr>
+<th>العملية</th>
+<th>قائمة مترابطة أحادية</th>
+<th>مصفوفة</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>الوصول بالفهرس</td>
+<td>O(n)</td>
+<td>O(1)</td>
+</tr>
+<tr>
+<td>الإدراج في المقدمة</td>
+<td>O(1)</td>
+<td>O(n)</td>
+</tr>
+<tr>
+<td>الإدراج في النهاية (مع مؤشر للذيل)</td>
+<td>O(1)</td>
+<td>O(1) مطفّأ</td>
+</tr>
+<tr>
+<td>الحذف (مع السلف)</td>
+<td>O(1)</td>
+<td>O(n)</td>
+</tr>
+<tr>
+<td>البحث</td>
+<td>O(n)</td>
+<td>O(n)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="القائمة-المترابطة-الثنائية-والمتغيرات-الدائرية">§2.5 — القائمة
+المترابطة الثنائية والمتغيّرات الدائرية</h2>
+<p>تضيف <strong>القائمة المترابطة الثنائية</strong> (Doubly Linked List
+— نطق: دبلي-لينكت ليست) مؤشراً <code>prev</code> لكل عقدة، مما يتيح الحذف
+بتعقيد O(1) إذا كنت تمتلك عنوان العقدة مباشرةً.</p>
+<pre class="c"><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+/* عقدة ثنائية: مؤشرات للأمام والخلف */
+typedef struct DNode {
+    int data;
+    struct DNode *prev; /* مؤشر إلى العقدة السابقة */
+    struct DNode *next; /* مؤشر إلى العقدة التالية */
+} DNode;
+
+/* حذف عقدة مباشرةً دون البحث عن سلفها — O(1) */
+void delete_node(DNode *node) {
+    if (!node) return;
+    if (node-&gt;prev) node-&gt;prev-&gt;next = node-&gt;next; /* ربط السلف بالخلف */
+    if (node-&gt;next) node-&gt;next-&gt;prev = node-&gt;prev; /* ربط الخلف بالسلف */
+    free(node); /* تحرير العقدة */
+}
+
+int main(void) {
+    /* بناء 10 &lt;-&gt; 20 &lt;-&gt; 30 يدوياً للتوضيح */
+    DNode *a = malloc(sizeof(DNode)); a-&gt;data = 10; a-&gt;prev = NULL;
+    DNode *b = malloc(sizeof(DNode)); b-&gt;data = 20;
+    DNode *c = malloc(sizeof(DNode)); c-&gt;data = 30; c-&gt;next = NULL;
+    a-&gt;next = b; b-&gt;prev = a; b-&gt;next = c; c-&gt;prev = b;
+    delete_node(b); /* حذف b مباشرةً: 10 &lt;-&gt; 30 */
+    printf(&quot;%d %d\n&quot;, a-&gt;data, a-&gt;next-&gt;data); /* 10 30 */
+    free(a); free(c);
+    return 0;
+}</code></pre>
+<p><strong>القائمة الدائرية الأحادية</strong> — مؤشر <code>next</code>
+للعقدة الأخيرة يشير إلى الرأس بدلاً من NULL. مفيدة لمُجدوِلات round-robin
+وقوائم التشغيل الموسيقية وأي تكرار دوري.</p>
+<p><strong>متى تفضّل الثنائية؟</strong> - عندما تحتاج إلى حذف عقدة بمجرد
+امتلاك عنوانها (O(1) مقابل O(n) في الأحادية). - عندما تحتاج إلى اجتياز
+ثنائي الاتجاه (مثل سجل المتصفح للأمام/للخلف). - <code>std::list</code>
+في C++ هي قائمة مترابطة ثنائية.</p>
+<hr />
+<h2 id="المكدس">§3 — المكدّس</h2>
+<p><strong>المكدّس</strong> (Stack — نطق: ستاك) هو بنية آخر داخل أول خارج
+(LIFO — نطق: لايفو). العنصر الأخير المُدفوع هو أول ما يُسحب — كمجموعة صحون
+مكدّسة.</p>
+<p><strong>حالات الاستخدام:</strong> مكدّس استدعاء الدوالّ،
+التراجع/الإعادة في المحررات، تقييم التعابير الحسابية، البحث بالعمق أولاً
+(DFS)، خوارزميات التتبع الراجع.</p>
+<pre class="c"><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;stdbool.h&gt;
+
+#define STACK_MAX 100 /* الحد الأقصى لعدد العناصر */
+
+typedef struct {
+    int data[STACK_MAX]; /* المصفوفة الداخلية */
+    int top;             /* فهرس العنصر الأعلى؛ -1 = فارغ */
+} Stack;
+
+void stack_init(Stack *s) { s-&gt;top = -1; } /* تهيئة مكدّس فارغ */
+bool stack_empty(const Stack *s) { return s-&gt;top == -1; }
+bool stack_full(const Stack *s)  { return s-&gt;top == STACK_MAX - 1; }
+
+/* دفع قيمة إلى أعلى المكدّس — O(1) */
+void push(Stack *s, int value) {
+    if (stack_full(s)) { fprintf(stderr, &quot;فيض المكدّس\n&quot;); exit(1); }
+    s-&gt;data[++s-&gt;top] = value; /* زيادة الفهرس ثم التخزين */
+}
+
+/* سحب القيمة العلوية من المكدّس — O(1) */
+int pop(Stack *s) {
+    if (stack_empty(s)) { fprintf(stderr, &quot;المكدّس فارغ\n&quot;); exit(1); }
+    return s-&gt;data[s-&gt;top--]; /* إرجاع القيمة ثم تقليل الفهرس */
+}
+
+/* فحص توازن الأقواس في تعبير */
+bool balanced(const char *expr) {
+    Stack s; stack_init(&amp;s);
+    for (int i = 0; expr[i]; i++) {
+        if (expr[i] == &#39;(&#39;)      push(&amp;s, &#39;(&#39;);           /* قوس فتح: ادفع */
+        else if (expr[i] == &#39;)&#39;) {                         /* قوس إغلاق: يجب أن يقابله فتح */
+            if (stack_empty(&amp;s)) return false;             /* لا يوجد قوس فتح */
+            pop(&amp;s);                                       /* استهلاك قوس الفتح المقابل */
+        }
+    }
+    return stack_empty(&amp;s); /* متوازن فقط إذا لم يتبقَّ شيء */
+}
+
+int main(void) {
+    Stack s; stack_init(&amp;s);
+    push(&amp;s, 10); push(&amp;s, 20); push(&amp;s, 30);
+    printf(&quot;الأعلى: %d\n&quot;,  s.data[s.top]);           /* 30 */
+    printf(&quot;سحب: %d\n&quot;,     pop(&amp;s));                  /* 30 */
+    printf(&quot;متوازن (a+(b*c)): %s\n&quot;,
+           balanced(&quot;(a+(b*c))&quot;) ? &quot;نعم&quot; : &quot;لا&quot;);      /* نعم */
+    printf(&quot;متوازن ((x): %s\n&quot;,
+           balanced(&quot;((x)&quot;) ? &quot;نعم&quot; : &quot;لا&quot;);           /* لا */
+    return 0;
+}</code></pre>
+<hr />
+<h2 id="الطابور">§4 — الطابور</h2>
+<p><strong>الطابور</strong> (Queue — نطق: كيو) هو بنية أول داخل أول خارج
+(FIFO — نطق: فايفو). العنصر الذي دخل أولاً يخرج أولاً — كطابور الانتظار
+أمام شبّاك.</p>
+<p><strong>حالات الاستخدام:</strong> البحث بالعرض أولاً (BFS)، مُجدوِل
+العمليات في نظام التشغيل، طابع الطباعة، مخازن الحزم الشبكية، خطوط أنابيب
+المنتج-المستهلك.</p>
+<pre class="c"><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;stdbool.h&gt;
+
+#define QUEUE_MAX 100
+
+typedef struct {
+    int data[QUEUE_MAX];
+    int front;  /* فهرس العنصر الأمامي */
+    int back;   /* فهرس الموضع الفارغ التالي */
+    int size;   /* عدد العناصر الحالية */
+} Queue;
+
+void queue_init(Queue *q) { q-&gt;front = 0; q-&gt;back = 0; q-&gt;size = 0; }
+bool queue_empty(const Queue *q) { return q-&gt;size == 0; }
+bool queue_full(const Queue *q)  { return q-&gt;size == QUEUE_MAX; }
+
+/* إدخال في نهاية الطابور — O(1) */
+void enqueue(Queue *q, int value) {
+    if (queue_full(q)) { fprintf(stderr, &quot;الطابور ممتلئ\n&quot;); exit(1); }
+    q-&gt;data[q-&gt;back] = value;              /* تخزين في المؤخرة */
+    q-&gt;back = (q-&gt;back + 1) % QUEUE_MAX;  /* تقدّم دائري */
+    q-&gt;size++;
+}
+
+/* إخراج من مقدمة الطابور — O(1) */
+int dequeue(Queue *q) {
+    if (queue_empty(q)) { fprintf(stderr, &quot;الطابور فارغ\n&quot;); exit(1); }
+    int val = q-&gt;data[q-&gt;front];
+    q-&gt;front = (q-&gt;front + 1) % QUEUE_MAX; /* تقدّم دائري */
+    q-&gt;size--;
+    return val;
+}
+
+int main(void) {
+    Queue q; queue_init(&amp;q);
+    enqueue(&amp;q, 1); enqueue(&amp;q, 2); enqueue(&amp;q, 3);
+    printf(&quot;%d\n&quot;, dequeue(&amp;q)); /* 1 — أول داخل أول خارج */
+    printf(&quot;%d\n&quot;, dequeue(&amp;q)); /* 2 */
+    enqueue(&amp;q, 4);
+    printf(&quot;%d\n&quot;, dequeue(&amp;q)); /* 3 */
+    printf(&quot;%d\n&quot;, dequeue(&amp;q)); /* 4 */
+    return 0;
+}</code></pre>
+<p>تُعيد حيلة <strong>الالتفاف بالمودولو</strong>
+(<code>(back + 1) % QUEUE_MAX</code>) استخدام الخانات في مقدمة المصفوفة
+دون إزاحة عناصر — مما يعطي إدخالاً وإخراجاً بتعقيد O(1). تُسمى هذه البنية
+<strong>المخزن الحلقي</strong> (Circular Buffer — نطق: سيركيولر
+بافر).</p>
+<hr />
+<h2 id="الديك-وطابور-الأولوية">§4.5 — الديك وطابور الأولوية</h2>
+<h3 id="الديك-deque-نطق-ديك">الديك (Deque — نطق: ديك)</h3>
+<p>الديك هو طابور مزدوج الطرفين يتيح الإدراج والحذف من <strong>كلا
+الطرفين</strong> بتعقيد O(1). فكّر فيه كمزيج بين المكدّس والطابور.</p>
+<p><strong>حالات الاستخدام:</strong> مسائل أقصى نافذة انزلاقية، التحقق
+من تناظر الكلمات (palindrome)، التراجع/الإعادة مع إمكانية الإضافة أو
+الإزالة من كلا الطرفين.</p>
+<p>في C++، تُوفّر <code>std::deque&lt;T&gt;</code> العمليات
+<code>push_front</code>، <code>push_back</code>، <code>pop_front</code>،
+<code>pop_back</code> كلها بتعقيد O(1) مطفّأ.</p>
+<h3 id="طابور-الأولوية-priority-queue-نطق-برايوريتي-كيو">طابور الأولوية
+(Priority Queue — نطق: برايوريتي كيو)</h3>
+<p>يستخرج <strong>طابور الأولوية</strong> العنصر ذا الأولوية الأعلى (أو
+الأدنى) بتعقيد O(log n).</p>
+<p><strong>خاصية الكومة القصوى الثنائية (Binary Max-Heap — نطق: بايناري
+ماكس-هيب):</strong> كل والد أكبر من أو يساوي كلا ولديه. تُخزَّن كمصفوفة: -
+والد الفهرس i:</p>
+<pre><code>(i - 1) / 2</code></pre>
+<ul>
+<li>الابن الأيسر للفهرس i:</li>
+</ul>
+<pre><code>2 * i + 1</code></pre>
+<ul>
+<li>الابن الأيمن للفهرس i:</li>
+</ul>
+<pre><code>2 * i + 2</code></pre>
+<pre class="c"><code>#include &lt;stdio.h&gt;
+
+#define HEAP_MAX 100
+int heap[HEAP_MAX]; /* كومة قصوى مخزّنة كمصفوفة */
+int heap_size = 0;
+
+void swap(int *a, int *b) { int t = *a; *a = *b; *b = t; }
+
+/* إدراج قيمة في الكومة — O(log n) */
+void heap_push(int value) {
+    heap[heap_size] = value;        /* ضع القيمة الجديدة في النهاية */
+    int i = heap_size++;
+    while (i &gt; 0) {
+        int parent = (i - 1) / 2;  /* فهرس الوالد */
+        if (heap[parent] &lt; heap[i]) { swap(&amp;heap[parent], &amp;heap[i]); i = parent; }
+        else break;                 /* استُعيدت خاصية الكومة */
+    }
+}
+
+/* استخراج القيمة القصوى — O(log n) */
+int heap_pop(void) {
+    int max = heap[0];              /* الجذر هو القيمة القصوى */
+    heap[0] = heap[--heap_size];   /* انقل آخر عنصر إلى الجذر */
+    int i = 0;
+    while (1) {
+        int l = 2*i+1, r = 2*i+2, largest = i;
+        if (l &lt; heap_size &amp;&amp; heap[l] &gt; heap[largest]) largest = l;
+        if (r &lt; heap_size &amp;&amp; heap[r] &gt; heap[largest]) largest = r;
+        if (largest == i) break;
+        swap(&amp;heap[i], &amp;heap[largest]);
+        i = largest;
+    }
+    return max;
+}
+
+int main(void) {
+    heap_push(5); heap_push(3); heap_push(9); heap_push(1); heap_push(7);
+    while (heap_size &gt; 0)
+        printf(&quot;%d &quot;, heap_pop()); /* يطبع: 9 7 5 3 1 (تنازلي) */
+    printf(&quot;\n&quot;);
+    return 0;
+}</code></pre>
+<p><strong>الاستخدام في خوارزمية دايكسترا:</strong> يُرجع طابور الأولوية
+دائماً العقدة غير المزارة ذات أقل مسافة افتراضية، مما يُحقّق تعقيداً
+مقداره:</p>
+<pre><code>O((V + E) log V)</code></pre>
+<hr />
+<h2 id="خوارزميات-الترتيب">§5 — خوارزميات الترتيب</h2>
+<table>
+<thead>
+<tr>
+<th>الخوارزمية</th>
+<th>أفضل حالة</th>
+<th>المتوسط</th>
+<th>أسوأ حالة</th>
+<th>الفضاء</th>
+<th>مستقرة؟</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ترتيب الاختيار</td>
+<td>O(n²)</td>
+<td>O(n²)</td>
+<td>O(n²)</td>
+<td>O(1)</td>
+<td>لا</td>
+</tr>
+<tr>
+<td>ترتيب الإدراج</td>
+<td>O(n)</td>
+<td>O(n²)</td>
+<td>O(n²)</td>
+<td>O(1)</td>
+<td>نعم</td>
+</tr>
+<tr>
+<td>ترتيب الدمج</td>
+<td>O(n log n)</td>
+<td>O(n log n)</td>
+<td>O(n log n)</td>
+<td>O(n)</td>
+<td>نعم</td>
+</tr>
+<tr>
+<td>الترتيب السريع</td>
+<td>O(n log n)</td>
+<td>O(n log n)</td>
+<td>O(n²)</td>
+<td>O(log n)</td>
+<td>لا</td>
+</tr>
+</tbody>
+</table>
+<p><strong>مستقرة</strong> تعني أن العناصر المتساوية تحتفظ بترتيبها
+النسبي الأصلي — مهم عند ترتيب كائنات بحقل واحد بعد ترتيبها بحقل آخر.</p>
+<pre class="c"><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+/* --- ترتيب الإدراج --- */
+void insertion_sort(int *arr, int n) {
+    for (int i = 1; i &lt; n; i++) {         /* اعتبر كل عنصر */
+        int key = arr[i];                  /* العنصر الذي سيُوضَع في مكانه */
+        int j = i - 1;
+        while (j &gt;= 0 &amp;&amp; arr[j] &gt; key) {  /* أزح العناصر الأكبر يميناً */
+            arr[j + 1] = arr[j];
+            j--;
+        }
+        arr[j + 1] = key;                 /* ضع key في موضعه الصحيح */
+    }
+}
+
+/* --- دمج نصفين مرتّبين --- */
+void merge(int *arr, int l, int m, int r) {
+    int n1 = m - l + 1, n2 = r - m;
+    int *left  = malloc(n1 * sizeof(int)); /* نسخة مؤقتة من النصف الأيسر */
+    int *right = malloc(n2 * sizeof(int)); /* نسخة مؤقتة من النصف الأيمن */
+    for (int i = 0; i &lt; n1; i++) left[i]  = arr[l + i];
+    for (int j = 0; j &lt; n2; j++) right[j] = arr[m+1+j];
+    int i = 0, j = 0, k = l;
+    while (i &lt; n1 &amp;&amp; j &lt; n2)              /* ادمج الأصغر أولاً */
+        arr[k++] = (left[i] &lt;= right[j]) ? left[i++] : right[j++];
+    while (i &lt; n1) arr[k++] = left[i++]; /* انسخ ما تبقّى من الأيسر */
+    while (j &lt; n2) arr[k++] = right[j++];/* انسخ ما تبقّى من الأيمن */
+    free(left); free(right);
+}
+
+/* --- ترتيب الدمج (عودي) --- */
+void merge_sort(int *arr, int l, int r) {
+    if (l &lt; r) {                           /* حالة أساسية: عنصر واحد */
+        int m = l + (r - l) / 2;          /* نقطة المنتصف (آمنة من الفيض) */
+        merge_sort(arr, l, m);             /* رتّب النصف الأيسر */
+        merge_sort(arr, m + 1, r);         /* رتّب النصف الأيمن */
+        merge(arr, l, m, r);               /* ادمج النصفين */
+    }
+}
+
+void print_arr(const int *arr, int n) {
+    for (int i = 0; i &lt; n; i++) printf(&quot;%d &quot;, arr[i]);
+    printf(&quot;\n&quot;);
+}
+
+int main(void) {
+    int a[] = {5, 2, 8, 1, 9, 3};
+    int n = sizeof(a) / sizeof(a[0]);
+    int b[6]; memcpy(b, a, sizeof(a));
+
+    insertion_sort(a, n);
+    printf(&quot;ترتيب الإدراج: &quot;); print_arr(a, n); /* 1 2 3 5 8 9 */
+
+    merge_sort(b, 0, n - 1);
+    printf(&quot;ترتيب الدمج:   &quot;); print_arr(b, n); /* 1 2 3 5 8 9 */
+    return 0;
+}</code></pre>
+<p><strong>الترتيب السريع في الممارسة.</strong> معظم تطبيقات
+<code>qsort</code> في المكتبة القياسية هي متغيّرات من الترتيب السريع لأن
+متوسطه O(n log n) بثوابت صغيرة جداً يتفوّق على ترتيب الدمج عملياً مع
+البيانات العشوائية. أسوأ حالة O(n²) يمكن تجنّبها باختيار محور جيد
+(mediana-of-three أو محور عشوائي).</p>
+<hr />
+<h2 id="البحث-الثنائي">§6 — البحث الثنائي</h2>
+<p>يتطلب البحث الثنائي (Binary Search — نطق: بايناري سيرش) مصفوفة
+<strong>مرتّبة</strong>. يُنصّف مساحة البحث في كل خطوة.</p>
+<pre class="c"><code>#include &lt;stdio.h&gt;
+
+/* البحث الثنائي: أرجع فهرس الهدف في arr[0..n-1]، أو -1 إن لم يُوجد */
+int binary_search(const int *arr, int n, int target) {
+    int lo = 0, hi = n - 1;        /* ابحث في النطاق [lo, hi] */
+    while (lo &lt;= hi) {
+        int mid = lo + (hi - lo) / 2; /* نقطة وسط آمنة من الفيض */
+        if (arr[mid] == target) return mid;        /* وجدنا */
+        else if (arr[mid] &lt; target) lo = mid + 1; /* الهدف في النصف الأيمن */
+        else                        hi = mid - 1; /* الهدف في النصف الأيسر */
+    }
+    return -1; /* غير موجود */
+}
+
+int main(void) {
+    int sorted[] = {1, 3, 5, 7, 9, 11, 13}; /* مدخل مرتّب */
+    int n = sizeof(sorted) / sizeof(sorted[0]);
+    printf(&quot;فهرس 7:  %d\n&quot;, binary_search(sorted, n, 7));  /*  3 */
+    printf(&quot;فهرس 10: %d\n&quot;, binary_search(sorted, n, 10)); /* -1 */
+    return 0;
+}</code></pre>
+<p><strong>لماذا <code>lo + (hi - lo) / 2</code> بدلاً من
+<code>(lo + hi) / 2</code>؟</strong> إذا كانت <code>lo</code>
+و<code>hi</code> كلتاهما قريبتين من <code>INT_MAX</code>، فإن مجموعهما
+يتجاوز حدود الصحيح الموقّع ذي 32 بتاً. الصيغة الآمنة تطرح أولاً فلا تتجاوز
+القيمة الوسيطة قيمة <code>hi</code> الأصلية أبداً.</p>
+<p><strong>البحث الثنائي خارج المصفوفات.</strong> ينطبق نفس مبدأ التنصيف
+على: إيجاد أول بناء معطوب في سجل CI/CD (git bisect)، وإيجاد أصغر سعة
+خزّان مياه يمكنها تزويد جميع المدن (بحث ثنائي على الإجابة).</p>
+<hr />
+<h2 id="تعقيد-الفضاء-والمفاضلات">§6.5 — تعقيد الفضاء والمفاضلات</h2>
+<p>الوقت ليس التكلفة الوحيدة. <strong>تعقيد الفضاء</strong> (Space
+Complexity — نطق: سبيس كومبلكستي) يقيس مقدار الذاكرة الإضافية التي
+تستخدمها الخوارزمية بجانب المدخل.</p>
+<table>
+<thead>
+<tr>
+<th>الخوارزمية</th>
+<th>فضاء إضافي</th>
+<th>السبب</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ترتيب الاختيار</td>
+<td>O(1)</td>
+<td>متغير تبادل واحد فقط</td>
+</tr>
+<tr>
+<td>ترتيب الإدراج</td>
+<td>O(1)</td>
+<td>يُرتّب في مكانه</td>
+</tr>
+<tr>
+<td>ترتيب الدمج</td>
+<td>O(n)</td>
+<td>نسخ مؤقتة من النصفين</td>
+</tr>
+<tr>
+<td>الترتيب السريع</td>
+<td>O(log n) متوسط</td>
+<td>مكدّس الاستدعاء العودي</td>
+</tr>
+<tr>
+<td>جدول الهاش</td>
+<td>O(n)</td>
+<td>الحزم + المدخلات بنسبة n</td>
+</tr>
+</tbody>
+</table>
+<p><strong>متى تدفع تكلفة الفضاء؟</strong> ترتيب الدمج O(n) مقبول حين: -
+الاستقرار مطلوب والذاكرة متاحة. - أسوأ حالة O(n log n) مضمونة (أسوأ حالة
+الترتيب السريع هي O(n²)).</p>
+<p><strong>التوافق مع ذاكرة التخزين المؤقت.</strong> تُحمَّل الذاكرة
+الحديثة بوحدات تُسمّى خطوط ذاكرة التخزين المؤقت (Cache Lines — نطق: كاش
+لاينز) بحجم ~64 بايت. الوصول التسلسلي للمصفوفات يضرب الكاش مرات متعددة.
+أما القوائم المترابطة فتقفز إلى عناوين عشوائية في الكومة — كل وصول لعقدة
+يمكن أن يتسبب في تفويت الكاش الذي قد يكون أبطأ بـ100 مرة.</p>
+<p><strong>قاعدة عملية:</strong> اختر المصفوفات على القوائم المترابطة ما
+لم يكن نمط الإدراج/الحذف في مواضع عشوائية يغلب على الوصول.</p>
+<hr />
+<h2 id="جداول-الهاش">§7 — جداول الهاش</h2>
+<p>يُرتبط جدول الهاش (Hash Table — نطق: هاش تيبل) المفاتيح بالقيم بتعقيد
+O(1) متوسط. تحوّل <strong>دالة الهاش</strong> (Hash Function — نطق: هاش
+فانكشن) المفتاح إلى فهرس مصفوفة.</p>
+<pre class="c"><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+#define TABLE_SIZE 11 /* عدد أوّلي يقلّل التصادمات */
+
+typedef struct Entry {
+    char *key;          /* نسخة من المفتاح في الكومة */
+    int   value;        /* القيمة المرتبطة */
+    struct Entry *next; /* المدخل التالي في نفس الحزمة */
+} Entry;
+
+Entry *table[TABLE_SIZE]; /* مصفوفة رؤوس الحزم — مهيَّأة بـ NULL */
+
+/* دالة الهاش djb2 — سريعة وتوزيع جيد لمفاتيح السلاسل النصية */
+unsigned int hash(const char *key) {
+    unsigned int h = 5381;
+    while (*key)
+        h = h * 33 ^ (unsigned char)*key++;
+    return h % TABLE_SIZE; /* تعيين إلى فهرس الجدول */
+}
+
+/* إدراج أو تحديث key → value */
+void ht_set(const char *key, int value) {
+    unsigned int idx = hash(key);
+    for (Entry *e = table[idx]; e; e = e-&gt;next)
+        if (strcmp(e-&gt;key, key) == 0) { e-&gt;value = value; return; }
+    Entry *e = malloc(sizeof(Entry));
+    e-&gt;key   = strdup(key);  /* نسخ المفتاح */
+    e-&gt;value = value;
+    e-&gt;next  = table[idx];   /* إضافة في مقدمة السلسلة */
+    table[idx] = e;
+}
+
+/* أرجع مؤشراً إلى القيمة، أو NULL إن لم تُوجد */
+int *ht_get(const char *key) {
+    unsigned int idx = hash(key);
+    for (Entry *e = table[idx]; e; e = e-&gt;next)
+        if (strcmp(e-&gt;key, key) == 0) return &amp;e-&gt;value;
+    return NULL;
+}
+
+int main(void) {
+    ht_set(&quot;alice&quot;, 42); ht_set(&quot;bob&quot;, 17); ht_set(&quot;alice&quot;, 99);
+    int *v = ht_get(&quot;alice&quot;);
+    printf(&quot;alice: %d\n&quot;, v ? *v : -1); /* 99 */
+    printf(&quot;carol: %s\n&quot;, ht_get(&quot;carol&quot;) ? &quot;موجود&quot; : &quot;غير موجود&quot;);
+    return 0;
+}</code></pre>
+<p><strong>معامل الحمل</strong> (Load Factor — نطق: لود فاكتور) = (عدد
+المدخلات) / (عدد الحزم). عندما يتجاوز 0.7، تتدهور الأداء نحو O(n).
+التطبيقات الحقيقية <strong>تُعيد الهاش</strong> (Rehash — نطق: ري-هاش)
+عند تجاوز هذا الحدّ.</p>
+<hr />
+<h2 id="المراجعة-الختامية-للمقرر">§8 — المراجعة الختامية للمقرر</h2>
+<p>أنهيت 18 محاضرة من مقرر البرمجة الجامعي للمستوى الأول.</p>
+<table>
+<colgroup>
+<col style="width: 23%" />
+<col style="width: 29%" />
+<col style="width: 47%" />
+</colgroup>
+<thead>
+<tr>
+<th>الوحدة</th>
+<th>المحاضرات</th>
+<th>الموضوع المحوري</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>L00</td>
+<td>التوجيه الجامعي والأدوات</td>
+</tr>
+<tr>
+<td>1</td>
+<td>L01</td>
+<td>الخوارزميات والمخططات الانسيابية</td>
+</tr>
+<tr>
+<td>2</td>
+<td>L02–L03</td>
+<td>تمثيل البيانات والأنواع والحساب</td>
+</tr>
+<tr>
+<td>3</td>
+<td>L04–L05</td>
+<td>الإدخال/الإخراج وتدفق التحكم</td>
+</tr>
+<tr>
+<td>4</td>
+<td>L06–L07</td>
+<td>المصفوفات والمؤشرات والسلاسل</td>
+</tr>
+<tr>
+<td>5</td>
+<td>L08–L09</td>
+<td>الدوالّ والعودية وملفات I/O</td>
+</tr>
+<tr>
+<td>6</td>
+<td>L10–L11</td>
+<td>إدارة الذاكرة والبنى</td>
+</tr>
+<tr>
+<td>7</td>
+<td>L12–L15</td>
+<td>التعدد في الخيوط وخوارزميات الذكاء الاصطناعي والـGPU وVibe
+Coding</td>
+</tr>
+<tr>
+<td>8</td>
+<td>L16–L18</td>
+<td>أنظمة البناء والمكتبات القياسية والخوارزميات</td>
+</tr>
+</tbody>
+</table>
+<p><strong>ما يمكن دراسته لاحقاً:</strong> - <strong>البرمجة كائنية
+التوجه في C++:</strong> الأصناف والوراثة وتعدد الأشكال وRAII. -
+<strong>مقرر هياكل البيانات:</strong> أشجار AVL والأحمر-الأسود
+وخوارزميات الرسوم البيانية (BFS/DFS/دايكسترا/A*). - <strong>أنظمة
+التشغيل:</strong> العمليات والذاكرة الافتراضية وأنظمة الملفات. -
+<strong>قواعد البيانات:</strong> SQL والفهرسة (أشجار B) والمعاملات. -
+<strong>البرمجة التنافسية:</strong> Codeforces وLeetCode.</p>
+<hr />
+<h2 id="هياكل-بيانات-مكتبة-stl-في-c">§8.5 — هياكل بيانات مكتبة STL في
+C++</h2>
+<p>توفّر مكتبة القوالب القياسية في C++ تطبيقات جاهزة وعالية الجودة لجميع
+البنى التي تعلّمناها.</p>
+<pre class="cpp"><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;list&gt;
+#include &lt;stack&gt;
+#include &lt;queue&gt;
+#include &lt;deque&gt;
+#include &lt;map&gt;
+#include &lt;unordered_map&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+int main() {
+    /* vector: وصول بالفهرس O(1)، push_back مطفّأ O(1) */
+    vector&lt;int&gt; v = {5, 2, 8, 1};
+    sort(v.begin(), v.end());   /* ترتيب في مكانه: 1 2 5 8 */
+    cout &lt;&lt; (binary_search(v.begin(), v.end(), 5) ? &quot;موجود&quot; : &quot;غير موجود&quot;)
+         &lt;&lt; &quot;\n&quot;; /* موجود */
+
+    /* stack: آخر داخل أول خارج */
+    stack&lt;int&gt; st;
+    st.push(10); st.push(20); st.push(30);
+    cout &lt;&lt; &quot;أعلى المكدّس: &quot; &lt;&lt; st.top() &lt;&lt; &quot;\n&quot;; /* 30 */
+
+    /* queue: أول داخل أول خارج */
+    queue&lt;int&gt; q;
+    q.push(1); q.push(2); q.push(3);
+    cout &lt;&lt; &quot;مقدمة الطابور: &quot; &lt;&lt; q.front() &lt;&lt; &quot;\n&quot;; /* 1 */
+
+    /* priority_queue: كومة قصوى افتراضياً */
+    priority_queue&lt;int&gt; pq;
+    pq.push(5); pq.push(3); pq.push(9);
+    cout &lt;&lt; &quot;أقصى طابور أولوية: &quot; &lt;&lt; pq.top() &lt;&lt; &quot;\n&quot;; /* 9 */
+
+    /* unordered_map: بحث O(1) متوسط */
+    unordered_map&lt;string, int&gt; freq;
+    freq[&quot;مرحبا&quot;]++; freq[&quot;عالم&quot;]++; freq[&quot;مرحبا&quot;]++;
+    cout &lt;&lt; &quot;تكرار (مرحبا): &quot; &lt;&lt; freq[&quot;مرحبا&quot;] &lt;&lt; &quot;\n&quot;; /* 2 */
+
+    /* map: بحث O(log n)، المفاتيح مرتّبة دائماً */
+    map&lt;string, int&gt; ordered;
+    ordered[&quot;charlie&quot;] = 3; ordered[&quot;alice&quot;] = 1; ordered[&quot;bob&quot;] = 2;
+    for (auto &amp;[k, val] : ordered)   /* تكرار بالترتيب الأبجدي */
+        cout &lt;&lt; k &lt;&lt; &quot; &quot;;            /* alice bob charlie */
+    cout &lt;&lt; &quot;\n&quot;;
+    return 0;
+}</code></pre>
+<p><strong>متى تستخدم أيّها:</strong></p>
+<table>
+<thead>
+<tr>
+<th>الحاجة</th>
+<th>استخدم</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>وصول بالفهرس + push_back متكرر</td>
+<td><code>std::vector</code></td>
+</tr>
+<tr>
+<td>إدراج/حذف متكرر في الوسط</td>
+<td><code>std::list</code></td>
+</tr>
+<tr>
+<td>LIFO (مكدّس الاستدعاء، التراجع)</td>
+<td><code>std::stack</code></td>
+</tr>
+<tr>
+<td>FIFO (BFS، خط أنابيب)</td>
+<td><code>std::queue</code></td>
+</tr>
+<tr>
+<td>إدراج/حذف من كلا الطرفين</td>
+<td><code>std::deque</code></td>
+</tr>
+<tr>
+<td>الحصول على الأكبر/الأصغر بسرعة</td>
+<td><code>std::priority_queue</code></td>
+</tr>
+<tr>
+<td>مفتاح → قيمة، المفاتيح مرتّبة</td>
+<td><code>std::map</code></td>
+</tr>
+<tr>
+<td>مفتاح → قيمة، أسرع بحث</td>
+<td><code>std::unordered_map</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="مطالبات-الصور">مطالبات الصور</h2>
+<ol type="1">
+<li><p><strong>منحنيات نمو Big-O</strong> — رسم بياني خطي بمحور x يمثّل n
+(من 0 إلى 10,000) ومحور y بمقياس لوغاريتمي. ستة منحنيات تُصنَّف O(1)، O(log
+n)، O(n)، O(n log n)، O(n²)، O(2ⁿ). منحنى O(2ⁿ) يصعد خارج الشاشة على
+الفور بينما O(1) خط مستقيم. لوّن كل منحنى بلون مختلف.</p></li>
+<li><p><strong>مخطط عقدة القائمة المترابطة</strong> — أربع مربعات في صف،
+كل منها مقسوم إلى خانتين: الخانة اليسرى تُظهر قيمة البيانات، والخانة
+اليمنى تُظهر سهماً إلى المربع التالي. خانة آخر مربع تحتوي على إشارة تقاطع
+(NULL). سهم بتسمية “head” يشير إلى المربع الأول.</p></li>
+<li><p><strong>شجرة قسمة وحكمة ترتيب الدمج</strong> — مخطط شجري ثنائي
+يُظهر المصفوفة [5, 2, 8, 1, 9, 3] تنقسم إلى عناصر مفردة، ثم تندمج مرة
+أخرى بشكل مرتّب. كل مستوى مُصنَّف “قسمة” نزولاً و”دمج” صعوداً. علّق على عمق
+O(log n) وعمل O(n) لكل مستوى.</p></li>
+<li><p><strong>جدول هاش مع التسلسل</strong> — مصفوفة من 11 حزمة (فهارس
+0–10) على اليسار. بعض الحزم لها قوائم مترابطة ممتدة إلى اليمين. لوّن
+الحزم المشغولة باللون الأزرق.</p></li>
+<li><p><strong>المكدّس / الطابور / الديك جنباً إلى جنب</strong> — ثلاثة
+أعمدة. لكل واحدة حاوية مستطيلة. أسهم push/pop في الأعلى للمكدّس؛ إدخال من
+اليمين/إخراج من اليسار للطابور؛ أسهم من كلا الطرفين للديك. استخدم ألواناً
+باستيلية.</p></li>
+</ol>
+<hr />
+<h2 id="قاموس-المصطلحات">قاموس المصطلحات</h2>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 41%" />
+<col style="width: 48%" />
+<col style="width: 9%" />
+</colgroup>
+<thead>
+<tr>
+<th>المصطلح بالعربية</th>
+<th>المصطلح بالإنجليزية</th>
+<th>المعنى</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ترميز Big-O</td>
+<td>Big-O notation</td>
+<td>الحدّ العلوي لمعدل النمو، متجاهلاً الثوابت</td>
+</tr>
+<tr>
+<td>O(1) ثابت</td>
+<td>O(1)</td>
+<td>مستقل عن حجم المدخل</td>
+</tr>
+<tr>
+<td>O(log n) لوغاريتمي</td>
+<td>O(log n)</td>
+<td>ينصّف المشكلة في كل خطوة</td>
+</tr>
+<tr>
+<td>O(n) خطي</td>
+<td>O(n)</td>
+<td>مرور واحد على جميع العناصر</td>
+</tr>
+<tr>
+<td>O(n log n) خطي لوغاريتمي</td>
+<td>O(n log n)</td>
+<td>نموذجي للترتيب الكفء</td>
+</tr>
+<tr>
+<td>O(n²) تربيعي</td>
+<td>O(n²)</td>
+<td>حلقتان متداخلتان على n عنصر</td>
+</tr>
+<tr>
+<td>أسوأ حالة</td>
+<td>Worst case</td>
+<td>أقصى عدد عمليات على جميع مدخلات الحجم n</td>
+</tr>
+<tr>
+<td>قائمة مترابطة</td>
+<td>Linked list</td>
+<td>عقد مرتبطة بمؤشرات</td>
+</tr>
+<tr>
+<td>أحادية الارتباط</td>
+<td>Singly linked</td>
+<td>كل عقدة لها مؤشر next واحد</td>
+</tr>
+<tr>
+<td>ثنائية الارتباط</td>
+<td>Doubly linked</td>
+<td>كل عقدة لها مؤشرا prev و next</td>
+</tr>
+<tr>
+<td>عقدة</td>
+<td>Node</td>
+<td>بنية تحمل بيانات ومؤشراً</td>
+</tr>
+<tr>
+<td>مكدّس</td>
+<td>Stack</td>
+<td>آخر داخل أول خارج (LIFO)</td>
+</tr>
+<tr>
+<td>دفع</td>
+<td>Push</td>
+<td>إضافة إلى أعلى المكدّس</td>
+</tr>
+<tr>
+<td>سحب</td>
+<td>Pop</td>
+<td>إزالة من أعلى المكدّس</td>
+</tr>
+<tr>
+<td>طابور</td>
+<td>Queue</td>
+<td>أول داخل أول خارج (FIFO)</td>
+</tr>
+<tr>
+<td>مخزن حلقي</td>
+<td>Circular buffer</td>
+<td>مصفوفة ثابتة تُنفّذ طابوراً بالمودولو</td>
+</tr>
+<tr>
+<td>إدخال في الطابور</td>
+<td>Enqueue</td>
+<td>إضافة إلى مؤخرة الطابور</td>
+</tr>
+<tr>
+<td>إخراج من الطابور</td>
+<td>Dequeue</td>
+<td>إزالة من مقدمة الطابور</td>
+</tr>
+<tr>
+<td>ديك</td>
+<td>Deque</td>
+<td>طابور مزدوج الطرفين</td>
+</tr>
+<tr>
+<td>طابور أولوية</td>
+<td>Priority queue</td>
+<td>استخراج الأكبر/الأصغر بـ O(log n)</td>
+</tr>
+<tr>
+<td>كومة ثنائية</td>
+<td>Binary heap</td>
+<td>شجرة ثنائية كاملة مصفوفية تحقق خاصية الكومة</td>
+</tr>
+<tr>
+<td>ترتيب الاختيار</td>
+<td>Selection sort</td>
+<td>إيجاد الأصغر تكراراً؛ O(n²)؛ O(1) فضاء</td>
+</tr>
+<tr>
+<td>ترتيب الإدراج</td>
+<td>Insertion sort</td>
+<td>إزاحة العناصر الأكبر يميناً؛ O(n) أفضل حالة</td>
+</tr>
+<tr>
+<td>ترتيب الدمج</td>
+<td>Merge sort</td>
+<td>قسمة وحكمة؛ O(n log n) مضمون؛ O(n) فضاء</td>
+</tr>
+<tr>
+<td>الترتيب السريع</td>
+<td>Quicksort</td>
+<td>التقسيم حول محور؛ O(n log n) متوسط</td>
+</tr>
+<tr>
+<td>ترتيب مستقر</td>
+<td>Stable sort</td>
+<td>العناصر المتساوية تحتفظ بترتيبها النسبي</td>
+</tr>
+<tr>
+<td>بحث ثنائي</td>
+<td>Binary search</td>
+<td>تنصيف مساحة البحث؛ O(log n)</td>
+</tr>
+<tr>
+<td>دالة الهاش</td>
+<td>Hash function</td>
+<td>تعيين المفتاح إلى فهرس مصفوفة</td>
+</tr>
+<tr>
+<td>جدول الهاش</td>
+<td>Hash table</td>
+<td>بحث O(1) متوسط بدالة هاش</td>
+</tr>
+<tr>
+<td>تصادم</td>
+<td>Collision</td>
+<td>مفتاحان يُعيَّنان لنفس الحزمة</td>
+</tr>
+<tr>
+<td>التسلسل</td>
+<td>Chaining</td>
+<td>حل التصادم بقائمة مترابطة في كل حزمة</td>
+</tr>
+<tr>
+<td>معامل الحمل</td>
+<td>Load factor</td>
+<td>(مدخلات) / (حزم)؛ أكبر من 0.7 ← إعادة هاش</td>
+</tr>
+<tr>
+<td>تعقيد الفضاء</td>
+<td>Space complexity</td>
+<td>الذاكرة الإضافية بجانب المدخل</td>
+</tr>
+<tr>
+<td>خط ذاكرة التخزين المؤقت</td>
+<td>Cache line</td>
+<td>~64 بايت تُحمَّل من الذاكرة الرئيسية دفعةً</td>
+</tr>
+<tr>
+<td>vector</td>
+<td>std::vector</td>
+<td>مصفوفة ديناميكية — O(1) وصول و push_back مطفّأ</td>
+</tr>
+<tr>
+<td>unordered_map</td>
+<td>std::unordered_map</td>
+<td>جدول هاش في C++؛ بحث O(1) متوسط</td>
+</tr>
+<tr>
+<td>map</td>
+<td>std::map</td>
+<td>شجرة ثنائية متوازنة في C++؛ بحث O(log n)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="أمثلة-عملية">أمثلة عملية</h2>
+<h3
+id="مثال-عملي-1-اكتشاف-الحلقة-في-القائمة-المترابطة-خوارزمية-فلويد">مثال
+عملي 1 — اكتشاف الحلقة في القائمة المترابطة (خوارزمية فلويد)</h3>
+<p>تكتشف خوارزمية السلحفاة والأرنب لفلويد الحلقة بتعقيد O(n) وفضاء O(1):
+مؤشران يتقدّمان بسرعتين مختلفتين — إذا وُجدت حلقة، يلتقيان حتماً.</p>
+<pre class="c"><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;stdbool.h&gt;
+
+typedef struct Node { int data; struct Node *next; } Node;
+
+Node *make_node(int v) {
+    Node *n = malloc(sizeof(Node));
+    n-&gt;data = v; n-&gt;next = NULL;
+    return n;
+}
+
+/* اكتشاف الحلقة بتقنية المؤشر البطيء/السريع */
+bool has_cycle(Node *head) {
+    Node *slow = head;        /* المؤشر البطيء: خطوة واحدة */
+    Node *fast = head;        /* المؤشر السريع: خطوتان */
+    while (fast &amp;&amp; fast-&gt;next) {
+        slow = slow-&gt;next;             /* خطوة واحدة */
+        fast = fast-&gt;next-&gt;next;       /* خطوتان */
+        if (slow == fast) return true; /* التقيا → حلقة موجودة */
+    }
+    return false; /* fast بلغ النهاية → لا حلقة */
+}
+
+int main(void) {
+    Node *a = make_node(1), *b = make_node(2),
+         *c = make_node(3), *d = make_node(4);
+    a-&gt;next = b; b-&gt;next = c; c-&gt;next = d;
+    printf(&quot;حلقة (لا): %s\n&quot;, has_cycle(a) ? &quot;نعم&quot; : &quot;لا&quot;); /* لا */
+    d-&gt;next = b; /* إنشاء حلقة: d يشير إلى b */
+    printf(&quot;حلقة (نعم): %s\n&quot;, has_cycle(a) ? &quot;نعم&quot; : &quot;لا&quot;); /* نعم */
+    return 0;
+}</code></pre>
+<h3 id="مثال-عملي-2-تقييم-تعبير-postfix-بالمكدس">مثال عملي 2 — تقييم
+تعبير Postfix بالمكدّس</h3>
+<p>صيغة ما بعد الإصلاح (Postfix — نطق: بوست-فكس) لا تحتاج أقواساً:</p>
+<pre><code>3 4 + 2 * = (3 + 4) × 2 = 14</code></pre>
+<pre class="c"><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+#include &lt;ctype.h&gt;
+
+#define MAX 50
+int stack[MAX]; int top = -1;
+
+void push(int v) { stack[++top] = v; }
+int  pop(void)   { return stack[top--]; }
+
+int eval_postfix(const char *expr_in) {
+    char buf[200];
+    strncpy(buf, expr_in, 199); buf[199] = &#39;\0&#39;;
+    char *tok = strtok(buf, &quot; &quot;);          /* تقطيع بالمسافات */
+    while (tok) {
+        if (isdigit(tok[0])) push(atoi(tok));  /* رقم: ادفع */
+        else {                                  /* عامل: اسحب اثنين */
+            int b = pop(), a = pop();
+            if      (*tok == &#39;+&#39;) push(a + b);
+            else if (*tok == &#39;-&#39;) push(a - b);
+            else if (*tok == &#39;*&#39;) push(a * b);
+            else if (*tok == &#39;/&#39;) push(a / b);
+        }
+        tok = strtok(NULL, &quot; &quot;);
+    }
+    return pop();
+}
+
+int main(void) {
+    printf(&quot;%d\n&quot;, eval_postfix(&quot;3 4 + 2 *&quot;)); /* 14 */
+    return 0;
+}</code></pre>
+<h3 id="مثال-عملي-3-عداد-تكرار-الكلمات-بجدول-الهاش-c">مثال عملي 3 — عدّاد
+تكرار الكلمات بجدول الهاش (C++)</h3>
+<pre class="cpp"><code>#include &lt;iostream&gt;
+#include &lt;sstream&gt;
+#include &lt;unordered_map&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+int main() {
+    string text = &quot;the quick brown fox jumps over the lazy dog &quot;
+                  &quot;the fox and the dog&quot;;
+    unordered_map&lt;string, int&gt; freq;  /* كلمة → عدد التكرارات */
+    istringstream ss(text);
+    string word;
+    while (ss &gt;&gt; word) freq[word]++;  /* زيادة عدد التكرارات */
+
+    vector&lt;pair&lt;string,int&gt;&gt; pairs(freq.begin(), freq.end());
+    sort(pairs.begin(), pairs.end(),
+         [](const pair&lt;string,int&gt; &amp;a, const pair&lt;string,int&gt; &amp;b) {
+             return a.second &gt; b.second; /* ترتيب تنازلي حسب التكرار */
+         });
+
+    cout &lt;&lt; &quot;أكثر 3 كلمات تكراراً:\n&quot;;
+    for (int i = 0; i &lt; 3 &amp;&amp; i &lt; (int)pairs.size(); i++)
+        cout &lt;&lt; pairs[i].first &lt;&lt; &quot;: &quot; &lt;&lt; pairs[i].second &lt;&lt; &quot;\n&quot;;
+    return 0; /* the: 4, fox: 2, dog: 2 */
+}</code></pre>
+<hr />
+<h2 id="أسئلة-النقاش">أسئلة النقاش</h2>
+<ol type="1">
+<li>لماذا يتطلب البحث الثنائي مصفوفة مرتّبة؟ ماذا يحدث إذا كانت غير
+مرتّبة؟</li>
+<li>للقائمة المترابطة إدراج O(1) في المقدمة لكن O(n) في موضع محدد. متى
+ستفضّلها على المصفوفة؟</li>
+<li>ترتيب الدمج مستقر ويضمن O(n log n) أسوأ حالة، لكن معظم تطبيقات
+<code>qsort</code> تستخدم الترتيب السريع. لماذا؟</li>
+<li>ما الفرق بين المكدّس والطابور؟ أعطِ مثالاً حقيقياً لاستخدام كل منهما لا
+يمكن الاستعاضة عنه بالآخر.</li>
+<li>ماذا يحدث لأداء جدول الهاش حين يتجاوز معامل الحمل 1.0 مع التسلسل؟
+ومع العنونة المفتوحة؟</li>
+<li>فسّر خطأ الفيض في صيغة نقطة المنتصف <code>(lo + hi) / 2</code>. أعطِ
+قيمتين محدّدتين تُظهران الفشل في نظام 32 بت.</li>
+<li>لماذا المصفوفات في الغالب أسرع من القوائم المترابطة عملياً حتى حين
+يتساوى التعقيد النظري؟</li>
+<li>لماذا تُستخدم أشجار B في قواعد البيانات وأنظمة الملفات بدلاً من جداول
+الهاش؟</li>
+<li>ما الفرق بين <code>std::map</code> و<code>std::unordered_map</code>؟
+متى تختار إحداهما على الأخرى؟</li>
+<li>بالنظر إلى المحاضرات الثماني عشرة: أيّ مفهوم تجده الأصعب، وما
+الاستراتيجية التي ستتبعها لإتقانه؟</li>
+</ol>
+<hr />
+<h2 id="التحضير-للامتحان-المقرر-التالي">التحضير للامتحان / المقرر
+التالي</h2>
+<p><strong>الكفاءات الأساسية من هذا المقرر:</strong> - المؤشرات وإدارة
+الذاكرة يدوياً (L06, L10) - البنى ونمذجة البيانات (L11) - التعدد في
+الخيوط مع الوعي بشروط التسابق (L12) - التفكير الخوارزمي مع تحليل Big-O
+(L18)</p>
+<p><strong>أسئلة شائعة في الامتحانات:</strong> - اكتب دالة تعكس قائمة
+مترابطة في مكانها. - نفّذ مدقّق توازن الأقواس بالمكدّس. - تتبّع خطوات ترتيب
+الدمج على المصفوفة <code>[8, 3, 5, 1, 4]</code>. - اكتب دالة هاش لمفاتيح
+صحيحة وعالج التصادمات بالتسلسل. - فسّر لماذا لا تضبط
+<code>free(ptr)</code> المؤشر على NULL ولماذا يهم ذلك.</p>
+
+</main>
+<footer>© 2025–2026 علي محمود منصور. جميع الحقوق محفوظة.</footer>
+</body>
+</html>

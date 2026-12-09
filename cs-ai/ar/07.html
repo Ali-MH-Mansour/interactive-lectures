@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2025-2026 Ali Mansour (A. M. Mansour, ICTIS SFedU). All rights reserved. Proprietary work protected by copyright law (Civil Code of the Russian Federation, Part IV; Berne Convention). Viewing on the author's site only. No copying, modification, redistribution, reuse of this code or use for training machine-learning models without the author's prior written permission. See COPYRIGHT.md. -->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المحاضرة 7: مقدمة في
+الذكاء الاصطناعي — Intuitio</title>
+<style>
+  :root { color-scheme: light dark; --bg: #fbfaf7; --fg: #1d1f24; --muted: #5d6470; --line: #dcdfe5; --card: #f1f0ec; --accent: #0b6fa4; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0d1117; --fg: #e6edf3; --muted: #9aa4b2; --line: #2a313c; --card: #161b22; --accent: #4cc9f0; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: "Segoe UI", Tahoma, "Noto Naskh Arabic", "Geeza Pro", sans-serif;
+         font-size: 1.08rem; line-height: 1.95; }
+  header { position: sticky; top: 0; display: flex; gap: 14px; align-items: center; padding: 10px 18px; background: var(--card);
+           border-bottom: 1px solid var(--line); font-size: .92rem; }
+  header a { color: var(--accent); text-decoration: none; }
+  header b { color: var(--accent); letter-spacing: .03em; }
+  main { max-width: 860px; margin: 0 auto; padding: 26px 20px 70px; }
+  h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 6px; }
+  h2 { font-size: 1.3rem; margin: 2.1em 0 .5em; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 1.1rem; margin: 1.6em 0 .4em; }
+  a { color: var(--accent); }
+  blockquote { margin: 1em 0; padding: 8px 16px; border-inline-start: 3px solid var(--accent); background: var(--card); color: var(--muted); }
+  blockquote p { margin: .3em 0; }
+  code { font-family: Consolas, "Cascadia Code", monospace; font-size: .92em; direction: ltr; unicode-bidi: embed;
+         background: var(--card); padding: 1px 5px; border-radius: 4px; }
+  pre { direction: ltr; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px;
+        overflow-x: auto; line-height: 1.55; font-size: .9rem; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  table { border-collapse: collapse; width: 100%; margin: 1.2em 0; font-size: .96rem; display: block; overflow-x: auto; }
+  th, td { border: 1px solid var(--line); padding: 7px 11px; text-align: start; vertical-align: top; }
+  th { background: var(--card); }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
+  footer { max-width: 860px; margin: 0 auto; padding: 0 20px 40px; color: var(--muted); font-size: .85rem; }
+</style>
+</head>
+<body>
+<header><b>Intuitio</b><a href="../../index.html#/course/cs-ai">→ العودة إلى المقرر</a></header>
+<main>
+<h1 id="المحاضرة-7-مقدمة-في-الذكاء-الاصطناعي">المحاضرة 7: مقدمة في
+الذكاء الاصطناعي</h1>
+<h2 id="أساسيات-علوم-الحاسوب-والذكاء-الاصطناعي">أساسيات علوم الحاسوب
+والذكاء الاصطناعي</h2>
+<h3 id="جامعة-الجنوب-الفيدرالية-الفصل-الدراسي-الأول">جامعة الجنوب
+الفيدرالية — الفصل الدراسي الأول</h3>
+<hr />
+<h2 id="أهداف-التعلم">أهداف التعلّم</h2>
+<p>بنهاية هذه المحاضرة ستكون قادرًا على أن:</p>
+<ul>
+<li>تعرّف <strong>الذكاء الاصطناعي (AI)</strong> وتضع <strong>تعلّم الآلة
+(Machine Learning)</strong> و<strong>التعلّم العميق (Deep
+Learning)</strong> داخله، وتميّز بين الذكاء <strong>الضيّق
+(narrow)</strong> و<strong>العام (general)</strong></li>
+<li>تشرح نموذج <strong>التعلّم من البيانات</strong>، والعائلات الثلاث
+لتعلّم الآلة — التعلّم <strong>الموجَّه (supervised)</strong> و<strong>غير
+الموجَّه (unsupervised)</strong> و<strong>المعزَّز
+(reinforcement)</strong></li>
+<li>تصف <strong>الخلية العصبية الاصطناعية (perceptron)</strong>:
+<strong>المدخلات (inputs) والأوزان (weights) والانحياز (bias) والمجموع
+الموزون والدالة التنشيطية (activation)</strong>، وتحسب مخرجها يدويًا</li>
+<li>تشرح كيف تُرصّ الخلايا في <strong>شبكة عصبية (neural network)</strong>
+— طبقات <strong>الإدخال والمخفية والإخراج</strong> — وما الذي يفعله
+<strong>التمرير الأمامي (forward pass)</strong></li>
+<li>تشرح <strong>مفهوميًا كيف تتعلّم الشبكة</strong>:
+<strong>الخطأ/الخسارة (loss)</strong> و<strong>النزول الاشتقاقي
+(gradient descent)</strong> و<strong>الانتشار العكسي
+(backpropagation)</strong>، على مدى عدة <strong>حِقب
+(epochs)</strong></li>
+<li>تتعرّف على مواطن استخدام الذكاء الاصطناعي اليوم — <strong>NLP والرؤية
+الحاسوبية والروبوتات والتوصية</strong> — وحدوده ومخاطره</li>
+</ul>
+<hr />
+<h2 id="ما-هو-الذكاء-الاصطناعي">1. ما هو الذكاء الاصطناعي</h2>
+<p><strong>الذكاء الاصطناعي (AI)</strong> هو فرع علوم الحاسوب المعني
+ببناء آلات تؤدّي مهامًا نصفها عادةً بأنها <strong>ذكية</strong> — التعرّف
+على وجه، فهم جملة، تخطيط مسار، لعب لعبة، أو إجراء تنبؤ. ولا يعني الذكاء
+الاصطناعي آلةً “تفكّر كالإنسان”، بل نظامًا <strong>يُنتج سلوكًا مفيدًا يبدو
+ذكيًا</strong> في مهمة ما.</p>
+<p>ومن أشهر المعايير <strong>اختبار تورينغ (Turing Test)</strong> (آلان
+تورينغ، 1950): إذا لم يستطع شخص يتحاور عبر شاشة أن يميّز بثقة بين الآلة
+والإنسان، قيل إن الآلة تُظهر سلوكًا ذكيًا. وهو يحوّل السؤال من “هل تستطيع
+الآلة أن تفكّر؟” إلى “هل تستطيع الآلة أن <strong>تتصرّف</strong> كما لا
+يُميَّز عن مفكِّر؟”</p>
+<h3 id="ai-مقابل-machine-learning-مقابل-deep-learning">1.1 AI مقابل
+Machine Learning مقابل Deep Learning</h3>
+<p>هذه المصطلحات الثلاثة متداخلة، وليست مترادفة:</p>
+<table>
+<colgroup>
+<col style="width: 32%" />
+<col style="width: 32%" />
+<col style="width: 36%" />
+</colgroup>
+<thead>
+<tr>
+<th>المصطلح</th>
+<th>المعنى</th>
+<th>العلاقة</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>AI</strong></td>
+<td>أي تقنية تجعل الآلة تتصرّف بذكاء</td>
+<td>المجال كله</td>
+</tr>
+<tr>
+<td><strong>Machine Learning (ML)</strong></td>
+<td>أنظمة <strong>تتعلّم الأنماط من البيانات</strong> بدل برمجتها
+صراحةً</td>
+<td>مجموعة جزئية من AI</td>
+</tr>
+<tr>
+<td><strong>Deep Learning (DL)</strong></td>
+<td>تعلّم آلة يستخدم <strong>شبكات عصبية متعددة الطبقات</strong></td>
+<td>مجموعة جزئية من ML</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>التداخل هو الفكرة المفتاحية:</strong> كل تعلّم عميق هو تعلّم
+آلة، وكل تعلّم آلة هو ذكاء اصطناعي — لكن ليس كل ذكاء اصطناعي يتعلّم.
+فمجموعة قواعد <code>if</code> مكتوبة يدويًا تلعب X-O هي ذكاء اصطناعي بلا
+أي تعلّم.</p>
+</blockquote>
+<h3 id="مقاربتان-القواعد-مقابل-التعلم">1.2 مقاربتان: القواعد مقابل
+التعلّم</h3>
+<ul>
+<li><strong>الذكاء الرمزي (symbolic / rule-based)</strong> — يكتب
+الإنسان قواعد وحقائق صريحة (“<strong>إذا</strong> كانت الحرارة &gt; 38
+°م <strong>فارفع</strong> إنذار الحمّى”). هكذا عملت <strong>الأنظمة
+الخبيرة (expert systems)</strong> المبكرة. وهو شفّاف لكنه هشّ: لا يعرف إلا
+ما كُتب.</li>
+<li><strong>تعلّم الآلة (Machine Learning)</strong> — بدل القواعد، نعرض
+على الآلة <strong>أمثلة</strong> كثيرة فـ<strong>تكتشف القواعد
+بنفسها</strong> من البيانات. وهذا ما يشغّل معظم الذكاء الاصطناعي
+الحديث.</li>
+</ul>
+<h3 id="الذكاء-الضيق-مقابل-العام">1.3 الذكاء الضيّق مقابل العام</h3>
+<table>
+<colgroup>
+<col style="width: 28%" />
+<col style="width: 33%" />
+<col style="width: 38%" />
+</colgroup>
+<thead>
+<tr>
+<th>النوع</th>
+<th>الوصف</th>
+<th>الحالة</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Narrow (ضعيف)</strong></td>
+<td>ماهر في <strong>مهمة واحدة</strong> — الترجمة، الشطرنج، ترشيح البريد
+المزعج</td>
+<td><strong>كل الذكاء الاصطناعي اليوم</strong></td>
+</tr>
+<tr>
+<td><strong>General (قوي)</strong></td>
+<td>قدرة بمستوى الإنسان عبر <strong>أي</strong> مهمة، مع فهم</td>
+<td>افتراضي، لم يتحقق بعد</td>
+</tr>
+</tbody>
+</table>
+<p>كل نظام تستخدمه — محرك بحث، مساعد صوتي، روبوت محادثة — هو ذكاء
+<strong>ضيّق</strong>. حتى الاتساع المبهر لنموذج لغوي حديث يبقى تقنيًا
+نظامًا ضيّقًا واحدًا ضخمًا جدًا.</p>
+<hr />
+<h2 id="كيف-تتعلم-الآلة-من-البيانات">2. كيف تتعلّم الآلة من البيانات</h2>
+<p>فكرة ML المركزية بسيطة: <strong>أعطِ الآلة بيانات وهدفًا، واتركها تعدّل
+نفسها حتى تُحسن أداء الهدف.</strong> و<strong>النموذج (model)</strong> هو
+الشيء القابل للتعديل الذي يُدرَّب؛ و<strong>التدريب (training)</strong> هو
+عملية ضبطه؛ و<strong>الاستدلال (inference)</strong> هو استخدام النموذج
+المنتهي على بيانات جديدة.</p>
+<h3 id="العائلات-الثلاث-للتعلم">2.1 العائلات الثلاث للتعلّم</h3>
+<table>
+<colgroup>
+<col style="width: 11%" />
+<col style="width: 45%" />
+<col style="width: 32%" />
+<col style="width: 11%" />
+</colgroup>
+<thead>
+<tr>
+<th>النوع</th>
+<th>البيانات التي يتلقّاها</th>
+<th>ما الذي يتعلّمه</th>
+<th>مثال</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Supervised (موجَّه)</strong></td>
+<td>أمثلة <strong>مع الإجابة الصحيحة (labels)</strong></td>
+<td>ربط المدخل ← المخرج الصحيح</td>
+<td>صورة ← “قطة”؛ بريد ← “مزعج”</td>
+</tr>
+<tr>
+<td><strong>Unsupervised (غير موجَّه)</strong></td>
+<td>أمثلة <strong>بلا labels</strong></td>
+<td>بنية أو مجموعات خفية</td>
+<td>تجميع العملاء إلى شرائح</td>
+</tr>
+<tr>
+<td><strong>Reinforcement (معزَّز)</strong></td>
+<td><strong>مكافآت</strong> على الأفعال الجيدة عبر الزمن</td>
+<td>استراتيجية تعظّم المكافأة</td>
+<td>برنامج يتعلّم لعب لعبة</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>الفارق يكمن في التغذية الراجعة.</strong> فالتعلّم الموجَّه يُدرَّس
+بمفتاح إجابات؛ وغير الموجَّه يُعطى كومة بيانات ويُطلب منه إيجاد نظام فيها؛
+والمعزَّز يتعلّم بـ<strong>التجربة والخطأ</strong> موجَّهًا بالمكافأة — كما قد
+تتعلّم لعبة فيديو.</p>
+</blockquote>
+<h3 id="السمات-والعلامات-والتعميم">2.2 السمات والعلامات والتعميم</h3>
+<p>في التعلّم الموجَّه، لكل مثال <strong>سمات (features)</strong> (المدخلات
+القابلة للقياس — بكسلات، كلمات، أرقام) و<strong>علامة (label)</strong>
+(المخرج الصحيح). والهدف ليس حفظ أمثلة التدريب بل <strong>التعميم
+(generalisation)</strong> — أن يكون صحيحًا على بيانات <strong>جديدة لم
+يُشاهدها</strong>. والنموذج الذي يصيب تمامًا على بيانات التدريب ويفشل على
+الجديدة قد وقع في <strong>الإفراط في المطابقة (overfitting)</strong>:
+حفِظ بدل أن يتعلّم النمط.</p>
+<hr />
+<h2 id="الخلية-العصبية-الاصطناعية-لبنة-البناء">3. الخلية العصبية
+الاصطناعية — لبنة البناء</h2>
+<p>أقوى نماذج الذكاء الاصطناعي الحديثة هي <strong>الشبكات العصبية
+الاصطناعية (neural networks)</strong>، المستوحاة تقريبيًا من الدماغ.
+فالدماغ يضم نحو 86 مليار <strong>خلية عصبية (neuron)</strong>، تتلقى كل
+منها إشارات وتجمعها وتُطلق مخرجًا لغيرها. و<strong>الخلية العصبية
+الاصطناعية</strong> رسم كاريكاتوري رياضي صغير لهذا.</p>
+<h3 id="نموذج-خلية-واحدة">3.1 نموذج خلية واحدة</h3>
+<p>تأخذ الخلية العصبية الاصطناعية (<strong>perceptron</strong>) عدة
+<strong>مدخلات</strong> رقمية <code>x₁, x₂, … xₙ</code>، لكل منها
+<strong>وزن</strong> <code>w₁, w₂, … wₙ</code> يقول كم يهمّ ذلك المدخل.
+وتفعل ثلاثة أمور:</p>
+<ol type="1">
+<li><strong>المجموع الموزون</strong> — تضرب كل مدخل بوزنه وتجمعها، مع
+إضافة <strong>انحياز (bias)</strong> <code>b</code>:</li>
+</ol>
+<pre><code>   z = (w₁·x₁ + w₂·x₂ + … + wₙ·xₙ) + b</code></pre>
+<ol start="2" type="1">
+<li><strong>الدالة التنشيطية (activation)</strong> — تمرّر <code>z</code>
+عبر دالة <code>f</code> تقرّر مخرج الخلية:</li>
+</ol>
+<pre><code>   output = f(z)</code></pre>
+<ol start="3" type="1">
+<li><strong>تُصدر</strong> ذلك المخرج إلى الخلايا التالية.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>الجزء</th>
+<th>الدور</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>المدخلات (x)</strong></td>
+<td>الإشارات الواردة (بيانات، أو مخرجات خلايا سابقة)</td>
+</tr>
+<tr>
+<td><strong>الأوزان (w)</strong></td>
+<td>كم يُحتسب كل مدخل — <strong>وهذا ما يغيّره التعلّم</strong></td>
+</tr>
+<tr>
+<td><strong>الانحياز (b)</strong></td>
+<td>إزاحة تجعل تنشيط الخلية أسهل أو أصعب</td>
+</tr>
+<tr>
+<td><strong>المجموع الموزون (z)</strong></td>
+<td>مجمل الأدلة</td>
+</tr>
+<tr>
+<td><strong>التنشيط f(z)</strong></td>
+<td>يحوّل المجموع إلى مخرج الخلية؛ يضيف <strong>اللاخطية</strong></td>
+</tr>
+</tbody>
+</table>
+<h3 id="الدوال-التنشيطية">3.2 الدوال التنشيطية</h3>
+<p>تقرّر الدالة التنشيطية هل — وبأي قوة — “تُطلق” الخلية. من الشائعة:</p>
+<ul>
+<li><strong>Step (الخطوة)</strong> — مخرج 1 إذا تجاوز <code>z</code>
+عتبةً، وإلا 0 (الـ perceptron الأصلي).</li>
+<li><strong>Sigmoid</strong> — يضغط أي <code>z</code> إلى قيمة ناعمة بين
+0 و1 (مخرج يشبه الاحتمال).</li>
+<li><strong>ReLU</strong> — يُخرج <code>z</code> إن كان موجبًا، وإلا 0؛
+بسيط وهو حصان عمل الشبكات العميقة.</li>
+</ul>
+<blockquote>
+<p><strong>لماذا تهم اللاخطية:</strong> بدون دالة تنشيطية تنهار الشبكة
+كلها إلى صيغة خط مستقيم واحد، ولا تستطيع تعلّم إلا العلاقات الخطية.
+فالتنشيط هو ما يتيح للشبكات تعلّم الأنماط <strong>المنحنية
+المعقّدة</strong>.</p>
+</blockquote>
+<h3 id="مثال-محلول">3.3 مثال محلول</h3>
+<p>تقرّر خلية “هل آخذ مظلة؟” من مدخلين: <code>x₁ =</code> توقّع المطر
+(0.8) و<code>x₂ =</code> الغيوم (0.6)، بأوزان <code>w₁ = 0.7</code>
+و<code>w₂ = 0.3</code>، وانحياز <code>b = −0.5</code>، وتنشيط step عند
+العتبة 0:</p>
+<pre><code>   z = 0.7·0.8 + 0.3·0.6 − 0.5  =  0.56 + 0.18 − 0.5  =  0.24
+   z &gt; 0  →  output = 1  →  &quot;خذ المظلة&quot;</code></pre>
+<p>غيّر الأوزان فتعطي المدخلات نفسها قرارًا مختلفًا — <strong>وهذا بالضبط
+ما يفعله التعلّم.</strong></p>
+<hr />
+<h2 id="من-خلية-واحدة-إلى-شبكة-عصبية">4. من خلية واحدة إلى شبكة
+عصبية</h2>
+<p>الخلية الواحدة لا ترسم إلا حدًا بسيطًا واحدًا. أما المسائل الحقيقية
+فتحتاج <strong>خلايا كثيرة موصولة في طبقات</strong>.</p>
+<h3 id="الطبقات">4.1 الطبقات</h3>
+<table>
+<colgroup>
+<col style="width: 53%" />
+<col style="width: 46%" />
+</colgroup>
+<thead>
+<tr>
+<th>الطبقة</th>
+<th>الدور</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>طبقة الإدخال (input)</strong></td>
+<td>خلية لكل سمة — تُدخل البيانات الخام</td>
+</tr>
+<tr>
+<td><strong>الطبقة/الطبقات المخفية (hidden)</strong></td>
+<td>حيث يجري الحساب الحقيقي؛ تجمع كل خلية مخرجات الطبقة السابقة</td>
+</tr>
+<tr>
+<td><strong>طبقة الإخراج (output)</strong></td>
+<td>تُنتج الإجابة النهائية (فئة، رقم، احتمال)</td>
+</tr>
+</tbody>
+</table>
+<p>الشبكة ذات <strong>الطبقات المخفية الكثيرة</strong> هي <strong>شبكة
+عصبية عميقة (deep neural network)</strong> — أي “العميق” في
+<strong>التعلّم العميق</strong>. تتعلّم الطبقات الأولى أنماطًا بسيطة (حواف
+في صورة)؛ وتجمعها الطبقات اللاحقة في أنماط معقّدة (شكل، ثم وجه).</p>
+<h3 id="التمرير-الأمامي-forward-pass">4.2 التمرير الأمامي (Forward
+Pass)</h3>
+<p>تمرير البيانات عبر الشبكة للحصول على إجابة هو <strong>التمرير الأمامي
+(forward pass)</strong>: تتلقّى طبقة الإدخال السمات، وتحسب كل طبقة مخفية
+مخرجات خلاياها وتمرّرها، وتُصدر طبقة الإخراج النتيجة.</p>
+<pre><code>Input  →  [Hidden layer 1]  →  [Hidden layer 2]  →  Output
+بكسلات       حواف، زوايا          أشكال، أجزاء        &quot;قطة&quot;  (0.93)</code></pre>
+<blockquote>
+<p><strong>الشبكة كلها ليست إلا خلايا §3 مرصوصة في طبقات.</strong> لا
+يُضاف جديد على مستوى الخلية — القوة تأتي من <strong>وصل كثير</strong>
+منها لتتركّب القرارات البسيطة في قرار معقّد.</p>
+</blockquote>
+<hr />
+<h2 id="كيف-يعمل-التعلم-مفهوميا">5. كيف يعمل التعلّم — مفهوميًا</h2>
+<p>الشبكة المبنية حديثًا لها <strong>أوزان عشوائية</strong> وتعطي إجابات
+هراء. و<strong>التعلّم هو عملية ضبط الأوزان حتى تصبح الإجابات
+جيدة.</strong> وهو حلقة تغذية راجعة.</p>
+<h3 id="الخطأ-الخسارةloss">5.1 الخطأ (الخسارة/Loss)</h3>
+<p>بعد التمرير الأمامي نقارن مخرج الشبكة بـ<strong>العلامة
+الصحيحة</strong> ونقيس مقدار خطئه — رقم واحد يُسمّى <strong>الخسارة
+(loss)</strong> (أو <strong>الخطأ/التكلفة</strong>). خسارة كبيرة = خطأ
+فادح؛ خسارة صفر = مثالي. <strong>هدف التدريب كله هو تصغير
+الخسارة.</strong></p>
+<h3 id="النزول-الاشتقاقي-gradient-descent-المشي-نزولا">5.2 النزول
+الاشتقاقي (Gradient Descent) — المشي نزولًا</h3>
+<p>تخيّل الخسارة <strong>تضاريس</strong> كل تركيبة أوزان فيها موقع
+وارتفاعها هو الخطأ. التعلّم يعني <strong>إيجاد أخفض واد</strong>. ويفعل
+<strong>النزول الاشتقاقي (gradient descent)</strong> ذلك بأخذ خطوة صغيرة
+<strong>نزولًا</strong> دائمًا — في الاتجاه الذي يقلّل الخسارة أسرع. وحجم
+كل خطوة هو <strong>معدّل التعلّم (learning rate)</strong>: كبير جدًا
+فيتجاوز الوادي؛ صغير جدًا فيزحف التدريب.</p>
+<h3 id="الانتشار-العكسي-backpropagation-توزيع-اللوم">5.3 الانتشار العكسي
+(Backpropagation) — توزيع اللوم</h3>
+<p>لأخذ خطوة نزولًا، على الشبكة أن تعرف <strong>كم أسهم كل وزن في
+الخطأ</strong>. ويحسب <strong>الانتشار العكسي (backpropagation)</strong>
+ذلك بدفع الخطأ <strong>عكسيًا</strong> من طبقة الإخراج إلى طبقة الإدخال،
+معطيًا كل وزن نصيبه من اللوم. ثم يُدفَع كل وزن قليلًا في الاتجاه الذي يخفض
+الخسارة.</p>
+<h3 id="حلقة-التدريب">5.4 حلقة التدريب</h3>
+<p>مجتمعةً، يكرّر التدريب هذه الدورة:</p>
+<pre><code>1. Forward pass   →  مرّر مثالًا واحصل على تنبؤ
+2. Compute loss   →  كم كان بعيدًا عن الصواب؟
+3. Backpropagate  →  جِد نصيب كل وزن من الخطأ
+4. Update weights →  ادفعها لتقليل الخسارة (gradient descent)
+5. Repeat         →  عبر كل الأمثلة، مرات كثيرة</code></pre>
+<p>المرور الكامل الواحد على مجموعة التدريب كلها هو <strong>حِقبة
+(epoch)</strong>؛ وتتدرّب الشبكات لحِقب كثيرة. وببطء تنخفض الخسارة وتتحسّن
+التنبؤات — <strong>وقد تعلّمت الشبكة.</strong></p>
+<blockquote>
+<p><strong>هذا هو السرّ كله.</strong> لا فهمَ سحريًا في الداخل — فقط ملايين
+الأوزان، تُدفَع مرارًا نحو ما يصغّر الخطأ على الأمثلة التي شُوهدت.</p>
+</blockquote>
+<hr />
+<h2
+id="الذكاء-الاصطناعي-في-العالم-الواقعي-الاستخدامات-والحدود-والمخاطر">6.
+الذكاء الاصطناعي في العالم الواقعي — الاستخدامات والحدود والمخاطر</h2>
+<h3 id="أين-يستخدم-الذكاء-الاصطناعي">6.1 أين يُستخدم الذكاء
+الاصطناعي</h3>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 80%" />
+</colgroup>
+<thead>
+<tr>
+<th>المجال</th>
+<th>ماذا يفعل الذكاء الاصطناعي</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>معالجة اللغة الطبيعية (NLP)</strong></td>
+<td>الترجمة، روبوتات المحادثة، التلخيص، المساعدات الصوتية</td>
+</tr>
+<tr>
+<td><strong>الرؤية الحاسوبية (Computer Vision)</strong></td>
+<td>التعرّف على الوجوه، قراءة الصور الطبية، إدراك السيارات ذاتية
+القيادة</td>
+</tr>
+<tr>
+<td><strong>التوصية (Recommendation)</strong></td>
+<td>اقتراح مقاطع الفيديو والمنتجات والأغاني</td>
+</tr>
+<tr>
+<td><strong>الروبوتات والتحكّم</strong></td>
+<td>الملاحة، المسك، الأتمتة الصناعية</td>
+</tr>
+<tr>
+<td><strong>التنبؤ (Prediction)</strong></td>
+<td>الطقس، كشف الاحتيال، توقّع الطلب</td>
+</tr>
+</tbody>
+</table>
+<h3 id="الحدود-والمخاطر">6.2 الحدود والمخاطر</h3>
+<p>الذكاء الاصطناعي قوي لكنه ليس سحرًا، وينبغي لممارس السنة الأولى أن
+يعرف أنماط فشله:</p>
+<ul>
+<li><strong>الاعتماد على البيانات</strong> — النموذج بجودة بياناته فحسب؛
+<strong>بيانات منحازة ← نموذج منحاز</strong>.</li>
+<li><strong>غياب الفهم الحقيقي</strong> — يجد أنماطًا إحصائية لا معنى،
+وقد يخطئ بثقة (<strong>“يهلوس / hallucinate”</strong>).</li>
+<li><strong>الغموض (Opacity)</strong> — يصعب تفسير ملايين أوزان الشبكة
+العميقة (“الصندوق الأسود”).</li>
+<li><strong>الإفراط في المطابقة (Overfitting)</strong> — حفظ مجموعة
+التدريب بدل التعميم.</li>
+<li><strong>الأخلاقيات</strong> — الخصوصية والإنصاف وأثر الوظائف
+والمساءلة هموم حقيقية غير محسومة.</li>
+</ul>
+<blockquote>
+<p><strong>موقف المهندس:</strong> عامِل مخرج الذكاء الاصطناعي
+<strong>اقتراحًا قويًا يجب التحقق منه</strong>، لا وحيًا. ومعرفة
+<em>كيف</em> تعلّم (§5) هي بالضبط ما يخبرك <em>أين</em> قد يخطئ.</p>
+</blockquote>
+<hr />
+<h2 id="جدول-الملخص">7. جدول الملخص</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 66%" />
+</colgroup>
+<thead>
+<tr>
+<th>المفهوم</th>
+<th>الحقيقة الأساسية</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>الذكاء الاصطناعي</td>
+<td>بناء آلات تؤدّي مهامًا تتطلّب ذكاءً</td>
+</tr>
+<tr>
+<td>AI ⊃ ML ⊃ DL</td>
+<td>التعلّم العميق ML؛ وML هو AI؛ وليس كل AI يتعلّم</td>
+</tr>
+<tr>
+<td>رمزي مقابل متعلِّم</td>
+<td>قواعد يكتبها الإنسان / أنماط تُكتشف من البيانات</td>
+</tr>
+<tr>
+<td>ضيّق مقابل عام</td>
+<td>مهمة واحدة (كل AI اليوم) / مستوى إنسان في أي مهمة (افتراضي)</td>
+</tr>
+<tr>
+<td>تعلّم الآلة</td>
+<td>تعلّم الأنماط من البيانات بدل البرمجة الصريحة</td>
+</tr>
+<tr>
+<td>موجَّه / غير موجَّه / معزَّز</td>
+<td>بيانات معنونة / بيانات بلا عناوين / التعلّم من المكافآت</td>
+</tr>
+<tr>
+<td>السمات / العلامة</td>
+<td>مدخلات قابلة للقياس / المخرج الصحيح المطلوب تنبؤه</td>
+</tr>
+<tr>
+<td>التعميم مقابل الإفراط في المطابقة</td>
+<td>الإصابة على بيانات جديدة / حفظ بيانات التدريب</td>
+</tr>
+<tr>
+<td>الخلية العصبية الاصطناعية</td>
+<td>مجموع موزون للمدخلات + انحياز، عبر دالة تنشيطية</td>
+</tr>
+<tr>
+<td>الأوزان / الانحياز</td>
+<td>ما يضبطه التعلّم / إزاحة على عتبة التنشيط</td>
+</tr>
+<tr>
+<td>الدالة التنشيطية</td>
+<td>تضيف اللاخطية (step، sigmoid، ReLU)</td>
+</tr>
+<tr>
+<td>طبقات الشبكة</td>
+<td>إدخال ← مخفية ← إخراج</td>
+</tr>
+<tr>
+<td>الشبكة العميقة</td>
+<td>شبكة بطبقات مخفية كثيرة</td>
+</tr>
+<tr>
+<td>التمرير الأمامي</td>
+<td>تمرير البيانات للحصول على تنبؤ</td>
+</tr>
+<tr>
+<td>الخسارة / الخطأ</td>
+<td>رقم يقيس مقدار خطأ المخرج</td>
+</tr>
+<tr>
+<td>النزول الاشتقاقي</td>
+<td>دفع الأوزان نزولًا لتقليل الخسارة</td>
+</tr>
+<tr>
+<td>الانتشار العكسي</td>
+<td>دفع الخطأ عكسيًا لتوزيع اللوم على كل وزن</td>
+</tr>
+<tr>
+<td>الحِقبة (Epoch)</td>
+<td>مرور كامل واحد على مجموعة التدريب</td>
+</tr>
+<tr>
+<td>الحدود/المخاطر</td>
+<td>الانحياز، غياب الفهم، الغموض، الإفراط في المطابقة، الأخلاقيات</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="مسائل-تطبيقية">مسائل تطبيقية</h2>
+<ol type="1">
+<li>عرّف <strong>الذكاء الاصطناعي</strong> واشرح، بمثال، لماذا يمكن أن
+يكون برنامج قائم على القواعد ذكاءً اصطناعيًا بلا أي
+<strong>تعلّم</strong>.</li>
+<li>ارسم تداخل <strong>AI وML وDL</strong>. أيها الأكبر وأيها الأصغر؟
+أعطِ مثالًا هو AI لكنه ليس ML.</li>
+<li>اشرح <strong>اختبار تورينغ</strong>. بأي سؤال يستبدل سؤال “هل تستطيع
+الآلة أن تفكّر؟”.</li>
+<li>قارن بين الذكاء <strong>الضيّق</strong> و<strong>العام</strong>.
+أيهما يصف كل نظام مستخدَم اليوم؟</li>
+<li>اذكر <strong>العائلات الثلاث لتعلّم الآلة</strong>، ولكل منها قل ما
+التغذية الراجعة التي تتلقّاها الآلة. وأيها تستخدم لـ (أ) فرز الصور إلى
+“قطة”/“كلب” بأمثلة معنونة، (ب) تجميع عملاء بلا عناوين، (ج) تدريب روبوت
+يلعب لعبة؟</li>
+<li>ميّز بين <strong>السمات (features)</strong> و<strong>العلامة
+(label)</strong>، واشرح <strong>الإفراط في المطابقة
+(overfitting)</strong> في جملة واحدة.</li>
+<li>اذكر أجزاء <strong>الخلية العصبية الاصطناعية</strong> (مدخلات،
+أوزان، انحياز، مجموع موزون، تنشيط) وبيّن دور كل جزء. أي جزء يغيّره
+<strong>التعلّم</strong>؟</li>
+<li>لخلية مدخلات <code>x₁ = 1، x₂ = 0</code> بأوزان
+<code>w₁ = 0.6، w₂ = 0.9</code> وانحياز <code>b = −0.4</code>، بتنشيط
+<strong>step</strong> يُطلق حين <code>z &gt; 0</code>. احسب
+<code>z</code> والمخرج.</li>
+<li>لماذا تحتاج الشبكة <strong>دالة تنشيطية لاخطية</strong>؟ ما الذي
+<em>لن</em> تستطيع تعلّمه بدونها؟</li>
+<li>صِف دور طبقات <strong>الإدخال والمخفية والإخراج</strong>، واشرح ما
+يحدث أثناء <strong>التمرير الأمامي</strong>.</li>
+<li>اشرح <strong>النزول الاشتقاقي</strong> بصورة “التضاريس/الوادي”. ما
+<strong>معدّل التعلّم</strong>، وما الخطأ إن كان كبيرًا جدًا؟</li>
+<li>رتّب <strong>حلقة التدريب</strong>: تحديث الأوزان، التمرير الأمامي،
+الانتشار العكسي، حساب الخسارة. وما <strong>الحِقبة (epoch)</strong>
+الواحدة؟</li>
+<li>أعطِ ثلاثة تطبيقات واقعية للذكاء الاصطناعي، كل منها من مجال مختلف
+(NLP، الرؤية، الروبوتات، التوصية، التنبؤ).</li>
+<li>اذكر ثلاثة <strong>مخاطر أو حدود</strong> لأنظمة الذكاء الاصطناعي،
+ولأحدها قل كيف تساعدك معرفة <em>كيف تعلّم النموذج</em> على توقّع
+المشكلة.</li>
+</ol>
+<hr />
+<h2 id="المصطلحات-الأساسية">المصطلحات الأساسية</h2>
+<table>
+<colgroup>
+<col style="width: 47%" />
+<col style="width: 52%" />
+</colgroup>
+<thead>
+<tr>
+<th>المصطلح</th>
+<th>التعريف</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>الذكاء الاصطناعي (AI)</td>
+<td>بناء آلات تؤدّي مهامًا تتطلّب ذكاءً</td>
+</tr>
+<tr>
+<td>اختبار تورينغ (Turing Test)</td>
+<td>تنجح الآلة إن لم يُميَّز سلوكها عن سلوك الإنسان</td>
+</tr>
+<tr>
+<td>الذكاء الرمزي (Symbolic AI)</td>
+<td>ذكاء مبني من قواعد وحقائق يكتبها الإنسان (كالأنظمة الخبيرة)</td>
+</tr>
+<tr>
+<td>تعلّم الآلة (ML)</td>
+<td>أنظمة تتعلّم الأنماط من البيانات بدل القواعد الصريحة</td>
+</tr>
+<tr>
+<td>التعلّم العميق (DL)</td>
+<td>تعلّم آلة يستخدم شبكات عصبية متعددة الطبقات</td>
+</tr>
+<tr>
+<td>الذكاء الضيّق (narrow/weak)</td>
+<td>ذكاء ماهر في مهمة واحدة — كل AI المستخدَم اليوم</td>
+</tr>
+<tr>
+<td>الذكاء العام (general/strong)</td>
+<td>قدرة افتراضية بمستوى الإنسان عبر أي مهمة</td>
+</tr>
+<tr>
+<td>النموذج (Model)</td>
+<td>النظام القابل للتعديل الذي يُدرَّب</td>
+</tr>
+<tr>
+<td>التدريب / الاستدلال</td>
+<td>ضبط النموذج على البيانات / استخدام النموذج المنتهي على بيانات
+جديدة</td>
+</tr>
+<tr>
+<td>التعلّم الموجَّه (Supervised)</td>
+<td>تعلّم المدخل←المخرج من أمثلة معنونة</td>
+</tr>
+<tr>
+<td>التعلّم غير الموجَّه (Unsupervised)</td>
+<td>إيجاد بنية أو مجموعات في بيانات بلا عناوين</td>
+</tr>
+<tr>
+<td>التعلّم المعزَّز (Reinforcement)</td>
+<td>تعلّم استراتيجية من المكافآت بالتجربة والخطأ</td>
+</tr>
+<tr>
+<td>السمة / العلامة (Feature / Label)</td>
+<td>مدخل قابل للقياس / المخرج الصحيح المطلوب تنبؤه</td>
+</tr>
+<tr>
+<td>التعميم (Generalisation)</td>
+<td>الأداء الجيد على بيانات جديدة لم تُشاهَد</td>
+</tr>
+<tr>
+<td>الإفراط في المطابقة (Overfitting)</td>
+<td>حفظ بيانات التدريب بدل تعلّم النمط</td>
+</tr>
+<tr>
+<td>الخلية العصبية الاصطناعية (Perceptron)</td>
+<td>وحدة تحسب مجموعًا موزونًا للمدخلات مع انحياز، عبر تنشيط</td>
+</tr>
+<tr>
+<td>الوزن (Weight)</td>
+<td>رقم يقول كم يهمّ المدخل — يضبطه التعلّم</td>
+</tr>
+<tr>
+<td>الانحياز (Bias)</td>
+<td>ثابت يُزيح عتبة تنشيط الخلية</td>
+</tr>
+<tr>
+<td>المجموع الموزون (z)</td>
+<td>المدخلات مضروبةً بأوزانها ومجموعةً، مع الانحياز</td>
+</tr>
+<tr>
+<td>الدالة التنشيطية (Activation)</td>
+<td>الدالة التي تحوّل المجموع إلى مخرج (step، sigmoid، ReLU)</td>
+</tr>
+<tr>
+<td>الشبكة العصبية (Neural network)</td>
+<td>خلايا موصولة في طبقات</td>
+</tr>
+<tr>
+<td>طبقة الإدخال / المخفية / الإخراج</td>
+<td>تُدخل البيانات / تُجري الحساب / تُصدر الإجابة</td>
+</tr>
+<tr>
+<td>الشبكة العصبية العميقة</td>
+<td>شبكة بطبقات مخفية كثيرة</td>
+</tr>
+<tr>
+<td>التمرير الأمامي (Forward pass)</td>
+<td>تمرير مدخل عبر الشبكة للحصول على تنبؤ</td>
+</tr>
+<tr>
+<td>الخسارة (Loss/error/cost)</td>
+<td>رقم يقيس مقدار خطأ التنبؤ</td>
+</tr>
+<tr>
+<td>النزول الاشتقاقي (Gradient descent)</td>
+<td>ضبط الأوزان خطوةً خطوة لتقليل الخسارة</td>
+</tr>
+<tr>
+<td>معدّل التعلّم (Learning rate)</td>
+<td>حجم كل خطوة في النزول الاشتقاقي</td>
+</tr>
+<tr>
+<td>الانتشار العكسي (Backpropagation)</td>
+<td>دفع الخطأ عكسيًا لإعطاء كل وزن نصيبه من اللوم</td>
+</tr>
+<tr>
+<td>الحِقبة (Epoch)</td>
+<td>مرور كامل واحد على مجموعة التدريب كلها</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p><em>المحاضرة القادمة (المحاضرة 8، الوحدة 4): تعلّم الآلة عمليًا — سير
+عمل مشروع ML حقيقي: جمع البيانات وتنظيفها، تقسيمها إلى مجموعتَي تدريب
+واختبار، اختيار نموذج وتدريبه، وتقييمه بالدقّة والمقاييس المرتبطة
+بها.</em></p>
+
+</main>
+<footer>© 2025–2026 علي محمود منصور. جميع الحقوق محفوظة.</footer>
+</body>
+</html>

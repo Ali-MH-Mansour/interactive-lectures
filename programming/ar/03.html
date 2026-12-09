@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2025-2026 Ali Mansour (A. M. Mansour, ICTIS SFedU). All rights reserved. Proprietary work protected by copyright law (Civil Code of the Russian Federation, Part IV; Berne Convention). Viewing on the author's site only. No copying, modification, redistribution, reuse of this code or use for training machine-learning models without the author's prior written permission. See COPYRIGHT.md. -->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المحاضرة
+الثالثة — العمليات الحسابية والحوسبية في C — Intuitio</title>
+<style>
+  :root { color-scheme: light dark; --bg: #fbfaf7; --fg: #1d1f24; --muted: #5d6470; --line: #dcdfe5; --card: #f1f0ec; --accent: #0b6fa4; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0d1117; --fg: #e6edf3; --muted: #9aa4b2; --line: #2a313c; --card: #161b22; --accent: #4cc9f0; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: "Segoe UI", Tahoma, "Noto Naskh Arabic", "Geeza Pro", sans-serif;
+         font-size: 1.08rem; line-height: 1.95; }
+  header { position: sticky; top: 0; display: flex; gap: 14px; align-items: center; padding: 10px 18px; background: var(--card);
+           border-bottom: 1px solid var(--line); font-size: .92rem; }
+  header a { color: var(--accent); text-decoration: none; }
+  header b { color: var(--accent); letter-spacing: .03em; }
+  main { max-width: 860px; margin: 0 auto; padding: 26px 20px 70px; }
+  h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 6px; }
+  h2 { font-size: 1.3rem; margin: 2.1em 0 .5em; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 1.1rem; margin: 1.6em 0 .4em; }
+  a { color: var(--accent); }
+  blockquote { margin: 1em 0; padding: 8px 16px; border-inline-start: 3px solid var(--accent); background: var(--card); color: var(--muted); }
+  blockquote p { margin: .3em 0; }
+  code { font-family: Consolas, "Cascadia Code", monospace; font-size: .92em; direction: ltr; unicode-bidi: embed;
+         background: var(--card); padding: 1px 5px; border-radius: 4px; }
+  pre { direction: ltr; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px;
+        overflow-x: auto; line-height: 1.55; font-size: .9rem; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  table { border-collapse: collapse; width: 100%; margin: 1.2em 0; font-size: .96rem; display: block; overflow-x: auto; }
+  th, td { border: 1px solid var(--line); padding: 7px 11px; text-align: start; vertical-align: top; }
+  th { background: var(--card); }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
+  footer { max-width: 860px; margin: 0 auto; padding: 0 20px 40px; color: var(--muted); font-size: .85rem; }
+</style>
+</head>
+<body>
+<header><b>Intuitio</b><a href="../../index.html#/course/programming">→ العودة إلى المقرر</a></header>
+<main>
+<h1 id="المحاضرة-الثالثة-العمليات-الحسابية-والحوسبية-في-c">المحاضرة
+الثالثة — العمليات الحسابية والحوسبية في C</h1>
+<h2 id="الحساب-الصحيح-والعائم-والتحويلات-بين-الأنواع">الحساب الصحيح
+والعائم، والتحويلات بين الأنواع</h2>
+<blockquote>
+<p><strong>الوحدة:</strong> 1 — أساسيات C/C++ والإدخال/الإخراج
+والخوارزميات الخطية <strong>المدة:</strong> ساعتان أكاديميتان</p>
+</blockquote>
+<hr />
+<h2 id="ما-ستتعلمه-في-هذه-المحاضرة">ما ستتعلمه في هذه المحاضرة</h2>
+<p>بنهاية هذه المحاضرة، ستكون قادراً على:</p>
+<ul>
+<li>توقّع نتيجة <strong>تعبير</strong> (Expression — إكسبريشن) صحيح، بما
+فيه القسمة والباقي و<strong>الفيضان</strong> (Overflow — أوفرفلو)</li>
+<li>شرح لماذا يكون <strong>حساب الفاصلة العائمة</strong> (Floating-Point
+Arithmetic — فلوتينغ بوينت أرِثمِتِك) تقريبياً — عبر نموذج
+<strong>آيزو-754</strong> (IEEE-754 — آي-تريبل-إي 754)</li>
+<li>تطبيق قواعد <strong>الترقية الضمنية</strong> (Implicit Promotion —
+إمبلِسِت بروموشِن) على تعبير مختلط الأنواع</li>
+<li>كتابة <strong>تحويل صريح</strong> (Explicit Cast — إكسبلِسِت كاست)،
+ومعرفة متى يكون ضرورياً ومتى يكون خطيراً</li>
+<li>التمييز بين <strong>البادئة واللاحقة</strong> (Prefix / Postfix —
+بريفِكس / بوستفِكس) في <code>++</code>/<code>--</code></li>
+<li>استخدام مكتبة الرياضيات <code>&lt;math.h&gt;</code> /
+<code>&lt;cmath&gt;</code> للجذور والقوى والتقريب</li>
+</ul>
+<p><strong>الفكرة الجوهرية:</strong> <strong>الحساب في C حسابٌ
+مُنمَّط</strong> — أي أن النوع يحدّد نوع العملية. المعامل <code>+</code>
+نفسه يعني شيئاً مختلفاً مع <code>int</code> وشيئاً آخر مع
+<code>double</code>، وحين يلتقي النوعان يُحوِّل <strong>المُصرِّف</strong>
+(Compiler — كومبايلر) أحدهما بصمت قبل الحساب. كلُّ مفاجأة في هذه المحاضرة
+— الاقتطاع، الفيضان، <code>0.1 + 0.2</code>، أو معادلة تُرجِع صفراً — لها
+السبب الجذري نفسه: النوع قرّر نوع الحساب، والنوع لم يكن ما افترضه
+المبرمج.</p>
+<blockquote>
+<p><strong>كيف تقرأ الكود في هذه المذكّرة.</strong> كل مثال في الأسفل هو
+<strong>برنامج كامل</strong> يمكنك نسخه وترجمته وتشغيله — لا شيء محذوف.
+على كل سطر تعليق يشرح بالضبط ما يفعله. وبعد كل فكرة بسيطة ستجد
+<strong>مثالاً من الحياة الواقعية</strong> يضع الفكرة نفسها في سياق يومي
+أغنى قليلاً — المفهوم نفسه، دون صعوبة جديدة. تَرجِم أي مثال
+بـ<code>gcc file.c -o prog</code> (أضف <code>-lm</code> حين يستخدم
+<code>&lt;math.h&gt;</code>)، ثم شغّل <code>./prog</code>.</p>
+</blockquote>
+<hr />
+<h2 id="الحساب-الصحيح">1. الحساب الصحيح</h2>
+<h3 id="القسمة-والباقي">القسمة والباقي</h3>
+<p>حين يكون كلا المعاملَين عدداً صحيحاً، تُعطي <code>/</code> <strong>خارج
+القسمة</strong> (مقتطعاً نحو الصفر) وتُعطي <code>%</code>
+<strong>الباقي</strong>.</p>
+<p><strong>الفكرة البسيطة — برنامج كامل:</strong></p>
+<pre class="c"><code>#include &lt;stdio.h&gt;              // يُتيح لنا printf لطباعة النتائج على الشاشة
+
+int main(void) {               // نقطة بدء تنفيذ البرنامج
+    int a = 17;                // المقسوم (العدد الذي نقسمه)
+    int b = 5;                 // المقسوم عليه (العدد الذي نقسم عليه)
+    printf(&quot;%d\n&quot;, a / b);     // قسمة صحيحة ← 3 (الكسر .4 يُطرَح)
+    printf(&quot;%d\n&quot;, a % b);     // الباقي ← 2 (ما تبقّى بعد 3×5)
+    return 0;                  // القيمة 0 تُخبر نظام التشغيل «نجاح»
+}</code></pre>
+<p><strong>المتطابقة</strong> التي تربط بينهما: للأعداد الصحيحة،
+<code>(a / b) * b + (a % b) == a</code>. فالقسمة والباقي نصفان لعملية
+واحدة.</p>
+<p><strong>مسألة الأعداد السالبة:</strong> تقتطع C نحو الصفر،
+و<strong>الباقي</strong> (Modulo — مودولو) يتبع إشارة المقسوم:</p>
+<pre class="c"><code>#include &lt;stdio.h&gt;                          // من أجل printf
+
+int main(void) {                            // نقطة الدخول
+    printf(&quot;%d\n&quot;, -17 / 5);                // -3 (نحو الصفر، لا -4)
+    printf(&quot;%d\n&quot;, -17 % 5);                // -2 (إشارة المقسوم، -17)
+    return 0;                               // نجاح
+}</code></pre>
+<p>فـ<code>-17 / 5</code> يساوي <code>-3</code> (لا <code>-4</code>)،
+والباقي <code>-17 % 5</code> يساوي <code>-2</code> ليحفظ المتطابقة
+أعلاه.</p>
+<p><strong>مثال من الحياة الواقعية — تعبئة البيض في علب.</strong> تُخبرنا
+القسمة الصحيحة بعدد العلب <em>الممتلئة</em> التي يمكن ملؤها؛ ويُخبرنا
+الباقي بعدد البيضات المتبقّية دون علبة.</p>
+<pre class="c"><code>#include &lt;stdio.h&gt;                              // من أجل printf
+
+int main(void) {                               // نقطة الدخول
+    int eggs = 100;                            // إجمالي البيض المجموع اليوم
+    int per_carton = 12;                       // العلبة تتّسع لدزّينة
+    int full_cartons = eggs / per_carton;      // العلب الممتلئة ← 8
+    int leftover     = eggs % per_carton;      // بيض لا يملأ علبة ← 4
+    printf(&quot;Full cartons: %d\n&quot;, full_cartons);// يطبع: Full cartons: 8
+    printf(&quot;Leftover eggs: %d\n&quot;, leftover);   // يطبع: Leftover eggs: 4
+    return 0;                                  // نجاح
+}</code></pre>
+<h3 id="الفيضان-الصحيح">الفيضان الصحيح</h3>
+<p>النوع الصحيح لا يحمل سوى مدى ثابت من القيم. والنتيجة التي تتجاوز مدى
+النوع <strong>تلتفّ</strong> (Wrap Around — راب أراوند) إلى الأسفل — مثل
+عدّاد المسافة في السيارة (Odometer — أودومِتر) يتجاوز آخر قيمة فيعود إلى
+أولها.</p>
+<p><strong>الفكرة البسيطة — برنامج كامل:</strong></p>
+<pre class="c"><code>#include &lt;stdio.h&gt;              // من أجل printf
+#include &lt;limits.h&gt;            // يُتيح لنا INT_MAX (أكبر int)
+
+int main(void) {              // نقطة الدخول
+    int big = INT_MAX;        // أكبر قيمة يحملها int: 2147483647
+    printf(&quot;%d\n&quot;, big);      // يطبع 2147483647
+    printf(&quot;%d\n&quot;, big + 1);  // يلتفّ إلى INT_MIN: -2147483648
+    return 0;                 // نجاح
+}</code></pre>
+<blockquote>
+<p>⚠️ <strong>فيضان النوع المُوقَّع</strong> (Signed Overflow — ساينِد
+أوفرفلو) هو <strong>سلوك غير معرَّف</strong> (Undefined Behaviour —
+أن-ديفايند بيهيفيَر) — الالتفاف هو ما يحدث عادةً، لكن المعيار لا يضمنه،
+فلا تعتمد عليه أبداً. أما فيضان <strong>بلا إشارة</strong> (Unsigned —
+أن-ساينِد) فمعرَّف (يلتفّ وفق حساب باقي القسمة على 2ⁿ). القاعدة العملية:
+<strong>اختر نوعاً واسعاً بما يكفي، واحذر الحساب قرب حدود
+النوع.</strong></p>
+</blockquote>
+<p><strong>مثال من الحياة الواقعية — عدّاد مشاهدات منشور فيروسي.</strong>
+منشور قريب من حدّ <code>int</code> يتلقّى دفعة مشاهدات جديدة. جمعها
+كـ<code>int</code> يُحدث فيضاناً؛ والتوسيع إلى <code>long long</code> يُصلح
+الأمر.</p>
+<pre class="c"><code>#include &lt;stdio.h&gt;                                  // من أجل printf
+
+int main(void) {                                   // نقطة الدخول
+    int views = 2000000000;                        // المشاهدات الحالية، قرب حدّ int
+    int gain  = 300000000;                         // دفعة مفاجئة من المشاهدات
+    printf(&quot;Naive int total : %d\n&quot;, views + gain);// يفيض ← عدد سالب خاطئ
+    long long safe = (long long)views + gain;      // وسّع إلى long long قبل الجمع
+    printf(&quot;Safe long long  : %lld\n&quot;, safe);      // 2300000000 — الإجمالي الصحيح
+    return 0;                                      // نجاح
+}</code></pre>
+<hr />
+<h2 id="حساب-الفاصلة-العائمة">2. حساب الفاصلة العائمة</h2>
+<h3 id="لماذا-هو-تقريبي-نموذج-آيزو-754">لماذا هو تقريبي — نموذج
+آيزو-754</h3>
+<p>يُخزَّن العدد العائم في ثلاثة أجزاء — كالترميز العلمي لكن في النظام
+الثنائي (<code>± 1.xxxx × 2^e</code>):</p>
+<pre><code> float (32 بتّة):
+ [ الإشارة : بتّة ][ الأُسّ : 8 بتّات ][ المعنوية : 23 بتّة ]</code></pre>
+<p>القيمة هي <strong>الإشارة × المعنوية × 2^الأُسّ</strong>.
+<strong>الأُسّ</strong> (Exponent — إكسبونِنت) يُزيح الفاصلة الثنائية،
+و<strong>المعنوية</strong> (Mantissa — مانتيسا) تحمل الأرقام
+المعنوية.</p>
+<p><strong>لماذا لا يكون <code>0.1</code> دقيقاً؟</strong> لأن
+<code>0.1</code> في النظام الثنائي هو <code>0.0001100110011…</code>
+يتكرر إلى ما لا نهاية — تماماً كما أن <code>1/3</code> هو
+<code>0.3333…</code> إلى ما لا نهاية في النظام العشري. والمعنوية لا تحمل
+سوى 23 بتّة (<code>float</code>) أو 52 (<code>double</code>)، فتخزن الآلة
+<em>أقرب قيمة ممكنة</em>. وجمع قيمتين مُقرَّبتين قليلاً يُظهِر الخطأ:</p>
+<ul>
+<li><strong>الدقة محدودة:</strong> <code>float</code> نحو 7 أرقام
+معنوية، و<code>double</code> نحو 15.</li>
+<li><strong>بعض القيم دقيقة:</strong> ما كان مجموع قوى للعدد اثنين
+(<code>0.5</code>، <code>0.25</code>، الأعداد الصحيحة ضمن المدى). أما
+<em>الباقي</em> فيُقرَّب.</li>
+</ul>
+<p><strong>الفكرة البسيطة — برنامج كامل:</strong></p>
+<pre class="c"><code>#include &lt;stdio.h&gt;                  // من أجل printf
+
+int main(void) {                   // نقطة الدخول
+    double result = 0.1 + 0.2;     // لا 0.1 ولا 0.2 دقيقان في الثنائي
+    printf(&quot;%.17f\n&quot;, result);     // 0.30000000000000004 — ليس 0.3 تماماً
+    return 0;                      // نجاح
+}</code></pre>
+<p><strong>مثال من الحياة الواقعية — إجمالي سلّة تسوّق.</strong> تبدو
+الأسعار بالدولار نظيفة على الشاشة (<code>%.2f</code>)، لكن القيمة
+المخزَّنة تحمل خطأ تقريب خفياً — ولهذا يُحفَظ المال غالباً بالسنتات الصحيحة
+بدلاً من ذلك.</p>
+<pre class="c"><code>#include &lt;stdio.h&gt;                            // من أجل printf
+
+int main(void) {                             // نقطة الدخول
+    double price1 = 0.10;                    // صنف بعشرة سنتات
+    double price2 = 0.20;                    // صنف بعشرين سنتاً
+    double total  = price1 + price2;         // نتوقّع 0.30 بالضبط
+    printf(&quot;Cart total : %.2f\n&quot;, total);    // 0.30 — مُقرَّب للعرض، يبدو سليماً
+    printf(&quot;Exact value: %.17f\n&quot;, total);   // 0.30000000000000004 — الخطأ الخفي
+    return 0;                                // نجاح
+}</code></pre>
+<h3 id="مقارنة-القيم-العائمة">مقارنة القيم العائمة</h3>
+<p>بما أن <code>==</code> غير موثوقة، قارِن <strong>المسافة</strong>
+بينهما بقيمة صغيرة تُسمّى <strong>إبسيلون</strong> (Epsilon —
+إبسيلون):</p>
+<p><strong>الفكرة البسيطة — برنامج كامل</strong> (تَرجِم
+بـ<code>gcc file.c -o prog -lm</code>):</p>
+<pre class="c"><code>#include &lt;stdio.h&gt;              // من أجل printf
+#include &lt;math.h&gt;             // من أجل fabs (القيمة المطلقة لـ double)
+
+int main(void) {             // نقطة الدخول
+    double a = 0.1 + 0.2;    // 0.30000000000000004
+    double b = 0.3;          // 0.29999999999999998
+    if (fabs(a - b) &lt; 1e-9)  // هل الفارق أصغر من 0.000000001؟
+        printf(&quot;equal enough\n&quot;); // نعم ← عاملهما كمتساويَين
+    else
+        printf(&quot;different\n&quot;);    // لا ← مختلفان فعلاً
+    return 0;                // نجاح
+}</code></pre>
+<blockquote>
+<p><strong>لا تكتب أبداً <code>a == b</code> لعددين من نوع
+<code>double</code>.</strong> استخدم
+<code>fabs(a - b) &lt; 1e-9</code>.</p>
+</blockquote>
+<p><strong>مثال من الحياة الواقعية — هل يتّفق منظِّما حرارة؟</strong> نادراً
+ما يُبلِّغ حسّاسان عن قيم عشرية متطابقة، فنقبلهما «متساويَين» حين يقعان ضمن
+تفاوت نختاره.</p>
+<pre class="c"><code>#include &lt;stdio.h&gt;                                      // من أجل printf
+#include &lt;math.h&gt;                                       // من أجل fabs
+
+int main(void) {                                        // نقطة الدخول
+    double sensor_a = 21.4000001;                       // قراءة منظِّم الحرارة A
+    double sensor_b = 21.4000002;                       // قراءة منظِّم الحرارة B
+    double tolerance = 0.001;                           // 0.001 °م «قريب بما يكفي»
+    if (fabs(sensor_a - sensor_b) &lt; tolerance)          // هل الفارق ضمن التفاوت؟
+        printf(&quot;Sensors agree.\n&quot;);                     // عاملهما كمتساويَين
+    else
+        printf(&quot;Sensors disagree — check calibration.\n&quot;);
+    return 0;                                           // نجاح
+}</code></pre>
+<h3 id="float-مقابل-double"><code>float</code> مقابل
+<code>double</code></h3>
+<p><strong>اجعل <code>double</code> هو الافتراضي.</strong> فالثابت مثل
+<code>3.14</code> هو <code>double</code> (و<code>3.14f</code> هو
+<code>float</code>)، و<code>double</code> يملك أكثر من ضعف الدقة وليس
+أبطأ بشكل يُذكَر على العتاد الحديث. لا تلجأ إلى <code>float</code> إلا حين
+تكون الذاكرة أو عرض النطاق مهمَّين فعلاً (المصفوفات الكبيرة، وحدات المعالجة
+الرسومية — الوحدة 7).</p>
+<hr />
+<h2 id="التعبيرات-مختلطة-الأنواع-والترقية-الضمنية">3. التعبيرات مختلطة
+الأنواع والترقية الضمنية</h2>
+<p>حين يختلف نوعا المعاملَين، تُحوِّل C الأضيق إلى الأوسع قبل الحساب، وتكون
+نتيجة العملية من النوع الأوسع.</p>
+<p><strong>تدرّج الأنواع (الأوسع يفوز):</strong></p>
+<pre><code>long double  &gt;  double  &gt;  float  &gt;  long long  &gt;  long  &gt;  int</code></pre>
+<ul>
+<li><strong>ترقية الأعداد الصحيحة</strong> (Integer Promotion — إنتِجر
+بروموشِن): تُرقَّى الأنواع الأضيق من <code>int</code> (مثل <code>char</code>
+و<code>short</code> و<code>bool</code>) إلى <code>int</code> قبل معظم
+العمليات الحسابية.</li>
+<li><strong><code>int</code> يلتقي <code>double</code></strong> ← يصير
+<code>int</code> قيمته <code>double</code>، والنتيجة
+<code>double</code>.</li>
+<li><strong>بلا إشارة يلتقي بإشارة</strong> (بالعرض نفسه) ← يصير المُوقَّع
+بلا إشارة. ⚠️ فخّ: <code>-1 &lt; 2u</code> نتيجته <strong>خطأ</strong>،
+لأن <code>-1</code> يتحوّل إلى قيمة ضخمة بلا إشارة.</li>
+</ul>
+<p><strong>الفكرة البسيطة — برنامج كامل:</strong></p>
+<pre class="c"><code>#include &lt;stdio.h&gt;            // من أجل printf
+
+int main(void) {            // نقطة الدخول
+    int    n = 5;           // عدد صحيح
+    double d = 2.0;         // عدد double (النوع الأوسع)
+    printf(&quot;%f\n&quot;, n / d);  // يُرقَّى n إلى 5.0 ← 2.500000 (قسمة حقيقية)
+    return 0;               // نجاح
+}</code></pre>
+<blockquote>
+<p>⚠️ تحدث الترقية <strong>لكل عملية على حدة</strong>، بحسب ارتباط
+المعاملات — لا مرة واحدة في النهاية. والخطر هو عملية صحيحة تُلقي
+بالمعلومة <em>قبل</em> الترقية:</p>
+</blockquote>
+<pre class="c"><code>#include &lt;stdio.h&gt;                        // من أجل printf
+
+int main(void) {                         // نقطة الدخول
+    double wrong = (9 / 5) * 100.0;      // 9/5 قسمة صحيحة ← 1 ← 100.0 (خطأ)
+    double right = (9.0 / 5) * 100.0;    // 9.0/5 قسمة حقيقية ← 1.8 ← 180.0 (صحيح)
+    printf(&quot;wrong=%.1f right=%.1f\n&quot;, wrong, right); // wrong=100.0 right=180.0
+    return 0;                            // نجاح
+}</code></pre>
+<p><strong>مثال من الحياة الواقعية — من مئوية إلى فهرنهايت.</strong>
+المعادلة <code>F = 9/5 × C + 32</code> مصيدة كلاسيكية: اكتب
+<code>9/5</code> فتحصل على العدد الصحيح <code>1</code>؛ واكتب
+<code>9.0/5</code> فتُعطيك الترقية القيمة الحقيقية <code>1.8</code>.</p>
+<pre class="c"><code>#include &lt;stdio.h&gt;                                    // من أجل printf
+
+int main(void) {                                     // نقطة الدخول
+    int celsius = 25;                                // الحرارة بالمئوية
+    double fahrenheit = 9.0 / 5 * celsius + 32;      // 9.0 يفرض قسمة حقيقية أولاً
+    printf(&quot;%d C = %.1f F\n&quot;, celsius, fahrenheit);  // 25 C = 77.0 F
+    return 0;                                        // نجاح
+}</code></pre>
+<hr />
+<h2 id="التحويلات-الصريحة">4. التحويلات الصريحة</h2>
+<p><strong>التحويل الصريح</strong> (Explicit Cast — إكسبلِسِت كاست) يأمر
+بتحويل نوعٍ لمرة واحدة. استخدمه لإجبار القسمة العائمة حين يكون كلا
+المعاملَين صحيحاً.</p>
+<p><strong>الفكرة البسيطة — برنامج كامل:</strong></p>
+<pre class="c"><code>#include &lt;stdio.h&gt;                        // من أجل printf
+
+int main(void) {                         // نقطة الدخول
+    int total = 25;                      // مجموع العلامات
+    int count = 3;                       // عدد العناصر
+    double avg = (double)total / count;  // حوِّل total إلى double أولاً ثم اقسم
+    printf(&quot;%f\n&quot;, avg);                 // 8.333333 (لا 8.000000)
+    return 0;                            // نجاح
+}</code></pre>
+<p>صيغتا التحويل — لهما الأثر نفسه؛ فضِّل <code>static_cast</code> في
+C++:</p>
+<pre class="c"><code>#include &lt;stdio.h&gt;                                       // من أجل printf
+
+int main(void) {                                         // نقطة الدخول
+    int total = 25, count = 3;                           // كلاهما صحيح
+    double c_style  = (double)total / count;             // تحويل C — موجز، يعمل في كل مكان
+    // double cpp_style = static_cast&lt;double&gt;(total) / count; // تحويل C++ — مفحوص، سهل البحث عنه
+    printf(&quot;%f\n&quot;, c_style);                             // 8.333333
+    return 0;                                            // نجاح
+}</code></pre>
+<ul>
+<li><strong><code>(type)expr</code></strong> — تحويل C: موجز ويعمل في كل
+مكان.</li>
+<li><strong><code>static_cast&lt;type&gt;(expr)</code></strong> — تحويل
+C++: مُطوَّل عمداً، يفحصه المُصرِّف، وسهل البحث عنه. فضِّله في كود C++.</li>
+</ul>
+<blockquote>
+<p>⚠️ <strong>الأولوية</strong> (Precedence — بريسيدِنس):
+<code>(double)total / count</code> يُحوِّل <em>ثم</em> يقسم (صحيح). أما
+<code>(double)(total / count)</code> فيُحوِّل <em>بعد فوات الأوان</em> — إذ
+حدثت القسمة الصحيحة <code>25 / 3 = 8</code> بالفعل.</p>
+</blockquote>
+<p><strong>متى يكون التحويل خطيراً؟</strong> التحويل يتجاوز حكم المُصرِّف
+وقد يفقد البيانات بصمت:</p>
+<pre class="c"><code>#include &lt;stdio.h&gt;          // من أجل printf
+
+int main(void) {          // نقطة الدخول
+    int  n = (int)3.99;   // 3 — تحويل double إلى int يقتطع (لا يقرّب)
+    char c = (char)300;   // 44 — العدد 300 لا يتّسع في char؛ ضاعت البيانات
+    printf(&quot;%d %d\n&quot;, n, c); // 3 44
+    return 0;             // نجاح
+}</code></pre>
+<blockquote>
+<p>⚠️ <strong>التحويل المُضيِّق</strong> (Narrowing Conversion — ناروِنغ
+كونفيرجن) يفقد البيانات، كما أن التحويل <strong>يُسكِت التحذير</strong>
+الذي كان سيُنبِّهك. حوِّل حين <em>تقصد</em> التحويل وتعلم أنه آمن؛ واحذر أي
+تحويل يُضيِّق.</p>
+</blockquote>
+<p><strong>مثال من الحياة الواقعية — تقسيم فاتورة مطعم.</strong> قسمة
+عددين صحيحين تُسقط السنتات؛ وتحويل أحدهما إلى <code>double</code> أولاً
+يُعطي حصّة كل شخص العادلة.</p>
+<pre class="c"><code>#include &lt;stdio.h&gt;                          // من أجل printf
+
+int main(void) {                           // نقطة الدخول
+    int bill = 100;                        // إجمالي الفاتورة بالدولار
+    int people = 3;                        // عدد المتقاسمين
+    double share = (double)bill / people;  // حوِّل قبل القسمة ← نتيجة حقيقية
+    printf(&quot;Each pays: %.2f\n&quot;, share);    // Each pays: 33.33
+    return 0;                              // نجاح
+}</code></pre>
+<hr />
+<h2 id="الزيادة-والنقصان">5. الزيادة والنقصان</h2>
+<p><code>i++</code> و<code>++i</code> كلاهما يزيد <code>i</code> بمقدار
+1؛ و<code>i--</code> و<code>--i</code> كلاهما ينقص 1. الفرق هو
+<strong>القيمة التي يُنتجها التعبير</strong>.</p>
+<p><strong>الفكرة البسيطة — برنامج كامل:</strong></p>
+<pre class="c"><code>#include &lt;stdio.h&gt;                    // من أجل printf
+
+int main(void) {                     // نقطة الدخول
+    int i = 5;                       // القيمة الابتدائية
+    int a = i++;                     // لاحقة: يأخذ a القيمة 5، ثم يصير i يساوي 6 (استخدم ثم غيِّر)
+    int j = 5;                       // متغيّر جديد نُعيد ضبطه إلى 5
+    int b = ++j;                     // بادئة: يصير j يساوي 6، ثم يأخذ b القيمة 6 (غيِّر ثم استخدم)
+    printf(&quot;a=%d i=%d\n&quot;, a, i);     // a=5 i=6
+    printf(&quot;b=%d j=%d\n&quot;, b, j);     // b=6 j=6
+    return 0;                        // نجاح
+}</code></pre>
+<blockquote>
+<p><strong>الشعار:</strong> اللاحقة = «استخدم ثم غيِّر»، والبادئة = «غيِّر
+ثم استخدم». ينتهي المتغير بالقيمة نفسها في الحالتين؛ <em>قيمة
+التعبير</em> وحدها تختلف.</p>
+</blockquote>
+<p><strong>استخدمها كجُمل مستقلة</strong>، حيث تتكافأ البادئة
+واللاحقة:</p>
+<pre class="c"><code>#include &lt;stdio.h&gt;                        // من أجل printf
+
+int main(void) {                         // نقطة الدخول
+    int n = 3;                           // عدد مرات التكرار
+    for (int k = 0; k &lt; n; k++)          // k++ هنا مطابقة تماماً لـ ++k
+        printf(&quot;k = %d\n&quot;, k);           // يطبع 0 و1 و2 على أسطر منفصلة
+    return 0;                            // نجاح
+}</code></pre>
+<blockquote>
+<p>⚠️ <strong>لا تضع أبداً أثرَين جانبيَّين على المتغير نفسه في تعبير
+واحد</strong> — فالنتيجة سلوك غير معرَّف:</p>
+<pre class="c"><code>int x = i++ + ++i;   // لا تفعل — سلوك غير معرَّف
+arr[i] = i++;        // لا تفعل — غير معرَّف أيّهما يحدث أولاً</code></pre>
+<p><strong>الأثر الجانبي</strong> (Side Effect — سايد إفِكت) هو تغيير في
+الحالة يسبّبه تقييم التعبير. العادة السليمة: <strong>أثر جانبي واحد لكل
+جملة.</strong></p>
+</blockquote>
+<p><strong>مثال من الحياة الواقعية — موزِّع تذاكر في محلّ.</strong> يأخذ كل
+زبون الرقم الحالي، ويتقدّم العدّاد للزبون التالي — تماماً كما تفعل اللاحقة
+<code>++</code>.</p>
+<pre class="c"><code>#include &lt;stdio.h&gt;                                 // من أجل printf
+
+int main(void) {                                  // نقطة الدخول
+    int next_ticket = 1;                          // يبدأ العدّاد من 1
+    int alice = next_ticket++;                    // تأخذ أليس 1؛ العدّاد ← 2
+    int bob   = next_ticket++;                    // يأخذ بوب 2؛ العدّاد ← 3
+    printf(&quot;Alice: %d, Bob: %d\n&quot;, alice, bob);   // Alice: 1, Bob: 2
+    printf(&quot;Next available: %d\n&quot;, next_ticket);  // Next available: 3
+    return 0;                                     // نجاح
+}</code></pre>
+<hr />
+<h2 id="مكتبة-الرياضيات">6. مكتبة الرياضيات</h2>
+<p>لأي شيء يتجاوز <code>+ - * / %</code>، ضمِّن مكتبة الرياضيات (وعلى كثير
+من الأنظمة اربطها بـ<code>-lm</code>).</p>
+<p><strong>الفكرة البسيطة — برنامج كامل:</strong></p>
+<pre class="c"><code>#include &lt;stdio.h&gt;                    // من أجل printf
+#include &lt;math.h&gt;                    // من أجل sqrt وpow وfabs وceil وfloor وround
+
+int main(void) {                     // نقطة الدخول
+    printf(&quot;%.3f\n&quot;, sqrt(2.0));     // الجذر التربيعي ← 1.414
+    printf(&quot;%.1f\n&quot;, pow(2.0, 10));  // 2 مرفوعاً للقوة 10 ← 1024.0
+    printf(&quot;%.1f\n&quot;, fabs(-3.5));    // القيمة المطلقة لـ double ← 3.5
+    printf(&quot;%.1f\n&quot;, ceil(2.1));     // التقريب لأعلى ← 3.0
+    printf(&quot;%.1f\n&quot;, floor(2.9));    // التقريب لأسفل ← 2.0
+    printf(&quot;%.1f\n&quot;, round(2.5));    // التقريب لأقرب ← 3.0
+    return 0;                        // نجاح
+}</code></pre>
+<ul>
+<li>هذه الدوال تأخذ وتُعيد <code>double</code>. في <strong>C++</strong>
+ضمِّن <code>&lt;cmath&gt;</code> واستخدم <code>std::sqrt</code>
+ونظائرها.</li>
+<li>⚠️ استخدم <strong><code>fabs</code> لا <code>abs</code></strong>
+للعائم. فالدالة <code>abs</code> (من <code>&lt;stdlib.h&gt;</code>)
+للأعداد الصحيحة، وستقتطع وسيطاً من نوع <code>double</code>.</li>
+<li>الدالة <code>pow</code> تُعيد <code>double</code> حتى مع مدخلات
+صحيحة. وللقوى الصحيحة الدقيقة، الضرب أو حلقة تكرار أأمن من الوثوق
+بالعائم.</li>
+</ul>
+<p><strong>مثال من الحياة الواقعية — المسافة المستقيمة بين
+نقطتين.</strong> نظرية فيثاغورس (<code>√(dx² + dy²)</code>) هي بالضبط
+كيف يقيس تطبيق خرائط أو لعبة الفجوة بين موقعَين.</p>
+<pre class="c"><code>#include &lt;stdio.h&gt;                          // من أجل printf
+#include &lt;math.h&gt;                           // من أجل sqrt
+
+int main(void) {                           // نقطة الدخول
+    double x1 = 0, y1 = 0;                 // إحداثيات المنزل
+    double x2 = 3, y2 = 4;                 // إحداثيات المتجر
+    double dx = x2 - x1;                   // الفجوة الأفقية ← 3
+    double dy = y2 - y1;                   // الفجوة الرأسية ← 4
+    double dist = sqrt(dx*dx + dy*dy);     // المسافة المستقيمة ← 5
+    printf(&quot;Distance: %.1f km\n&quot;, dist);   // Distance: 5.0 km
+    return 0;                              // نجاح
+}</code></pre>
+<hr />
+<h2 id="نجمعها-كلها-برنامج-دفع-مصغر">نجمعها كلها — برنامج دفعٍ مُصغَّر</h2>
+<p>يجمع هذا المثال الختامي أفكار المحاضرة في برنامج كامل واحد: القسمة
+الصحيحة والباقي (ردّ الباقي)، القسمة المختلطة الأنواع مع تحويل (متوسط)،
+ومكتبة الرياضيات (التقريب) — مع تذكيرٍ بأن العائم يُقارَن بتفاوتٍ لا
+بـ<code>==</code> أبداً.</p>
+<pre class="c"><code>#include &lt;stdio.h&gt;                                       // من أجل printf
+#include &lt;math.h&gt;                                        // من أجل round
+
+int main(void) {                                         // نقطة الدخول
+    // --- القسمة الصحيحة والباقي: ردّ الباقي ---
+    int price = 250;                                     // السعر بالسنتات (2.50$)
+    int paid  = 500;                                     // دفع الزبون 5.00$ (500 سنت)
+    int change = paid - price;                           // الباقي المستحقّ ← 250 سنتاً
+    printf(&quot;Change: %d dollars %d cents\n&quot;,              // نُقسِّم السنتات...
+           change / 100,                                 // الدولارات الكاملة ← 2
+           change % 100);                                // السنتات المتبقّية ← 50
+
+    // --- مختلط الأنواع + تحويل: متوسط ثلاث علامات ---
+    int s1 = 80, s2 = 91, s3 = 76;                       // ثلاث علامات اختبار
+    double avg = (double)(s1 + s2 + s3) / 3;             // التحويل يفرض قسمة حقيقية
+    printf(&quot;Average score: %.2f\n&quot;, avg);                // 82.33
+
+    // --- مكتبة الرياضيات: تقريب المتوسط إلى درجة صحيحة ---
+    printf(&quot;Rounded grade: %.0f\n&quot;, round(avg));         // 82
+
+    // تذكير: لمقارنة avg بهدفٍ ما، استخدم fabs(avg - target) &lt; 1e-9،
+    // لا avg == target أبداً — فمساواة العائم غير موثوقة.
+    return 0;                                            // نجاح
+}</code></pre>
+<hr />
+<h2 id="ملخص">ملخص</h2>
+<ol type="1">
+<li><strong>الحساب الصحيح</strong>: <code>/</code> تقتطع نحو الصفر؛
+<code>%</code> تُعطي الباقي وتتبع إشارة المقسوم؛ والفيضان يلتفّ (غير معرَّف
+للمُوقَّع).</li>
+<li><strong>الفاصلة العائمة</strong>: نموذج آيزو-754 (إشارة، أُسّ، معنوية)
+يشرح لماذا هي تقريبية؛ نحو 7 أرقام (<code>float</code>) و15
+(<code>double</code>)؛ قارِن بمقدار سماح لا بـ<code>==</code>؛ واجعل
+<code>double</code> الافتراضي.</li>
+<li><strong>التعبيرات المختلطة</strong>: يُرقَّى الأضيق إلى الأوسع لكل
+عملية؛ احذر عملية صحيحة تفقد البيانات قبل الترقية.</li>
+<li><strong>التحويلات الصريحة</strong>: <code>(type)expr</code> /
+<code>static_cast&lt;type&gt;(expr)</code>؛ لإجبار القسمة العائمة؛ واحذر
+التحويلات المُضيِّقة.</li>
+<li><strong>الزيادة/النقصان</strong>: اللاحقة «استخدم ثم غيِّر»، البادئة
+«غيِّر ثم استخدم»؛ أثر جانبي واحد لكل جملة.</li>
+<li><strong>مكتبة الرياضيات</strong>: <code>&lt;math.h&gt;</code> /
+<code>&lt;cmath&gt;</code>؛ <code>fabs</code> لا <code>abs</code>
+للعائم.</li>
+</ol>
+<hr />
+<h2 id="المصطلحات-الأساسية">المصطلحات الأساسية</h2>
+<table>
+<colgroup>
+<col style="width: 36%" />
+<col style="width: 41%" />
+<col style="width: 21%" />
+</colgroup>
+<thead>
+<tr>
+<th>المصطلح العربي</th>
+<th>الإنجليزي (نطق)</th>
+<th>التعريف</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>قسمة صحيحة</td>
+<td>Integer Division (إنتِجر ديفيجن)</td>
+<td><code>/</code> على عددين صحيحين تقتطع الجزء الكسري نحو الصفر</td>
+</tr>
+<tr>
+<td>باقي القسمة</td>
+<td>Modulo (مودولو)</td>
+<td>المعامل <code>%</code> — الباقي؛ يتبع إشارة المقسوم في C</td>
+</tr>
+<tr>
+<td>فيضان صحيح</td>
+<td>Integer Overflow (إنتِجر أوفرفلو)</td>
+<td>نتيجة تتجاوز مدى النوع فتلتفّ (غير معرَّف للمُوقَّع)</td>
+</tr>
+<tr>
+<td>سلوك غير معرَّف</td>
+<td>Undefined Behaviour (أن-ديفايند بيهيفيَر)</td>
+<td>حالة لا يضمن المعيار نتيجتها — تختلف بين المُصرِّفات</td>
+</tr>
+<tr>
+<td>آيزو-754</td>
+<td>IEEE-754 (آي-تريبل-إي 754)</td>
+<td>المعيار القياسي للفاصلة العائمة: إشارة وأُسّ ومعنوية</td>
+</tr>
+<tr>
+<td>معنوية</td>
+<td>Mantissa (مانتيسا)</td>
+<td>جزء الأرقام المعنوية في العدد العائم</td>
+</tr>
+<tr>
+<td>أُسّ</td>
+<td>Exponent (إكسبونِنت)</td>
+<td>عامل القياس (قوة الاثنين) في العدد العائم</td>
+</tr>
+<tr>
+<td>دقة عائمة</td>
+<td>Floating-Point Precision (فلوتينغ بوينت بريسيجن)</td>
+<td>عدد الأرقام المعنوية المحدود الذي يحمله
+<code>float</code>/<code>double</code></td>
+</tr>
+<tr>
+<td>مقارنة إبسيلون</td>
+<td>Epsilon Comparison (إبسيلون كومباريزن)</td>
+<td>اختبار <code>fabs(a - b) &lt; tolerance</code> بدل
+<code>a == b</code> للعائم</td>
+</tr>
+<tr>
+<td>ترقية ضمنية</td>
+<td>Implicit Promotion (إمبلِسِت بروموشِن)</td>
+<td>تحويل تلقائي للمعامل الأضيق إلى نوع أوسع قبل العملية</td>
+</tr>
+<tr>
+<td>ترقية الأعداد الصحيحة</td>
+<td>Integer Promotion (إنتِجر بروموشِن)</td>
+<td>ترقية <code>char</code>/<code>short</code>/<code>bool</code> إلى
+<code>int</code> قبل معظم الحساب</td>
+</tr>
+<tr>
+<td>تحويل صريح</td>
+<td>Explicit Cast (إكسبلِسِت كاست)</td>
+<td>تحويل نوعٍ لمرة واحدة يأمر به المبرمج: <code>(type)expr</code></td>
+</tr>
+<tr>
+<td>static_cast</td>
+<td>static_cast (ستاتِك-كاست)</td>
+<td>معامل التحويل المفحوص في C++:
+<code>static_cast&lt;type&gt;(expr)</code></td>
+</tr>
+<tr>
+<td>تحويل مُضيِّق</td>
+<td>Narrowing Conversion (ناروِنغ كونفيرجن)</td>
+<td>تحويل إلى نوع لا يتّسع لكل القيم — يفقد البيانات</td>
+</tr>
+<tr>
+<td>بادئة/لاحقة</td>
+<td>Prefix / Postfix (بريفِكس / بوستفِكس)</td>
+<td><code>++i</code> يغيّر ثم يُنتِج؛ <code>i++</code> يُنتِج ثم يغيّر</td>
+</tr>
+<tr>
+<td>أثر جانبي</td>
+<td>Side Effect (سايد إفِكت)</td>
+<td>تغيير في الحالة (كمتغير) يسبّبه تقييم التعبير</td>
+</tr>
+<tr>
+<td>القيمة المطلقة</td>
+<td>Absolute Value (أبسوليوت فاليو)</td>
+<td>مقدار العدد بلا إشارة — <code>fabs</code> للعائم، <code>abs</code>
+للصحيح</td>
+</tr>
+<tr>
+<td>تعبير</td>
+<td>Expression (إكسبريشن)</td>
+<td>تركيب من قيم ومعاملات يُنتج قيمة واحدة</td>
+</tr>
+<tr>
+<td>مُصرِّف</td>
+<td>Compiler (كومبايلر)</td>
+<td>البرنامج الذي يترجم الكود المصدري إلى تنفيذي</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="أمثلة-محلولة">أمثلة محلولة</h2>
+<h3 id="مثال-1-الاقتطاع-مقابل-التقريب">مثال 1 — الاقتطاع مقابل
+التقريب</h3>
+<pre class="c"><code>#include &lt;stdio.h&gt;                            // من أجل printf
+#include &lt;math.h&gt;                             // من أجل floor وceil وround
+
+int main(void) {                              // نقطة الدخول
+    double x = 2.7;                           // قيمة ذات جزء كسري
+    printf(&quot;cast   : %d\n&quot;, (int)x);          // 2    — يقتطع نحو الصفر
+    printf(&quot;floor  : %.1f\n&quot;, floor(x));      // 2.0  — يقرّب لأسفل
+    printf(&quot;ceil   : %.1f\n&quot;, ceil(x));       // 3.0  — يقرّب لأعلى
+    printf(&quot;round  : %.1f\n&quot;, round(x));      // 3.0  — لأقرب
+    printf(&quot;neg    : %d\n&quot;, (int)-2.7);       // -2   — نحو الصفر، لا -3
+    return 0;                                 // نجاح
+}</code></pre>
+<p>يتفق التحويل إلى <code>int</code> مع <code>floor</code> في الأعداد
+الموجبة، ويختلفان في السالبة: فـ<code>(int)-2.7</code> يساوي
+<code>-2</code>، لكن <code>floor(-2.7)</code> يساوي <code>-3.0</code>.
+فإن قصدت «التقريب لأسفل» فقُل <code>floor</code>.</p>
+<hr />
+<h3 id="مثال-2-البادئة-مقابل-اللاحقة-متتبعا">مثال 2 — البادئة مقابل
+اللاحقة، متتبَّعاً</h3>
+<pre class="c"><code>#include &lt;stdio.h&gt;                            // من أجل printf
+
+int main(void) {                              // نقطة الدخول
+    int i = 5;  int a = i++;                  // لاحقة: a = 5, i = 6 (استخدم ثم زِد)
+    int j = 5;  int b = ++j;                  // بادئة:  b = 6, j = 6 (زِد ثم استخدم)
+    printf(&quot;a=%d i=%d\n&quot;, a, i);              // a=5 i=6
+    printf(&quot;b=%d j=%d\n&quot;, b, j);              // b=6 j=6
+    return 0;                                 // نجاح
+}</code></pre>
+<p>التتبّع:</p>
+<pre><code>i++   →  قيمة التعبير = 5 (قيمة i القديمة)،  ثم يصير i = 6      → a = 5
+++j   →  يصير j = 6،  ثم قيمة التعبير = 6 (قيمة j الجديدة)      → b = 6</code></pre>
+<p>الجملة <code>int a = i++;</code> تعادل تماماً
+<code>int a = i; i = i + 1;</code> — لا شيء خفيّ. هذا هو معنى
+اللاحقة.</p>
+<hr />
+<h3 id="مثال-3-خطأ-القسمة-مختلطة-الأنواع-وإصلاحاته-الثلاثة">مثال 3 — خطأ
+القسمة مختلطة الأنواع وإصلاحاته الثلاثة</h3>
+<pre class="c"><code>#include &lt;stdio.h&gt;                                    // من أجل printf
+
+int main(void) {                                      // نقطة الدخول
+    int marks = 25, students = 3;                     // عددان صحيحان
+    double bad  = marks / students;                   // 8.000000 — قسمة صحيحة أولاً
+    double fix1 = (double)marks / students;           // 8.333333 — حوِّل أحد المعاملَين
+    double fix2 = marks / (double)students;           // 8.333333 — حوِّل الآخر
+    double fix3 = marks / 3.0;                         // 8.333333 — ثابت عائم
+    printf(&quot;bad=%f fix1=%f\n&quot;, bad, fix1);            // bad=8.000000 fix1=8.333333
+    printf(&quot;fix2=%f fix3=%f\n&quot;, fix2, fix3);          // fix2=8.333333 fix3=8.333333
+    return 0;                                         // نجاح
+}</code></pre>
+<p><code>bad</code> خاطئ لأن <code>marks / students</code> هو
+<code>int / int = 8</code>، مُحسوب <em>قبل</em> أن يُرقِّيه الإسناد. وكل
+إصلاح يجعل معاملاً واحداً عائماً <strong>قبل</strong> القسمة.</p>
+<p>ولماذا لا يُصلِحه <code>(double)(marks / students)</code>؟ لأن القوسين
+يُجريان <code>25 / 3 = 8</code> أولاً، ثم يُحوِّلان <code>8</code> إلى
+<code>8.0</code>. على التحويل أن يصل إلى القسمة، لا أن يلفّ نتيجتها.</p>
+<hr />
+<h2 id="أسئلة-للنقاش-والمراجعة">أسئلة للنقاش والمراجعة</h2>
+<ol type="1">
+<li>المعادلة <code>(9 / 5) * temperature + 32</code> خاطئة لكل مدخل. حدِّد
+الخطأ وأعطِ إصلاحَين مختلفَين.</li>
+<li>ما قيمة <code>-17 / 5</code> و<code>-17 % 5</code> في C، وما القاعدة
+التي تُنتج هذين الجوابين؟</li>
+<li>لماذا يخزن الحاسوب <code>0.5</code> بدقة ولا يخزن <code>0.1</code>؟
+أجِب بدلالة المعنوية.</li>
+<li>إن كانت <code>a == b</code> غير موثوقة لـ<code>double</code>، فكيف
+تختبر فعلاً تساوي قيمتين عائمتين؟</li>
+<li>في <code>int n = 5; double d = 2.0; n / d</code>، أيُّ معاملٍ يُحوَّل،
+وإلى ماذا، وما النتيجة؟</li>
+<li>ما الفرق بين <code>(double)total / count</code>
+و<code>(double)(total / count)</code>؟</li>
+<li>بفرض <code>int i = 5;</code>، ما قيمة <code>a</code> و<code>i</code>
+بعد <code>int a = i++;</code>؟ وبعد <code>int b = ++i;</code> (بعد إعادة
+<code>i</code> إلى 5)؟</li>
+<li>لماذا <code>fabs</code> لا <code>abs</code> هو الخيار الصحيح لعدد
+<code>double</code>؟</li>
+</ol>
+<hr />
+<h2 id="التحضير-للمحاضرة-الرابعة">التحضير للمحاضرة الرابعة</h2>
+<p>المحاضرة القادمة: <strong>الإدخال والإخراج المُنسَّق</strong> — محدِّدات
+التنسيق في <code>printf</code>/<code>scanf</code>،
+و<code>cin</code>/<code>cout</code>، وقراءة الأعداد والمحارف، وكتابة
+البرامج الخطية المنظَّمة.</p>
+<p>قبل المحاضرة 4: 1. صرِّف المثال المحلول 3 وشغّله. تأكّد أن الإصلاحات
+الثلاثة تطبع <code>8.333333</code> وأن <code>bad</code> تطبع
+<code>8.000000</code>. 2. توقّع ثم تحقّق: ماذا يطبع
+<code>printf("%d\n", (int)(3.99 + 0.5));</code>، ولماذا يُعدّ «أضِف 0.5 ثم
+اقتطع» تقريباً بدائياً بديلاً عن <code>round</code>؟ 3. <em>(تحدٍّ
+اختياري)</em> اقرأ عددين من نوع <code>double</code> واطبع مجموعهما
+وفرقهما وحاصل ضربهما وخارج قسمتهما — كلٌّ إلى منزلتين عشريتين — مع الحماية
+من القسمة على صفر بنمط الحارس من المحاضرة 2.</p>
+
+</main>
+<footer>© 2025–2026 علي محمود منصور. جميع الحقوق محفوظة.</footer>
+</body>
+</html>

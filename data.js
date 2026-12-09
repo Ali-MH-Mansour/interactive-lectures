@@ -97,7 +97,7 @@ window.SHOWCASE = (() => {
 
   // ---- courses ----
   const csai = {
-    id: 'cs-ai', level: 'bachelor', teach: ["en"], accent: 'var(--accent)',
+    id: 'cs-ai', level: 'bachelor', teach: ["en"], content: ['en', 'ar'], accent: 'var(--accent)',
     title: { ru: 'Основы компьютерных наук и искусственного интеллекта', en: 'Introduction to Computer Science and Artificial Intelligence' },
     meta:  { ru: 'Бакалавриат · 2026–2027', en: 'Bachelor · 2026–2027' },
     about: { ru: 'Как работает компьютер и как он начинает «думать»: от одного бита до идей современного искусственного интеллекта.',
@@ -132,7 +132,7 @@ window.SHOWCASE = (() => {
   ];
   const PROG_SLIDES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 15, 16];
   const prog = {
-    id: 'programming', level: 'bachelor', teach: ["en"], accent: 'var(--ok)',
+    id: 'programming', level: 'bachelor', teach: ["en"], content: ['en', 'ar'], accent: 'var(--ok)',
     title: { ru: 'Программирование', en: 'Programming Fundamentals' },
     meta:  { ru: 'Бакалавриат · 2026–2027 · C / C++', en: 'Bachelor · 2026–2027 · C / C++' },
     about: { ru: 'Курс программирования на C и C++ для первого курса: от первой программы до указателей, памяти, файлов и применения языка в ИИ.',
@@ -143,6 +143,7 @@ window.SHOWCASE = (() => {
     // slide decks (Reveal.js) under showcase/programming/slides/, sharing one copy of the libraries
     lectures: progTitles.map(([ru, en], n) => ({ n, url: PROG + 'lecture-' + p2(n) + '.html', title: { ru, en },
       slides: PROG_SLIDES.includes(n) ? 'programming/slides/L' + p2(n) + '.html' : undefined,
+      ar: n >= 1 ? 'programming/ar/' + p2(n) + '.html' : undefined,  // Arabic text of the lecture (tools/build-arabic.py)
       widgets: n === 13 ? ['of-kmeans-steps'] : undefined })),
   };
 
@@ -284,5 +285,6 @@ window.SHOWCASE = (() => {
     { id: 'bachelor', title: { ru: 'Бакалавриат', en: 'Bachelor programmes' } },
     { id: 'master',   title: { ru: 'Магистратура', en: 'Master programmes' } },
   ];
+  csai.lectures.forEach((l) => { if (l.n <= 8) l.ar = 'cs-ai/ar/' + p2(l.n) + '.html'; });
   return { LEVELS, WIDGETS, TOPICS, KEYWORDS, COURSES: [csai, prog, genai, nlp, solutions, knowledge] };
 })();

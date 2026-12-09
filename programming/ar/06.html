@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2025-2026 Ali Mansour (A. M. Mansour, ICTIS SFedU). All rights reserved. Proprietary work protected by copyright law (Civil Code of the Russian Federation, Part IV; Berne Convention). Viewing on the author's site only. No copying, modification, redistribution, reuse of this code or use for training machine-learning models without the author's prior written permission. See COPYRIGHT.md. -->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L06 — المصفوفات والمؤشرات في
+C — Intuitio</title>
+<style>
+  :root { color-scheme: light dark; --bg: #fbfaf7; --fg: #1d1f24; --muted: #5d6470; --line: #dcdfe5; --card: #f1f0ec; --accent: #0b6fa4; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0d1117; --fg: #e6edf3; --muted: #9aa4b2; --line: #2a313c; --card: #161b22; --accent: #4cc9f0; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: "Segoe UI", Tahoma, "Noto Naskh Arabic", "Geeza Pro", sans-serif;
+         font-size: 1.08rem; line-height: 1.95; }
+  header { position: sticky; top: 0; display: flex; gap: 14px; align-items: center; padding: 10px 18px; background: var(--card);
+           border-bottom: 1px solid var(--line); font-size: .92rem; }
+  header a { color: var(--accent); text-decoration: none; }
+  header b { color: var(--accent); letter-spacing: .03em; }
+  main { max-width: 860px; margin: 0 auto; padding: 26px 20px 70px; }
+  h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 6px; }
+  h2 { font-size: 1.3rem; margin: 2.1em 0 .5em; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 1.1rem; margin: 1.6em 0 .4em; }
+  a { color: var(--accent); }
+  blockquote { margin: 1em 0; padding: 8px 16px; border-inline-start: 3px solid var(--accent); background: var(--card); color: var(--muted); }
+  blockquote p { margin: .3em 0; }
+  code { font-family: Consolas, "Cascadia Code", monospace; font-size: .92em; direction: ltr; unicode-bidi: embed;
+         background: var(--card); padding: 1px 5px; border-radius: 4px; }
+  pre { direction: ltr; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px;
+        overflow-x: auto; line-height: 1.55; font-size: .9rem; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  table { border-collapse: collapse; width: 100%; margin: 1.2em 0; font-size: .96rem; display: block; overflow-x: auto; }
+  th, td { border: 1px solid var(--line); padding: 7px 11px; text-align: start; vertical-align: top; }
+  th { background: var(--card); }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
+  footer { max-width: 860px; margin: 0 auto; padding: 0 20px 40px; color: var(--muted); font-size: .85rem; }
+</style>
+</head>
+<body>
+<header><b>Intuitio</b><a href="../../index.html#/course/programming">→ العودة إلى المقرر</a></header>
+<main>
+<h1 id="l06-المصفوفات-والمؤشرات-في-c">L06 — المصفوفات والمؤشرات في
+C</h1>
+<blockquote>
+<p><strong>الوحدة 3:</strong> المصفوفات، المؤشرات، السلاسل النصية ·
+<strong>المتطلبات:</strong> الحلقات (L05)</p>
+</blockquote>
+<hr />
+<h2 id="لماذا-نحتاج-المصفوفات">1. لماذا نحتاج المصفوفات؟</h2>
+<p><strong>المصفوفة</strong> (Array — أَرَاي): تخيَّل أنك بحاجة إلى تخزين
+درجات 30 طالبًا. إذا استخدمنا متغيرات منفردة:</p>
+<pre class="c"><code>int score1, score2, score3, ..., score30;</code></pre>
+<p>ثلاثون متغيرًا! وإذا كان الفصل يضم 200 طالب؟ هذا مستحيل عمليًا.</p>
+<p><strong>المصفوفة هي الحل:</strong> كتلة متجاورة من الذاكرة تحمل قيمًا
+متعددة من <strong>نفس النوع</strong>، تحت <strong>اسمٍ واحد</strong>، يُصل
+إليها بـ<strong>فهرس</strong> (Index — إندِكس) عددي.</p>
+<pre class="c"><code>int scores[30];      // 30 عدد صحيح
+double temps[7];     // 7 أعداد عشرية
+char letters[26];    // 26 محرف</code></pre>
+<p><strong>الذاكرة المتجاورة</strong> (Contiguous Memory — كونتيغيُوس
+مِمُوري): عناصر المصفوفة تُخزَّن متتالية بلا فجوات. <code>scores[0]</code> في
+عنوان معيّن، و<code>scores[1]</code> بعده بـ4 بايتات مباشرةً (لأن
+<code>int</code> حجمه 4 بايت).</p>
+<hr />
+<h2 id="التصريح-والتهيئة">2. التصريح والتهيئة</h2>
+<p><strong>التصريح</strong> (Declaration — دِكلارِيشن) يُحدَّد فيه النوع
+والاسم والحجم:</p>
+<pre class="c"><code>#define N 30
+int scores[N];       // استخدم #define للحجم — لا متغير int</code></pre>
+<p><strong>التهيئة</strong> (Initialization — إنيشِيَلَيزيشن) — تعيين القيم
+الابتدائية:</p>
+<pre class="c"><code>int primes[5] = {2, 3, 5, 7, 11};   // تهيئة كاملة
+int zeros[100] = {0};                 // كل العناصر = صفر
+int partial[5] = {1, 2};             // = {1, 2, 0, 0, 0}
+int auto_size[] = {10, 20, 30};      // الحجم يُستنتج = 3</code></pre>
+<p>التهيئة الجزئية: العناصر غير المحدَّدة تُصبح صفرًا تلقائيًا.</p>
+<hr />
+<h2 id="الفهرسة-وفخ-الإزاحة-بواحد">3. الفهرسة وفخّ الإزاحة بواحد</h2>
+<p><strong>الفهرس</strong> (Index — إندِكس) يبدأ من <strong>صفر</strong>
+وينتهي عند N−1.</p>
+<pre class="c"><code>int arr[5] = {10, 20, 30, 40, 50};
+printf(&quot;%d\n&quot;, arr[0]);   // 10 — العنصر الأول
+printf(&quot;%d\n&quot;, arr[4]);   // 50 — العنصر الأخير
+arr[2] = 99;              // تعديل العنصر الثالث</code></pre>
+<p><strong>خارج الحدود</strong> (Out-of-Bounds — أَوْت أوف باوندز): الوصول
+إلى <code>arr[5]</code> على مصفوفة حجمها 5 هو <strong>سلوك غير
+معرَّف</strong> (Undefined Behavior — أَندِيفاين بيهيفيَر). لغة C لا تتحقق من
+الحدود أبدًا. في أحسن الأحوال تقرأ بيانات خاطئة؛ في أسوأها ينهار البرنامج
+أو يتعرض للاختراق.</p>
+<p><strong>حيلة حساب الحجم في وقت التشغيل:</strong></p>
+<pre class="c"><code>int n = sizeof(arr) / sizeof(arr[0]);   // = 5</code></pre>
+<p>⚠️ هذه الحيلة تعمل <strong>فقط</strong> مع المصفوفة الأصلية، لا مع
+المؤشر (سيأتي لاحقًا).</p>
+<p><strong>فخّ الإزاحة بواحد</strong> (Off-by-One — أوف باي وَن) — أكثر
+أخطاء C شيوعًا:</p>
+<pre class="c"><code>// ❌ خطأ — يصل إلى arr[5]، وهو خارج الحدود
+for (int i = 0; i &lt;= 5; i++) { printf(&quot;%d &quot;, arr[i]); }
+
+// ✅ صحيح
+for (int i = 0; i &lt; 5; i++) { printf(&quot;%d &quot;, arr[i]); }</code></pre>
+<p>الفرق حرف واحد فقط: <code>&lt;=</code> مقابل <code>&lt;</code>.</p>
+<hr />
+<h2 id="أنماط-معالجة-المصفوفات">4. أنماط معالجة المصفوفات</h2>
+<p><strong>نمط أ — المجموع والمتوسط:</strong></p>
+<pre class="c"><code>int scores[] = {95, 87, 73, 90, 88};
+int n = 5, sum = 0;
+for (int i = 0; i &lt; n; i++) sum += scores[i];
+double avg = (double)sum / n;   // تحويل قبل القسمة
+printf(&quot;المجموع: %d، المتوسط: %.1f\n&quot;, sum, avg);</code></pre>
+<p><strong>نمط ب — إيجاد الحد الأقصى (يُهيَّأ من العنصر
+الأول):</strong></p>
+<pre class="c"><code>int max = scores[0];    // وليس من 0! قد تكون كل القيم سالبة
+for (int i = 1; i &lt; n; i++)
+    if (scores[i] &gt; max) max = scores[i];
+printf(&quot;الحد الأقصى: %d\n&quot;, max);</code></pre>
+<p><strong>لماذا من العنصر الأول وليس من صفر؟</strong> إن كانت جميع
+القيم سالبة (مثل درجات الحرارة في الشتاء)، سيكون الصفر أكبر من الجميع
+فتحصل على إجابة خاطئة. العنصر الأول دائمًا مرشّح صحيح.</p>
+<p><strong>نمط ج — البحث الخطي</strong> (Linear Search — لينيَر
+سيرتش):</p>
+<pre class="c"><code>int target = 90, found = -1;
+for (int i = 0; i &lt; n; i++)
+    if (scores[i] == target) { found = i; break; }
+if (found &gt;= 0) printf(&quot;وُجد عند الفهرس %d\n&quot;, found);
+else printf(&quot;غير موجود\n&quot;);</code></pre>
+<p>القيمة <code>−1</code> تعني “غير موجود” — هذا العُرف المتبع في C.</p>
+<hr />
+<h2 id="المثال-العملي-1-إحصائيات-درجات-الطلاب">المثال العملي 1: إحصائيات
+درجات الطلاب</h2>
+<pre class="c"><code>#include &lt;stdio.h&gt;
+#define N 5
+
+int main(void) {
+    int grades[N] = {85, 92, 78, 95, 88};
+    int sum = 0, max = grades[0], min = grades[0];
+
+    for (int i = 0; i &lt; N; i++) {
+        sum += grades[i];
+        if (grades[i] &gt; max) max = grades[i];
+        if (grades[i] &lt; min) min = grades[i];
+    }
+
+    printf(&quot;المجموع: %d\n&quot;, sum);
+    printf(&quot;المتوسط: %.1f\n&quot;, (double)sum / N);
+    printf(&quot;الأعلى: %d، الأدنى: %d\n&quot;, max, min);
+    return 0;
+}</code></pre>
+<p><strong>تتبّع الحلقة:</strong> عند i=0: <code>max=min=85</code>. عند
+i=1: <code>max=92</code>. عند i=2: <code>min=78</code>. عند i=3:
+<code>max=95</code>. عند i=4: لا تغيير.</p>
+<hr />
+<h2 id="المؤشرات-pointers">5. المؤشرات (Pointers)</h2>
+<p><strong>المؤشر</strong> (Pointer — بوينتَر): ما هو؟ متغيّر يُخزِّن
+<strong>عنوان ذاكرة</strong> (Memory Address — مِمُوري أَدرِس)، أي موقع
+متغيّر آخر في الذاكرة.</p>
+<pre class="c"><code>int x = 42;
+int *p = &amp;x;        // p يحمل عنوان x في الذاكرة
+printf(&quot;%d\n&quot;, *p); // *p يتبع العنوان ويقرأ القيمة → 42
+*p = 100;           // كتابة عبر المؤشر → x أصبح 100
+printf(&quot;%d\n&quot;, x);  // 100</code></pre>
+<p><strong>المعاملان الأساسيان:</strong></p>
+<table>
+<colgroup>
+<col style="width: 37%" />
+<col style="width: 29%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>المعامل</th>
+<th>الاسم</th>
+<th>المعنى</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&amp;x</code></td>
+<td>عملية الإعنوان (Address-of — أَدرِس أوف)</td>
+<td>أين يقع <code>x</code> في الذاكرة؟</td>
+</tr>
+<tr>
+<td><code>*p</code></td>
+<td>إلغاء الإشارة (Dereference — ديريفِرنس)</td>
+<td>ما القيمة عند العنوان الذي يحمله <code>p</code>؟</td>
+</tr>
+</tbody>
+</table>
+<p><strong>نوع المؤشر يجب أن يتطابق:</strong> <code>int *p</code> يُشير
+إلى <code>int</code>، و<code>double *q</code> يُشير إلى
+<code>double</code>.</p>
+<hr />
+<h2 id="العلاقة-بين-المصفوفات-والمؤشرات">6. العلاقة بين المصفوفات
+والمؤشرات</h2>
+<p>هذه العلاقة هي جوهر C:</p>
+<pre class="c"><code>int arr[5] = {10, 20, 30, 40, 50};
+int *p = arr;     // تحوّل المصفوفة (Array Decay — أَرَاي ديكَاي)
+                  // arr يُصبح مؤشرًا للعنصر الأول، أي &amp;arr[0]
+
+printf(&quot;%d\n&quot;, *p);       // 10
+printf(&quot;%d\n&quot;, *(p + 1)); // 20 — حساب المؤشر
+printf(&quot;%d\n&quot;, p[2]);     // 30 — فهرسة المؤشر</code></pre>
+<p><code>arr[i]</code> <strong>مطابق تمامًا</strong> لـ
+<code>*(arr + i)</code> — هذا هو تعريف عملية الفهرسة في C.</p>
+<p><strong>حساب المؤشر</strong> (Pointer Arithmetic — بوينتَر أَرِثمِتيك):
+<code>p + 1</code> لا يُضيف بايتًا واحدًا، بل يُضيف <code>sizeof(int)</code>
+= 4 بايتات. المُصرِّف يقوم بالضرب تلقائيًا.</p>
+<p><strong>تحوّل المصفوفة</strong> (Array Decay — أَرَاي ديكَاي): عند
+استخدام اسم المصفوفة في معظم السياقات (خاصةً عند تمريرها لدالة)، تتحوّل
+تلقائيًا لمؤشر للعنصر الأول.</p>
+<hr />
+<h2 id="تمرير-المصفوفات-إلى-الدوال">7. تمرير المصفوفات إلى الدوال</h2>
+<p>عند تمرير مصفوفة لدالة، <strong>تُمرَّر بالإشارة</strong> (كمؤشر)، لا
+كنسخة. النتائج:</p>
+<ol type="1">
+<li>الدالة <strong>تستطيع تعديل المصفوفة الأصلية</strong></li>
+<li><code>sizeof(arr)</code> داخل الدالة يُعطي حجم المؤشر (8 بايت)،
+<strong>لا حجم المصفوفة</strong> — يجب تمرير الحجم كمعامل (Parameter —
+بَارَامِتَر) منفصل</li>
+</ol>
+<pre class="c"><code>void print_array(int *arr, int n) {
+    for (int i = 0; i &lt; n; i++) printf(&quot;%d &quot;, arr[i]);
+    printf(&quot;\n&quot;);
+}
+
+void scale_array(int *arr, int n, int factor) {
+    for (int i = 0; i &lt; n; i++) arr[i] *= factor;   // تُعدِّل الأصل!
+}
+
+int main(void) {
+    int nums[] = {1, 2, 3, 4, 5};
+    int n = sizeof(nums) / sizeof(nums[0]);   // 5 — تعمل هنا في main
+
+    print_array(nums, n);    // 1 2 3 4 5
+    scale_array(nums, n, 3);
+    print_array(nums, n);    // 3 6 9 12 15
+    return 0;
+}</code></pre>
+<p><strong>شكلان متكافئان لتعريف المعامل:</strong></p>
+<pre class="c"><code>void f(int *arr, int n);    // بأسلوب المؤشر — أوضح
+void f(int arr[], int n);   // بأسلوب المصفوفة — نفس المعنى تمامًا</code></pre>
+<p>إذا أردت أن تمنع الدالة من التعديل، استخدم <code>const</code>:</p>
+<pre class="c"><code>void print_array(const int *arr, int n);</code></pre>
+<hr />
+<h2 id="المثال-العملي-2-عكس-المصفوفة-في-مكانها">المثال العملي 2: عكس
+المصفوفة في مكانها</h2>
+<pre class="c"><code>void reverse(int *arr, int n) {
+    for (int i = 0; i &lt; n / 2; i++) {
+        int tmp = arr[i];
+        arr[i] = arr[n - 1 - i];
+        arr[n - 1 - i] = tmp;
+    }
+}
+
+int main(void) {
+    int a[] = {1, 2, 3, 4, 5};
+    reverse(a, 5);
+    for (int i = 0; i &lt; 5; i++) printf(&quot;%d &quot;, a[i]);
+    // النتيجة: 5 4 3 2 1
+    return 0;
+}</code></pre>
+<p><strong>التتبّع:</strong> i=0: تبادل الموضعين 0 و4 (1↔︎5)، i=1: تبادل 1
+و3 (2↔︎4)، i=2: الحلقة تنتهي لأن <code>n/2 = 2</code>.</p>
+<hr />
+<h2 id="المثال-العملي-3-تتبع-حساب-المؤشر">المثال العملي 3: تتبّع حساب
+المؤشر</h2>
+<pre class="c"><code>int a[3] = {10, 20, 30};
+int *p = a;
+printf(&quot;%d\n&quot;, *(p + 0));   // 10
+printf(&quot;%d\n&quot;, *(p + 1));   // 20
+printf(&quot;%d\n&quot;, *(p + 2));   // 30
+// مكافئ لـ: a[0]، a[1]، a[2]</code></pre>
+<hr />
+<h2 id="المصفوفات-ثنائية-الأبعاد">8. المصفوفات ثنائية الأبعاد</h2>
+<p><strong>المصفوفة ثنائية الأبعاد</strong> (Two-Dimensional Array — تو
+دَيمِنشِنَل أَرَاي): صفوف وأعمدة.</p>
+<pre class="c"><code>int m[2][3] = {{1, 2, 3},    // الصف 0
+               {4, 5, 6}};   // الصف 1
+
+printf(&quot;%d\n&quot;, m[1][2]);   // 6 — الصف 1، العمود 2
+
+for (int row = 0; row &lt; 2; row++) {
+    for (int col = 0; col &lt; 3; col++) {
+        printf(&quot;%3d &quot;, m[row][col]);
+    }
+    printf(&quot;\n&quot;);
+}</code></pre>
+<p><strong>ترتيب صفوف أولاً</strong> (Row-Major Order — روو مَيجَر أوردَر):
+التخزين في الذاكرة يسير صفًّا صفًّا: <code>m[0][0]</code>,
+<code>m[0][1]</code>, <code>m[0][2]</code>, <code>m[1][0]</code>, …</p>
+<hr />
+<h2 id="جدول-المصطلحات-الأساسية">جدول المصطلحات الأساسية</h2>
+<table>
+<colgroup>
+<col style="width: 53%" />
+<col style="width: 25%" />
+<col style="width: 21%" />
+</colgroup>
+<thead>
+<tr>
+<th>الإنجليزي (نطق)</th>
+<th>العربي</th>
+<th>الشرح</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Array (أَرَاي)</td>
+<td>مصفوفة</td>
+<td>كتلة متجاورة من قيم متماثلة النوع</td>
+</tr>
+<tr>
+<td>Element (إلِمِنت)</td>
+<td>عنصر</td>
+<td>قيمة واحدة داخل المصفوفة</td>
+</tr>
+<tr>
+<td>Index (إندِكس)</td>
+<td>فهرس</td>
+<td>رقم الموضع — يبدأ من صفر</td>
+</tr>
+<tr>
+<td>Declaration (دِكلارِيشن)</td>
+<td>تصريح</td>
+<td>تعريف النوع والاسم والحجم</td>
+</tr>
+<tr>
+<td>Initialization (إنيشِيَلَيزيشن)</td>
+<td>تهيئة</td>
+<td>تعيين القيم الابتدائية</td>
+</tr>
+<tr>
+<td>Off-by-one (أوف باي وَن)</td>
+<td>خطأ الإزاحة بواحد</td>
+<td>حدود الحلقة خاطئة (<code>&lt;=N</code> بدل <code>&lt;N</code>)</td>
+</tr>
+<tr>
+<td>Out-of-bounds (أَوْت أوف باوندز)</td>
+<td>خارج الحدود</td>
+<td>الوصول لفهرس خارج النطاق الصحيح</td>
+</tr>
+<tr>
+<td>Undefined behavior (أَندِيفاين بيهيفيَر)</td>
+<td>سلوك غير معرَّف</td>
+<td>C لا تتحقق — أي شيء ممكن</td>
+</tr>
+<tr>
+<td>Pointer (بوينتَر)</td>
+<td>مؤشر</td>
+<td>متغيّر يُخزِّن عنوان ذاكرة</td>
+</tr>
+<tr>
+<td>Address-of <code>&amp;</code> (أَدرِس أوف)</td>
+<td>عملية الإعنوان</td>
+<td>تُعيد عنوان متغيّر في الذاكرة</td>
+</tr>
+<tr>
+<td>Dereference <code>*</code> (ديريفِرنس)</td>
+<td>إلغاء الإشارة</td>
+<td>قراءة أو كتابة القيمة عند العنوان</td>
+</tr>
+<tr>
+<td>Pointer arithmetic (بوينتَر أَرِثمِتيك)</td>
+<td>حساب المؤشر</td>
+<td>التقدم في الذاكرة بخطوات بحجم العنصر</td>
+</tr>
+<tr>
+<td>Array decay (أَرَاي ديكَاي)</td>
+<td>تحوّل المصفوفة</td>
+<td>تحوّل تلقائي لمؤشر عند التمرير للدالة</td>
+</tr>
+<tr>
+<td>Contiguous memory (كونتيغيُوس مِمُوري)</td>
+<td>ذاكرة متجاورة</td>
+<td>عناصر مخزَّنة بلا فجوات</td>
+</tr>
+<tr>
+<td>sizeof (سايز أوف)</td>
+<td>حجم</td>
+<td>عدد البايتات التي يشغلها نوع أو متغيّر</td>
+</tr>
+<tr>
+<td>Row-major order (روو مَيجَر أوردَر)</td>
+<td>ترتيب صفوف أولاً</td>
+<td>تخزين المصفوفة ثنائية الأبعاد صفًّا صفًّا</td>
+</tr>
+<tr>
+<td>Linear search (لينيَر سيرتش)</td>
+<td>بحث خطي</td>
+<td>فحص متسلسل للعناصر بحثًا عن قيمة</td>
+</tr>
+<tr>
+<td>Parameter (بَارَامِتَر)</td>
+<td>وسيط الدالة</td>
+<td>القيمة الممررة إلى الدالة عند استدعائها</td>
+</tr>
+<tr>
+<td>Two-dimensional array (تو دَيمِنشِنَل أَرَاي)</td>
+<td>مصفوفة ثنائية الأبعاد</td>
+<td>مصفوفة ذات صفوف وأعمدة</td>
+</tr>
+<tr>
+<td>const (كونست)</td>
+<td>ثابت</td>
+<td>كلمة تمنع التعديل على المؤشر الممرَّر</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="أسئلة-للنقاش">أسئلة للنقاش</h2>
+<ol type="1">
+<li>لماذا يستخدم C الفهرسة من الصفر وليس من الواحد؟ ما الفائدة
+التقنية؟</li>
+<li>ما هو “السلوك غير المعرَّف”؟ لماذا لا تتحقق C من حدود المصفوفات وقت
+التشغيل؟</li>
+<li>إذا كان المؤشر يمكن فهرسته (<code>p[i]</code>)، متى تفضّل استخدام
+المؤشر مباشرةً على اسم المصفوفة؟</li>
+<li>لماذا يجب تمرير حجم المصفوفة كمعامل منفصل إلى الدالة؟</li>
+<li>إذا أشار <code>arr</code> إلى <code>arr[0]</code>، فإلى ماذا يُشير
+<code>arr + 1</code>؟</li>
+<li>لماذا تكون <code>sizeof(arr)/sizeof(arr[0])</code> خاطئة داخل دالة
+تلقّت <code>arr</code> كمعامل؟</li>
+<li>كيف تكتب <code>scale_array</code> لتُعيد مصفوفة جديدة بدل تعديل
+الأصلية؟</li>
+<li>لماذا تُستخدم أقواس مزدوجة <code>{{1,2,3},{4,5,6}}</code> في تهيئة
+المصفوفة ثنائية الأبعاد؟</li>
+</ol>
+<hr />
+<h2 id="تحضير-للمحاضرة-القادمة-l07">تحضير للمحاضرة القادمة — L07</h2>
+<p>المحاضرة القادمة تتناول <strong>السلاسل النصية</strong> (Strings —
+سترينغز) في C/C++:</p>
+<ul>
+<li>مصفوفات <code>char</code> والمحرف الخاتم <code>'\0'</code> (Null
+Terminator — نَل تِرمِنِيتَر)</li>
+<li>التصريح والقراءة: <code>char name[50]</code>،
+<code>scanf("%s", name)</code>، <code>fgets</code></li>
+<li>دوال المعالجة: <code>strlen</code>، <code>strcpy</code>،
+<code>strcat</code>، <code>strcmp</code> من
+<code>&lt;string.h&gt;</code></li>
+<li><code>std::string</code> في C++ ومزاياها على مصفوفات
+<code>char</code></li>
+<li>فيض المخزن المؤقت (Buffer Overflow — بَفَر أوفَرفلو) — الخطأ الأكثر
+خطورة في المصفوفات</li>
+</ul>
+
+</main>
+<footer>© 2025–2026 علي محمود منصور. جميع الحقوق محفوظة.</footer>
+</body>
+</html>

@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2025-2026 Ali Mansour (A. M. Mansour, ICTIS SFedU). All rights reserved. Proprietary work protected by copyright law (Civil Code of the Russian Federation, Part IV; Berne Convention). Viewing on the author's site only. No copying, modification, redistribution, reuse of this code or use for training machine-learning models without the author's prior written permission. See COPYRIGHT.md. -->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المحاضرة الرابعة —
+الإدخال والإخراج المُنسَّق — Intuitio</title>
+<style>
+  :root { color-scheme: light dark; --bg: #fbfaf7; --fg: #1d1f24; --muted: #5d6470; --line: #dcdfe5; --card: #f1f0ec; --accent: #0b6fa4; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0d1117; --fg: #e6edf3; --muted: #9aa4b2; --line: #2a313c; --card: #161b22; --accent: #4cc9f0; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: "Segoe UI", Tahoma, "Noto Naskh Arabic", "Geeza Pro", sans-serif;
+         font-size: 1.08rem; line-height: 1.95; }
+  header { position: sticky; top: 0; display: flex; gap: 14px; align-items: center; padding: 10px 18px; background: var(--card);
+           border-bottom: 1px solid var(--line); font-size: .92rem; }
+  header a { color: var(--accent); text-decoration: none; }
+  header b { color: var(--accent); letter-spacing: .03em; }
+  main { max-width: 860px; margin: 0 auto; padding: 26px 20px 70px; }
+  h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 6px; }
+  h2 { font-size: 1.3rem; margin: 2.1em 0 .5em; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 1.1rem; margin: 1.6em 0 .4em; }
+  a { color: var(--accent); }
+  blockquote { margin: 1em 0; padding: 8px 16px; border-inline-start: 3px solid var(--accent); background: var(--card); color: var(--muted); }
+  blockquote p { margin: .3em 0; }
+  code { font-family: Consolas, "Cascadia Code", monospace; font-size: .92em; direction: ltr; unicode-bidi: embed;
+         background: var(--card); padding: 1px 5px; border-radius: 4px; }
+  pre { direction: ltr; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px;
+        overflow-x: auto; line-height: 1.55; font-size: .9rem; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  table { border-collapse: collapse; width: 100%; margin: 1.2em 0; font-size: .96rem; display: block; overflow-x: auto; }
+  th, td { border: 1px solid var(--line); padding: 7px 11px; text-align: start; vertical-align: top; }
+  th { background: var(--card); }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
+  footer { max-width: 860px; margin: 0 auto; padding: 0 20px 40px; color: var(--muted); font-size: .85rem; }
+</style>
+</head>
+<body>
+<header><b>Intuitio</b><a href="../../index.html#/course/programming">→ العودة إلى المقرر</a></header>
+<main>
+<h1 id="المحاضرة-الرابعة-الإدخال-والإخراج-المنسق">المحاضرة الرابعة —
+الإدخال والإخراج المُنسَّق</h1>
+<h2 id="محددات-التنسيق-التدفقات-والبرامج-الخطية">محدِّدات التنسيق،
+التدفّقات، والبرامج الخطية</h2>
+<blockquote>
+<p><strong>الوحدة:</strong> 1 — أساسيات C/C++ والإدخال/الإخراج
+والخوارزميات الخطية <strong>المدة:</strong> ساعتان أكاديميتان</p>
+</blockquote>
+<hr />
+<h2 id="ما-ستتعلمه-في-هذه-المحاضرة">ما ستتعلمه في هذه المحاضرة</h2>
+<p>بنهاية هذه المحاضرة، ستكون قادراً على:</p>
+<ul>
+<li>كتابة استدعاء <code>printf</code> بأي مزيج من <strong>محدِّدات
+التنسيق</strong> (Format Specifiers — فورمات سبيسيفايَرز) والعرض والدقة
+والرايات</li>
+<li>كتابة استدعاء <code>scanf</code> صحيح — مع <strong>معامل
+العنوان</strong> (Address-of Operator — أَدرِس-أوف أوبِريتر)
+<code>&amp;</code> لكل وسيط — وشرح سبب ضرورته</li>
+<li>التمييز بين <code>%f</code> في <code>printf</code> و<code>%lf</code>
+في <code>scanf</code> لقراءة <strong>الأعداد العائمة المزدوجة</strong>
+(double — داوبل)</li>
+<li>استخدام <code>cout &lt;&lt;</code> و<code>cin &gt;&gt;</code> لأداء
+المهام نفسها في C++</li>
+<li>قراءة حرف واحد دون الوقوع في <strong>فخّ المخزن المؤقت</strong>
+(Buffer Trap — بافر تراب)</li>
+<li>هيكلة أي برنامج بسيط على ثلاث مراحل: اقرأ ← احسب ← اطبع</li>
+</ul>
+<p><strong>الفكرة الجوهرية:</strong> <strong>محدِّد التنسيق عقدٌ بين
+المبرمج والبرنامج وقت التشغيل.</strong> السلسلة <code>"%8.2f"</code> لا
+تعني «اطبع رقماً» — بل تعني «اطبع <code>double</code> محاذياً يميناً في 8
+محارف بمنزلتين عشريتين بالضبط». إذا كان العقد خاطئاً — <code>%d</code>
+لعدد <code>double</code>، أو <code>%f</code> بدل <code>%lf</code> في
+<code>scanf</code> — فالنتيجة ليست خطأ واضحاً، بل <strong>قراءة صامتة
+خاطئة</strong> أو تلف للبيانات. الدقة في محدِّدات التنسيق هي ما يجعل
+الإدخال والإخراج قابلَين للتنبّؤ.</p>
+<hr />
+<h2 id="الإخراج-printf-ومحددات-التنسيق">1. الإخراج: <code>printf</code>
+ومحدِّدات التنسيق</h2>
+<h3 id="هيكل-printf">هيكل <code>printf</code></h3>
+<pre class="c"><code>printf(سلسلة_التنسيق, وسيط1, وسيط2, ...);</code></pre>
+<p>كل ما في <strong>سلسلة التنسيق</strong> (Format String — فورمات
+سترينغ) يُطبع كما هو، إلا حيث يبدأ المحدِّد بـ<code>%</code> — فكل
+<code>%</code> يستهلك وسيطاً واحداً من اليسار إلى اليمين.</p>
+<table>
+<thead>
+<tr>
+<th>النوع</th>
+<th>المحدِّد</th>
+<th>مثال</th>
+<th>المخرَج</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>int</code></td>
+<td><code>%d</code></td>
+<td><code>printf("%d", 42)</code></td>
+<td><code>42</code></td>
+</tr>
+<tr>
+<td><code>long</code></td>
+<td><code>%ld</code></td>
+<td><code>printf("%ld", 2000000000L)</code></td>
+<td><code>2000000000</code></td>
+</tr>
+<tr>
+<td><code>double</code></td>
+<td><code>%f</code></td>
+<td><code>printf("%f", 3.14)</code></td>
+<td><code>3.140000</code></td>
+</tr>
+<tr>
+<td><code>double</code> (علمي)</td>
+<td><code>%e</code></td>
+<td><code>printf("%e", 3.14)</code></td>
+<td><code>3.140000e+00</code></td>
+</tr>
+<tr>
+<td><code>double</code> (مضغوط)</td>
+<td><code>%g</code></td>
+<td><code>printf("%g", 3.14)</code></td>
+<td><code>3.14</code></td>
+</tr>
+<tr>
+<td><code>char</code></td>
+<td><code>%c</code></td>
+<td><code>printf("%c", 65)</code></td>
+<td><code>A</code></td>
+</tr>
+<tr>
+<td>سلسلة</td>
+<td><code>%s</code></td>
+<td><code>printf("%s", "hi")</code></td>
+<td><code>hi</code></td>
+</tr>
+<tr>
+<td><code>%</code> حرفي</td>
+<td><code>%%</code></td>
+<td><code>printf("100%%")</code></td>
+<td><code>100%</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="العرض-والدقة-والرايات">العرض والدقة والرايات</h3>
+<p><strong>الصيغة العامة:</strong>
+<code>%[رايات][عرض][.دقة]نوع</code></p>
+<pre class="c"><code>printf(&quot;[%8d]\n&quot;,    42);       // [      42]   محاذاة يمين في 8 محارف
+printf(&quot;[%-8d]\n&quot;,   42);       // [42      ]   محاذاة يسار
+printf(&quot;[%08d]\n&quot;,   42);       // [00000042]   مع أصفار بادئة
+printf(&quot;[%+d]\n&quot;,    42);       // [+42]         أظهر الإشارة دائماً
+printf(&quot;[%8.2f]\n&quot;,  3.14159);  // [    3.14]   عرض 8، منزلتان عشريتان
+printf(&quot;[%.4f]\n&quot;,   3.14159);  // [3.1416]     4 منازل عشرية، بلا عرض أدنى
+printf(&quot;[%-10s]\n&quot;,  &quot;hello&quot;);  // [hello     ] سلسلة بمحاذاة يسار في 10 محارف</code></pre>
+<ul>
+<li><strong>العرض</strong> (Width — ويدث) — الحد الأدنى لعرض الحقل؛ يُحشى
+بمسافات (أو أصفار إن وُجدت الراية <code>0</code>). لا يقتطع أبداً.</li>
+<li><strong>الدقة</strong> (Precision — بريسيجن) — للأعداد العائمة: عدد
+الأرقام بعد الفاصلة (الافتراضي 6)؛ للسلاسل: الحد الأقصى للمحارف
+المطبوعة.</li>
+<li><strong>الرايات</strong> (Flags — فلاغز): <code>-</code> محاذاة
+يسار، <code>0</code> أصفار بادئة، <code>+</code> إشارة دائماً.</li>
+</ul>
+<h3 id="متتاليات-الهروب">متتاليات الهروب</h3>
+<table>
+<thead>
+<tr>
+<th>المتتالية</th>
+<th>المعنى</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>\n</code></td>
+<td>سطر جديد (Newline — نيو-لاين)</td>
+</tr>
+<tr>
+<td><code>\t</code></td>
+<td>مسافة جدولة أفقية (Tab — تاب)</td>
+</tr>
+<tr>
+<td><code>\\</code></td>
+<td>شرطة مائلة عكسية حرفية</td>
+</tr>
+<tr>
+<td><code>\"</code></td>
+<td>علامة اقتباس مزدوجة داخل السلسلة</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>⚠️ استخدم <code>\n</code> (شرطة مائلة عكسية + n)، لا <code>/n</code>
+(أمامية + n).</p>
+</blockquote>
+<h3 id="e-وg"><code>%e</code> و<code>%g</code></h3>
+<p><code>%e</code> يستخدم الترميز العلمي دائماً:
+<code>1.234568e+05</code>. أما <code>%g</code> فيختار الأقصر بين
+<code>%f</code> و<code>%e</code> ويحذف الأصفار الزائدة. في هذا المقرر،
+استخدم <code>%f</code> مع دقة محدَّدة — هو الأوضح والأكثر شيوعاً.</p>
+<hr />
+<h2 id="الإدخال-scanf-ومعامل-العنوان">2. الإدخال: <code>scanf</code>
+ومعامل العنوان</h2>
+<h3 id="لماذا-ضروري">لماذا <code>&amp;</code> ضروري</h3>
+<p><code>printf</code> يحتاج <strong>القيمة</strong> ليطبعها.
+<code>scanf</code> يحتاج <strong>العنوان</strong> ليكتب فيه:</p>
+<pre class="c"><code>int age;
+scanf(&quot;%d&quot;, age);    // خطأ — يعطي scanf قيمة عشوائية بوصفها عنواناً
+scanf(&quot;%d&quot;, &amp;age);   // صحيح — &amp;age هو عنوان المتغير في الذاكرة</code></pre>
+<p><strong><code>&amp;age</code></strong> هو «عنوان <code>age</code>» —
+الموضع في الذاكرة الذي سيكتب فيه <code>scanf</code> العدد الصحيح الذي
+يقرأه. بدون <code>&amp;</code>، تعطي <code>scanf</code> بتّاتٍ عشوائية
+بوصفها عنواناً — وهو <strong>سلوك غير معرَّف</strong> (Undefined Behaviour
+— أن-ديفايند بيهيفيَر) يؤدي عادةً إلى تعطّل البرنامج.</p>
+<blockquote>
+<p><strong>القاعدة:</strong> كل وسيط في <code>scanf</code> يكون متغيراً
+عادياً يحتاج <code>&amp;</code>. الاستثناء الوحيد: اسم
+<strong>المصفوفة</strong> (Array — أَريِي) مثل <code>char name[50]</code>
+— فهو عنوان بطبيعته ولا يحتاج <code>&amp;</code>.</p>
+</blockquote>
+<h3 id="محددات-التنسيق-في-scanf-فخ-lf">محدِّدات التنسيق في
+<code>scanf</code> — فخّ <code>%lf</code></h3>
+<table>
+<thead>
+<tr>
+<th>نوع المتغير</th>
+<th>محدِّد <code>printf</code></th>
+<th>محدِّد <code>scanf</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>int</code></td>
+<td><code>%d</code></td>
+<td><code>%d</code></td>
+</tr>
+<tr>
+<td><code>float</code></td>
+<td><code>%f</code></td>
+<td><code>%f</code></td>
+</tr>
+<tr>
+<td><code>double</code></td>
+<td><code>%f</code></td>
+<td><strong><code>%lf</code></strong> ← مختلف</td>
+</tr>
+<tr>
+<td><code>long</code></td>
+<td><code>%ld</code></td>
+<td><code>%ld</code></td>
+</tr>
+<tr>
+<td><code>char</code></td>
+<td><code>%c</code></td>
+<td><code>%c</code></td>
+</tr>
+</tbody>
+</table>
+<pre class="c"><code>double x;
+scanf(&quot;%f&quot;,  &amp;x);   // خطأ — يقرأ 4 بايتات فقط في متغير بحجم 8 بايتات
+scanf(&quot;%lf&quot;, &amp;x);   // صحيح</code></pre>
+<p>في <code>printf</code>، تُرقَّى <code>float</code> إلى
+<code>double</code> تلقائياً قبل التمرير (من مبدأ الترقية الضمنية في
+المحاضرة 3)، لذا يعمل <code>%f</code> لكليهما. أما في
+<code>scanf</code>، فالمحدِّد يخبر الدالة بعدد البايتات التي ستكتبها —
+استخدام <code>%f</code> مع متغير <code>double</code> يُفسده بصمت.</p>
+<p><strong>قيمة الإرجاع من <code>scanf</code>:</strong> عدد العناصر التي
+قُرئت بنجاح. التحقق منها أسلوب دفاعي سليم:</p>
+<pre class="c"><code>if (scanf(&quot;%d %lf&quot;, &amp;n, &amp;x) != 2) {
+    printf(&quot;إدخال غير صحيح\n&quot;);
+}</code></pre>
+<h3 id="فخ-سطر-التغذية-newline-نيو-لاين-في-المخزن-المؤقت">فخّ سطر التغذية
+(Newline — نيو-لاين) في المخزن المؤقت</h3>
+<p>بعد <code>scanf("%d", &amp;n)</code>، يبقى <code>\n</code> الذي ضغطه
+المستخدم في <strong>المخزن المؤقت</strong> (Buffer — بافر). الاستدعاء
+التالي لـ<code>scanf("%c", &amp;c)</code> يقرأه فوراً — دون انتظار
+المستخدم:</p>
+<pre class="c"><code>int n;  char c;
+scanf(&quot;%d&quot;, &amp;n);
+scanf(&quot;%c&quot;, &amp;c);   // يقرأ &#39;\n&#39; — فخّ!</code></pre>
+<p><strong>الحل — مسافة قبل <code>%c</code>:</strong></p>
+<pre class="c"><code>scanf(&quot; %c&quot;, &amp;c);  // المسافة تتخطى كل **المسافات البيضاء** (Whitespace — وايت-سبيس) بما فيها \n</code></pre>
+<blockquote>
+<p>⚠️ المسافة قبل <code>%c</code> في <code>scanf</code> تتخطى كل
+المسافات البيضاء البادئة. استخدمها في كل مرة تقرأ فيها حرفاً بعد عدد.</p>
+</blockquote>
+<hr />
+<h2 id="تدفقات-c-cout-وcin">3. تدفّقات C++: <code>cout</code>
+و<code>cin</code></h2>
+<p>كل ما في القسمَين السابقَين يخصّ لغة C. توفّر C++
+<strong>التدفّقات</strong> (Streams — ستريمز) بديلاً آمناً من حيث
+الأنواع:</p>
+<pre class="cpp"><code>#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    int n;  double x;
+    cout &lt;&lt; &quot;أدخل عدداً صحيحاً: &quot;;  cin &gt;&gt; n;
+    cout &lt;&lt; &quot;أدخل عدداً عائماً: &quot;;  cin &gt;&gt; x;
+    cout &lt;&lt; &quot;n=&quot; &lt;&lt; n &lt;&lt; &quot;  x=&quot; &lt;&lt; x &lt;&lt; &quot;\n&quot;;
+    return 0;
+}</code></pre>
+<ul>
+<li><strong><code>cout &lt;&lt;</code></strong> — <strong>تدفّق
+الإخراج</strong> (Output Stream — آوتبوت ستريم)؛ <code>&lt;&lt;</code>
+معامل «أرسِل إلى».</li>
+<li><strong><code>cin &gt;&gt;</code></strong> — <strong>تدفّق
+الإدخال</strong> (Input Stream — إنبوت ستريم)؛ <code>&gt;&gt;</code>
+معامل «استقبِل من».</li>
+<li><strong>لا محدِّد تنسيق ولا <code>&amp;</code></strong> — الأنواع
+يحلّها المُصرِّف (Compiler — كومبايلر) في وقت الترجمة.</li>
+<li><strong>التسلسل</strong>:
+<code>cout &lt;&lt; a &lt;&lt; " " &lt;&lt; b &lt;&lt; "\n"</code> — قيم
+متعددة في جملة واحدة.</li>
+<li><code>cin &gt;&gt;</code> يتخطى المسافات البيضاء البادئة تلقائياً،
+فلا يقع في فخّ <code>\n</code> الذي يصيب <code>scanf("%c")</code>.</li>
+</ul>
+<h3 id="endl-مقابل-n"><code>endl</code> مقابل <code>"\n"</code></h3>
+<pre class="cpp"><code>cout &lt;&lt; &quot;مرحبا\n&quot;;       // سطر جديد فقط — أسرع
+cout &lt;&lt; &quot;مرحبا&quot; &lt;&lt; endl; // سطر جديد + إفراغ المخزن المؤقت (Flush — فلاش)</code></pre>
+<p><strong><code>endl</code></strong> (إند-إل) يُخرج <code>\n</code> ثم
+يستدعي <code>flush()</code> لإظهار المخرجات فوراً. استخدم
+<code>"\n"</code> في الحلقات لتجنّب التكلفة؛ استخدم <code>endl</code> في
+الرسائل التفاعلية والتصحيح.</p>
+<h3 id="التنسيق-مع-iomanip">التنسيق مع <code>&lt;iomanip&gt;</code></h3>
+<pre class="cpp"><code>#include &lt;iomanip&gt;
+
+cout &lt;&lt; fixed &lt;&lt; setprecision(2) &lt;&lt; 3.14159 &lt;&lt; &quot;\n&quot;;  // 3.14
+cout &lt;&lt; setw(10) &lt;&lt; 42 &lt;&lt; &quot;\n&quot;;                        //         42
+cout &lt;&lt; left &lt;&lt; setw(10) &lt;&lt; 42 &lt;&lt; &quot;\n&quot;;                // 42</code></pre>
+<ul>
+<li><strong><code>fixed</code></strong> +
+<strong><code>setprecision(n)</code></strong> (ستاتِك بريسيجن) — يبقيان
+سارَيْن حتى التغيير.</li>
+<li><strong><code>setw(n)</code></strong> (ست-دبليو) — يُطبَّق على
+<strong>العنصر التالي فقط</strong> ويجب تكراره.</li>
+<li><strong><code>left</code> / <code>right</code></strong> — المحاذاة؛
+<code>right</code> هو الافتراضي؛ <code>left</code> يبقى سارياً حتى
+التغيير.</li>
+</ul>
+<h3 id="المخزن-المؤقت-مع-getline">المخزن المؤقت مع
+<code>getline</code></h3>
+<pre class="cpp"><code>int n;  string s;
+cin &gt;&gt; n;
+cin.ignore();          // تجاهل \n المتبقي
+getline(cin, s);       // الآن يقرأ السطر كاملاً بصواب</code></pre>
+<p><code>cin.ignore()</code> (سين.إغنور) تُهمِل حرفاً واحداً من المخزن
+المؤقت (الـ<code>\n</code> المتبقي). السلاسل و<code>getline</code> تُفصَّل
+في المحاضرة 7.</p>
+<hr />
+<h2 id="قراءة-الأحرف-والسلاسل">4. قراءة الأحرف والسلاسل</h2>
+<h3 id="scanfc-وgetchar"><code>scanf("%c")</code>
+و<code>getchar</code></h3>
+<pre class="c"><code>char c;
+scanf(&quot; %c&quot;, &amp;c);   // المسافة تتخطى المسافات البيضاء
+
+int ch = getchar(); // يقرأ حرفاً واحداً ويُعيده كـ int</code></pre>
+<p>تُعيد <code>getchar()</code> (غيت-تشار) <strong>عدداً صحيحاً</strong>
+<code>int</code> لا <code>char</code>، حتى تتمكّن من تمثيل القيمة الحارسة
+<strong><code>EOF</code></strong> (إند-أوف-فايل = نهاية الملف — عادةً
+<code>-1</code>)، التي لا تستطيع <code>char</code> تخزينها بموثوقية على
+بعض المنصّات. خزِّن النتيجة في <code>int</code> قبل المقارنة مع
+<code>EOF</code>:</p>
+<pre class="c"><code>int ch = getchar();
+if (ch == &#39;y&#39; || ch == &#39;Y&#39;) { /* المستخدم وافق */ }
+if (ch == EOF) { /* انتهى الإدخال */ }</code></pre>
+<h3 id="s-وfgets"><code>%s</code> و<code>fgets</code></h3>
+<pre class="c"><code>char name[50];
+scanf(&quot;%s&quot;, name);               // يقرأ كلمة واحدة (يتوقف عند مسافة)
+fgets(name, sizeof(name), stdin); // يقرأ السطر كاملاً بما فيه المسافات</code></pre>
+<p><code>%s</code> يتوقف عند أول <strong>مسافة بيضاء</strong>. أما
+<code>fgets</code> (إف-غيتس) فتقرأ حتى <code>\n</code> أو
+<code>sizeof(name) - 1</code> محرفاً — وهي البديل الآمن للدالة
+<code>gets</code> التي أُزيلت من معيار C11 لأنها سبّبت <strong>فيضان
+المخزن</strong> (Buffer Overflow — بافر أوفرفلو).</p>
+<hr />
+<h2 id="البرامج-الخطية-المنظمة-اقرأ-احسب-اطبع">5. البرامج الخطية
+المنظَّمة: اقرأ ← احسب ← اطبع</h2>
+<p>كل برنامج بسيط لا يستخدم بعدُ تفريعات أو حلقات تكرار له الهيكل
+نفسه:</p>
+<pre class="c"><code>/* اقرأ — جمِّع كل المدخلات أولاً */
+scanf(...);
+
+/* احسب — اشتقّ كل النتائج */
+double result = ...;
+
+/* اطبع — أخرِج كل المخرجات */
+printf(...);</code></pre>
+<p>هذا هو شكل <strong>البرنامج الخطي</strong> (Linear Program — لينيَر
+بروغرام). الفصل بين المراحل الثلاث يجعل البرنامج سهل القراءة والتصحيح
+والتوسعة. تشتيت استدعاءات <code>scanf</code> بين استدعاءات
+<code>printf</code> ينتج كوداً يصعب اتباعه.</p>
+<hr />
+<h2 id="ملخص">ملخص</h2>
+<ol type="1">
+<li><strong><code>printf</code></strong>: <code>%d</code>
+<code>%ld</code> <code>%f</code> <code>%e</code> <code>%g</code>
+<code>%c</code> <code>%s</code> <code>%%</code>؛
+<code>%[رايات][عرض][.دقة]نوع</code>؛ المحدِّد الخاطئ = تلف صامت
+للبيانات.</li>
+<li><strong><code>scanf</code></strong>: <code>&amp;</code> لكل وسيط من
+المتغيرات العادية؛ <code>%lf</code> للـ<code>double</code>؛ تحقّق من قيمة
+الإرجاع؛ مسافة قبل <code>%c</code> لتخطّي <code>\n</code> المتبقي.</li>
+<li><strong>تدفّقات C++</strong>: <code>cout &lt;&lt;</code> /
+<code>cin &gt;&gt;</code>؛ لا محدِّدات ولا <code>&amp;</code>؛
+<code>endl</code> = سطر جديد + إفراغ مخزن؛ <code>&lt;iomanip&gt;</code>
+للعرض والدقة.</li>
+<li><strong>الأحرف</strong>: <code>scanf(" %c")</code> أو
+<code>getchar()</code> (تُعيد <code>int</code>)؛ <code>fgets</code>
+للسطور الكاملة.</li>
+<li><strong>البرامج الخطية</strong>: اقرأ ← احسب ← اطبع؛ افصل المراحل
+الثلاث دائماً.</li>
+</ol>
+<hr />
+<h2 id="المصطلحات-الأساسية">المصطلحات الأساسية</h2>
+<table>
+<colgroup>
+<col style="width: 36%" />
+<col style="width: 41%" />
+<col style="width: 21%" />
+</colgroup>
+<thead>
+<tr>
+<th>المصطلح العربي</th>
+<th>الإنجليزي (نطق)</th>
+<th>التعريف</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>محدِّد التنسيق</td>
+<td>Format Specifier (فورمات سبيسيفايَر)</td>
+<td>محرف <code>%</code> في سلسلة تنسيق
+<code>printf</code>/<code>scanf</code> يصف نوع وسيط واحد وطريقة
+عرضه</td>
+</tr>
+<tr>
+<td><code>%d</code> / <code>%ld</code></td>
+<td><code>%d</code> / <code>%ld</code> (دي / إل-دي)</td>
+<td>محدِّدا الأعداد الصحيحة / الطويلة</td>
+</tr>
+<tr>
+<td><code>%f</code> / <code>%lf</code></td>
+<td><code>%f</code> / <code>%lf</code> (إف / إل-إف)</td>
+<td>العائم: <code>%f</code> لكليهما في <code>printf</code>؛
+<code>%f</code> لـ<code>float</code> و<code>%lf</code>
+لـ<code>double</code> في <code>scanf</code></td>
+</tr>
+<tr>
+<td><code>%e</code> / <code>%g</code></td>
+<td><code>%e</code> / <code>%g</code> (إي / جي)</td>
+<td>الترميز العلمي / الأقصر للـ<code>double</code></td>
+</tr>
+<tr>
+<td><code>%c</code> / <code>%s</code></td>
+<td><code>%c</code> / <code>%s</code> (سي / إس)</td>
+<td>حرف واحد / سلسلة منتهية بصفر</td>
+</tr>
+<tr>
+<td>عرض</td>
+<td>Width (ويدث)</td>
+<td>الحد الأدنى لعرض الحقل في المحدِّد؛ يُحشى ولا يُقتطع</td>
+</tr>
+<tr>
+<td>دقة</td>
+<td>Precision (بريسيجن)</td>
+<td>الأرقام بعد الفاصلة في <code>%f</code>/<code>%e</code>؛ الحد الأقصى
+للمحارف في <code>%s</code></td>
+</tr>
+<tr>
+<td>راية</td>
+<td>Flag (فلاغ)</td>
+<td>معدِّل في المحدِّد: <code>-</code> محاذاة يسار، <code>0</code> أصفار
+بادئة، <code>+</code> إشارة دائماً</td>
+</tr>
+<tr>
+<td>معامل العنوان</td>
+<td>Address-of Operator (أَدرِس-أوف أوبِريتر)</td>
+<td><code>&amp;</code> — يُعطي عنوان متغير في الذاكرة؛ يحتاجه
+<code>scanf</code> ليعرف أين يكتب</td>
+</tr>
+<tr>
+<td>مخزن مؤقت</td>
+<td>Buffer (بافر)</td>
+<td>تخزين مؤقت للأحرف بين لوحة المفاتيح والبرنامج؛ <code>scanf</code>
+يقرأ منه</td>
+</tr>
+<tr>
+<td>فخّ سطر التغذية</td>
+<td>Newline-in-Buffer Trap (نيو-لاين-إن-بافر تراب)</td>
+<td><code>\n</code> متبقٍّ من <code>scanf</code> سابق يُستهلك فوراً بواسطة
+<code>scanf("%c")</code> التالي</td>
+</tr>
+<tr>
+<td>تدفّق الإخراج</td>
+<td>Output Stream (آوتبوت ستريم)</td>
+<td><code>cout</code> — كائن C++ للكتابة على الشاشة</td>
+</tr>
+<tr>
+<td>تدفّق الإدخال</td>
+<td>Input Stream (إنبوت ستريم)</td>
+<td><code>cin</code> — كائن C++ لقراءة مدخلات المستخدم</td>
+</tr>
+<tr>
+<td>إند-إل</td>
+<td>endl (إند-إل)</td>
+<td>معالِج تدفّق C++ يُخرج <code>\n</code> ثم يُفرّغ المخزن المؤقت</td>
+</tr>
+<tr>
+<td>ستاتِك بريسيجن / ستاتِك ويدث</td>
+<td>setprecision / setw (ست-بريسيجن / ست-دبليو)</td>
+<td>معالِجا <code>&lt;iomanip&gt;</code> للدقة والعرض في C++</td>
+</tr>
+<tr>
+<td>غيت-تشار</td>
+<td>getchar() (غيت-تشار)</td>
+<td>دالة تقرأ حرفاً واحداً من الإدخال القياسي وتُعيده كـ
+<code>int</code></td>
+</tr>
+<tr>
+<td>إف-غيتس</td>
+<td>fgets (إف-غيتس)</td>
+<td>تقرأ حتى n محرفاً من تدفّق؛ قراءة السطور الكاملة بأمان</td>
+</tr>
+<tr>
+<td>متتالية هروب</td>
+<td>Escape Sequence (إيسكيب سيكوِنس)</td>
+<td>زوج محارف يمثّل رمزاً خاصاً مثل <code>\n</code> و<code>\t</code></td>
+</tr>
+<tr>
+<td>مسافة بيضاء</td>
+<td>Whitespace (وايت-سبيس)</td>
+<td>أي محرف مسافة: مسافة عادية أو <code>\n</code> أو
+<code>\t</code></td>
+</tr>
+<tr>
+<td>سلسلة التنسيق</td>
+<td>Format String (فورمات سترينغ)</td>
+<td>وسيط النص الأول في <code>printf</code>/<code>scanf</code> الذي يصف
+ترتيب المخرجات أو المدخلات</td>
+</tr>
+<tr>
+<td>برنامج خطي</td>
+<td>Linear Program (لينيَر بروغرام)</td>
+<td>برنامج تسير تعليماته بشكل تسلسلي بحت: اقرأ ← احسب ← اطبع</td>
+</tr>
+<tr>
+<td>نهاية الملف</td>
+<td>EOF (إند-أوف-فايل)</td>
+<td>قيمة حارسة (عادةً <code>-1</code>) تُعيدها <code>getchar()</code> عند
+انتهاء الإدخال</td>
+</tr>
+<tr>
+<td>فيضان المخزن</td>
+<td>Buffer Overflow (بافر أوفرفلو)</td>
+<td>كتابة أكثر مما يتّسع له المخزن — ثغرة أمنية خطيرة؛ سبب حذف
+<code>gets</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="أمثلة-محلولة">أمثلة محلولة</h2>
+<h3 id="مثال-1-فاتورة-منسقة">مثال 1 — فاتورة منسَّقة</h3>
+<pre class="c"><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    char item1[] = &quot;قهوة&quot;, item2[] = &quot;شطيرة&quot;;
+    double price1 = 2.50, price2 = 5.99;
+    double total  = price1 + price2;
+
+    printf(&quot;%-15s %8s\n&quot;,   &quot;الصنف&quot;,  &quot;السعر&quot;);
+    printf(&quot;%-15s %8s\n&quot;,   &quot;------&quot;,  &quot;------&quot;);
+    printf(&quot;%-15s %8.2f\n&quot;, item1,     price1);
+    printf(&quot;%-15s %8.2f\n&quot;, item2,     price2);
+    printf(&quot;%-15s %8.2f\n&quot;, &quot;الإجمالي&quot;, total);
+    return 0;
+}</code></pre>
+<p><code>%-15s</code> يُحاذي أسماء الأصناف يساراً في 15 محرفاً؛
+<code>%8.2f</code> يُحاذي الأسعار يميناً في 8 محارف بمنزلتين عشريتين.
+تتراصّ الفواصل العشرية عمودياً لأن كل صفّ يستخدم المحدِّد ذاته.</p>
+<hr />
+<h3 id="مثال-2-التحقق-من-صحة-الإدخال">مثال 2 — التحقق من صحة
+الإدخال</h3>
+<pre class="c"><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int a, b;
+    printf(&quot;أدخل عددَين صحيحَين: &quot;);
+    int items = scanf(&quot;%d %d&quot;, &amp;a, &amp;b);
+    if (items != 2) {
+        printf(&quot;خطأ: المطلوب عددان صحيحان، قُرئ %d\n&quot;, items);
+        return 1;
+    }
+    printf(&quot;المجموع = %d\n&quot;, a + b);
+    return 0;
+}</code></pre>
+<p><code>scanf</code> يُعيد عدد العناصر التي قُرئت بنجاح. إذا كتب المستخدم
+حروفاً بدل أرقام، أعاد <code>0</code> وبقي <code>a</code> و<code>b</code>
+غير مُهيَّأين — التحقق من قيمة الإرجاع يصطاد هذا الخطأ قبل استخدام
+القيم.</p>
+<hr />
+<h3 id="مثال-3-إدخال-وإخراج-منسق-بـc">مثال 3 — إدخال وإخراج منسَّق
+بـC++</h3>
+<pre class="cpp"><code>#include &lt;iostream&gt;
+#include &lt;iomanip&gt;
+using namespace std;
+
+int main() {
+    double radius;
+    cout &lt;&lt; &quot;أدخل نصف القطر: &quot;;
+    cin  &gt;&gt; radius;
+
+    const double PI = 3.14159265358979;
+    double area      = PI * radius * radius;
+    double perimeter = 2.0 * PI * radius;
+
+    cout &lt;&lt; fixed &lt;&lt; setprecision(4);
+    cout &lt;&lt; &quot;نصف القطر:  &quot; &lt;&lt; setw(12) &lt;&lt; radius    &lt;&lt; &quot;\n&quot;;
+    cout &lt;&lt; &quot;المساحة:    &quot; &lt;&lt; setw(12) &lt;&lt; area      &lt;&lt; &quot;\n&quot;;
+    cout &lt;&lt; &quot;المحيط:     &quot; &lt;&lt; setw(12) &lt;&lt; perimeter &lt;&lt; &quot;\n&quot;;
+    return 0;
+}</code></pre>
+<p><code>fixed &lt;&lt; setprecision(4)</code> يبقيان سارَيْن لكل المخرجات
+اللاحقة؛ <code>setw(12)</code> يُطبَّق على العنصر التالي فقط ويُكرَّر لكل
+قيمة. بنصف قطر <code>5</code>، تُحاذَى القيم الثلاث يميناً في عمود مكوَّن من
+12 محرفاً بأربع منازل عشرية.</p>
+<hr />
+<h2 id="أسئلة-للنقاش-والمراجعة">أسئلة للنقاش والمراجعة</h2>
+<ol type="1">
+<li>ماذا يطبع <code>printf("%d", 3.14)</code>، ولماذا يكون الإخراج هراءً
+لا خطأً واضحاً؟</li>
+<li>لماذا تحتاج قراءة <code>double</code> مع <code>scanf</code> إلى
+<code>%lf</code> بينما طباعته مع <code>printf</code> تستخدم
+<code>%f</code>؟</li>
+<li>اكتب استدعاء <code>printf</code> يطبع العدد الصحيح <code>42</code>
+محاذياً يميناً في حقل عرضه 10 محارف مع أصفار بادئة. ما المخرَج؟</li>
+<li>بعد <code>scanf("%d", &amp;n)</code> التي تقرأ <code>5</code>، ماذا
+يتبقّى في المخزن المؤقت؟ لماذا يقرأ <code>scanf("%c", &amp;c)</code>
+التالي ذلك الرمز دون انتظار المستخدم؟</li>
+<li>ما الذي يفعله <code>&amp;</code> في
+<code>scanf("%d", &amp;age)</code>، وماذا يحدث وقت التشغيل إذا
+حذفته؟</li>
+<li>قارِن بين <code>printf("%.2f\n", x)</code>
+و<code>cout &lt;&lt; fixed &lt;&lt; setprecision(2) &lt;&lt; x &lt;&lt; "\n"</code>
+للقيمة <code>x = 3.14159</code>. ما مخرَج كلٍّ منهما؟</li>
+<li>لماذا تُعيد <code>getchar()</code> نوع <code>int</code> لا
+<code>char</code>؟</li>
+<li>ارسم هيكل «اقرأ ← احسب ← اطبع» لبرنامج يقرأ عرض مستطيل وارتفاعه
+ويطبع مساحته ومحيطه وقطره (باستخدام <code>sqrt</code>) — كلٌّ بمنزلتَين
+عشريتَين.</li>
+</ol>
+<hr />
+<h2 id="التحضير-للمحاضرة-الخامسة">التحضير للمحاضرة الخامسة</h2>
+<p>المحاضرة القادمة: <strong>عوامل التفريع والحلقات</strong> —
+<code>if</code>/<code>else</code>، <code>switch</code>،
+<code>for</code>، <code>while</code>، <code>do-while</code>.</p>
+<p>قبل المحاضرة 5: 1. اكتب برنامجاً كاملاً يقرأ عددَين <code>double</code>
+ويطبع حاصلَي جمعهما وطرحهما وضربهما وقسمتهما — كلٌّ بمنزلتَين عشريتَين — مع
+الحماية من القسمة على صفر بنمط الحارس (Short-Circuit — شورت-سيركِت) من
+المحاضرة 2. 2. توقّع ثم تحقّق: ماذا يطبع
+<code>printf("[%5.2f]", 3.14159)</code>؟ 3. <em>(تحدٍّ اختياري)</em> طوِّع
+جدول تحويل درجات الحرارة من المثال في هذه المحاضرة بحيث يقرأ درجتَين
+بالسيليزيوس ويطبع كلا الصفَّين في الجدول المُنسَّق نفسه.</p>
+
+</main>
+<footer>© 2025–2026 علي محمود منصور. جميع الحقوق محفوظة.</footer>
+</body>
+</html>

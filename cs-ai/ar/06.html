@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2025-2026 Ali Mansour (A. M. Mansour, ICTIS SFedU). All rights reserved. Proprietary work protected by copyright law (Civil Code of the Russian Federation, Part IV; Berne Convention). Viewing on the author's site only. No copying, modification, redistribution, reuse of this code or use for training machine-learning models without the author's prior written permission. See COPYRIGHT.md. -->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المحاضرة 6: شبكات الحاسوب — Intuitio</title>
+<style>
+  :root { color-scheme: light dark; --bg: #fbfaf7; --fg: #1d1f24; --muted: #5d6470; --line: #dcdfe5; --card: #f1f0ec; --accent: #0b6fa4; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0d1117; --fg: #e6edf3; --muted: #9aa4b2; --line: #2a313c; --card: #161b22; --accent: #4cc9f0; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: "Segoe UI", Tahoma, "Noto Naskh Arabic", "Geeza Pro", sans-serif;
+         font-size: 1.08rem; line-height: 1.95; }
+  header { position: sticky; top: 0; display: flex; gap: 14px; align-items: center; padding: 10px 18px; background: var(--card);
+           border-bottom: 1px solid var(--line); font-size: .92rem; }
+  header a { color: var(--accent); text-decoration: none; }
+  header b { color: var(--accent); letter-spacing: .03em; }
+  main { max-width: 860px; margin: 0 auto; padding: 26px 20px 70px; }
+  h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 6px; }
+  h2 { font-size: 1.3rem; margin: 2.1em 0 .5em; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 1.1rem; margin: 1.6em 0 .4em; }
+  a { color: var(--accent); }
+  blockquote { margin: 1em 0; padding: 8px 16px; border-inline-start: 3px solid var(--accent); background: var(--card); color: var(--muted); }
+  blockquote p { margin: .3em 0; }
+  code { font-family: Consolas, "Cascadia Code", monospace; font-size: .92em; direction: ltr; unicode-bidi: embed;
+         background: var(--card); padding: 1px 5px; border-radius: 4px; }
+  pre { direction: ltr; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px;
+        overflow-x: auto; line-height: 1.55; font-size: .9rem; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  table { border-collapse: collapse; width: 100%; margin: 1.2em 0; font-size: .96rem; display: block; overflow-x: auto; }
+  th, td { border: 1px solid var(--line); padding: 7px 11px; text-align: start; vertical-align: top; }
+  th { background: var(--card); }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
+  footer { max-width: 860px; margin: 0 auto; padding: 0 20px 40px; color: var(--muted); font-size: .85rem; }
+</style>
+</head>
+<body>
+<header><b>Intuitio</b><a href="../../index.html#/course/cs-ai">→ العودة إلى المقرر</a></header>
+<main>
+<h1 id="المحاضرة-6-شبكات-الحاسوب">المحاضرة 6: شبكات الحاسوب</h1>
+<h2 id="أساسيات-علوم-الحاسوب-والذكاء-الاصطناعي">أساسيات علوم الحاسوب
+والذكاء الاصطناعي</h2>
+<h3 id="جامعة-الجنوب-الفيدرالية-الفصل-الدراسي-الأول">جامعة الجنوب
+الفيدرالية — الفصل الدراسي الأول</h3>
+<hr />
+<h2 id="أهداف-التعلم">أهداف التعلّم</h2>
+<p>بنهاية هذه المحاضرة ستكون قادرًا على أن:</p>
+<ul>
+<li>تشرح ما هي <strong>شبكة الحاسوب</strong> وتصنّف الشبكات حسب الحجم —
+<strong>LAN وMAN وWAN</strong> — وحسب <strong>الطوبولوجيا</strong> (bus
+وstar وring وmesh)</li>
+<li>تصف نموذجَي <strong>الطبقات</strong> المرجعيين — نموذج
+<strong>OSI</strong> ذا الطبقات السبع ونموذج <strong>TCP/IP</strong> ذا
+الطبقات الأربع — وتربط كل بروتوكول بطبقته</li>
+<li>تشرح أدوار البروتوكولات الأساسية: <strong>IP وTCP وUDP وHTTP/HTTPS
+وDNS</strong>، والفرق بين <strong>TCP</strong>
+و<strong>UDP</strong></li>
+<li>تقرأ <strong>عنوان IP</strong> و<strong>قناع الشبكة الفرعية (subnet
+mask)</strong>، وتميّز <strong>IPv4</strong> عن <strong>IPv6</strong>،
+وتشرح العناوين <strong>العامة والخاصة</strong> وتقنية
+<strong>NAT</strong></li>
+<li>تصف كيف تُقسَّم البيانات إلى <strong>حزم (packets)</strong> وتُنقَل عبر
+الشبكات بواسطة <strong>switches</strong> و<strong>routers</strong>
+(<strong>التوجيه/routing</strong>)</li>
+<li>تتتبّع <strong>حزمة الويب (web stack)</strong> كاملةً — ما الذي يحدث
+من كتابة العنوان حتى ظهور الصفحة — وتربطها بحماية
+<strong>HTTPS/TLS</strong> من المحاضرة الخامسة</li>
+</ul>
+<hr />
+<h2 id="ما-هي-الشبكة-ولماذا-نبنيها">1. ما هي الشبكة، ولماذا نبنيها</h2>
+<p><strong>شبكة الحاسوب</strong> هي جهازان حاسوبيان أو أكثر متصلان معًا
+لكي يتبادلا <strong>البيانات</strong> ويتشاركا <strong>الموارد</strong>
+(الملفات، الطابعات، الاتصال بالإنترنت). ويُسمّى الجهاز على الشبكة
+<strong>عقدة (node)</strong> أو <strong>مضيفًا (host)</strong>. وأكبر
+شبكة على الإطلاق — وهي شبكة <em>من</em> الشبكات — هي
+<strong>الإنترنت</strong>.</p>
+<p>تمنحنا الشبكات ثلاثة أمور يعجز عنها الحاسوب المنفرد:
+<strong>التواصل</strong> (البريد الإلكتروني، الرسائل، مكالمات الفيديو)،
+و<strong>مشاركة الموارد</strong> (طابعة أو قاعدة بيانات واحدة لعدة
+مستخدمين)، و<strong>الوصول عن بُعد</strong> (بلوغ خدمة أو ملف من أي
+مكان).</p>
+<h3 id="تصنيف-الشبكات-حسب-الحجم">1.1 تصنيف الشبكات حسب الحجم</h3>
+<table>
+<colgroup>
+<col style="width: 14%" />
+<col style="width: 31%" />
+<col style="width: 39%" />
+<col style="width: 14%" />
+</colgroup>
+<thead>
+<tr>
+<th>النوع</th>
+<th>الاسم الكامل</th>
+<th>المدى النموذجي</th>
+<th>مثال</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>PAN</strong></td>
+<td>Personal Area Network</td>
+<td>بضعة أمتار</td>
+<td>هاتف ↔︎ سماعات لاسلكية (Bluetooth)</td>
+</tr>
+<tr>
+<td><strong>LAN</strong></td>
+<td>Local Area Network</td>
+<td>مبنى أو حرم جامعي واحد</td>
+<td>مختبر حاسوب جامعي</td>
+</tr>
+<tr>
+<td><strong>MAN</strong></td>
+<td>Metropolitan Area Network</td>
+<td>مدينة</td>
+<td>شبكة ألياف على مستوى المدينة</td>
+</tr>
+<tr>
+<td><strong>WAN</strong></td>
+<td>Wide Area Network</td>
+<td>دولة أو العالم</td>
+<td><strong>الإنترنت</strong> نفسه</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>التقابل الأهم هو LAN مقابل WAN.</strong> فشبكة
+<strong>LAN</strong> صغيرة وسريعة ومملوكة لجهة خاصة، وتُوصَّل عادةً عبر
+<strong>Ethernet</strong> أو <strong>Wi-Fi</strong>. أما
+<strong>WAN</strong> فتربط عدة شبكات LAN عبر مسافات طويلة، وتُبنى من خطوط
+اتصالات مستأجرة، وهي أبطأ لكل وصلة. شبكة منزلك هي LAN؛ وتصل إلى العالم
+الخارجي عبر WAN.</p>
+</blockquote>
+<h3 id="طوبولوجيا-الشبكات">1.2 طوبولوجيا الشبكات</h3>
+<p><strong>الطوبولوجيا (topology)</strong> هي الشكل الذي تُوصَّل به
+العقد.</p>
+<table>
+<colgroup>
+<col style="width: 34%" />
+<col style="width: 25%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>الطوبولوجيا</th>
+<th>الترتيب</th>
+<th>القوة</th>
+<th>الضعف</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Bus</strong></td>
+<td>تتشارك كل العقد كابلًا رئيسيًا واحدًا</td>
+<td>رخيصة وبسيطة</td>
+<td>عطل الكابل يوقف الكل؛ تصادمات</td>
+</tr>
+<tr>
+<td><strong>Star</strong></td>
+<td>تتصل كل عقدة بـ switch/hub مركزي</td>
+<td>عزل عطل العقدة؛ سهولة الإدارة</td>
+<td>الجهاز المركزي نقطة فشل وحيدة</td>
+</tr>
+<tr>
+<td><strong>Ring</strong></td>
+<td>تشكّل العقد حلقة مغلقة</td>
+<td>منظمة ومتوقَّعة</td>
+<td>كسر واحد قد يقطع الحلقة</td>
+</tr>
+<tr>
+<td><strong>Mesh</strong></td>
+<td>تتصل كل عقدة بعقد كثيرة</td>
+<td>موثوقة جدًا — مسارات متعددة</td>
+<td>مكلفة وكثيرة الكابلات</td>
+</tr>
+</tbody>
+</table>
+<p>طوبولوجيا <strong>star</strong> (المبنية حول <strong>switch</strong>)
+هي الأكثر شيوعًا اليوم لشبكات LAN؛ أما <strong>الإنترنت</strong> ككل فهو
+شبكة <strong>mesh</strong> جزئية.</p>
+<hr />
+<h2 id="النماذج-الطبقية-لماذا-تبنى-الشبكات-على-طبقات">2. النماذج الطبقية
+— لماذا تُبنى الشبكات على طبقات</h2>
+<p>الاتصال الشبكي معقّد، لذا يقسّم المهندسون المهمة إلى <strong>طبقات
+(layers)</strong>، لكل طبقة مسؤولية واحدة وواجهة نظيفة مع الطبقة التي
+فوقها والتي تحتها. تنتقل الرسالة <strong>نزولًا</strong> عبر الطبقات عند
+المُرسِل (تضيف كل طبقة ترويستها الخاصة —
+<strong>التغليف/encapsulation</strong>)، ثم عبر السلك، ثم
+<strong>صعودًا</strong> عبر الطبقات عند المستقبِل (تُنزَع كل ترويسة). هذا
+يتيح للمتصفح أن يتجاهل كيفية عمل Wi-Fi، ويتيح لبطاقة الشبكة أن تتجاهل ما
+يفعله المتصفح.</p>
+<h3 id="نموذج-osi-سبع-طبقات-المرجع">2.1 نموذج OSI — سبع طبقات
+(المرجع)</h3>
+<p>نموذج <strong>OSI (Open Systems Interconnection)</strong> هو النموذج
+التعليمي الكلاسيكي، من الأعلى (الأقرب للمستخدم) إلى الأسفل (الأقرب
+للسلك):</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 11%" />
+<col style="width: 25%" />
+<col style="width: 40%" />
+<col style="width: 22%" />
+</colgroup>
+<thead>
+<tr>
+<th>#</th>
+<th>الطبقة</th>
+<th>المسؤولية</th>
+<th>مثال</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>7</td>
+<td><strong>Application</strong></td>
+<td>الواجهة مع برنامج المستخدم</td>
+<td>HTTP، DNS، SMTP</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>Presentation</strong></td>
+<td>تنسيق البيانات، التشفير، الضغط</td>
+<td>TLS، JPEG، الترميز</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Session</strong></td>
+<td>فتح الجلسات وإدارتها وإغلاقها</td>
+<td>إعداد الجلسة</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Transport</strong></td>
+<td>التسليم من طرف إلى طرف، الموثوقية، المنافذ (ports)</td>
+<td><strong>TCP، UDP</strong></td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Network</strong></td>
+<td>العنونة المنطقية و<strong>التوجيه (routing)</strong> بين
+الشبكات</td>
+<td><strong>IP</strong>، الـ routers</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Data Link</strong></td>
+<td>التسليم بين عقدتين على وصلة واحدة؛ عناوين MAC</td>
+<td>Ethernet، Wi-Fi، الـ switches</td>
+</tr>
+<tr>
+<td>1</td>
+<td><strong>Physical</strong></td>
+<td>البتات الخام كإشارات على الوسط</td>
+<td>الكابلات، الراديو، الفولتية</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>السؤال الامتحاني المعتاد:</strong> “إلى أي طبقة ينتمي X؟” —
+التوجيه في <strong>Network (3)</strong>، وTCP/UDP والمنافذ في
+<strong>Transport (4)</strong>، وHTTP/DNS في <strong>Application
+(7)</strong>.</p>
+</blockquote>
+<h3 id="نموذج-tcpip-أربع-طبقات-النموذج-الحقيقي">2.2 نموذج TCP/IP — أربع
+طبقات (النموذج الحقيقي)</h3>
+<p>نموذج <strong>TCP/IP</strong> هو ما يعمل عليه الإنترنت فعليًا، وهو
+يدمج طبقات OSI السبع في أربع:</p>
+<table>
+<thead>
+<tr>
+<th>طبقة TCP/IP</th>
+<th>تقابل OSI</th>
+<th>البروتوكولات الأساسية</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Application</strong></td>
+<td>7 + 6 + 5</td>
+<td>HTTP/HTTPS، DNS، SMTP، FTP</td>
+</tr>
+<tr>
+<td><strong>Transport</strong></td>
+<td>4</td>
+<td><strong>TCP، UDP</strong></td>
+</tr>
+<tr>
+<td><strong>Internet</strong></td>
+<td>3</td>
+<td><strong>IP</strong>، التوجيه</td>
+</tr>
+<tr>
+<td><strong>Network Access (Link)</strong></td>
+<td>2 + 1</td>
+<td>Ethernet، Wi-Fi</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>OSI هو الخريطة، وTCP/IP هو الأرض الواقعية.</strong> تعلّم OSI
+للاستدلال على <em>أين</em> تقع المشكلة؛ وتذكّر أن الحركة الحقيقية تستخدم
+طبقات TCP/IP الأربع.</p>
+</blockquote>
+<hr />
+<h2 id="البروتوكولات-الأساسية">3. البروتوكولات الأساسية</h2>
+<p><strong>البروتوكول (protocol)</strong> هو مجموعة قواعد متفق عليها
+لكيفية تواصل طرفين — أي “لغة الشبكة وآدابها”. فبدون بروتوكولات مشتركة،
+لن تستطيع أجهزة صنعها مصنّعون مختلفون أن تتحدث أصلًا.</p>
+<h3 id="بروتوكول-ip-طبقة-network">3.1 بروتوكول IP (طبقة Network)</h3>
+<p>يمنح <strong>IP</strong> كل مضيف <strong>عنوانًا منطقيًا</strong>،
+وينقل البيانات في <strong>حزم (packets)</strong> من عنوان مصدر إلى عنوان
+وجهة عبر شبكات متعددة. وIP بروتوكول <strong>بلا اتصال
+(connectionless)</strong> و<strong>أفضل جهد (best-effort)</strong>: فهو
+لا يضمن وصول الحزمة، ولا وصولها مرة واحدة، ولا ترتيبها. وتضيف هذه
+الضمانات — عند الحاجة — طبقةُ TCP الأعلى منه.</p>
+<h3 id="tcp-مقابل-udp-طبقة-transport">3.2 TCP مقابل UDP (طبقة
+Transport)</h3>
+<p>يعمل كلاهما فوق IP ويستخدمان أرقام <strong>المنافذ (ports)</strong>
+لتسليم البيانات إلى البرنامج الصحيح على المضيف. لكنهما يختلفان في
+<em>كيفية</em> التسليم.</p>
+<table>
+<colgroup>
+<col style="width: 2%" />
+<col style="width: 53%" />
+<col style="width: 43%" />
+</colgroup>
+<thead>
+<tr>
+<th></th>
+<th><strong>TCP</strong> (Transmission Control Protocol)</th>
+<th><strong>UDP</strong> (User Datagram Protocol)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>الاتصال</td>
+<td><strong>موجَّه بالاتصال</strong> (مصافحة أولًا)</td>
+<td><strong>بلا اتصال</strong> (إرسال مباشر)</td>
+</tr>
+<tr>
+<td>الموثوقية</td>
+<td><strong>موثوق</strong> — يعيد إرسال المفقود ويحفظ الترتيب</td>
+<td><strong>غير موثوق</strong> — لا إعادة إرسال، قد يُعيد الترتيب</td>
+</tr>
+<tr>
+<td>الحِمل</td>
+<td>أعلى</td>
+<td>أقل — سريع وخفيف</td>
+</tr>
+<tr>
+<td>يُستخدم حين…</td>
+<td>تهم الصحّة</td>
+<td>تهم السرعة أكثر من الكمال</td>
+</tr>
+<tr>
+<td>أمثلة</td>
+<td>الويب (HTTP)، البريد، نقل الملفات</td>
+<td>بث الفيديو/الصوت، الألعاب، استعلامات DNS</td>
+</tr>
+</tbody>
+</table>
+<p><strong>مصافحة TCP الثلاثية (three-way handshake)</strong> تنشئ
+اتصالًا موثوقًا قبل تدفق أي بيانات:</p>
+<pre><code>Client ──  SYN     ──▶ Server      &quot;أريد التحدث&quot;
+Client ◀── SYN-ACK ──  Server      &quot;حسنًا، وأنا أريد التحدث أيضًا&quot;
+Client ──  ACK     ──▶ Server      &quot;تأكيد — ابدأ الإرسال&quot;</code></pre>
+<blockquote>
+<p><strong>كيف تختار بينهما:</strong> عند تنزيل ملف لا يمكنك فقد بايت
+واحد ← <strong>TCP</strong>. وفي مكالمة فيديو حية، تجاهُل إطار مفقود أفضل
+من إعادة إرساله متأخرًا ← <strong>UDP</strong>.</p>
+</blockquote>
+<h3 id="نظام-dns-طبقة-application">3.3 نظام DNS (طبقة Application)</h3>
+<p>يتذكّر البشر الأسماء (<code>sfedu.ru</code>)، بينما توجّه الشبكة الحركة
+عبر <strong>عناوين IP</strong> الرقمية (<code>212.193.…</code>).
+و<strong>DNS</strong> هو “دفتر هاتف” الإنترنت: فهو <strong>يحلّ
+(resolve)</strong> اسم النطاق إلى عنوان IP. حين تكتب عنوانًا، يسأل حاسوبك
+<strong>DNS resolver</strong> الذي يمرّ عبر التسلسل الهرمي — <strong>root
+← top-level domain (.ru) ← authoritative</strong> — ويعيد عنوان IP، الذي
+يُخزَّن مؤقتًا (<strong>cached</strong>) فيصبح البحث التالي فوريًا. وتنتقل
+استعلامات DNS عادةً عبر <strong>UDP</strong> طلبًا للسرعة.</p>
+<h3 id="بروتوكولا-http-وhttps-طبقة-application">3.4 بروتوكولا HTTP
+وHTTPS (طبقة Application)</h3>
+<p><strong>HTTP (HyperText Transfer Protocol)</strong> هو بروتوكول
+<strong>الويب</strong>: يرسل <strong>العميل (client)</strong> — أي
+متصفحك — <strong>طلبًا (request)</strong> (مثل
+<code>GET /index.html</code>)، ويعيد <strong>الخادم (server)</strong>
+<strong>استجابة (response)</strong> (رمز حالة مثل <code>200 OK</code> أو
+<code>404 Not Found</code> مع الصفحة). وHTTP <strong>عديم الحالة
+(stateless)</strong> — كل طلب مستقل بذاته — ولهذا تُستخدم ملفات
+<strong>cookies</strong> لتذكّر مستخدم مسجَّل الدخول.</p>
+<p><strong>HTTPS</strong> هو HTTP يعمل داخل قناة <strong>TLS</strong>
+مشفَّرة (المحاضرة الخامسة، §5.3). فهو يحمي <strong>السرية</strong>
+و<strong>السلامة</strong> أثناء النقل، ويوثّق الخادم عبر <strong>شهادته
+(certificate)</strong> — أي القفل في شريط العنوان.</p>
+<table>
+<thead>
+<tr>
+<th>البروتوكول</th>
+<th>الطبقة</th>
+<th>الناقل</th>
+<th>المهمة</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>IP</strong></td>
+<td>Internet/Network</td>
+<td>—</td>
+<td>عنونة الحزم وتسليمها بين الشبكات</td>
+</tr>
+<tr>
+<td><strong>TCP</strong></td>
+<td>Transport</td>
+<td>فوق IP</td>
+<td>تدفق بايتات موثوق ومرتَّب</td>
+</tr>
+<tr>
+<td><strong>UDP</strong></td>
+<td>Transport</td>
+<td>فوق IP</td>
+<td>مخططات بيانات سريعة بلا اتصال</td>
+</tr>
+<tr>
+<td><strong>DNS</strong></td>
+<td>Application</td>
+<td>عادةً UDP</td>
+<td>تحويل الاسم إلى عنوان IP</td>
+</tr>
+<tr>
+<td><strong>HTTP/HTTPS</strong></td>
+<td>Application</td>
+<td>فوق TCP</td>
+<td>طلب/استجابة لصفحات الويب</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="العنونة-تسمية-كل-مضيف">4. العنونة — تسمية كل مضيف</h2>
+<h3 id="عناوين-mac-طبقة-data-link">4.1 عناوين MAC (طبقة Data Link)</h3>
+<p><strong>عنوان MAC (Media Access Control)</strong> عنوان <strong>مادي
+(hardware)</strong> محفور في بطاقة الشبكة (مثل
+<code>A4:B2:C3:11:22:33</code>). وهو فريد للجهاز ويُستخدم لتسليم الإطار
+<strong>على الوصلة المحلية فقط</strong> — ولا ينتقل عبر الإنترنت
+كله.</p>
+<h3 id="عناوين-ip-طبقة-network">4.2 عناوين IP (طبقة Network)</h3>
+<p><strong>عنوان IP</strong> عنوان <strong>منطقي</strong> <em>يمكن</em>
+توجيهه عبر الشبكات.</p>
+<ul>
+<li><strong>IPv4</strong> — 32 بت، يُكتب كأربعة أعداد عشرية من 0 إلى 255،
+مثل <code>192.168.1.10</code>. يعطي نحو 4.3 مليار عنوان — وقد
+<strong>نفدت</strong> الآن.</li>
+<li><strong>IPv6</strong> — 128 بت، يُكتب بمجموعات ست عشرية، مثل
+<code>2001:0db8:85a3::8a2e:0370:7334</code>. يعطي عددًا لا محدودًا عمليًا
+وهو البديل بعيد المدى.</li>
+</ul>
+<p>يتكوّن عنوان IP من جزأين يفصل بينهما <strong>قناع الشبكة الفرعية
+(subnet mask)</strong>: <strong>جزء الشبكة</strong> (أي شبكة يقع عليها
+المضيف) و<strong>جزء المضيف</strong> (أي مضيف على تلك الشبكة). فالقناع
+<code>255.255.255.0</code> (ويُكتب أيضًا <code>/24</code>) يعني “الأعداد
+الثلاثة الأولى تحدّد الشبكة، والأخير يحدّد المضيف”.</p>
+<h3 id="العناوين-العامة-والخاصة-وتقنية-nat">4.3 العناوين العامة والخاصة
+وتقنية NAT</h3>
+<p>تُحجز نطاقات معيّنة من IPv4 كعناوين <strong>خاصة (private)</strong>
+(مثل <code>192.168.x.x</code> و<code>10.x.x.x</code>) ويُعاد استخدامها
+داخل ملايين شبكات LAN المنزلية والمكتبية — ولا تُوجَّه أبدًا على الإنترنت
+العام. وتقنية <strong>NAT (Network Address Translation)</strong>، التي
+يؤدّيها الـ router لديك، تتيح لأجهزة كثيرة على شبكة خاصة أن تتشارك عنوان
+IP عامًا <strong>واحدًا</strong>، وهو جزء كبير مما أطال بقاء IPv4 رغم
+نفادها.</p>
+<hr />
+<h2 id="نقل-البيانات-الحزم-والـ-switches-والتوجيه">5. نقل البيانات —
+الحزم والـ switches والتوجيه</h2>
+<h3 id="تبديل-الحزم-packet-switching">5.1 تبديل الحزم (Packet
+Switching)</h3>
+<p>لا تُرسَل البيانات دفقًا واحدًا طويلًا، بل تُقسَّم إلى <strong>حزم
+(packets)</strong> صغيرة، تحمل كل حزمة عنوان الوجهة ورقمًا تسلسليًا. تنتقل
+الحزم <strong>باستقلال</strong> عبر الشبكة — وربما عبر مسارات مختلفة —
+ثم <strong>يُعاد تجميعها بالترتيب</strong> عند الوجهة (وهي مهمة TCP). هذا
+هو <strong>تبديل الحزم</strong>، وهو ما يجعل الإنترنت فعّالًا ومرنًا: فإذا
+تعطّلت وصلة، تسلك الحزم ببساطة مسارًا آخر.</p>
+<h3 id="الأجهزة-التي-تربط-الشبكات">5.2 الأجهزة التي تربط الشبكات</h3>
+<table>
+<colgroup>
+<col style="width: 30%" />
+<col style="width: 26%" />
+<col style="width: 42%" />
+</colgroup>
+<thead>
+<tr>
+<th>الجهاز</th>
+<th>الطبقة</th>
+<th>ماذا يفعل</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Hub</strong></td>
+<td>Physical (1)</td>
+<td>يكرّر الإشارة الواردة إلى <strong>كل</strong> المنافذ (قديم
+ومهدِر)</td>
+</tr>
+<tr>
+<td><strong>Switch</strong></td>
+<td>Data Link (2)</td>
+<td>يوجّه الإطار إلى المنفذ <strong>الصحيح</strong> فقط باستخدام عناوين
+MAC — يبني شبكة LAN</td>
+</tr>
+<tr>
+<td><strong>Router</strong></td>
+<td>Network (3)</td>
+<td>يربط شبكات <strong>مختلفة</strong> ويختار المسار بينها باستخدام
+عناوين <strong>IP</strong></td>
+</tr>
+<tr>
+<td><strong>Gateway / Firewall</strong></td>
+<td>3+</td>
+<td>نقطة دخول/خروج الشبكة؛ يرشّح الحركة (المحاضرة الخامسة، §5.1)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="التوجيه-routing">5.3 التوجيه (Routing)</h3>
+<p><strong>التوجيه (routing)</strong> هو العملية التي تقرّر بها الـ
+<strong>routers</strong> القفزة التالية للحزمة في طريقها إلى شبكة
+الوجهة. يحتفظ كل router بـ <strong>جدول توجيه (routing table)</strong>
+ويمرّر الحزمة خطوة أقرب؛ ولا يعرف أي router المسار بأكمله. والأداتان
+التشخيصيتان الكلاسيكيتان هما <strong><code>ping</code></strong> (هل
+المضيف قابل للوصول؟ ويقيس زمن الذهاب والإياب)
+و<strong><code>traceroute</code></strong> (يُظهر كل قفزة router على
+المسار).</p>
+<hr />
+<h2 id="حزمة-الويب-أثناء-العمل-ماذا-يحدث-عند-فتح-صفحة">6. حزمة الويب
+أثناء العمل — ماذا يحدث عند فتح صفحة</h2>
+<p>يجتمع كل ما سبق حين تكتب <code>https://sfedu.ru</code> وتضغط
+Enter:</p>
+<pre><code>1. DNS      يسأل المتصفح DNS resolver عن IP الخاص بـ sfedu.ru        (Application / UDP)
+2. TCP      يفتح المتصفح اتصال TCP إلى ذلك الـ IP على المنفذ 443       (Transport — مصافحة ثلاثية)
+3. TLS      يتفاوض العميل والخادم على مفاتيح التشفير + الشهادة          (Presentation — HTTPS)
+4. HTTP     يرسل المتصفح  GET /  ؛  يردّ الخادم  200 OK + HTML          (Application / فوق TCP)
+5. IP       كل حزمة أعلاه تُعنوَن وتُوجَّه قفزةً قفزة                    (Network — الـ routers)
+6. Render   يحلّل المتصفح الـ HTML، يطلب CSS/JS/الصور، ثم يرسم الصفحة</code></pre>
+<blockquote>
+<p><strong>هذا المثال الواحد يلمس كل طبقة من النموذج.</strong> فـ DNS
+يحلّ الاسم، وIP يعنوِن الحزم ويوجّهها، وTCP يسلّمها بموثوقية، وTLS يشفّرها،
+وHTTP يحمل الصفحة الفعلية — وهذا بالضبط سبب بناء الشبكات على
+<strong>طبقات</strong>.</p>
+</blockquote>
+<hr />
+<h2 id="جدول-الملخص">7. جدول الملخص</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 66%" />
+</colgroup>
+<thead>
+<tr>
+<th>المفهوم</th>
+<th>الحقيقة الأساسية</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>الشبكة</td>
+<td>مضيفان أو أكثر متصلان لتبادل البيانات ومشاركة الموارد</td>
+</tr>
+<tr>
+<td>LAN / WAN</td>
+<td>صغيرة وسريعة وخاصة (Ethernet/Wi-Fi) / كبيرة وبعيدة المدى (تربط شبكات
+LAN — الإنترنت)</td>
+</tr>
+<tr>
+<td>الطوبولوجيا</td>
+<td>الشكل: bus وstar (الأشيع) وring وmesh (الأوثق)</td>
+</tr>
+<tr>
+<td>نموذج OSI</td>
+<td>7 طبقات: Application←Physical — الخريطة المرجعية</td>
+</tr>
+<tr>
+<td>نموذج TCP/IP</td>
+<td>4 طبقات: Application وTransport وInternet وLink — ما يعمل عليه
+الإنترنت</td>
+</tr>
+<tr>
+<td>البروتوكول</td>
+<td>قواعد متفق عليها للتواصل بين الأجهزة</td>
+</tr>
+<tr>
+<td>IP</td>
+<td>طبقة Network؛ تسليم حزم معنونة بلا اتصال وبأفضل جهد</td>
+</tr>
+<tr>
+<td>TCP مقابل UDP</td>
+<td>موثوق ومرتَّب وموجَّه بالاتصال / سريع بلا اتصال وأفضل جهد</td>
+</tr>
+<tr>
+<td>DNS</td>
+<td>يحوّل اسم النطاق إلى عنوان IP (دفتر هاتف الإنترنت)</td>
+</tr>
+<tr>
+<td>HTTP / HTTPS</td>
+<td>طلب/استجابة الويب فوق TCP / نفسه داخل قناة TLS مشفَّرة</td>
+</tr>
+<tr>
+<td>MAC مقابل IP</td>
+<td>عنوان مادي (وصلة محلية) / عنوان منطقي قابل للتوجيه (عبر
+الشبكات)</td>
+</tr>
+<tr>
+<td>IPv4 / IPv6</td>
+<td>32 بت ونفدت / 128 بت ولا محدودة عمليًا</td>
+</tr>
+<tr>
+<td>قناع الشبكة الفرعية</td>
+<td>يقسّم عنوان IP إلى جزء شبكة وجزء مضيف</td>
+</tr>
+<tr>
+<td>NAT</td>
+<td>يتيح لشبكة LAN خاصة مشاركة عنوان IP عام واحد</td>
+</tr>
+<tr>
+<td>تبديل الحزم</td>
+<td>تقسيم البيانات إلى حزم تُوجَّه باستقلال وتُجمَّع عند الوجهة</td>
+</tr>
+<tr>
+<td>Switch مقابل Router</td>
+<td>يبني LAN بعناوين MAC / يربط الشبكات ويوجّه بعناوين IP</td>
+</tr>
+<tr>
+<td>التوجيه</td>
+<td>تمرّر الـ routers الحزم قفزةً قفزة باستخدام جداول التوجيه</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="مسائل-تطبيقية">مسائل تطبيقية</h2>
+<ol type="1">
+<li>عرّف <strong>شبكة الحاسوب</strong> واذكر ثلاثة أمور تتيحها الشبكة
+ويعجز عنها الحاسوب المنفرد.</li>
+<li>ميّز بين <strong>LAN</strong> و<strong>WAN</strong> في ثلاث نقاط على
+الأقل (الحجم، السرعة، الملكية، التقنية).</li>
+<li>اذكر الطوبولوجيات الأربع الشائعة، وبيّن قوة واحدة وضعفًا واحدًا
+لطوبولوجيا <strong>star</strong>.</li>
+<li>اذكر <strong>طبقات OSI السبع</strong> بالترتيب، وحدّد الطبقة التي
+ينتمي إليها كل من: HTTP وTCP وIP وEthernet.</li>
+<li>قارن بين نموذجَي <strong>OSI</strong> و<strong>TCP/IP</strong>. أيهما
+تستخدمه حركة الإنترنت الحقيقية، وكم عدد طبقاته؟</li>
+<li>أعطِ ثلاثة فروق ملموسة بين <strong>TCP</strong>
+و<strong>UDP</strong>، وقل أيهما تستخدم لـ (أ) تنزيل ملف و(ب) مكالمة
+فيديو حية — مع التعليل.</li>
+<li>اشرح خطوة بخطوة ماذا يفعل <strong>DNS</strong> حين تكتب
+<code>sfedu.ru</code>. ولماذا تُخزَّن النتيجة مؤقتًا
+(<strong>cached</strong>)؟</li>
+<li>ما الفرق بين <strong>عنوان MAC</strong> و<strong>عنوان IP</strong>؟
+وأيهما يُستخدم لتوجيه حزمة عبر الإنترنت؟</li>
+<li>لدينا العنوان <code>192.168.1.10</code> بالقناع
+<code>255.255.255.0</code>. أي جزء هو <strong>الشبكة</strong> وأيّه
+<strong>المضيف</strong>؟ وهل هذا عنوان <strong>عام</strong> أم
+<strong>خاص</strong>، وما الجهاز الذي يمكّنه من بلوغ الإنترنت؟</li>
+<li>اشرح <strong>تبديل الحزم</strong> ولماذا يجعل الشبكة
+<strong>مرنة</strong> أمام انقطاع وصلة.</li>
+<li>اذكر طبقة ومهمة <strong>switch</strong> مقابل
+<strong>router</strong>.</li>
+<li>تتبّع <strong>حزمة الويب</strong>: اذكر بالترتيب البروتوكولات
+المشارِكة من كتابة <code>https://sfedu.ru</code> حتى رسم الصفحة، وسمِّ طبقة
+كل منها.</li>
+</ol>
+<hr />
+<h2 id="المصطلحات-الأساسية">المصطلحات الأساسية</h2>
+<table>
+<colgroup>
+<col style="width: 47%" />
+<col style="width: 52%" />
+</colgroup>
+<thead>
+<tr>
+<th>المصطلح</th>
+<th>التعريف</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>شبكة الحاسوب</td>
+<td>جهازان أو أكثر متصلان لتبادل البيانات ومشاركة الموارد</td>
+</tr>
+<tr>
+<td>العقدة / المضيف (Node / Host)</td>
+<td>جهاز متصل بالشبكة</td>
+</tr>
+<tr>
+<td>الإنترنت</td>
+<td>الشبكة العالمية للشبكات</td>
+</tr>
+<tr>
+<td>LAN / MAN / WAN</td>
+<td>شبكة محلية / حضرية / واسعة — حسب النطاق الجغرافي</td>
+</tr>
+<tr>
+<td>الطوبولوجيا (Topology)</td>
+<td>ترتيب توصيل العقد (bus وstar وring وmesh)</td>
+</tr>
+<tr>
+<td>البروتوكول (Protocol)</td>
+<td>مجموعة قواعد متفق عليها للتواصل بين الأجهزة</td>
+</tr>
+<tr>
+<td>نموذج OSI</td>
+<td>نموذج مرجعي من سبع طبقات: Application←Physical</td>
+</tr>
+<tr>
+<td>نموذج TCP/IP</td>
+<td>نموذج من أربع طبقات يعمل عليه الإنترنت فعليًا</td>
+</tr>
+<tr>
+<td>التغليف (Encapsulation)</td>
+<td>تغليف كل طبقة للبيانات بترويستها الخاصة عند الإرسال</td>
+</tr>
+<tr>
+<td>IP (Internet Protocol)</td>
+<td>بروتوكول طبقة Network يعنوِن الحزم ويسلّمها بأفضل جهد</td>
+</tr>
+<tr>
+<td>الحزمة (Packet)</td>
+<td>وحدة بيانات صغيرة بعناوين مصدر/وجهة تُوجَّه باستقلال</td>
+</tr>
+<tr>
+<td>TCP</td>
+<td>بروتوكول نقل موثوق ومرتَّب وموجَّه بالاتصال</td>
+</tr>
+<tr>
+<td>UDP</td>
+<td>بروتوكول نقل سريع بلا اتصال وبأفضل جهد</td>
+</tr>
+<tr>
+<td>المنفذ (Port)</td>
+<td>رقم يحدّد أي برنامج على المضيف يستقبل البيانات</td>
+</tr>
+<tr>
+<td>المصافحة الثلاثية</td>
+<td>تبادل SYN / SYN-ACK / ACK الذي يفتح اتصال TCP</td>
+</tr>
+<tr>
+<td>DNS</td>
+<td>Domain Name System — يحلّ اسم النطاق إلى عنوان IP</td>
+</tr>
+<tr>
+<td>HTTP / HTTPS</td>
+<td>بروتوكول طلب/استجابة الويب / نفسه فوق قناة TLS مشفَّرة</td>
+</tr>
+<tr>
+<td>العميل / الخادم (Client / Server)</td>
+<td>طالب الخدمة / مزوّدها</td>
+</tr>
+<tr>
+<td>عنوان MAC</td>
+<td>عنوان مادي فريد لبطاقة الشبكة (على الوصلة المحلية فقط)</td>
+</tr>
+<tr>
+<td>عنوان IP</td>
+<td>عنوان منطقي قابل للتوجيه لمضيف على الشبكة</td>
+</tr>
+<tr>
+<td>IPv4 / IPv6</td>
+<td>32 بت (نفدت) / 128 بت (لا محدودة عمليًا) للعنونة</td>
+</tr>
+<tr>
+<td>قناع الشبكة الفرعية (Subnet mask)</td>
+<td>يقسّم عنوان IP إلى جزء شبكة وجزء مضيف</td>
+</tr>
+<tr>
+<td>NAT</td>
+<td>Network Address Translation — مشاركة IP عام واحد عبر LAN خاصة</td>
+</tr>
+<tr>
+<td>تبديل الحزم (Packet switching)</td>
+<td>تقسيم البيانات إلى حزم تُوجَّه باستقلال وتُجمَّع عند الوجهة</td>
+</tr>
+<tr>
+<td>Hub / Switch / Router</td>
+<td>يكرّر لكل المنافذ / يوجّه بـ MAC على LAN / يوجّه بـ IP بين الشبكات</td>
+</tr>
+<tr>
+<td>التوجيه (Routing)</td>
+<td>تمرير الحزم قفزةً قفزة نحو شبكة الوجهة</td>
+</tr>
+<tr>
+<td>جدول التوجيه (Routing table)</td>
+<td>القائمة التي يستخدمها الـ router لاختيار القفزة التالية</td>
+</tr>
+<tr>
+<td>ping / traceroute</td>
+<td>أداتان لاختبار الوصول / لإظهار كل قفزة router على المسار</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p><em>المحاضرة القادمة (المحاضرة 7، الوحدة 4): قواعد البيانات — كيف
+تُخزَّن كميات كبيرة من المعلومات المنظَّمة وتُرتَّب ويُستعلَم عنها: النموذج
+العلائقي، الجداول والمفاتيح، وأساسيات SQL.</em></p>
+
+</main>
+<footer>© 2025–2026 علي محمود منصور. جميع الحقوق محفوظة.</footer>
+</body>
+</html>

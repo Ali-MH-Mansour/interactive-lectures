@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2025-2026 Ali Mansour (A. M. Mansour, ICTIS SFedU). All rights reserved. Proprietary work protected by copyright law (Civil Code of the Russian Federation, Part IV; Berne Convention). Viewing on the author's site only. No copying, modification, redistribution, reuse of this code or use for training machine-learning models without the author's prior written permission. See COPYRIGHT.md. -->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المحاضرة
+الخامسة عشرة — ممارسات البرمجة الحديثة: Vibe Coding — Intuitio</title>
+<style>
+  :root { color-scheme: light dark; --bg: #fbfaf7; --fg: #1d1f24; --muted: #5d6470; --line: #dcdfe5; --card: #f1f0ec; --accent: #0b6fa4; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0d1117; --fg: #e6edf3; --muted: #9aa4b2; --line: #2a313c; --card: #161b22; --accent: #4cc9f0; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: "Segoe UI", Tahoma, "Noto Naskh Arabic", "Geeza Pro", sans-serif;
+         font-size: 1.08rem; line-height: 1.95; }
+  header { position: sticky; top: 0; display: flex; gap: 14px; align-items: center; padding: 10px 18px; background: var(--card);
+           border-bottom: 1px solid var(--line); font-size: .92rem; }
+  header a { color: var(--accent); text-decoration: none; }
+  header b { color: var(--accent); letter-spacing: .03em; }
+  main { max-width: 860px; margin: 0 auto; padding: 26px 20px 70px; }
+  h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 6px; }
+  h2 { font-size: 1.3rem; margin: 2.1em 0 .5em; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 1.1rem; margin: 1.6em 0 .4em; }
+  a { color: var(--accent); }
+  blockquote { margin: 1em 0; padding: 8px 16px; border-inline-start: 3px solid var(--accent); background: var(--card); color: var(--muted); }
+  blockquote p { margin: .3em 0; }
+  code { font-family: Consolas, "Cascadia Code", monospace; font-size: .92em; direction: ltr; unicode-bidi: embed;
+         background: var(--card); padding: 1px 5px; border-radius: 4px; }
+  pre { direction: ltr; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px;
+        overflow-x: auto; line-height: 1.55; font-size: .9rem; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  table { border-collapse: collapse; width: 100%; margin: 1.2em 0; font-size: .96rem; display: block; overflow-x: auto; }
+  th, td { border: 1px solid var(--line); padding: 7px 11px; text-align: start; vertical-align: top; }
+  th { background: var(--card); }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
+  footer { max-width: 860px; margin: 0 auto; padding: 0 20px 40px; color: var(--muted); font-size: .85rem; }
+</style>
+</head>
+<body>
+<header><b>Intuitio</b><a href="../../index.html#/course/programming">→ العودة إلى المقرر</a></header>
+<main>
+<h1
+id="المحاضرة-الخامسة-عشرة-ممارسات-البرمجة-الحديثة-vibe-coding">المحاضرة
+الخامسة عشرة — ممارسات البرمجة الحديثة: Vibe Coding</h1>
+<p><strong>الوحدة السابعة · المحاضرة 15</strong></p>
+<hr />
+<h2 id="ما-هو-vibe-coding">1. ما هو Vibe Coding؟</h2>
+<p><strong>Vibe Coding</strong> (فايب كودينغ — مصطلح أطلقه أندريه
+كارباثي عام 2025): أسلوب برمجة يعطي فيه المبرمج تعليمةً بلغة طبيعية
+لنموذج لغوي كبير (LLM — إل إل إم) مثل ChatGPT أو GitHub Copilot أو
+Claude، فيُولّد النموذج الكود، ثم يراجعه المبرمج ويختبره ويُعدّله.</p>
+<p>الهدف ليس تجاهل فهم اللغة — بل تحرير المبرمج من الأجزاء الميكانيكية
+ليركّز على التصميم والمراجعة والتحقق.</p>
+<hr />
+<h2 id="كيف-يولد-الذكاء-الاصطناعي-الكود">2. كيف يُولّد الذكاء الاصطناعي
+الكود</h2>
+<p>نموذج اللغة الكبير (LLM) هو <strong>مُنبّئ نصّي</strong>، لا محرّك
+استدلال. دُرِّب على مليارات الرموز من الكود الموجود، فتعلّم ارتباطات
+إحصائية:</p>
+<ul>
+<li>يُحسّن <strong>النصّ الذي يبدو صحيحاً</strong>، لا الكود الذي
+<strong>يعمل بشكل صحيح</strong>.</li>
+<li>لا يحمل مُصرِّفاً داخلياً — لم يُنفّذ الكود الذي تعلّم منه.</li>
+<li>يُنتج نتائج معقولة في المظهر لكنها قد تحمل أخطاءً دقيقة.</li>
+</ul>
+<p><strong>أبرز حالات الفشل</strong>: أسماء دوال وهمية، أخطاء نهاية
+المصفوفة بواحد، نسيان التحقق من NULL، استخدام خاطئ للـ mutex، سلوك غير
+محدد في C.</p>
+<hr />
+<h2 id="الاستعلام-الفعال-عن-الكود">3. الاستعلام الفعّال عن الكود</h2>
+<p><strong>استعلام سيّئ</strong>: “اكتب دالة فرز”</p>
+<p><strong>استعلام جيّد</strong>: “اكتب دالة C باسم
+<code>void sort_students(Student *arr, int n)</code> تُرتّب مصفوفة من بُنى
+Student (<code>int id</code>, <code>char name[50]</code>,
+<code>double grade</code>) تنازلياً حسب <code>grade</code> باستخدام الفرز
+بالإدخال. تعامَل مع حالة <code>n &lt;= 1</code>.”</p>
+<p><strong>مبادئ الاستعلام الفعّال:</strong> 1. <strong>حدّد
+الأنواع</strong> — C لغة مُكتّبة؛ الغموض يُنتج أنواعاً خاطئة. 2. <strong>سمِّ
+الخوارزمية</strong> — بدونها سيختار النموذج أيّ شيء. 3. <strong>اذكر
+الحالات الحدية</strong> — n=0، مؤشرات NULL، نصوص فارغة. 4. <strong>قدّم
+السياق</strong> — الصق تعريف البنية. 5. <strong>كرِّر وحسِّن</strong> —
+عامله كمطوّر مبتدئ: راجع → حدّد الخطأ → أعد الاستعلام.</p>
+<hr />
+<h2 id="انضباط-مراجعة-الكود">4. انضباط مراجعة الكود</h2>
+<p><strong>القاعدة الذهبية</strong>: لا تلصق كوداً من الذكاء الاصطناعي
+دون قراءة كل سطر.</p>
+<p>قائمة المراجعة للكود C/C++ المُولَّد بالذكاء الاصطناعي:</p>
+<pre><code>□ هل يُصرَّف ويعمل؟
+□ هل يتحقق من NULL؟
+□ هل يتعامل مع الحالات الحدية (n=0، مصفوفة فارغة)؟
+□ هل توجد تجاوزات للمخزن؟ (strcpy، gets، مصفوفات ثابتة الحجم)
+□ هل تُحرَّر الذاكرة مرة واحدة بالضبط؟ بلا استخدام بعد التحرير؟
+□ هل يقترن كل قفل mutex بفتح؟ هل يُستخدم lock_guard؟
+□ هل توجد أخطاء نهاية الحلقة بواحد؟
+□ هل يوجد سلوك غير محدد؟ (متغيرات غير مُهيَّأة، وصول خارج الحدود)</code></pre>
+<p><strong>مثال كلاسيكي — أخطاء في دالة عكس النص:</strong></p>
+<pre class="c"><code>char* reverse_string(char *s) {
+    int n = strlen(s);
+    char *rev = malloc(n);      // خطأ: يجب n+1 (لا مكان لـ &#39;\0&#39;)
+    for (int i = 0; i &lt; n; i++)
+        rev[i] = s[n-i];        // خطأ: s[n] هو &#39;\0&#39;، يجب s[n-1-i]
+    return rev;                  // خطأ: لم يُكتب &#39;\0&#39;
+}</code></pre>
+<p>ثلاثة أخطاء في خمسة أسطر تبدو صحيحة. الكشف يتطلب معرفة حقيقية (L07،
+L10).</p>
+<hr />
+<h2 id="أين-يتفوق-الذكاء-الاصطناعي">5. أين يتفوق الذكاء الاصطناعي</h2>
+<table>
+<thead>
+<tr>
+<th>المهمة</th>
+<th>الموثوقية</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>الكود النمطي المتكرر (تعريف البُنى، I/O)</td>
+<td>عالية</td>
+</tr>
+<tr>
+<td>كتابة التوثيق والتعليقات</td>
+<td>عالية</td>
+</tr>
+<tr>
+<td>توليد حالات الاختبار</td>
+<td>جيدة</td>
+</tr>
+<tr>
+<td>شرح مقاطع الكود</td>
+<td>جيدة</td>
+</tr>
+<tr>
+<td>ترجمة الكود (Python → C)</td>
+<td>جيدة</td>
+</tr>
+<tr>
+<td>اقتراحات إعادة الهيكلة</td>
+<td>متوسطة</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="أين-يفشل-الذكاء-الاصطناعي">6. أين يفشل الذكاء الاصطناعي</h2>
+<table>
+<thead>
+<tr>
+<th>المهمة</th>
+<th>الخطر</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>الخوارزميات الجديدة غير الموجودة في بيانات التدريب</td>
+<td>نتيجة خاطئة</td>
+</tr>
+<tr>
+<td>الكود الحساس أمنياً</td>
+<td>ثغرات قابلة للاستغلال</td>
+</tr>
+<tr>
+<td>السلوك غير المحدد في C/C++</td>
+<td>تلف صامت</td>
+</tr>
+<tr>
+<td>التزامن الدقيق (mutex، atomic)</td>
+<td>سباقات بيانات، جمود</td>
+</tr>
+<tr>
+<td>الكود الحرج للأداء</td>
+<td>O(n²) بدلاً من O(n log n)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>مثال — <code>gets()</code> محظور في C:</strong></p>
+<pre class="c"><code>// الذكاء الاصطناعي قد يُولّد:
+char name[100];
+gets(name);   // محظور تماماً — لا تحقق من الحدود → تجاوز المخزن
+
+// الصحيح:
+fgets(name, sizeof(name), stdin);   // (غُطّي في L07)</code></pre>
+<hr />
+<h2 id="الأبعاد-المهنية-والأخلاقية">7. الأبعاد المهنية والأخلاقية</h2>
+<p><strong>حقوق الملكية</strong>: نماذج LLM دُرِّبت على كود بترخيصات
+متعددة. الوضع القانوني للكود المُولَّد غير محسوم. تحقّق من سياسة شركتك قبل
+استخدامه في منتجات تجارية.</p>
+<p><strong>النزاهة الأكاديمية</strong>: تقديم كود LLM دون إفصاح قد يُشكّل
+غشّاً أكاديمياً. اسأل أستاذك دائماً.</p>
+<p><strong>المسؤولية</strong>: “الذكاء الاصطناعي كتبه” ليس دفاعاً. إن
+قدّمت الكود أو نشرته فأنت تملكه — بما فيه أخطاؤه.</p>
+<p><strong>المهارة التي لا تتآكل</strong>: معرفة ما يبدو عليه الكود
+الجيد، والقدرة على قراءة كود الآخرين وتصحيحه، ومعرفة الأسئلة الصحيحة.
+هذه المهارة لا تتأثر بتغيّر الأدوات.</p>
+<hr />
+<h2 id="قاموس-المصطلحات">قاموس المصطلحات</h2>
+<table>
+<thead>
+<tr>
+<th>المصطلح العربي</th>
+<th>المصطلح الإنجليزي</th>
+<th>اللفظ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>نموذج لغوي كبير</td>
+<td>LLM</td>
+<td>إل إل إم</td>
+</tr>
+<tr>
+<td>برمجة بالتواصل</td>
+<td>Vibe coding</td>
+<td>فايب كودينغ</td>
+</tr>
+<tr>
+<td>مساعد الكود</td>
+<td>GitHub Copilot</td>
+<td>جيت هاب كوبايلت</td>
+</tr>
+<tr>
+<td>هندسة الاستعلام</td>
+<td>Prompt engineering</td>
+<td>بروميت إنجينيرينغ</td>
+</tr>
+<tr>
+<td>هلوسة</td>
+<td>Hallucination</td>
+<td>هالوسيناشن</td>
+</tr>
+<tr>
+<td>واثق لكنه خاطئ</td>
+<td>Confidently wrong</td>
+<td>كونفيدنتلي رونغ</td>
+</tr>
+<tr>
+<td>مراجعة الكود</td>
+<td>Code review</td>
+<td>كود ريفيو</td>
+</tr>
+<tr>
+<td>سلوك غير محدد</td>
+<td>Undefined behaviour</td>
+<td>أندِفايند بيهيفيَر</td>
+</tr>
+<tr>
+<td><code>gets()</code> المحظورة</td>
+<td>gets()</td>
+<td>غِتس</td>
+</tr>
+<tr>
+<td>النزاهة الأكاديمية</td>
+<td>Academic integrity</td>
+<td>أكاديميك إنتيغريتي</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="أسئلة-للنقاش">أسئلة للنقاش</h2>
+<ol type="1">
+<li>لماذا يُنتج نموذج LLM كوداً صحيح الصياغة لكن خاطئ المنطق؟</li>
+<li>طلبت من ChatGPT كتابة دالة C تقرأ كلمة مرور بأمان — ما الأخطاء التي
+ستبحث عنها؟</li>
+<li>سمِّ ثلاث مهام يُعتمد فيها على الذكاء الاصطناعي، وثلاثاً أخرى يكون فيها
+خطيراً.</li>
+<li>هل <code>gets()</code> آمنة في أي حال؟ لماذا يُولّدها الذكاء الاصطناعي
+أحياناً؟</li>
+<li>قدّم طالب كوداً من LLM يحتوي تجاوز مخزن لم يقرأه — من المسؤول؟</li>
+<li>قارن المطوّر البشري المبتدئ مع نموذج LLM: ماذا يُخطئ كلٌّ منهما؟</li>
+<li>وجدت تعارضاً في كود C++ مُولَّد بالذكاء الاصطناعي — كيف تُصلحه؟</li>
+<li>لماذا الذكاء الاصطناعي غير موثوق في الكود الحساس أمنياً؟</li>
+</ol>
+
+</main>
+<footer>© 2025–2026 علي محمود منصور. جميع الحقوق محفوظة.</footer>
+</body>
+</html>

@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2025-2026 Ali Mansour (A. M. Mansour, ICTIS SFedU). All rights reserved. Proprietary work protected by copyright law (Civil Code of the Russian Federation, Part IV; Berne Convention). Viewing on the author's site only. No copying, modification, redistribution, reuse of this code or use for training machine-learning models without the author's prior written permission. See COPYRIGHT.md. -->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المحاضرة
+4: دورة حياة البرمجيات، وترجمة الشيفرة، والاختبار، ومنهجيات التطوير — Intuitio</title>
+<style>
+  :root { color-scheme: light dark; --bg: #fbfaf7; --fg: #1d1f24; --muted: #5d6470; --line: #dcdfe5; --card: #f1f0ec; --accent: #0b6fa4; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0d1117; --fg: #e6edf3; --muted: #9aa4b2; --line: #2a313c; --card: #161b22; --accent: #4cc9f0; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: "Segoe UI", Tahoma, "Noto Naskh Arabic", "Geeza Pro", sans-serif;
+         font-size: 1.08rem; line-height: 1.95; }
+  header { position: sticky; top: 0; display: flex; gap: 14px; align-items: center; padding: 10px 18px; background: var(--card);
+           border-bottom: 1px solid var(--line); font-size: .92rem; }
+  header a { color: var(--accent); text-decoration: none; }
+  header b { color: var(--accent); letter-spacing: .03em; }
+  main { max-width: 860px; margin: 0 auto; padding: 26px 20px 70px; }
+  h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 6px; }
+  h2 { font-size: 1.3rem; margin: 2.1em 0 .5em; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 1.1rem; margin: 1.6em 0 .4em; }
+  a { color: var(--accent); }
+  blockquote { margin: 1em 0; padding: 8px 16px; border-inline-start: 3px solid var(--accent); background: var(--card); color: var(--muted); }
+  blockquote p { margin: .3em 0; }
+  code { font-family: Consolas, "Cascadia Code", monospace; font-size: .92em; direction: ltr; unicode-bidi: embed;
+         background: var(--card); padding: 1px 5px; border-radius: 4px; }
+  pre { direction: ltr; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px;
+        overflow-x: auto; line-height: 1.55; font-size: .9rem; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  table { border-collapse: collapse; width: 100%; margin: 1.2em 0; font-size: .96rem; display: block; overflow-x: auto; }
+  th, td { border: 1px solid var(--line); padding: 7px 11px; text-align: start; vertical-align: top; }
+  th { background: var(--card); }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
+  footer { max-width: 860px; margin: 0 auto; padding: 0 20px 40px; color: var(--muted); font-size: .85rem; }
+</style>
+</head>
+<body>
+<header><b>Intuitio</b><a href="../../index.html#/course/cs-ai">→ العودة إلى المقرر</a></header>
+<main>
+<h1
+id="المحاضرة-4-دورة-حياة-البرمجيات-وترجمة-الشيفرة-والاختبار-ومنهجيات-التطوير">المحاضرة
+4: دورة حياة البرمجيات، وترجمة الشيفرة، والاختبار، ومنهجيات التطوير</h1>
+<h2 id="أساسيات-علوم-الحاسوب-والذكاء-الاصطناعي">أساسيات علوم الحاسوب
+والذكاء الاصطناعي</h2>
+<h3 id="جامعة-جنوب-الاتحاد-الروسي-الفيدرالية-الفصل-الدراسي-الأول">جامعة
+جنوب الاتحاد الروسي الفيدرالية — الفصل الدراسي الأول</h3>
+<hr />
+<h2 id="الأهداف-التعليمية">الأهداف التعليمية</h2>
+<p>بنهاية هذه المحاضرة ستكون قادرًا على:</p>
+<ul>
+<li>وصف <strong>دورة حياة تطوير البرمجيات (SDLC)</strong> وذكر
+مراحلها</li>
+<li>شرح كيفية تحوّل الشيفرة المصدرية إلى عملية قيد التنفيذ —
+<strong>الترجمة (Compilation)</strong>، و<strong>التفسير
+(Interpretation)</strong>، ونموذج <strong>الشيفرة الوسيطة + الآلة
+الافتراضية (Bytecode + VM)</strong></li>
+<li>تتبّع <strong>خط أنابيب البناء</strong>: المعالجة المسبقة ← الترجمة ←
+التجميع ← الربط ← التحميل ← التنفيذ</li>
+<li>التمييز بين <strong>مستويات الاختبار</strong> (وحدة، تكامل، نظام،
+قبول) ووصف عملية <strong>تنقيح الأخطاء (Debugging)</strong>
+المنهجية</li>
+<li>المقارنة بين أهم <strong>منهجيات تطوير البرمجيات</strong>: الشلّال
+(Waterfall)، والتكراري/التزايدي، والرشيق (Agile) مثل Scrum وKanban</li>
+<li>استخدام <strong>نظام التحكم في الإصدارات (Git)</strong> لتتبّع
+التغييرات: <code>init</code> و<code>add</code> و<code>commit</code>
+و<code>branch</code> و<code>merge</code></li>
+</ul>
+<hr />
+<h2 id="دورة-حياة-تطوير-البرمجيات-sdlc">1. دورة حياة تطوير البرمجيات
+(SDLC)</h2>
+<p>لا تُكتب البرمجيات دفعةً واحدة، بل تُطوَّر عبر سلسلة من الأنشطة المحددة
+جيدًا تُسمّى معًا <strong>دورة حياة تطوير البرمجيات (Software Development
+Life Cycle — SDLC)</strong>. وهي إطار منظّم يصف <em>ما</em> العمل الذي
+يُنجَز، و<em>بأي ترتيب</em>، و<em>كيف تُضبط الجودة</em> من الفكرة الأولى
+حتى إخراج النظام من الخدمة.</p>
+<h3 id="المراحل-الست-الكلاسيكية">1.1 المراحل الست الكلاسيكية</h3>
+<table>
+<colgroup>
+<col style="width: 5%" />
+<col style="width: 16%" />
+<col style="width: 41%" />
+<col style="width: 35%" />
+</colgroup>
+<thead>
+<tr>
+<th>#</th>
+<th>المرحلة</th>
+<th>السؤال الذي تجيب عنه</th>
+<th>المُخرَج النموذجي</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>تحليل المتطلبات</strong></td>
+<td><em>ماذا</em> يجب أن يفعل البرنامج؟</td>
+<td>وثيقة مواصفات المتطلبات</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>التصميم</strong></td>
+<td><em>كيف</em> سيُبنى؟</td>
+<td>البنية المعمارية، تصميم الوحدات والبيانات</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>التنفيذ (كتابة الشيفرة)</strong></td>
+<td>كتابة الشيفرة المصدرية الفعلية</td>
+<td>الشيفرة المصدرية، الوحدات</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>الاختبار</strong></td>
+<td>هل يفي بالمتطلبات؟</td>
+<td>نسخة مُختبَرة وخالية من العيوب</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>النشر (Deployment)</strong></td>
+<td>إيصاله إلى المستخدمين</td>
+<td>نظام مُثبَّت وقيد التشغيل</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>الصيانة</strong></td>
+<td>إصلاحه وتحسينه عبر الزمن</td>
+<td>تصحيحات، تحديثات، إصدارات جديدة</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>الصيانة هي أطول المراحل وأغلاها.</strong> تُظهر الدراسات
+باستمرار أن 60–80% من التكلفة الإجمالية للمنتج البرمجي تُنفَق <em>بعد</em>
+الإصدار الأول — في إصلاح العيوب، والتكيّف مع البيئات الجديدة، وإضافة
+الميزات.</p>
+</blockquote>
+<h3 id="لماذا-تهم-دورة-الحياة">1.2 لماذا تهمّ دورة الحياة؟</h3>
+<ul>
+<li><strong>القابلية للتنبؤ</strong> — يعرف الجميع ما الخطوة التالية ومَن
+المسؤول عنها.</li>
+<li><strong>ضبط الجودة</strong> — لكل مرحلة معايير دخول وخروج؛ فتُكتشف
+العيوب مبكرًا حيث يكون إصلاحها رخيصًا.</li>
+<li><strong>تكلفة التغيير</strong> — إصلاح عيب اكتُشف في مرحلة المتطلبات
+يكلّف نحو <strong>وحدة واحدة</strong>، بينما إصلاح العيب نفسه بعد النشر
+قد يكلّف <strong>100 وحدة</strong>. هذا النمو الحادّ هو أقوى حجة للاختبار
+المبكر والمتكرر.</li>
+</ul>
+<hr />
+<h2 id="من-الشيفرة-المصدرية-إلى-برنامج-قيد-التنفيذ">2. من الشيفرة
+المصدرية إلى برنامج قيد التنفيذ</h2>
+<p>لا ينفّذ معالج الحاسوب (CPU) إلا <strong>شيفرة الآلة (Machine
+code)</strong> — تعليمات ثنائية خاصة ببنية معالج معينة. لذلك يجب
+<em>ترجمة</em> الشيفرة المصدرية التي يكتبها الإنسان قبل تشغيلها. وهناك
+ثلاثة نماذج رئيسية للترجمة.</p>
+<h3 id="الترجمة-compilation">2.1 الترجمة (Compilation)</h3>
+<p>يترجم <strong>المترجِم (Compiler)</strong> <em>كامل</em> الملف المصدري
+إلى شيفرة آلة (أو ملف كائني) <strong>قبل</strong> تشغيل البرنامج،
+والنتيجة ملف تنفيذي مستقل.</p>
+<pre><code>الشيفرة المصدرية (.c)  →  [المترجِم]  →  شيفرة الآلة (.exe)  →  يعمل مباشرة على المعالج</code></pre>
+<ul>
+<li><strong>اللغات:</strong> C، ‏C++‎، ‏Go، ‏Rust</li>
+<li><strong>الميزة:</strong> تنفيذ سريع — تحدث الترجمة مرة واحدة
+مسبقًا.</li>
+<li><strong>العيب:</strong> يجب إعادة الترجمة بعد كل تعديل؛ والملف
+التنفيذي مرتبط بمنصّة واحدة (نظام تشغيل + معالج).</li>
+</ul>
+<h3 id="التفسير-interpretation">2.2 التفسير (Interpretation)</h3>
+<p>يقرأ <strong>المفسِّر (Interpreter)</strong> الشيفرة المصدرية وينفّذها
+<strong>سطرًا بسطر</strong> أثناء التشغيل، مترجِمًا كل عبارة قبيل تنفيذها
+مباشرة.</p>
+<pre><code>الشيفرة المصدرية (.py)  →  [المفسِّر يقرأ كل سطر وينفّذه]  →  النتائج</code></pre>
+<ul>
+<li><strong>اللغات:</strong> صدفة Python الكلاسيكية، ‏JavaScript، ‏Ruby،
+‏Bash</li>
+<li><strong>الميزة:</strong> محمول وتفاعلي — تشغيل الشيفرة نفسها في أي
+مكان يوجد فيه المفسِّر، دون خطوة بناء منفصلة.</li>
+<li><strong>العيب:</strong> أبطأ، لأن الترجمة تتكرر في كل مرة يُنفَّذ فيها
+السطر.</li>
+</ul>
+<h3 id="الشيفرة-الوسيطة-الآلة-الافتراضية-النموذج-الهجين">2.3 الشيفرة
+الوسيطة + الآلة الافتراضية (النموذج الهجين)</h3>
+<p>تجمع كثير من اللغات الحديثة بين الأسلوبين: تُترجَم الشيفرة مرة واحدة
+إلى <strong>شيفرة وسيطة (Bytecode)</strong> مدمجة ومستقلة عن المنصّة، ثم
+تفسّرها <strong>آلة افتراضية (Virtual Machine — VM)</strong> أو تترجمها
+آنيًّا (JIT).</p>
+<pre><code>المصدر (.java) → [مترجِم] → شيفرة وسيطة (.class) → [JVM] → شيفرة آلة → المعالج
+المصدر (.py)   → [مترجِم] → شيفرة وسيطة (.pyc)   → [آلة Python الافتراضية] → تُنفَّذ</code></pre>
+<ul>
+<li><strong>اللغات:</strong> Java‏ (JVM)، ‏C#‎ ‏(.NET CLR)، ‏Python‏
+(CPython)</li>
+<li><strong>الميزة:</strong> قابلية النقل «ترجِم مرة، شغّل في أي مكان» مع
+سرعة معقولة.</li>
+</ul>
+<table>
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 32%" />
+<col style="width: 25%" />
+<col style="width: 14%" />
+<col style="width: 10%" />
+</colgroup>
+<thead>
+<tr>
+<th>النموذج</th>
+<th>متى تحدث الترجمة</th>
+<th>قابلية النقل</th>
+<th>السرعة</th>
+<th>مثال</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>مُترجَم</td>
+<td>مرة واحدة قبل التشغيل</td>
+<td>منخفضة (لكل منصّة)</td>
+<td>الأسرع</td>
+<td>C، ‏Go</td>
+</tr>
+<tr>
+<td>مُفسَّر</td>
+<td>كل سطر أثناء التشغيل</td>
+<td>عالية</td>
+<td>الأبطأ</td>
+<td>صدفة Python، ‏JS</td>
+</tr>
+<tr>
+<td>شيفرة وسيطة + VM</td>
+<td>مرة إلى شيفرة وسيطة، ثم VM وقت التشغيل</td>
+<td>عالية</td>
+<td>متوسطة–عالية</td>
+<td>Java، ‏C#</td>
+</tr>
+</tbody>
+</table>
+<h3 id="خط-أنابيب-البناء-الكامل-للغات-المترجمة">2.4 خط أنابيب البناء
+الكامل (للغات المُترجَمة)</h3>
+<p>في لغة مُترجَمة مثل C، تتكوّن «الترجمة» فعليًّا من عدة مراحل متمايزة:</p>
+<pre><code>hello.c
+   ↓  1. المعالجة المسبقة  — توسيع ‎#include‎ والماكرو → hello.i
+   ↓  2. الترجمة           — التحويل إلى لغة تجميع     → hello.s
+   ↓  3. التجميع (Assembly) — لغة التجميع إلى شيفرة كائنية → hello.o
+   ↓  4. الربط (Linking)   — دمج الملفات الكائنية +    → hello (ملف تنفيذي)
+   │                            المكتبات وحلّ الأسماء
+   ↓  5. التحميل (Loading) — محمّل نظام التشغيل يضع البرنامج في الذاكرة
+   ↓  6. التنفيذ           — المعالج يُشغّل العملية</code></pre>
+<ul>
+<li><strong>الربط (Linking)</strong> يحلّ الإشارات بين الملفات ويُدرِج
+شيفرة المكتبات (مثل <code>printf</code>). وقد يكون <strong>ساكنًا
+(static)</strong> (نسخ المكتبات داخل الملف التنفيذي) أو
+<strong>ديناميكيًّا (dynamic)</strong> (تحميل المكتبات وقت التشغيل —
+‎<code>.dll</code> / <code>.so</code>‎).</li>
+<li><strong>التحميل (Loading)</strong> مهمّة نظام التشغيل (راجع المحاضرة
+2): يخصّص المحمّل الذاكرة، ويُعدّ المكدس (stack) والكومة (heap)، ثم ينقل
+التحكم إلى نقطة دخول البرنامج.</li>
+</ul>
+<hr />
+<h2 id="الاختبار-وتنقيح-الأخطاء">3. الاختبار وتنقيح الأخطاء</h2>
+<p><strong>الاختبار (Testing)</strong> عملية تنفيذ البرنامج بقصد
+<em>العثور على العيوب</em>. أما <strong>تنقيح الأخطاء
+(Debugging)</strong> فهو عملية <em>تحديد سبب العيب وإصلاحه</em> بعد أن
+يكشفه الاختبار. وهما نشاطان مختلفان: الاختبار يُظهِر أن الخطأ
+<strong>موجود</strong>، والتنقيح يجد <strong>لماذا</strong>.</p>
+<blockquote>
+<p><strong>مبدأ كلاسيكي (دايكسترا):</strong> «الاختبار يمكن أن يُظهِر وجود
+الأخطاء، لكنه لا يُثبت غيابها أبدًا.» فاجتياز الاختبارات يزيد الثقة، لكنه
+لا يُثبت الصحّة.</p>
+</blockquote>
+<h3 id="مستويات-الاختبار">3.1 مستويات الاختبار</h3>
+<p>يُنظَّم الاختبار من أصغر وحدة شيفرة صعودًا حتى النظام بأكمله:</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 38%" />
+<col style="width: 40%" />
+</colgroup>
+<thead>
+<tr>
+<th>المستوى</th>
+<th>ما الذي يُختبَر</th>
+<th>مَن ينفّذه عادةً</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>اختبار الوحدة (Unit)</strong></td>
+<td>دالة أو صنف واحد بمعزل</td>
+<td>المطوّر</td>
+</tr>
+<tr>
+<td><strong>اختبار التكامل (Integration)</strong></td>
+<td>التفاعل بين الوحدات</td>
+<td>المطوّر / ضمان الجودة</td>
+</tr>
+<tr>
+<td><strong>اختبار النظام (System)</strong></td>
+<td>النظام المتكامل الكامل</td>
+<td>فريق ضمان الجودة</td>
+</tr>
+<tr>
+<td><strong>اختبار القبول (Acceptance)</strong></td>
+<td>النظام مقابل متطلبات المستخدم</td>
+<td>العميل / المستخدمون</td>
+</tr>
+</tbody>
+</table>
+<h3 id="أنواع-الاختبارات">3.2 أنواع الاختبارات</h3>
+<ul>
+<li><strong>الوظيفي (الصندوق الأسود)</strong> — يفحص <em>ما</em> يفعله
+البرنامج مقابل مواصفاته، دون النظر إلى الشيفرة الداخلية.</li>
+<li><strong>البنيوي (الصندوق الأبيض)</strong> — يفحص <em>كيف</em> تعمل
+الشيفرة؛ ويهدف إلى تنفيذ كل فرع ومسار (تغطية الشيفرة).</li>
+<li><strong>اختبار الانحدار (Regression)</strong> — إعادة تشغيل
+الاختبارات القديمة بعد أي تغيير للتأكد من أن ما كان يعمل لم يتعطّل.</li>
+<li><strong>الاختبار الآلي (Automated)</strong> — اختبارات تُكتب كشيفرة
+ويشغّلها إطار عمل (مثل <code>pytest</code> أو JUnit)، فتُكرَّر بتكلفة زهيدة
+عند كل تغيير.</li>
+</ul>
+<p><strong>مثال — اختبار وحدة بلغة Python (أسلوب
+<code>pytest</code>):</strong></p>
+<pre class="python"><code>def add(a, b):
+    return a + b
+
+def test_add():
+    assert add(2, 3) == 5
+    assert add(-1, 1) == 0</code></pre>
+<h3 id="أنواع-الأخطاء">3.3 أنواع الأخطاء</h3>
+<table>
+<colgroup>
+<col style="width: 36%" />
+<col style="width: 43%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>نوع الخطأ</th>
+<th>متى يُكتشَف</th>
+<th>مثال</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>خطأ نحوي (Syntax)</strong></td>
+<td>وقت الترجمة/التحليل</td>
+<td>نقطتان أو قوس مفقود</td>
+</tr>
+<tr>
+<td><strong>خطأ زمن التشغيل (Runtime)</strong></td>
+<td>أثناء تشغيل البرنامج</td>
+<td>القسمة على صفر، ملف غير موجود</td>
+</tr>
+<tr>
+<td><strong>خطأ منطقي (Logic)</strong></td>
+<td>البرنامج يعمل لكن النتيجة خاطئة</td>
+<td>استخدام <code>+</code> بدلًا من <code>−</code></td>
+</tr>
+</tbody>
+</table>
+<p>الأخطاء المنطقية هي الأصعب — إذ لا يتعطّل البرنامج، بل ببساطة يعطي
+نتيجة خاطئة.</p>
+<h3 id="عملية-تنقيح-منهجية">3.4 عملية تنقيح منهجية</h3>
+<ol type="1">
+<li><strong>إعادة الإنتاج (Reproduce)</strong> — إيجاد المدخل الدقيق
+الذي يُطلق الخطأ بشكل موثوق.</li>
+<li><strong>تحديد الموضع (Localise)</strong> — تضييق مكان حدوثه في
+الشيفرة (نقاط توقّف، عبارات طباعة، بحث ثنائي في الشيفرة).</li>
+<li><strong>الفهم</strong> — لماذا تصبح الحالة خاطئة؟ إيجاد السبب
+الجذري.</li>
+<li><strong>الإصلاح</strong> — إصلاح السبب لا العَرَض.</li>
+<li><strong>التحقّق</strong> — إعادة تشغيل الاختبار الفاشل ومجموعة
+اختبارات الانحدار كاملة.</li>
+</ol>
+<p><strong>الأدوات:</strong> يتيح <strong>المُنقِّح (Debugger)</strong> ضبط
+<strong>نقاط التوقّف (breakpoints)</strong>، والتنفيذ <strong>خطوةً
+بخطوة</strong>، و<strong>فحص المتغيّرات</strong> أثناء إيقاف البرنامج
+مؤقتًا (ورد في المحاضرة 3). والتسجيل (logging) والتأكيدات (assertions)
+بدائل أخفّ وزنًا.</p>
+<hr />
+<h2 id="منهجيات-تطوير-البرمجيات">4. منهجيات تطوير البرمجيات</h2>
+<p>تحدّد <strong>المنهجية</strong> <em>كيفية تنظيم مراحل دورة الحياة عبر
+الزمن</em> — تسلسليًّا، أو في دورات، أو باستمرار.</p>
+<h3 id="الشلال-waterfall">4.1 الشلّال (Waterfall)</h3>
+<p>النموذج <strong>التسلسلي</strong> الكلاسيكي: تُكمَل كل مرحلة تمامًا قبل
+بدء التالية، متدفّقةً نزولًا كالشلّال.</p>
+<pre><code>المتطلبات → التصميم → التنفيذ → الاختبار → النشر → الصيانة</code></pre>
+<ul>
+<li><strong>القوة:</strong> بسيط، موثّق جيدًا، سهل الإدارة؛ ومناسب حين
+تكون المتطلبات ثابتة ومفهومة جيدًا.</li>
+<li><strong>الضعف:</strong> غير مرن — يُكتشَف الخطأ في المتطلبات المبكرة
+متأخرًا، حين يكون إصلاحه مكلفًا. ولا يظهر برنامج يعمل إلا قرب
+النهاية.</li>
+</ul>
+<h3 id="التكراري-والتزايدي-iterative-incremental">4.2 التكراري والتزايدي
+(Iterative &amp; Incremental)</h3>
+<p>يُبنى المنتج في <strong>دورات متكرّرة (iterations)</strong>، تضيف كل
+منها زيادةً عاملة من الوظائف. وكل دورة هي بمنزلة دورة حياة صغيرة بذاتها
+(تصميم ← بناء ← اختبار).</p>
+<ul>
+<li><strong>القوة:</strong> برنامج عامل مبكرًا؛ وإمكان تحسين المتطلبات مع
+نموّ الفهم؛ وتوزيع المخاطر عبر الدورات.</li>
+</ul>
+<h3 id="الرشيق-agile">4.3 الرشيق (Agile)</h3>
+<p><strong>الرشيق (Agile)</strong> عائلة من الطرق التكرارية يقودها
+<strong>بيان أجايل (2001)</strong>، الذي يُقدِّر:</p>
+<ul>
+<li><strong>الأفراد والتفاعلات</strong> على العمليات والأدوات</li>
+<li><strong>البرمجيات العاملة</strong> على التوثيق الشامل</li>
+<li><strong>التعاون مع العميل</strong> على التفاوض على العقود</li>
+<li><strong>الاستجابة للتغيير</strong> على اتباع خطة</li>
+</ul>
+<p>من أشيع أُطر أجايل:</p>
+<table>
+<colgroup>
+<col style="width: 17%" />
+<col style="width: 38%" />
+<col style="width: 44%" />
+</colgroup>
+<thead>
+<tr>
+<th>الإطار</th>
+<th>الفكرة الجوهرية</th>
+<th>المُخرَجات الأساسية</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Scrum</strong></td>
+<td>العمل في <strong>سباقات (sprints)</strong> ثابتة الطول (2–4
+أسابيع)</td>
+<td>تراكم المنتج، تراكم السباق، الاجتماع اليومي، مراجعة السباق</td>
+</tr>
+<tr>
+<td><strong>Kanban</strong></td>
+<td>تدفّق مستمر؛ تصوّر العمل على لوحة؛ تحديد العمل الجاري</td>
+<td>لوحة كانبان، حدود العمل الجاري (WIP)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="devops">4.4 DevOps</h3>
+<p>تمدّ <strong>DevOps</strong> منهج أجايل إلى <em>التشغيل</em>، موحِّدةً
+التطوير والنشر عبر <strong>الأتمتة</strong>: <strong>التكامل المستمر
+(CI)</strong> يبني ويختبر كل تغيير تلقائيًّا، و<strong>التسليم/النشر
+المستمر (CD)</strong> يُصدره تلقائيًّا. وهنا يصبح الاختبار الآلي (§3.2)
+والتحكم في الإصدارات (§5) لا غنى عنهما.</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 26%" />
+<col style="width: 42%" />
+<col style="width: 31%" />
+</colgroup>
+<thead>
+<tr>
+<th>المنهجية</th>
+<th>ترتيب المراحل</th>
+<th>الأنسب حين</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>الشلّال</td>
+<td>تسلسلي صارم مرة واحدة</td>
+<td>المتطلبات ثابتة وواضحة</td>
+</tr>
+<tr>
+<td>التكراري/التزايدي</td>
+<td>دورات متكرّرة</td>
+<td>تطوّر المتطلبات والحاجة لتغذية راجعة مبكرة</td>
+</tr>
+<tr>
+<td>أجايل (Scrum/Kanban)</td>
+<td>دورات قصيرة متكيّفة</td>
+<td>المتطلبات سريعة التغيّر</td>
+</tr>
+<tr>
+<td>DevOps</td>
+<td>مستمر ومؤتمت</td>
+<td>إصدارات متكرّرة وموثوقة</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="التحكم-في-الإصدارات-باستخدام-git-العملي-4.1">5. التحكم في
+الإصدارات باستخدام Git (العملي 4.1)</h2>
+<p><strong>نظام التحكم في الإصدارات (Version Control System —
+VCS)</strong> يسجّل التغييرات على الملفات عبر الزمن، فيتيح استرجاع أي
+نسخة سابقة، ومعرفة مَن غيّر ماذا ومتى، والعمل بالتوازي دون أن يطمس أحدكم
+عمل الآخر. و<strong>Git</strong> هو نظام التحكم في الإصدارات المعياري في
+الصناعة، وهو <strong>موزّع (distributed)</strong>: لدى كل مطوّر نسخة كاملة
+من تاريخ المشروع.</p>
+<h3 id="لماذا-التحكم-في-الإصدارات-حتى-لشخص-واحد">5.1 لماذا التحكم في
+الإصدارات — حتى لشخص واحد؟</h3>
+<ul>
+<li><strong>تاريخ</strong> كامل قابل للتصفّح لكل تغيير.</li>
+<li><strong>التراجع</strong> عن أي خطأ بالعودة إلى لقطة سابقة.</li>
+<li><strong>الفروع (Branches)</strong> تتيح التجربة بأمان بمعزل عن
+الشيفرة العاملة.</li>
+<li>أساس <strong>تعاون الفريق</strong> وأتمتة DevOps.</li>
+</ul>
+<h3 id="سير-عمل-git-الأساسي">5.2 سير عمل Git الأساسي</h3>
+<p>يتتبّع Git عملك في ثلاث مناطق: <strong>دليل العمل (working
+directory)</strong> (ملفاتك)، و<strong>منطقة التهيئة (staging
+area)</strong> (التغييرات المُعلّمة للّقطة التالية)، و<strong>المستودع
+(repository)</strong> (التاريخ المحفوظ).</p>
+<pre><code>دليل العمل ──[ git add ]──▶ منطقة التهيئة ──[ git commit ]──▶ المستودع</code></pre>
+<pre class="bash"><code>git init                         # إنشاء مستودع جديد في المجلد الحالي
+git status                       # عرض الملفات التي تغيّرت
+git add hello.py                 # تهيئة ملف للّقطة التالية
+git commit -m &quot;Add hello script&quot; # حفظ لقطة مع رسالة
+git log                          # عرض تاريخ الالتزامات (commits)</code></pre>
+<h3 id="التفريع-والدمج-branching-merging">5.3 التفريع والدمج (Branching
+&amp; Merging)</h3>
+<p><strong>الفرع (branch)</strong> خطُّ تطوير مستقل. تُنشئه للعمل على ميزة
+دون الإخلال بالشيفرة الرئيسية، ثم <strong>تدمجه (merge)</strong> حين
+يكون جاهزًا.</p>
+<pre class="bash"><code>git branch feature-login    # إنشاء فرع
+git checkout feature-login  # التبديل إليه   (أو: git switch feature-login)
+# … أجرِ التغييرات، add، commit …
+git checkout main           # العودة إلى الفرع الرئيسي
+git merge feature-login     # دمج فرع الميزة في main</code></pre>
+<ul>
+<li>يحدث <strong>تعارض الدمج (merge conflict)</strong> حين تُغيَّر الأسطر
+نفسها في كلا الفرعين؛ فيُعلِّم Git التعارض ويطلب من المطوّر حلّه يدويًّا.</li>
+<li>تستضيف <strong>المستودعات البعيدة (remote)</strong> (مثل GitHub
+وGitLab) نسخةً مشتركة: <code>git push</code> يرفع التزاماتك،
+و<code>git pull</code> ينزّل التزامات الآخرين.</li>
+</ul>
+<hr />
+<h2 id="جدول-الملخص">6. جدول الملخّص</h2>
+<table>
+<colgroup>
+<col style="width: 32%" />
+<col style="width: 67%" />
+</colgroup>
+<thead>
+<tr>
+<th>المفهوم</th>
+<th>الحقيقة الأساسية</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SDLC</td>
+<td>المتطلبات ← التصميم ← التنفيذ ← الاختبار ← النشر ← الصيانة</td>
+</tr>
+<tr>
+<td>تكلفة التغيير</td>
+<td>يزداد إصلاح العيب نحو 100 ضعف من المتطلبات إلى الإنتاج</td>
+</tr>
+<tr>
+<td>الترجمة (Compilation)</td>
+<td>ترجمة كامل المصدر مرة واحدة مسبقًا (C، ‏Go) — سريعة ومرتبطة
+بالمنصّة</td>
+</tr>
+<tr>
+<td>التفسير (Interpretation)</td>
+<td>تنفيذ المصدر سطرًا بسطر وقت التشغيل (صدفة Python، ‏JS) — محمول
+وأبطأ</td>
+</tr>
+<tr>
+<td>شيفرة وسيطة + VM</td>
+<td>ترجمة مرة إلى شيفرة وسيطة تشغّلها VM (Java، ‏C#‎، ‏Python) — محمول +
+سريع</td>
+</tr>
+<tr>
+<td>خط أنابيب البناء</td>
+<td>معالجة مسبقة ← ترجمة ← تجميع ← ربط ← تحميل ← تنفيذ</td>
+</tr>
+<tr>
+<td>مستويات الاختبار</td>
+<td>وحدة · تكامل · نظام · قبول</td>
+</tr>
+<tr>
+<td>أنواع الأخطاء</td>
+<td>نحوي (ترجمة) · زمن تشغيل · منطقي (نتيجة خاطئة)</td>
+</tr>
+<tr>
+<td>تنقيح الأخطاء</td>
+<td>إعادة إنتاج ← تحديد موضع ← فهم ← إصلاح السبب ← تحقّق</td>
+</tr>
+<tr>
+<td>المنهجيات</td>
+<td>شلّال · تكراري/تزايدي · أجايل (Scrum، ‏Kanban) · DevOps</td>
+</tr>
+<tr>
+<td>أساسيات Git</td>
+<td><code>init</code> · <code>add</code> · <code>commit</code> ·
+<code>branch</code> · <code>merge</code> — تحكم موزّع في الإصدارات</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="تمارين-تطبيقية">تمارين تطبيقية</h2>
+<ol type="1">
+<li>اذكر مراحل دورة حياة تطوير البرمجيات (SDLC) الست بالترتيب، واكتب
+جملة واحدة تصف كلًّا منها.</li>
+<li>اشرح الفرق بين <strong>المترجِم (Compiler)</strong> و<strong>المفسِّر
+(Interpreter)</strong>. اذكر لغةً تستخدم كلًّا منهما، ولغةً تستخدم النموذج
+الهجين (شيفرة وسيطة + VM).</li>
+<li>رتّب مراحل خط أنابيب بناء لغة C، وبيّن ماذا يفعل <strong>الربط
+(Linking)</strong>.</li>
+<li>برنامج يُترجَم ويعمل دون تعطّل لكنه يطبع متوسطًا خاطئًا لقائمة أعداد. ما
+<strong>نوع هذا الخطأ</strong>، ولماذا هو الأصعب اكتشافًا؟</li>
+<li>طابِق كل مستوى اختبار (وحدة، تكامل، نظام، قبول) بما يختبره.</li>
+<li>قارن بين <strong>الشلّال</strong> و<strong>أجايل</strong>: أعطِ موقفًا
+يكون فيه كل منهما الخيار الأفضل، وبرّر إجابتك.</li>
+<li>كتبتَ الملف <code>report.py</code>. أعطِ أوامر Git الدقيقة لـ: (أ)
+إنشاء مستودع، (ب) حفظ لقطتك الأولى مع رسالة، (ج) إنشاء فرع اسمه
+<code>draft</code> والتبديل إليه.</li>
+<li>ما <strong>تعارض الدمج (merge conflict)</strong>، ومتى يحدث؟</li>
+</ol>
+<hr />
+<h2 id="المصطلحات-الأساسية">المصطلحات الأساسية</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>المصطلح</th>
+<th>التعريف</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SDLC</td>
+<td>دورة حياة تطوير البرمجيات — المراحل المنظّمة من الفكرة إلى الإخراج من
+الخدمة</td>
+</tr>
+<tr>
+<td>تحليل المتطلبات</td>
+<td>تحديد ما يجب أن يفعله البرنامج</td>
+</tr>
+<tr>
+<td>الصيانة</td>
+<td>إصلاح البرمجيات وتحسينها بعد الإصدار — أطول المراحل وأغلاها</td>
+</tr>
+<tr>
+<td>المترجِم (Compiler)</td>
+<td>يترجم كامل الملف المصدري إلى شيفرة آلة قبل التنفيذ</td>
+</tr>
+<tr>
+<td>المفسِّر (Interpreter)</td>
+<td>ينفّذ الشيفرة المصدرية مباشرة سطرًا بسطر</td>
+</tr>
+<tr>
+<td>الشيفرة الوسيطة (Bytecode)</td>
+<td>شيفرة وسيطة مستقلة عن المنصّة تشغّلها آلة افتراضية</td>
+</tr>
+<tr>
+<td>الآلة الافتراضية (VM)</td>
+<td>برمجية تنفّذ الشيفرة الوسيطة (مثل JVM وآلة Python)</td>
+</tr>
+<tr>
+<td>الربط (Linking)</td>
+<td>دمج الملفات الكائنية والمكتبات في ملف تنفيذي واحد</td>
+</tr>
+<tr>
+<td>الاختبار (Testing)</td>
+<td>تنفيذ البرنامج للعثور على العيوب</td>
+</tr>
+<tr>
+<td>تنقيح الأخطاء (Debugging)</td>
+<td>تحديد سبب العيب وإصلاحه</td>
+</tr>
+<tr>
+<td>اختبار الوحدة (Unit test)</td>
+<td>اختبار دالة أو صنف واحد بمعزل</td>
+</tr>
+<tr>
+<td>اختبار الانحدار (Regression)</td>
+<td>إعادة تشغيل الاختبارات القديمة للتأكد من أن التغيير لم يُعطِّل
+شيئًا</td>
+</tr>
+<tr>
+<td>خطأ نحوي/زمن تشغيل/منطقي</td>
+<td>أخطاء تُكتشَف وقت الترجمة/أثناء التنفيذ/كنتائج خاطئة</td>
+</tr>
+<tr>
+<td>الشلّال (Waterfall)</td>
+<td>نموذج SDLC تسلسلي — تُكمَل كل مرحلة قبل التالية</td>
+</tr>
+<tr>
+<td>أجايل (Agile)</td>
+<td>عائلة طرق تكرارية متكيّفة (Scrum، ‏Kanban)</td>
+</tr>
+<tr>
+<td>DevOps</td>
+<td>توحيد التطوير والتشغيل عبر الأتمتة (CI/CD)</td>
+</tr>
+<tr>
+<td>التحكم في الإصدارات (VCS)</td>
+<td>نظام يسجّل تغييرات الملفات عبر الزمن</td>
+</tr>
+<tr>
+<td>Git</td>
+<td>نظام تحكم موزّع في الإصدارات</td>
+</tr>
+<tr>
+<td>الفرع/الدمج (Branch/Merge)</td>
+<td>خطّ عمل مستقل / إعادة دمجه في الخط الرئيسي</td>
+</tr>
+<tr>
+<td>الالتزام (Commit)</td>
+<td>لقطة محفوظة من المشروع في Git</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p><em>الجلسة القادمة (العملي 4.1): العمل بنظام التحكم في الإصدارات Git
+— تهيئة مستودع، وتهيئة التغييرات والتزامها، وإنشاء فرع ودمجه.</em></p>
+
+</main>
+<footer>© 2025–2026 علي محمود منصور. جميع الحقوق محفوظة.</footer>
+</body>
+</html>

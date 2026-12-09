@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2025-2026 Ali Mansour (A. M. Mansour, ICTIS SFedU). All rights reserved. Proprietary work protected by copyright law (Civil Code of the Russian Federation, Part IV; Berne Convention). Viewing on the author's site only. No copying, modification, redistribution, reuse of this code or use for training machine-learning models without the author's prior written permission. See COPYRIGHT.md. -->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المحاضرة الخامسة —
+عوامل التفريع والحلقات — Intuitio</title>
+<style>
+  :root { color-scheme: light dark; --bg: #fbfaf7; --fg: #1d1f24; --muted: #5d6470; --line: #dcdfe5; --card: #f1f0ec; --accent: #0b6fa4; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0d1117; --fg: #e6edf3; --muted: #9aa4b2; --line: #2a313c; --card: #161b22; --accent: #4cc9f0; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: "Segoe UI", Tahoma, "Noto Naskh Arabic", "Geeza Pro", sans-serif;
+         font-size: 1.08rem; line-height: 1.95; }
+  header { position: sticky; top: 0; display: flex; gap: 14px; align-items: center; padding: 10px 18px; background: var(--card);
+           border-bottom: 1px solid var(--line); font-size: .92rem; }
+  header a { color: var(--accent); text-decoration: none; }
+  header b { color: var(--accent); letter-spacing: .03em; }
+  main { max-width: 860px; margin: 0 auto; padding: 26px 20px 70px; }
+  h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 6px; }
+  h2 { font-size: 1.3rem; margin: 2.1em 0 .5em; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 1.1rem; margin: 1.6em 0 .4em; }
+  a { color: var(--accent); }
+  blockquote { margin: 1em 0; padding: 8px 16px; border-inline-start: 3px solid var(--accent); background: var(--card); color: var(--muted); }
+  blockquote p { margin: .3em 0; }
+  code { font-family: Consolas, "Cascadia Code", monospace; font-size: .92em; direction: ltr; unicode-bidi: embed;
+         background: var(--card); padding: 1px 5px; border-radius: 4px; }
+  pre { direction: ltr; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px;
+        overflow-x: auto; line-height: 1.55; font-size: .9rem; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  table { border-collapse: collapse; width: 100%; margin: 1.2em 0; font-size: .96rem; display: block; overflow-x: auto; }
+  th, td { border: 1px solid var(--line); padding: 7px 11px; text-align: start; vertical-align: top; }
+  th { background: var(--card); }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
+  footer { max-width: 860px; margin: 0 auto; padding: 0 20px 40px; color: var(--muted); font-size: .85rem; }
+</style>
+</head>
+<body>
+<header><b>Intuitio</b><a href="../../index.html#/course/programming">→ العودة إلى المقرر</a></header>
+<main>
+<h1 id="المحاضرة-الخامسة-عوامل-التفريع-والحلقات">المحاضرة الخامسة —
+عوامل التفريع والحلقات</h1>
+<h2 id="التحكم-في-تدفق-البرنامج-باختيار-المسار-وتكرار-التنفيذ">التحكم في
+تدفّق البرنامج باختيار المسار وتكرار التنفيذ</h2>
+<blockquote>
+<p><strong>الوحدة:</strong> 2 — التفريع والحلقات <strong>المدة:</strong>
+ساعتان أكاديميتان</p>
+</blockquote>
+<hr />
+<h2 id="ما-ستتعلمه-في-هذه-المحاضرة">ما ستتعلمه في هذه المحاضرة</h2>
+<p>بنهاية هذه المحاضرة، ستكون قادراً على:</p>
+<ul>
+<li>كتابة سلاسل <strong>التفريع الشرطي</strong> (if/else if/else — إف /
+إيلس-إف / إيلس) للتعامل مع حالات متعددة</li>
+<li>كتابة جملة <code>switch</code> مع <code>case</code>
+و<code>break</code> و<code>default</code> وفهم متى تستخدمها</li>
+<li>كتابة حلقات <code>for</code> و<code>while</code>
+و<code>do-while</code> واختيار الأنسب لكل مسألة</li>
+<li>استخدام <code>break</code> و<code>continue</code> للتحكم في تنفيذ
+الحلقات</li>
+<li>تطبيق الأنماط الشائعة: <strong>المراكم</strong> (Accumulator —
+أَكيوميولِيتر)، الحد الأدنى والأقصى، الحلقة ذات <strong>القيمة
+الحارسة</strong> (Sentinel — سينتينِل)، وحلقة التحقق من صحة الإدخال</li>
+</ul>
+<p><strong>الفكرة الجوهرية:</strong> كل برنامج مبني من ثلاث هياكل تحكّم —
+<strong>التتابع</strong> (Sequence — سيكوِنس) الذي تعلّمناه في المحاضرات
+1–4، <strong>الاختيار</strong> (Selection — سيليكشن)
+بـ<code>if</code>/<code>switch</code>، و<strong>التكرار</strong>
+(Repetition — ريبيتيشن)
+بـ<code>for</code>/<code>while</code>/<code>do-while</code>. أي خوارزمية
+قابلة للبرمجة يمكن كتابتها بهذه الأدوات الثلاث وحدها.</p>
+<hr />
+<h2 id="جملة-if-والتفريع">1. جملة <code>if</code> والتفريع</h2>
+<h3 id="if-else"><code>if</code> / <code>else</code></h3>
+<pre class="c"><code>if (الشرط) {
+    /* يُنفَّذ عندما يكون الشرط صحيحاً (غير صفر) */
+} else {
+    /* يُنفَّذ عندما يكون الشرط خاطئاً (صفر) */
+}</code></pre>
+<p><strong>الشرط</strong> (Condition — كوندِيشن) هو أي تعبير ينتج عدداً
+صحيحاً: الصفر يعني <strong>خاطئ</strong> (False — فولس)، وأي قيمة غير
+صفرية تعني <strong>صحيح</strong> (True — ترو). استخدم <strong>الأقواس
+المعقوصة</strong> (Curly Braces — كيرلي بريسيز) دائماً — حتى مع جملة
+واحدة — لأن حذفها مصدر معروف للأخطاء.</p>
+<p><strong>مثال — تصنيف درجة الحرارة:</strong></p>
+<pre class="c"><code>double celsius;
+printf(&quot;أدخل درجة الحرارة: &quot;);
+scanf(&quot;%lf&quot;, &amp;celsius);
+
+if (celsius &gt; 37.0) {
+    printf(&quot;تحذير: حمّى!\n&quot;);
+} else {
+    printf(&quot;درجة الحرارة طبيعية.\n&quot;);
+}</code></pre>
+<h3 id="سلسلة-ifelse-ifelse">سلسلة
+<code>if</code>/<code>else if</code>/<code>else</code></h3>
+<pre class="c"><code>if (score &gt;= 90) {
+    printf(&quot;الدرجة: ممتاز\n&quot;);
+} else if (score &gt;= 80) {
+    printf(&quot;الدرجة: جيد جداً\n&quot;);
+} else if (score &gt;= 70) {
+    printf(&quot;الدرجة: جيد\n&quot;);
+} else if (score &gt;= 60) {
+    printf(&quot;الدرجة: مقبول\n&quot;);
+} else {
+    printf(&quot;الدرجة: راسب\n&quot;);
+}</code></pre>
+<p>تُفحص الشروط <strong>من الأعلى إلى الأسفل</strong>؛ أول شرط صحيح تُنفَّذ
+جملته وتُتخطّى البقية. لهذا يكفي كتابة <code>&gt;= 80</code> دون الاهتمام
+بما هو فوق 90، لأن الشرط <code>score &gt;= 90</code> يُختبر قبله ويمنعه
+من الوصول إلى <code>&gt;= 80</code> إذا كانت الدرجة 95.</p>
+<h3 id="فخ-else-الضائع-dangling-else-دانغلينغ-إيلس">فخّ <code>else</code>
+الضائع (Dangling Else — دانغلينغ إيلس)</h3>
+<pre class="c"><code>/* غامض — لا تفعل هذا */
+if (a &gt; 0)
+    if (a &gt; 10)
+        printf(&quot;كبير موجب\n&quot;);
+else
+    printf(&quot;غير موجب\n&quot;);   /* تتعلق بالـif الداخلية، لا الخارجية! */</code></pre>
+<p>في لغة C، يرتبط <code>else</code> دائماً بأقرب <code>if</code> سابق
+غير مقترن به — بصرف النظر عن <strong>المسافة البادئة</strong>
+(Indentation — إنديِنتيشن). <strong>الحل الوحيد: استخدام الأقواس المعقوصة
+دائماً.</strong></p>
+<pre class="c"><code>if (a &gt; 0) {
+    if (a &gt; 10) {
+        printf(&quot;كبير موجب\n&quot;);
+    }
+} else {
+    printf(&quot;غير موجب\n&quot;);
+}</code></pre>
+<hr />
+<h2 id="جملة-switch">2. جملة <code>switch</code></h2>
+<pre class="c"><code>switch (التعبير) {
+    case القيمة1:
+        /* الجمل */
+        break;
+    case القيمة2:
+        /* الجمل */
+        break;
+    default:
+        /* يُنفَّذ عندما لا يطابق أي case */
+}</code></pre>
+<p><strong>القواعد الأساسية:</strong> - <strong>التعبير</strong>
+(Expression — إكسبريشن) يجب أن ينتج <strong>عدداً صحيحاً أو حرفاً</strong>
+— لا أعداداً عائمة ولا سلاسل. - كل <strong>تسمية</strong> (Label — لِيبل)
+<code>case</code> يجب أن تكون <strong>ثابتاً وقت الترجمة</strong>
+(Compile-Time Constant — كومبايل-تايم كونستانت) — لا متغيراً. -
+<strong><code>break</code></strong> ضروري لإنهاء الـ<code>switch</code>
+بعد كل حالة. بدونه، يتسرّب التنفيذ إلى الـ<code>case</code> التالية — وهو
+<strong>التسرّب</strong> (Fall-Through — فول-ثرو) — وهو خطأ في أغلب
+الأحيان. - <strong><code>default</code></strong> اختياري لكن موصى به
+بقوة — فهو يلتقط أي قيمة لم يطابقها أي <code>case</code>.</p>
+<p><strong>مثال — قائمة خيارات:</strong></p>
+<pre class="c"><code>int choice;
+printf(&quot;1) لعبة جديدة  2) تحميل  3) خروج\nاختيارك: &quot;);
+scanf(&quot;%d&quot;, &amp;choice);
+
+switch (choice) {
+    case 1:
+        printf(&quot;بدء لعبة جديدة...\n&quot;);
+        break;
+    case 2:
+        printf(&quot;جاري التحميل...\n&quot;);
+        break;
+    case 3:
+        printf(&quot;وداعاً!\n&quot;);
+        break;
+    default:
+        printf(&quot;اختيار غير صالح. أدخل 1 أو 2 أو 3.\n&quot;);
+}</code></pre>
+<p><strong>التسرّب المقصود — تجميع الحالات:</strong></p>
+<pre class="c"><code>switch (day) {
+    case 1: case 2: case 3: case 4: case 5:
+        printf(&quot;يوم عمل\n&quot;);
+        break;
+    case 6: case 7:
+        printf(&quot;عطلة نهاية أسبوع\n&quot;);
+        break;
+}</code></pre>
+<p>تسمية <code>case</code> فارغة تتسرّب إلى التالية — هذا هو الأسلوب
+المعتاد لتجميع حالات متعددة تحت إجراء واحد.</p>
+<p><strong>متى تستخدم <code>switch</code> ومتى تستخدم
+<code>if</code>/<code>else</code>:</strong> - <code>switch</code> للقيم
+الصحيحة أو الحرفية المحددة. - <code>if</code>/<code>else</code> للمدى
+(<code>&gt;= 80</code>)، والأعداد العائمة، والشروط المركّبة.</p>
+<hr />
+<h2 id="حلقة-for">3. حلقة <code>for</code></h2>
+<pre class="c"><code>for (التهيئة; الشرط; التحديث) {
+    /* جسم الحلقة */
+}</code></pre>
+<table>
+<colgroup>
+<col style="width: 35%" />
+<col style="width: 35%" />
+<col style="width: 30%" />
+</colgroup>
+<thead>
+<tr>
+<th>الجزء</th>
+<th>الغرض</th>
+<th>مثال</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>التهيئة (Initialization — إنيشيلِيزيشن)</td>
+<td>يُنفَّذ مرة واحدة قبل البدء</td>
+<td><code>int i = 1</code></td>
+</tr>
+<tr>
+<td>الشرط (Condition — كوندِيشن)</td>
+<td>يُفحص قبل كل دورة؛ الحلقة تنتهي عند الخطأ</td>
+<td><code>i &lt;= 10</code></td>
+</tr>
+<tr>
+<td>التحديث (Update — أَبديت)</td>
+<td>يُنفَّذ بعد كل دورة</td>
+<td><code>i++</code></td>
+</tr>
+</tbody>
+</table>
+<pre class="c"><code>for (int i = 1; i &lt;= 10; i++) {
+    printf(&quot;%d\n&quot;, i);   /* يطبع 1 حتى 10 */
+}</code></pre>
+<h3 id="فخ-الخطأ-بمقدار-واحد-off-by-one-error-أوف-باي-وان-إرور">فخّ الخطأ
+بمقدار واحد (Off-by-One Error — أوف-باي-وان إرور)</h3>
+<pre class="c"><code>for (int i = 0; i &lt; 10; i++)  { }  /* 10 دورات: 0,1,...,9  */
+for (int i = 1; i &lt;= 10; i++) { }  /* 10 دورات: 1,2,...,10 */
+for (int i = 0; i &lt;= 10; i++) { }  /* 11 دورة — خطأ في الغالب */</code></pre>
+<p>اسأل دائماً: <em>كم مرة سيُنفَّذ جسم هذه الحلقة بالضبط؟</em></p>
+<ul>
+<li>استخدم <code>i = 0; i &lt; n</code> عند التكرار على
+<strong>مصفوفة</strong> (Array — أَريِي) بعناصر <code>n</code> (المصفوفات
+تبدأ من 0 في C — المحاضرة 6).</li>
+<li>استخدم <code>i = 1; i &lt;= n</code> عند العدّ من 1 إلى n.</li>
+</ul>
+<h3 id="الحلقات-المتداخلة-nested-loops-نستد-لوبس">الحلقات المتداخلة
+(Nested Loops — نِستد لوبس)</h3>
+<pre class="c"><code>for (int i = 1; i &lt;= 3; i++) {
+    for (int j = 1; j &lt;= 3; j++) {
+        printf(&quot;%d*%d=%d  &quot;, i, j, i * j);
+    }
+    printf(&quot;\n&quot;);
+}</code></pre>
+<p>الحلقة الداخلية تُكتمل بالكامل لكل قيمة من <strong>عدّاد</strong>
+(Counter — كاونتر) الحلقة الخارجية. عدد الدورات الكلي: عدد الخارجية ×
+عدد الداخلية = 3 × 3 = 9.</p>
+<hr />
+<h2 id="حلقة-while">4. حلقة <code>while</code></h2>
+<pre class="c"><code>while (الشرط) {
+    /* جسم الحلقة */
+}</code></pre>
+<p>يُفحص الشرط <strong>قبل</strong> كل <strong>دورة</strong> (Iteration —
+إيتِريشن). إذا كان خاطئاً من البداية، لا يُنفَّذ الجسم أبداً. استخدم
+<code>while</code> عندما لا تعرف عدد الدورات مسبقاً.</p>
+<pre class="c"><code>int n = 64;
+while (n &gt; 1) {
+    n /= 2;
+}
+/* n = 1 الآن */</code></pre>
+<p><strong>حلقة ذات قيمة حارسة (Sentinel-Controlled Loop —
+سينتينِل-كونترولد لوب):</strong></p>
+<pre class="c"><code>int value, sum = 0, count = 0;
+printf(&quot;أدخل أعداداً صحيحة (-1 للإنهاء):\n&quot;);
+while (scanf(&quot;%d&quot;, &amp;value) == 1 &amp;&amp; value != -1) {
+    sum += value;
+    count++;
+}</code></pre>
+<p><strong>القيمة الحارسة</strong> <code>value != -1</code> تُشير إلى
+نهاية الإدخال. الشرط المزدوج يتحقق أيضاً من نجاح <code>scanf</code>
+(إعادته <code>1</code>) قبل فحص القيمة.</p>
+<hr />
+<h2 id="حلقة-do-while">5. حلقة <code>do-while</code></h2>
+<pre class="c"><code>do {
+    /* جسم الحلقة — يُنفَّذ دائماً مرة واحدة على الأقل */
+} while (الشرط);</code></pre>
+<p>يُفحص الشرط <strong>بعد</strong> كل دورة. الجسم يُنفَّذ دائماً مرة على
+الأقل — حتى لو كان الشرط خاطئاً منذ البداية. هذا يجعلها الأنسب للقوائم
+التفاعلية والتحقق من صحة الإدخال:</p>
+<pre class="c"><code>int choice;
+do {
+    printf(&quot;1) جديد  2) تحميل  3) خروج\nاختيارك: &quot;);
+    scanf(&quot;%d&quot;, &amp;choice);
+    if (choice &lt; 1 || choice &gt; 3)
+        printf(&quot;اختيار غير صالح. حاول مجدداً.\n&quot;);
+} while (choice &lt; 1 || choice &gt; 3);</code></pre>
+<p>تستمر الحلقة في السؤال حتى يُدخل المستخدم اختياراً صالحاً بين 1 و3.</p>
+<hr />
+<h2 id="break-وcontinue">6. <code>break</code>
+و<code>continue</code></h2>
+<pre class="c"><code>for (int i = 0; i &lt; 10; i++) {
+    if (i == 5) break;       /* اخرج من الحلقة — يطبع 0,1,2,3,4 */
+    printf(&quot;%d\n&quot;, i);
+}
+
+for (int i = 0; i &lt; 10; i++) {
+    if (i % 2 == 0) continue; /* تخطَّ الأزواج — يطبع 1,3,5,7,9 */
+    printf(&quot;%d\n&quot;, i);
+}</code></pre>
+<ul>
+<li><strong><code>break</code></strong> — يخرج فوراً من
+<strong>أقرب</strong> <code>for</code> أو <code>while</code> أو
+<code>do-while</code> أو <code>switch</code> محيط.</li>
+<li><strong><code>continue</code></strong> — يتخطّى بقية الدورة الحالية؛
+في <code>for</code> يقفز إلى خطوة التحديث.</li>
+<li>كلاهما يؤثر على <strong>الحلقة الداخلية فقط</strong> عند
+التداخل.</li>
+</ul>
+<hr />
+<h2 id="اختيار-الحلقة-المناسبة">7. اختيار الحلقة المناسبة</h2>
+<table>
+<thead>
+<tr>
+<th>الحالة</th>
+<th>الأنسب</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>عدد الدورات معروف مسبقاً</td>
+<td><code>for</code></td>
+</tr>
+<tr>
+<td>عدد الدورات غير معروف، يُفحص الشرط أولاً</td>
+<td><code>while</code></td>
+</tr>
+<tr>
+<td>يجب تنفيذ الجسم مرة واحدة على الأقل</td>
+<td><code>do-while</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="الأنماط-الشائعة">الأنماط الشائعة</h2>
+<p><strong>المراكم (Accumulator — أَكيوميولِيتر):</strong></p>
+<pre class="c"><code>int sum = 0;
+for (int i = 1; i &lt;= n; i++) sum += i;</code></pre>
+<p><strong>الحد الأدنى والأقصى — ابدأ بأول عنصر:</strong></p>
+<pre class="c"><code>int min = a[0], max = a[0];
+for (int i = 1; i &lt; n; i++) {
+    if (a[i] &lt; min) min = a[i];
+    if (a[i] &gt; max) max = a[i];
+}</code></pre>
+<p><strong>التحقق من صحة الإدخال:</strong></p>
+<pre class="c"><code>int age;
+do {
+    printf(&quot;أدخل العمر (1–120): &quot;);
+    scanf(&quot;%d&quot;, &amp;age);
+} while (age &lt; 1 || age &gt; 120);</code></pre>
+<hr />
+<h2 id="ملخص">ملخص</h2>
+<ol type="1">
+<li><strong><code>if</code>/<code>else if</code>/<code>else</code></strong>
+— الشروط من الأعلى للأسفل؛ أول صحيح يُنفَّذ؛ استخدم الأقواس المعقوصة دائماً؛
+<code>else</code> يرتبط بأقرب <code>if</code>.</li>
+<li><strong><code>switch</code></strong> — قيم صحيحة أو حرفية محددة؛
+<code>break</code> يمنع التسرّب؛ <code>default</code> يلتقط ما تبقّى.</li>
+<li><strong><code>for</code></strong> — عدد الدورات معروف؛
+<code>(تهيئة; شرط; تحديث)</code>؛ انتبه لخطأ الواحد.</li>
+<li><strong><code>while</code></strong> — يُفحص الشرط أولاً؛ قد لا يُنفَّذ
+الجسم أبداً.</li>
+<li><strong><code>do-while</code></strong> — الجسم ينفَّذ مرة على الأقل؛
+مثالي للقوائم والتحقق من الإدخال.</li>
+<li><strong><code>break</code> / <code>continue</code></strong> — خروج
+مقابل تخطٍّ؛ الحلقة الداخلية فقط.</li>
+</ol>
+<hr />
+<h2 id="المصطلحات-الأساسية">المصطلحات الأساسية</h2>
+<table>
+<colgroup>
+<col style="width: 36%" />
+<col style="width: 41%" />
+<col style="width: 21%" />
+</colgroup>
+<thead>
+<tr>
+<th>المصطلح العربي</th>
+<th>الإنجليزي (نطق)</th>
+<th>التعريف</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>if</code> / <code>else</code></td>
+<td>if / else (إف / إيلس)</td>
+<td>يختار أحد مسارَي الكود بناءً على شرط</td>
+</tr>
+<tr>
+<td><code>else if</code></td>
+<td>else if (إيلس-إف)</td>
+<td>شرط إضافي في السلسلة، يُختبر فقط إذا كانت جميع الشروط السابقة
+خاطئة</td>
+</tr>
+<tr>
+<td>else الضائع</td>
+<td>Dangling Else (دانغلينغ إيلس)</td>
+<td>غموض في تحديد أي <code>if</code> يرتبط به <code>else</code>؛ يُحلّ
+بالأقواس المعقوصة</td>
+</tr>
+<tr>
+<td><code>switch</code></td>
+<td>switch (سويتش)</td>
+<td>تفريع يعتمد على القيمة الصحيحة الدقيقة لتعبير ما</td>
+</tr>
+<tr>
+<td><code>case</code> / <code>default</code></td>
+<td>case / default (كيس / ديفولت)</td>
+<td>تسميات داخل <code>switch</code>؛ <code>default</code> يطابق أي قيمة
+لم تطابقها <code>case</code></td>
+</tr>
+<tr>
+<td>التسرّب</td>
+<td>Fall-Through (فول-ثرو)</td>
+<td>انتقال التنفيذ إلى <code>case</code> التالية عند غياب
+<code>break</code></td>
+</tr>
+<tr>
+<td><code>break</code></td>
+<td>break (بريك)</td>
+<td>يخرج فوراً من الحلقة أو <code>switch</code> المحيطة</td>
+</tr>
+<tr>
+<td>حلقة <code>for</code></td>
+<td>for loop (فور لوب)</td>
+<td>حلقة عدّ بتهيئة وشرط وتحديث في الرأس</td>
+</tr>
+<tr>
+<td>حلقة <code>while</code></td>
+<td>while loop (وايل لوب)</td>
+<td>حلقة اختبار مسبق: يُفحص الشرط قبل كل دورة</td>
+</tr>
+<tr>
+<td>حلقة <code>do-while</code></td>
+<td>do-while loop (دو-وايل لوب)</td>
+<td>حلقة اختبار لاحق: الجسم ينفَّذ أولاً، الشرط يُفحص بعده</td>
+</tr>
+<tr>
+<td>خطأ الواحد</td>
+<td>Off-by-One Error (أوف-باي-وان إرور)</td>
+<td>حلقة تُنفَّذ دورة زائدة أو ناقصة بسبب شرط حدودي خاطئ</td>
+</tr>
+<tr>
+<td><code>continue</code></td>
+<td>continue (كونتينيو)</td>
+<td>يتخطّى بقية الدورة الحالية وينتقل إلى التالية</td>
+</tr>
+<tr>
+<td>القيمة الحارسة</td>
+<td>Sentinel Value (سينتينِل فاليو)</td>
+<td>قيمة خاصة (مثل <code>-1</code>) تُشير إلى نهاية الإدخال</td>
+</tr>
+<tr>
+<td>المراكم</td>
+<td>Accumulator (أَكيوميولِيتر)</td>
+<td>متغير يُهيَّأ قبل الحلقة ويتراكم عبر الدورات</td>
+</tr>
+<tr>
+<td>حلقات متداخلة</td>
+<td>Nested Loops (نِستد لوبس)</td>
+<td>حلقة يحتوي جسمها على حلقة أخرى</td>
+</tr>
+<tr>
+<td>دورة</td>
+<td>Iteration (إيتِريشن)</td>
+<td>تنفيذ جسم الحلقة مرة واحدة</td>
+</tr>
+<tr>
+<td>عدّاد الحلقة</td>
+<td>Loop Counter (لوب كاونتر)</td>
+<td>متغير يتتبّع عدد مرات التنفيذ</td>
+</tr>
+<tr>
+<td>التتابع</td>
+<td>Sequence (سيكوِنس)</td>
+<td>تنفيذ التعليمات بالترتيب سطراً بعد سطر بلا تفريع</td>
+</tr>
+<tr>
+<td>الاختيار</td>
+<td>Selection (سيليكشن)</td>
+<td>اختيار مسار تنفيذي بناءً على شرط
+(<code>if</code>/<code>switch</code>)</td>
+</tr>
+<tr>
+<td>التكرار</td>
+<td>Repetition (ريبيتيشن)</td>
+<td>تنفيذ كتلة من الكود مراراً
+(<code>for</code>/<code>while</code>/<code>do-while</code>)</td>
+</tr>
+<tr>
+<td>الأقواس المعقوصة</td>
+<td>Curly Braces (كيرلي بريسيز)</td>
+<td><code>{ }</code> تُحدِّد بداية ونهاية كتلة الكود</td>
+</tr>
+<tr>
+<td>المسافة البادئة</td>
+<td>Indentation (إنديِنتيشن)</td>
+<td>إزاحة الكود بمسافات لإظهار البنية الهرمية؛ لا تؤثر على تنفيذ C</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="أمثلة-محلولة">أمثلة محلولة</h2>
+<h3 id="مثال-1-تصنيف-المثلث">مثال 1 — تصنيف المثلث</h3>
+<pre class="c"><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    double a, b, c;
+    printf(&quot;أدخل أطوال الأضلاع الثلاثة: &quot;);
+    scanf(&quot;%lf %lf %lf&quot;, &amp;a, &amp;b, &amp;c);
+
+    if (a + b &lt;= c || a + c &lt;= b || b + c &lt;= a) {
+        printf(&quot;ليس مثلثاً صالحاً.\n&quot;);
+    } else if (a == b &amp;&amp; b == c) {
+        printf(&quot;مثلث متساوي الأضلاع.\n&quot;);
+    } else if (a == b || b == c || a == c) {
+        printf(&quot;مثلث متساوي الساقين.\n&quot;);
+    } else {
+        printf(&quot;مثلث مختلف الأضلاع.\n&quot;);
+    }
+    return 0;
+}</code></pre>
+<p>يُفحص <strong>متباينة المثلث</strong> (Triangle Inequality — ترايأنغل
+إينيكوِليتي) أولاً لأن الشروط التالية تفترض وجود مثلث صالح. البدء بالحالة
+الاستثنائية ثم الأقل شيوعاً وصولاً إلى العام — نمط جيد في سلاسل
+<code>if</code>/<code>else if</code>.</p>
+<hr />
+<h3 id="مثال-2-مجموع-ومتوسط-بحلقة-while">مثال 2 — مجموع ومتوسط بحلقة
+<code>while</code></h3>
+<pre class="c"><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    double value, sum = 0.0;
+    int count = 0;
+
+    printf(&quot;أدخل أعداداً (0 للإنهاء):\n&quot;);
+    scanf(&quot;%lf&quot;, &amp;value);
+
+    while (value != 0.0) {
+        sum += value;
+        count++;
+        scanf(&quot;%lf&quot;, &amp;value);
+    }
+
+    if (count == 0) {
+        printf(&quot;لم تُدخَل أي أعداد.\n&quot;);
+    } else {
+        printf(&quot;العدد: %d  المجموع: %.2f  المتوسط: %.2f\n&quot;,
+               count, sum, sum / count);
+    }
+    return 0;
+}</code></pre>
+<p><strong>القراءة التمهيدية</strong> (Priming Read — برايمينغ ريد) —
+قراءة <code>scanf</code> الأولى قبل الحلقة — تُعطي الـ<code>while</code>
+قيمة لفحصها في أول دورة. القيمة الحارسة <code>0.0</code> قابلة للتمثيل
+بدقة في IEEE-754، لذا مقارنة <code>!= 0.0</code> آمنة هنا.</p>
+<hr />
+<h3 id="مثال-3-fizzbuzz">مثال 3 — FizzBuzz</h3>
+<pre class="c"><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    for (int i = 1; i &lt;= 20; i++) {
+        if (i % 15 == 0) {
+            printf(&quot;FizzBuzz\n&quot;);
+        } else if (i % 3 == 0) {
+            printf(&quot;Fizz\n&quot;);
+        } else if (i % 5 == 0) {
+            printf(&quot;Buzz\n&quot;);
+        } else {
+            printf(&quot;%d\n&quot;, i);
+        }
+    }
+    return 0;
+}</code></pre>
+<p>يجب فحص <code>i % 15 == 0</code> قبل <code>i % 3 == 0</code>، لأن
+العدد 15 يحقّق كلا الشرطَين. لو جاء <code>i % 3 == 0</code> أولاً، طُبع
+“Fizz” فقط بدل “FizzBuzz”. ترتيب الشروط في سلسلة
+<code>if</code>/<code>else if</code> يحدد أيّها يُنفَّذ عند تحقّق شروط متعددة
+في آنٍ واحد.</p>
+<hr />
+<h2 id="أسئلة-للنقاش-والمراجعة">أسئلة للنقاش والمراجعة</h2>
+<ol type="1">
+<li>اكتب سلسلة <code>if</code>/<code>else if</code>/<code>else</code>
+تطبع “سالب” أو “صفر” أو “موجب” لعدد صحيح. تتبّعها للإدخال
+<code>0</code>.</li>
+<li>ماذا يحدث في <code>switch</code> عند نسيان <code>break</code>؟ أعطِ
+مثالاً يُسبّب خطأً ومثالاً آخر يكون التسرّب فيه مقصوداً.</li>
+<li>اكتب حلقة <code>for</code> تطبع كل الأعداد الزوجية من 2 إلى 20. كم
+دورة ستُنفَّذ؟</li>
+<li>ما الفرق بين <code>while</code> و<code>do-while</code>؟ أعطِ موقفاً
+يكون فيه كل منهما الأنسب.</li>
+<li>ما خطأ الواحد؟ أي شرط حدودي يجمع العناصر <code>a[0]</code> إلى
+<code>a[4]</code> بشكل صحيح: <code>i &lt; 5</code> أم
+<code>i &lt;= 4</code> أم <code>i &lt;= 5</code>؟</li>
+<li>في مثال FizzBuzz، لماذا يجب فحص <code>i % 15 == 0</code> قبل
+<code>i % 3 == 0</code>؟</li>
+<li>اكتب حلقة <code>do-while</code> تطلب من المستخدم إدخال عدد موجب
+وتستمر حتى يفعل، ثم تطبع جذره التربيعي.</li>
+<li>ماذا يفعل <code>break</code> داخل حلقات متداخلة؟ أيّ الحلقتَين
+تخرج؟</li>
+</ol>
+<hr />
+<h2 id="التحضير-للمحاضرة-السادسة">التحضير للمحاضرة السادسة</h2>
+<p>المحاضرة القادمة: <strong>المصفوفات والمؤشرات</strong> — التصريح
+والفهرسة وحساب المؤشرات وتمرير المصفوفات إلى الدوال.</p>
+<p>قبل المحاضرة 6: 1. اكتب برنامجاً يقرأ 5 أعداد صحيحة ويطبع الأكبر
+والأصغر. 2. نفِّذ FizzBuzz من 1 إلى 100. 3. <em>(تحدٍّ اختياري)</em> اكتب
+برنامجاً يطبع مثلث باسكال (Pascal’s Triangle — باسكالز ترايأنغل) حتى الصف
+الخامس باستخدام حلقات <code>for</code> متداخلة.</p>
+
+</main>
+<footer>© 2025–2026 علي محمود منصور. جميع الحقوق محفوظة.</footer>
+</body>
+</html>

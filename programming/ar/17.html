@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2025-2026 Ali Mansour (A. M. Mansour, ICTIS SFedU). All rights reserved. Proprietary work protected by copyright law (Civil Code of the Russian Federation, Part IV; Berne Convention). Viewing on the author's site only. No copying, modification, redistribution, reuse of this code or use for training machine-learning models without the author's prior written permission. See COPYRIGHT.md. -->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المحاضرة 17 —
+المكتبات القياسية وتحويل الأنواع — Intuitio</title>
+<style>
+  :root { color-scheme: light dark; --bg: #fbfaf7; --fg: #1d1f24; --muted: #5d6470; --line: #dcdfe5; --card: #f1f0ec; --accent: #0b6fa4; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0d1117; --fg: #e6edf3; --muted: #9aa4b2; --line: #2a313c; --card: #161b22; --accent: #4cc9f0; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: "Segoe UI", Tahoma, "Noto Naskh Arabic", "Geeza Pro", sans-serif;
+         font-size: 1.08rem; line-height: 1.95; }
+  header { position: sticky; top: 0; display: flex; gap: 14px; align-items: center; padding: 10px 18px; background: var(--card);
+           border-bottom: 1px solid var(--line); font-size: .92rem; }
+  header a { color: var(--accent); text-decoration: none; }
+  header b { color: var(--accent); letter-spacing: .03em; }
+  main { max-width: 860px; margin: 0 auto; padding: 26px 20px 70px; }
+  h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 6px; }
+  h2 { font-size: 1.3rem; margin: 2.1em 0 .5em; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 1.1rem; margin: 1.6em 0 .4em; }
+  a { color: var(--accent); }
+  blockquote { margin: 1em 0; padding: 8px 16px; border-inline-start: 3px solid var(--accent); background: var(--card); color: var(--muted); }
+  blockquote p { margin: .3em 0; }
+  code { font-family: Consolas, "Cascadia Code", monospace; font-size: .92em; direction: ltr; unicode-bidi: embed;
+         background: var(--card); padding: 1px 5px; border-radius: 4px; }
+  pre { direction: ltr; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px;
+        overflow-x: auto; line-height: 1.55; font-size: .9rem; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  table { border-collapse: collapse; width: 100%; margin: 1.2em 0; font-size: .96rem; display: block; overflow-x: auto; }
+  th, td { border: 1px solid var(--line); padding: 7px 11px; text-align: start; vertical-align: top; }
+  th { background: var(--card); }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
+  footer { max-width: 860px; margin: 0 auto; padding: 0 20px 40px; color: var(--muted); font-size: .85rem; }
+</style>
+</head>
+<body>
+<header><b>Intuitio</b><a href="../../index.html#/course/programming">→ العودة إلى المقرر</a></header>
+<main>
+<h1 id="المحاضرة-17-المكتبات-القياسية-وتحويل-الأنواع">المحاضرة 17 —
+المكتبات القياسية وتحويل الأنواع</h1>
+<blockquote>
+<p><strong>المدرّس:</strong> د. علي محمود منصور، دكتوراه في الذكاء
+الاصطناعي والتعلم الآلي</p>
+</blockquote>
+<h2 id="ملاحظات-الطالب">ملاحظات الطالب</h2>
+<p><strong>الوحدة 8 · المحاضرة 17</strong></p>
+<hr />
+<h2 id="لماذا-المكتبات-القياسية">0. لماذا المكتبات القياسية؟</h2>
+<p>في كل مرة تستدعي فيها <code>printf</code> أو <code>malloc</code> أو
+<code>sqrt</code>، أنت في الواقع تستخدم المكتبة القياسية للغة C — وهي
+شيفرة كتبها وتحقق منها خبراء على مدار خمسين عاماً. المكتبة القياسية ليست
+سحراً؛ إنها شيفرة C/C++ عادية تُرفق مع كل مترجم. إن فهم ما تقدمه المكتبة
+يجنّبك إعادة اختراع العجلة، وعادةً بشكل أسوأ مما هو موجود.</p>
+<p><strong>مقارنة بين كتابة كودك الخاص واستخدام المكتبة
+القياسية:</strong></p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 39%" />
+<col style="width: 39%" />
+</colgroup>
+<thead>
+<tr>
+<th>المعيار</th>
+<th>كتابة كودك الخاص</th>
+<th>المكتبة القياسية</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>الصحة</td>
+<td>سهل الوقوع في أخطاء الحالات الطرفية</td>
+<td>مُختبر من قِبل ملايين المستخدمين</td>
+</tr>
+<tr>
+<td>قابلية النقل</td>
+<td>مرتبط بافتراضات منصتك</td>
+<td>يعمل على Linux وWindows وmacOS والأنظمة المدمجة</td>
+</tr>
+<tr>
+<td>الأداء</td>
+<td>صعب المنافسة بدون خبرة عميقة</td>
+<td>يستخدم في الغالب تحسينات خاصة بالمعالج</td>
+</tr>
+<tr>
+<td>الصيانة</td>
+<td>أنت مسؤول عن الأخطاء إلى الأبد</td>
+<td>الأخطاء تُصلَح في المصدر الأصلي</td>
+</tr>
+</tbody>
+</table>
+<p><strong>أهم ترويسات المكتبة القياسية التي ستستخدمها:</strong></p>
+<table>
+<colgroup>
+<col style="width: 58%" />
+<col style="width: 41%" />
+</colgroup>
+<thead>
+<tr>
+<th>الترويسة</th>
+<th>الغرض</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;stdio.h&gt;</code></td>
+<td>الإدخال والإخراج (غُطِّيت في المحاضرتين 4 و9)</td>
+</tr>
+<tr>
+<td><code>&lt;stdlib.h&gt;</code></td>
+<td>أدوات عامة: الترتيب، الذاكرة، الأعداد العشوائية، التحكم
+بالبرنامج</td>
+</tr>
+<tr>
+<td><code>&lt;string.h&gt;</code></td>
+<td>عمليات المحارف والذاكرة الخام</td>
+</tr>
+<tr>
+<td><code>&lt;math.h&gt;</code></td>
+<td>الرياضيات (يستلزم الربط مع <code>-lm</code>)</td>
+</tr>
+<tr>
+<td><code>&lt;time.h&gt;</code></td>
+<td>قياس الزمن والتواريخ</td>
+</tr>
+<tr>
+<td><code>&lt;ctype.h&gt;</code></td>
+<td>تصنيف المحارف وتحويلها</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="الترويسة-stdlib.h-الأدوات-العامة">1. الترويسة
+<code>&lt;stdlib.h&gt;</code> — الأدوات العامة</h2>
+<h3 id="الترتيب-باستخدام-qsort">1.1 الترتيب باستخدام
+<code>qsort</code></h3>
+<p>الدالة <code>qsort</code> (كيو-سورت — qsort) تُرتّب أيّ مصفوفة من أيّ نوع
+باستخدام دالة مقارنة تُزوّدها أنت.</p>
+<pre class="c"><code>#include &lt;stdio.h&gt;      /* printf */
+#include &lt;stdlib.h&gt;     /* qsort */
+
+/* دالة المقارنة: تُعيد قيمة سالبة أو صفر أو موجبة */
+int compare_int(const void *a, const void *b) {
+    int ia = *(const int *)a;   /* تحويل مؤشر void إلى int ثم إلغاء الإشارة */
+    int ib = *(const int *)b;   /* نفس الشيء لـ b */
+    if (ia &lt; ib) return -1;     /* ia يأتي قبل ib في الترتيب */
+    if (ia &gt; ib) return  1;     /* ia يأتي بعد ib في الترتيب */
+    return 0;                   /* القيمتان متساويتان */
+}
+
+int main(void) {
+    int arr[] = {5, 2, 8, 1, 9, 3};        /* مصفوفة غير مرتبة */
+    int n = sizeof(arr) / sizeof(arr[0]);   /* عدد العناصر */
+    qsort(arr, n, sizeof(int), compare_int);/* الترتيب في مكانه */
+    for (int i = 0; i &lt; n; i++) {
+        printf(&quot;%d &quot;, arr[i]);              /* طباعة القيم المرتبة */
+    }
+    printf(&quot;\n&quot;);
+    return 0;
+}
+/* الناتج: 1 2 3 5 8 9 */</code></pre>
+<p><strong>عقد دالة المقارنة:</strong> تُعيد قيمة <code>&lt; 0</code> إذا
+كان يجب أن يسبق <code>*a</code> العنصرَ <code>*b</code>، وتُعيد
+<code>0</code> إذا كانا متساويين، و<code>&gt; 0</code> إذا كان يجب أن
+يتبع <code>*a</code> العنصرَ <code>*b</code>.</p>
+<p><strong>لماذا لا نكتب <code>return ia - ib</code>؟</strong> إذا كان
+<code>ia = INT_MIN</code> و<code>ib = 1</code>، فإن الطرح يُصيب بتجاوز
+(Overflow — أوفر-فلو) ينتج عنه قيمة موجبة كبيرة خاطئة. النسخة
+بالـ<code>if</code> صريحة وآمنة دائماً، وهي الأفضل للتعلم.</p>
+<blockquote>
+<p><strong>مثال واقعي:</strong> ترتيب قائمة درجات الامتحانات من الأدنى
+إلى الأعلى لتحديد الطلاب الذين يحتاجون إلى جلسات دعم إضافية.</p>
+</blockquote>
+<h3 id="البحث-باستخدام-bsearch">1.2 البحث باستخدام
+<code>bsearch</code></h3>
+<p>الدالة <code>bsearch</code> (بي-سيرش — bsearch) تُنفّذ البحث الثنائي
+على مصفوفة <strong>مُرتَّبة مسبقاً</strong>. إذا لم تكن المصفوفة مُرتَّبة، فإن
+النتيجة غير محددة.</p>
+<pre class="c"><code>#include &lt;stdio.h&gt;      /* printf */
+#include &lt;stdlib.h&gt;     /* qsort, bsearch */
+
+int compare_int(const void *a, const void *b) {
+    int ia = *(const int *)a;              /* إلغاء إشارة a */
+    int ib = *(const int *)b;              /* إلغاء إشارة b */
+    if (ia &lt; ib) return -1;               /* ia يأتي قبل ib */
+    if (ia &gt; ib) return  1;               /* ia يأتي بعد ib */
+    return 0;                             /* متساويان */
+}
+
+int main(void) {
+    int arr[] = {1, 3, 5, 7, 9, 11};       /* يجب أن تكون مرتبة قبل bsearch */
+    int n = sizeof(arr) / sizeof(arr[0]);   /* عدد العناصر */
+    int key = 7;                            /* القيمة المطلوب إيجادها */
+    int *result = bsearch(&amp;key, arr, n, sizeof(int), compare_int);
+    if (result != NULL) {                   /* NULL يعني لم يُوجد */
+        printf(&quot;وُجد %d في الموضع %td\n&quot;, *result, result - arr);
+    } else {
+        printf(&quot;لم يُوجد\n&quot;);
+    }
+    return 0;
+}</code></pre>
+<blockquote>
+<p><strong>مثال واقعي:</strong> البحث عن رقم طالب في قائمة معرّفات مُرتَّبة
+— O(log n) بدلاً من فحص القائمة بالكامل.</p>
+</blockquote>
+<h3 id="الأعداد-العشوائية-rand-وsrand">1.3 الأعداد العشوائية —
+<code>rand</code> و<code>srand</code></h3>
+<pre class="c"><code>#include &lt;stdio.h&gt;      /* printf */
+#include &lt;stdlib.h&gt;     /* rand, srand */
+#include &lt;time.h&gt;       /* time */
+
+int main(void) {
+    srand((unsigned int)time(NULL));  /* البذرة بالوقت الحالي لتسلسل مختلف في كل تشغيل */
+    for (int i = 0; i &lt; 5; i++) {
+        int r = rand() % 100;         /* عدد عشوائي في النطاق [0, 99] */
+        printf(&quot;%d\n&quot;, r);            /* طباعة كل عدد عشوائي */
+    }
+    return 0;
+}</code></pre>
+<p><strong>تحذير:</strong> الدالة <code>rand()</code> ليست آمنة تشفيرياً.
+لا تستخدمها أبداً في الكود الأمني (كلمات المرور، المفاتيح). استخدم واجهات
+برمجة المنصة (<code>/dev/urandom</code> في Linux،
+<code>BCryptGenRandom</code> في Windows) للأغراض الأمنية.</p>
+<hr />
+<h2 id="stdlib.h-إدارة-الذاكرة-والتحكم-بالبرنامج">2.
+<code>&lt;stdlib.h&gt;</code> — إدارة الذاكرة والتحكم بالبرنامج</h2>
+<h3 id="التخصيص-الديناميكي-للذاكرة-مراجعة-من-المحاضرة-10">2.1 التخصيص
+الديناميكي للذاكرة (مراجعة من المحاضرة 10)</h3>
+<pre class="c"><code>#include &lt;stdio.h&gt;      /* printf, perror */
+#include &lt;stdlib.h&gt;     /* malloc, calloc, realloc, free */
+
+int main(void) {
+    int n = 5;
+    int *a = malloc(n * sizeof(int));     /* تخصيص كتلة غير مهيأة */
+    if (a == NULL) { perror(&quot;malloc&quot;); return 1; }  /* تحقق دائماً */
+
+    int *b = calloc(n, sizeof(int));      /* تخصيص وتهيئة بالأصفار */
+    if (b == NULL) { perror(&quot;calloc&quot;); free(a); return 1; }
+
+    for (int i = 0; i &lt; n; i++) a[i] = i + 1;  /* ملء a بالقيم 1..5 */
+
+    int *c = realloc(a, (n + 3) * sizeof(int)); /* توسيع الكتلة */
+    if (c == NULL) { perror(&quot;realloc&quot;); free(a); free(b); return 1; }
+    a = c;                                /* realloc قد تُعيد مؤشراً مختلفاً */
+
+    free(a);     /* تحرير الذاكرة */
+    free(b);     /* تحرير الذاكرة */
+    return 0;
+}</code></pre>
+<h3 id="إنهاء-البرنامج-exit-وatexit">2.2 إنهاء البرنامج —
+<code>exit</code> و<code>atexit</code></h3>
+<pre class="c"><code>#include &lt;stdio.h&gt;     /* printf */
+#include &lt;stdlib.h&gt;    /* exit, atexit, EXIT_SUCCESS, EXIT_FAILURE */
+
+void cleanup(void) {
+    printf(&quot;تنظيف يُنفَّذ عند الخروج\n&quot;);   /* تُنفَّذ عند exit */
+}
+
+int main(void) {
+    atexit(cleanup);                      /* تسجيل دالة التنظيف */
+    FILE *f = fopen(&quot;data.txt&quot;, &quot;r&quot;);
+    if (f == NULL) {
+        fprintf(stderr, &quot;لا يمكن فتح الملف\n&quot;);
+        exit(EXIT_FAILURE);               /* خروج بكود فشل؛ cleanup تُنفَّذ */
+    }
+    fclose(f);
+    return EXIT_SUCCESS;
+}</code></pre>
+<hr />
+<h2 id="string.h-دوال-الذاكرة">3. <code>&lt;string.h&gt;</code> — دوال
+الذاكرة</h2>
+<p>تعمل دوال الذاكرة في <code>&lt;string.h&gt;</code> على البايتات الخام
+— لا تهتم بمحرف الإنهاء الصفري وتعمل مع أي نوع بيانات.</p>
+<h3 id="memcpy-نسخ-مناطق-غير-متداخلة">3.1 <code>memcpy</code> — نسخ
+مناطق غير متداخلة</h3>
+<pre class="c"><code>#include &lt;stdio.h&gt;     /* printf */
+#include &lt;string.h&gt;    /* memcpy */
+
+int main(void) {
+    int src[] = {10, 20, 30, 40, 50};     /* مصفوفة المصدر */
+    int dst[5];                            /* المصفوفة الوجهة (غير مهيأة) */
+    memcpy(dst, src, 5 * sizeof(int));     /* نسخ 5 × 4 = 20 بايت */
+    for (int i = 0; i &lt; 5; i++) {
+        printf(&quot;%d &quot;, dst[i]);             /* التحقق من النسخ */
+    }
+    printf(&quot;\n&quot;);
+    return 0;
+}
+/* الناتج: 10 20 30 40 50 */</code></pre>
+<p><strong>القاعدة:</strong> لا تستخدم <code>memcpy</code> عندما يتداخل
+المصدر والوجهة — استخدم <code>memmove</code> بدلاً من ذلك.</p>
+<h3 id="memmove-آمنة-مع-المناطق-المتداخلة">3.2 <code>memmove</code> —
+آمنة مع المناطق المتداخلة</h3>
+<pre class="c"><code>#include &lt;stdio.h&gt;     /* printf */
+#include &lt;string.h&gt;    /* memmove */
+
+int main(void) {
+    int arr[] = {1, 2, 3, 4, 5};
+    /* إزاحة العناصر يميناً بمقدار موضع واحد (مناطق متداخلة) */
+    memmove(&amp;arr[1], &amp;arr[0], 4 * sizeof(int)); /* آمنة حتى مع التداخل */
+    arr[0] = 99;                               /* ملء الموضع المُخلَى */
+    for (int i = 0; i &lt; 5; i++) {
+        printf(&quot;%d &quot;, arr[i]);
+    }
+    printf(&quot;\n&quot;);
+    return 0;
+}
+/* الناتج: 99 1 2 3 4 */</code></pre>
+<h3 id="memset-ملء-الذاكرة-بقيمة-بايت">3.3 <code>memset</code> — ملء
+الذاكرة بقيمة بايت</h3>
+<pre class="c"><code>#include &lt;stdio.h&gt;     /* printf */
+#include &lt;string.h&gt;    /* memset */
+
+int main(void) {
+    char buf[10];
+    memset(buf, 0, sizeof(buf));     /* ملء المخزن بالأصفار (نمط آمن) */
+    memset(buf, &#39;*&#39;, 5);             /* ملء أول 5 بايتات بـ &#39;*&#39; */
+    buf[5] = &#39;\0&#39;;                   /* إضافة محرف الإنهاء */
+    printf(&quot;%s\n&quot;, buf);             /* يطبع: ***** */
+    return 0;
+}</code></pre>
+<p><strong>تحذير:</strong> <code>memset(arr, 0, n * sizeof(int))</code>
+تُصفّر مصفوفة <code>int</code> بشكل صحيح. أما
+<code>memset(arr, 1, ...)</code> فلا تضبط الأعداد الصحيحة على 1 — بل
+تضبط كل بايت على <code>0x01</code>، مما يعطي
+<code>0x01010101 = 16843009</code>.</p>
+<hr />
+<h2 id="math.h-الرياضيات">4. <code>&lt;math.h&gt;</code> —
+الرياضيات</h2>
+<p>يتطلب دائماً الربط مع <code>-lm</code> في Linux/macOS:
+<code>gcc program.c -o program -lm</code></p>
+<pre class="c"><code>#include &lt;stdio.h&gt;     /* printf */
+#include &lt;math.h&gt;      /* sqrt, pow, fabs, ceil, floor, round */
+
+int main(void) {
+    double x = 2.0;
+    printf(&quot;sqrt(2)   = %.6f\n&quot;, sqrt(x));        /* الجذر التربيعي */
+    printf(&quot;2^10      = %.0f\n&quot;,  pow(2.0, 10.0)); /* الأس */
+    printf(&quot;|-3.7|    = %.1f\n&quot;,  fabs(-3.7));      /* القيمة المطلقة */
+    printf(&quot;ceil(3.2) = %.1f\n&quot;,  ceil(3.2));        /* التقريب للأعلى */
+    printf(&quot;floor(3.8)= %.1f\n&quot;,  floor(3.8));       /* التقريب للأسفل */
+    printf(&quot;round(3.5)= %.1f\n&quot;,  round(3.5));       /* التقريب للأقرب */
+    return 0;
+}</code></pre>
+<p><strong>استخدم <code>fabs</code> للأعداد العشرية، وليس
+<code>abs</code>.</strong> الدالة <code>abs</code> موجودة في
+<code>&lt;stdlib.h&gt;</code> وتعمل على <code>int</code>؛ استدعاء
+<code>abs(-3.7)</code> يُبتر القيمة إلى <code>int</code> بصمت.</p>
+<hr />
+<h2 id="math.h-الدقة-العددية-ومعالجة-الأخطاء">5.
+<code>&lt;math.h&gt;</code> — الدقة العددية ومعالجة الأخطاء</h2>
+<p>تُشير دوال الرياضيات إلى الأخطاء من خلال <code>errno</code> (المُعرَّف في
+<code>&lt;errno.h&gt;</code>).</p>
+<pre class="c"><code>#include &lt;stdio.h&gt;     /* printf */
+#include &lt;math.h&gt;      /* sqrt, exp */
+#include &lt;errno.h&gt;     /* errno, EDOM, ERANGE */
+#include &lt;string.h&gt;    /* strerror */
+
+int main(void) {
+    errno = 0;                              /* مسح errno قبل الاستدعاء */
+    double bad = sqrt(-1.0);               /* خطأ في المجال: جذر عدد سالب */
+    if (errno == EDOM) {
+        printf(&quot;خطأ في المجال: %s\n&quot;, strerror(errno));
+    }
+
+    errno = 0;
+    double huge = exp(1000.0);             /* النتيجة كبيرة جداً → HUGE_VAL */
+    if (errno == ERANGE) {
+        printf(&quot;خطأ في النطاق: النتيجة = %g\n&quot;, huge);
+    }
+
+    /* fma: الضرب والجمع المدمجان، أكثر دقة من a*b + c */
+    double precise = fma(1.0, 1e-15, 1.0);
+    printf(&quot;نتيجة fma: %.20f\n&quot;, precise);
+    return 0;
+}</code></pre>
+<p><strong>الثوابت:</strong> <code>M_PI</code> و<code>M_E</code> هي
+امتدادات POSIX (ليست معيارية في C99). للأمان، عرّف ثوابتك الخاصة:</p>
+<pre class="c"><code>#define MY_PI 3.14159265358979323846
+#define MY_E  2.71828182845904523536</code></pre>
+<hr />
+<h2 id="time.h-الزمن-والتواريخ">6. <code>&lt;time.h&gt;</code> — الزمن
+والتواريخ</h2>
+<h3 id="قياس-الزمن-المنقضي-باستخدام-clock">6.1 قياس الزمن المنقضي
+باستخدام <code>clock</code></h3>
+<pre class="c"><code>#include &lt;stdio.h&gt;     /* printf */
+#include &lt;time.h&gt;      /* clock, clock_t, CLOCKS_PER_SEC */
+
+long long sum_to(long long n) {
+    long long s = 0;
+    for (long long i = 1; i &lt;= n; i++) s += i; /* حساب المجموع ببطء */
+    return s;
+}
+
+int main(void) {
+    clock_t start = clock();              /* ساعة المعالج قبل التنفيذ */
+    long long result = sum_to(100000000LL);
+    clock_t end = clock();                /* ساعة المعالج بعد التنفيذ */
+    double elapsed = (double)(end - start) / CLOCKS_PER_SEC; /* التحويل للثواني */
+    printf(&quot;المجموع = %lld، الوقت = %.3f ثانية\n&quot;, result, elapsed);
+    return 0;
+}</code></pre>
+<h3 id="الوقت-التقويمي-باستخدام-strftime">6.2 الوقت التقويمي باستخدام
+<code>strftime</code></h3>
+<pre class="c"><code>#include &lt;stdio.h&gt;     /* printf */
+#include &lt;time.h&gt;      /* time, localtime, strftime */
+
+int main(void) {
+    time_t now = time(NULL);              /* ثوانٍ منذ 1970-01-01 */
+    struct tm *local = localtime(&amp;now);  /* تحويل إلى وقت محلي مُفكَّك */
+    char buf[64];
+    strftime(buf, sizeof(buf), &quot;%Y-%m-%d %H:%M:%S&quot;, local); /* تنسيق كنص */
+    printf(&quot;التاريخ والوقت الحاليان: %s\n&quot;, buf);
+    return 0;
+}
+/* مثال على الناتج: التاريخ والوقت الحاليان: 2026-11-23 10:30:45 */</code></pre>
+<blockquote>
+<p><strong>مثال واقعي:</strong> تسجيل أحداث النظام بطابع زمني مقروء حتى
+يتمكن المهندسون من تشخيص المشكلات لاحقاً.</p>
+</blockquote>
+<hr />
+<h2 id="ctype.h-تصنيف-المحارف">7. <code>&lt;ctype.h&gt;</code> — تصنيف
+المحارف</h2>
+<pre class="c"><code>#include &lt;stdio.h&gt;     /* printf */
+#include &lt;ctype.h&gt;     /* isdigit, isalpha, isspace, toupper, tolower */
+
+int main(void) {
+    printf(&quot;isdigit(&#39;3&#39;): %d\n&quot;, isdigit(&#39;3&#39;));    /* غير صفري = صحيح */
+    printf(&quot;isalpha(&#39;a&#39;): %d\n&quot;, isalpha(&#39;a&#39;));    /* غير صفري = صحيح */
+    printf(&quot;isspace(&#39; &#39;): %d\n&quot;, isspace(&#39; &#39;));    /* غير صفري = صحيح */
+    printf(&quot;toupper(&#39;a&#39;): %c\n&quot;, (char)toupper(&#39;a&#39;)); /* &#39;A&#39; */
+    printf(&quot;tolower(&#39;Z&#39;): %c\n&quot;, (char)tolower(&#39;Z&#39;)); /* &#39;z&#39; */
+    return 0;
+}</code></pre>
+<p><strong>تحذير حاسم:</strong> تأخذ هذه الدوال
+<code>unsigned char</code> أو <code>EOF</code>، وليس <code>char</code>
+مباشرةً. في الأنظمة التي يكون فيها <code>char</code> موقَّعاً، قيمة بايت مثل
+<code>0xC0</code> (بايت UTF-8) تصبح سالبة — سلوك غير محدد.</p>
+<pre class="c"><code>/* خطأ — سلوك غير محدد إذا كان c محرفاً موقَّعاً بالبت العالي مضبوطاً */
+if (isdigit(c)) { ... }
+
+/* صحيح */
+if (isdigit((unsigned char)c)) { ... }</code></pre>
+<hr />
+<h2 id="ctype.h-الإعدادات-المحلية-والتدويل">8.
+<code>&lt;ctype.h&gt;</code> — الإعدادات المحلية والتدويل</h2>
+<p>تُهيئ الدالة <code>setlocale</code> (ست-لوكيل — setlocale) الإعدادات
+المحلية لـ C — تؤثر على كيفية تنسيق <code>printf</code> للأعداد وكيفية
+تصنيف دوال <code>ctype</code> للمحارف.</p>
+<pre class="c"><code>#include &lt;stdio.h&gt;     /* printf */
+#include &lt;locale.h&gt;    /* setlocale, LC_ALL */
+#include &lt;ctype.h&gt;     /* isalpha */
+
+int main(void) {
+    setlocale(LC_ALL, &quot;&quot;);                   /* استخدام إعدادات النظام المحلية */
+    /* في الإعدادات المحلية الروسية، قد تُصنَّف أحرف السيريلية كأحرف هجائية */
+    unsigned char c = 0xC0;                  /* الحرف &#39;А&#39; الروسي في Windows-1251 */
+    printf(&quot;isalpha(0xC0): %d\n&quot;, isalpha(c));
+    return 0;
+}</code></pre>
+<p><strong>العلاقة بالمحاضرة 16:</strong> أظهرت المحاضرة 16 كيفية طباعة
+سلاسل UTF-8 باستخدام <code>setlocale</code> و<code>wprintf</code>. ههنا
+نفس استدعاء <code>setlocale</code> يغيّر أيضاً سلوك دوال
+<code>ctype</code> — إذ تنتمي كلتاهما إلى نفس نظام الإعدادات
+المحلية.</p>
+<hr />
+<h2 id="تحويل-الأنواع-السلسلة-العدد">9. تحويل الأنواع — السلسلة ↔︎
+العدد</h2>
+<h3 id="الدالة-atoi-الخطرة">9.1 الدالة <code>atoi</code> — الخطرة</h3>
+<pre class="c"><code>#include &lt;stdio.h&gt;    /* printf */
+#include &lt;stdlib.h&gt;   /* atoi */
+
+int main(void) {
+    int n   = atoi(&quot;42&quot;);           /* &quot;42&quot; → 42 */
+    int bad = atoi(&quot;hello&quot;);        /* &quot;hello&quot; → 0 (لا إبلاغ عن خطأ!) */
+    int ov  = atoi(&quot;99999999999&quot;);  /* تجاوز → سلوك غير محدد */
+    printf(&quot;%d %d %d\n&quot;, n, bad, ov);
+    return 0;
+}</code></pre>
+<p><strong>لا تستخدم <code>atoi</code> في الكود الإنتاجي أبداً.</strong>
+لا توجد طريقة للتمييز بين <code>"hello"</code> و<code>"0"</code> وتُسبّب
+سلوكاً غير محدد عند التجاوز.</p>
+<h3 id="الدالة-strtol-البديل-الآمن">9.2 الدالة <code>strtol</code> —
+البديل الآمن</h3>
+<pre class="c"><code>#include &lt;stdio.h&gt;     /* printf */
+#include &lt;stdlib.h&gt;    /* strtol */
+#include &lt;errno.h&gt;     /* errno, ERANGE */
+
+int main(void) {
+    const char *input = &quot;  42abc&quot;;     /* مسافات بادئة + بقايا بعد الرقم */
+    char *endptr;                       /* سيشير إلى حيث توقف التحويل */
+    errno = 0;                          /* مسح قبل الاستدعاء */
+    long val = strtol(input, &amp;endptr, 10);  /* أساس 10 */
+
+    if (errno == ERANGE) {
+        printf(&quot;تجاوز!\n&quot;);
+    } else if (endptr == input) {
+        printf(&quot;لم تُعثر على أرقام\n&quot;);
+    } else {
+        printf(&quot;القيمة: %ld، توقف عند: &#39;%s&#39;\n&quot;, val, endptr);
+        /* الناتج: القيمة: 42، توقف عند: &#39;abc&#39; */
+    }
+    return 0;
+}</code></pre>
+<blockquote>
+<p><strong>مثال واقعي:</strong> تحليل وسيطات سطر الأوامر أو قيم ملف
+الإعداد حيث قد يكون الإدخال مشوهاً.</p>
+</blockquote>
+<h3 id="الدوال-stdstoi-stdstod-في-c">9.3 الدوال <code>std::stoi</code> /
+<code>std::stod</code> في C++</h3>
+<pre class="cpp"><code>#include &lt;iostream&gt;    /* cout, cerr */
+#include &lt;string&gt;      /* std::string, std::stoi, std::stod */
+#include &lt;stdexcept&gt;   /* std::invalid_argument, std::out_of_range */
+
+int main() {
+    try {
+        int n    = std::stoi(&quot;42&quot;);        /* سلسلة → int */
+        double d = std::stod(&quot;3.14&quot;);      /* سلسلة → double */
+        std::cout &lt;&lt; n &lt;&lt; &quot; &quot; &lt;&lt; d &lt;&lt; &quot;\n&quot;;   /* يطبع: 42 3.14 */
+
+        int bad = std::stoi(&quot;hello&quot;);     /* تُطلق std::invalid_argument */
+    } catch (const std::invalid_argument &amp;e) {
+        std::cerr &lt;&lt; &quot;إدخال خاطئ: &quot; &lt;&lt; e.what() &lt;&lt; &quot;\n&quot;;
+    } catch (const std::out_of_range &amp;e) {
+        std::cerr &lt;&lt; &quot;تجاوز: &quot; &lt;&lt; e.what() &lt;&lt; &quot;\n&quot;;
+    }
+    return 0;
+}</code></pre>
+<hr />
+<h2 id="مكتبة-القوالب-القياسية-stdvector-وstdstring">10. مكتبة القوالب
+القياسية — <code>std::vector</code> و<code>std::string</code></h2>
+<pre class="cpp"><code>#include &lt;iostream&gt;    /* cout */
+#include &lt;vector&gt;      /* std::vector */
+#include &lt;string&gt;      /* std::string */
+
+int main() {
+    std::vector&lt;int&gt; v = {5, 1, 8, 2, 9};  /* مصفوفة ديناميكية */
+    v.push_back(3);                          /* إضافة عنصر في النهاية */
+    v.pop_back();                            /* إزالة آخر عنصر */
+    std::cout &lt;&lt; &quot;الحجم: &quot; &lt;&lt; v.size() &lt;&lt; &quot;\n&quot;;  /* يطبع 5 */
+    for (int x : v) std::cout &lt;&lt; x &lt;&lt; &quot; &quot;;        /* حلقة range-for */
+    std::cout &lt;&lt; &quot;\n&quot;;
+
+    std::string s = &quot;مرحباً بالعالم!&quot;;    /* سلسلة مُدارة تلقائياً */
+    std::cout &lt;&lt; s.length() &lt;&lt; &quot;\n&quot;;       /* الطول بدون محرف الإنهاء */
+    return 0;
+}</code></pre>
+<hr />
+<h2 id="خوارزميات-مكتبة-القوالب-القياسية">11. خوارزميات مكتبة القوالب
+القياسية</h2>
+<p>توفر الترويسة <code>&lt;algorithm&gt;</code> خوارزميات عامة تعمل مع
+أي حاوية. تعمل على <strong>المُكرِّرات</strong> (Iterators — إيتيريتورز)
+وهي كائنات شبيهة بالمؤشرات تشير إلى عناصر الحاويات.</p>
+<pre class="cpp"><code>#include &lt;iostream&gt;    /* cout */
+#include &lt;vector&gt;      /* std::vector */
+#include &lt;algorithm&gt;   /* std::sort, std::min_element, std::max_element, std::count_if */
+#include &lt;numeric&gt;     /* std::accumulate */
+
+int main() {
+    std::vector&lt;int&gt; v = {5, 1, 8, 2, 9, 3};
+
+    /* ترتيب تصاعدي باستخدام lambda */
+    std::sort(v.begin(), v.end(), [](int a, int b){ return a &lt; b; });
+    for (int x : v) std::cout &lt;&lt; x &lt;&lt; &quot; &quot;;  /* 1 2 3 5 8 9 */
+    std::cout &lt;&lt; &quot;\n&quot;;
+
+    /* الأدنى والأعلى */
+    auto minIt = std::min_element(v.begin(), v.end());
+    auto maxIt = std::max_element(v.begin(), v.end());
+    std::cout &lt;&lt; &quot;أدنى=&quot; &lt;&lt; *minIt &lt;&lt; &quot; أعلى=&quot; &lt;&lt; *maxIt &lt;&lt; &quot;\n&quot;;
+
+    /* المجموع */
+    int total = std::accumulate(v.begin(), v.end(), 0);
+    std::cout &lt;&lt; &quot;المجموع=&quot; &lt;&lt; total &lt;&lt; &quot;\n&quot;;
+
+    /* عدّ العناصر التي تحقق شرطاً */
+    int evens = std::count_if(v.begin(), v.end(), [](int x){ return x % 2 == 0; });
+    std::cout &lt;&lt; &quot;عدد الأزواج=&quot; &lt;&lt; evens &lt;&lt; &quot;\n&quot;;
+
+    /* البحث الثنائي (يتطلب مصفوفة مرتبة) */
+    bool found = std::binary_search(v.begin(), v.end(), 5);
+    std::cout &lt;&lt; &quot;يحتوي على 5: &quot; &lt;&lt; (found ? &quot;نعم&quot; : &quot;لا&quot;) &lt;&lt; &quot;\n&quot;;
+    return 0;
+}</code></pre>
+<p><strong>لماذا Lambda (لامبدا) أفضل من مؤشرات الدوال:</strong> تُعرَّف
+lambda في مكانها مباشرةً، تُضمَّن من قِبل المترجم (أداء صفري)، ويمكنها التقاط
+المتغيرات المحلية — ما لا تستطيع دالة عادية فعله.</p>
+<blockquote>
+<p><strong>مثال واقعي:</strong> تصفية قائمة الطلاب الذين حصلوا على أقل
+من 50 وترتيبهم حسب الاسم — سطران باستخدام خوارزميات STL، مقابل عشرين
+سطراً بحلقات يدوية.</p>
+</blockquote>
+<hr />
+<h2 id="مقترحات-الصور-التوضيحية">مقترحات الصور التوضيحية</h2>
+<ol type="1">
+<li><strong>مخطط شجرة المكتبة القياسية</strong> — شجرة جذرها “المكتبة
+القياسية للغة C” مع فروع: <code>&lt;stdio.h&gt;</code>
+(الإدخال/الإخراج)، <code>&lt;stdlib.h&gt;</code> (عام)،
+<code>&lt;string.h&gt;</code> (الذاكرة/السلاسل)،
+<code>&lt;math.h&gt;</code> (رياضيات)، <code>&lt;time.h&gt;</code>
+(وقت)، <code>&lt;ctype.h&gt;</code> (محارف)؛ كل ورقة تُظهر 2-3 دوال
+رئيسية.</li>
+<li><strong>مقارنة <code>qsort</code> مقابل
+<code>std::sort</code></strong> — عمودان من الكود جنباً إلى جنب: يسار:
+<code>qsort</code> مع مؤشر دالة المقارنة؛ يمين: <code>std::sort</code>
+مع lambda. سهم يُظهر كيف ينتجان نفس الناتج المرتب.</li>
+<li><strong>تخطيط الذاكرة: <code>std::vector</code> مقابل مصفوفة
+C</strong> — رسمان توضيحيان: (أ) مصفوفة C: كتلة متتالية على
+المكدس/الكومة، حجم ثابت؛ (ب) vector: كتلة تحكم (مؤشر، حجم، سعة) على
+المكدس تشير إلى كتلة بيانات على الكومة يمكن توسيعها.</li>
+<li><strong>مخطط انسيابي لاكتشاف أخطاء <code>strtol</code></strong> —
+سلسلة إدخال ← strtol ← معينات القرار: <code>endptr == input؟</code> (لا
+أرقام)، <code>errno == ERANGE؟</code> (تجاوز)، وإلا قيمة صحيحة مُستخرجة؛
+كل مسار مُعنوَن بما يجب فعله.</li>
+<li><strong>خط أنابيب خوارزميات STL</strong> — رسم حزام ناقل:
+<code>vector</code> ← <code>std::sort</code> ← حاوية مرتبة ←
+<code>std::count_if</code> ← نتيجة العدّ؛ كل خوارزمية تُمثَّل كـ”آلة” مع سهم
+إدخال وسهم إخراج.</li>
+</ol>
+<hr />
+<h2 id="قاموس-المصطلحات">قاموس المصطلحات</h2>
+<table>
+<colgroup>
+<col style="width: 36%" />
+<col style="width: 44%" />
+<col style="width: 19%" />
+</colgroup>
+<thead>
+<tr>
+<th>المصطلح عربي</th>
+<th>المصطلح إنجليزي</th>
+<th>المعنى</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>مكتبة قياسية</td>
+<td>Standard library</td>
+<td>دوال مُصرَّفة مسبقاً تُرفق مع كل مترجم</td>
+</tr>
+<tr>
+<td><code>&lt;stdlib.h&gt;</code></td>
+<td>stdlib.h</td>
+<td>ترويسة الأدوات العامة: الترتيب، الذاكرة، العشوائي</td>
+</tr>
+<tr>
+<td>ترتيب سريع</td>
+<td>qsort</td>
+<td>الدالة القياسية للترتيب في C باستخدام دالة مقارنة</td>
+</tr>
+<tr>
+<td>دالة مقارنة</td>
+<td>Comparator</td>
+<td>دالة تُعيد سالب/صفر/موجب لتعريف الترتيب</td>
+</tr>
+<tr>
+<td>بحث ثنائي</td>
+<td>bsearch</td>
+<td>البحث الثنائي على مصفوفة مُرتَّبة مسبقاً</td>
+</tr>
+<tr>
+<td>عدد شبه عشوائي</td>
+<td>Pseudo-random</td>
+<td>عدد يبدو عشوائياً لكنه قابل للتكرار بنفس البذرة</td>
+</tr>
+<tr>
+<td>بذرة</td>
+<td>Seed</td>
+<td>قيمة ابتداء مولّد الأعداد العشوائية</td>
+</tr>
+<tr>
+<td><code>memcpy</code></td>
+<td>Memory copy</td>
+<td>نسخ بايتات بين مناطق غير متداخلة</td>
+</tr>
+<tr>
+<td><code>memmove</code></td>
+<td>Memory move</td>
+<td>نسخ بايتات بأمان حتى مع التداخل</td>
+</tr>
+<tr>
+<td><code>memset</code></td>
+<td>Memory set</td>
+<td>ملء منطقة ذاكرة بقيمة بايت معينة</td>
+</tr>
+<tr>
+<td><code>memcmp</code></td>
+<td>Memory compare</td>
+<td>مقارنة منطقتي ذاكرة بايتاً بيايت</td>
+</tr>
+<tr>
+<td>قيمة مطلقة</td>
+<td>Absolute value</td>
+<td><code>fabs</code> للأعداد العشرية، <code>abs</code> للأعداد
+الصحيحة</td>
+</tr>
+<tr>
+<td>تجاوز النطاق</td>
+<td>Overflow</td>
+<td>نتيجة تتجاوز النطاق القابل للتمثيل</td>
+</tr>
+<tr>
+<td>خطأ المجال</td>
+<td>Domain error</td>
+<td>وسيطة خارج مجال الدالة (مثل <code>sqrt(-1)</code>)</td>
+</tr>
+<tr>
+<td>خطأ النطاق</td>
+<td>Range error</td>
+<td>نتيجة كبيرة جداً لتمثيلها (<code>exp(1000)</code>)</td>
+</tr>
+<tr>
+<td>تهيئة بالأصفار</td>
+<td>Zero-initialization</td>
+<td>ضبط كل بايت في منطقة الذاكرة على صفر</td>
+</tr>
+<tr>
+<td>وقت المعالج</td>
+<td>CPU time</td>
+<td>مقياس <code>clock_t</code> بوحدات ساعة المعالج</td>
+</tr>
+<tr>
+<td>وقت التقويم</td>
+<td>Calendar time</td>
+<td><code>time_t</code>: ثوانٍ منذ 1970-01-01</td>
+</tr>
+<tr>
+<td>تنسيق الوقت</td>
+<td>Time formatting</td>
+<td><code>strftime</code>: تحويل الوقت المُفكَّك إلى نص</td>
+</tr>
+<tr>
+<td>تصنيف المحارف</td>
+<td>Character classification</td>
+<td>دوال <code>&lt;ctype.h&gt;</code> لاختبار خصائص المحارف</td>
+</tr>
+<tr>
+<td>إعدادات محلية</td>
+<td>Locale</td>
+<td>إعداد يؤثر على تنسيق الأرقام وتصنيف المحارف</td>
+</tr>
+<tr>
+<td>تحويل غير آمن</td>
+<td>Unsafe conversion</td>
+<td><code>atoi</code>: لا تكشف الأخطاء ولا التجاوز</td>
+</tr>
+<tr>
+<td>تحويل آمن</td>
+<td>Safe conversion</td>
+<td><code>strtol</code>: تكتشف الأخطاء عبر <code>endptr</code>
+و<code>errno</code></td>
+</tr>
+<tr>
+<td>استثناء</td>
+<td>Exception</td>
+<td>آلية C++ للإبلاغ عن الأخطاء وإدارتها</td>
+</tr>
+<tr>
+<td>مكرِّر</td>
+<td>Iterator</td>
+<td>كائن شبيه بالمؤشر للتنقل في الحاويات</td>
+</tr>
+<tr>
+<td>لامبدا</td>
+<td>Lambda</td>
+<td>دالة مجهولة الاسم مُعرَّفة في مكانها</td>
+</tr>
+<tr>
+<td>خوارزميات STL</td>
+<td>STL algorithms</td>
+<td>مجموعة <code>&lt;algorithm&gt;</code> من الخوارزميات العامة</td>
+</tr>
+<tr>
+<td>تجميع</td>
+<td>Accumulate</td>
+<td><code>std::accumulate</code>: تجميع النطاق إلى قيمة واحدة</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="أمثلة-محلولة">أمثلة محلولة</h2>
+<h3 id="مثال-محلول-1-ترتيب-مصفوفة-من-البنيات">مثال محلول 1 — ترتيب
+مصفوفة من البنيات</h3>
+<pre class="c"><code>#include &lt;stdio.h&gt;      /* printf */
+#include &lt;stdlib.h&gt;     /* qsort */
+
+typedef struct {
+    char name[50];     /* اسم الطالب */
+    double grade;      /* الدرجة العددية */
+} Student;
+
+int by_grade_desc(const void *a, const void *b) {
+    const Student *sa = (const Student *)a;  /* تحويل لمؤشر بنية */
+    const Student *sb = (const Student *)b;
+    if (sb-&gt;grade &gt; sa-&gt;grade) return 1;     /* sb قبل sa → ترتيب تنازلي */
+    if (sb-&gt;grade &lt; sa-&gt;grade) return -1;
+    return 0;
+}
+
+int main(void) {
+    Student students[] = {
+        {&quot;أحمد&quot;,  87.5},   /* تهيئة مصفوفة البنيات */
+        {&quot;فاطمة&quot;, 92.0},
+        {&quot;علي&quot;,   75.3},
+        {&quot;نور&quot;,   92.0}
+    };
+    int n = sizeof(students) / sizeof(students[0]);
+    qsort(students, n, sizeof(Student), by_grade_desc);
+    for (int i = 0; i &lt; n; i++) {
+        printf(&quot;%-12s %.1f\n&quot;, students[i].name, students[i].grade);
+    }
+    return 0;
+}</code></pre>
+<hr />
+<h3 id="مثال-محلول-2-تحليل-آمن-لعدد-صحيح-من-سطر-الأوامر">مثال محلول 2 —
+تحليل آمن لعدد صحيح من سطر الأوامر</h3>
+<pre class="c"><code>#include &lt;stdio.h&gt;      /* printf, fprintf */
+#include &lt;stdlib.h&gt;     /* strtol */
+#include &lt;errno.h&gt;      /* errno, ERANGE */
+
+int parse_positive_int(const char *s, int *out) {
+    char *end;
+    errno = 0;                                /* مسح قبل الاستدعاء */
+    long val = strtol(s, &amp;end, 10);           /* تحويل للأساس 10 */
+    if (end == s)         return -1;          /* لا أرقام إطلاقاً */
+    if (*end != &#39;\0&#39;)     return -2;          /* بقايا بعد الرقم */
+    if (errno == ERANGE)  return -3;          /* تجاوز */
+    if (val &lt;= 0)         return -4;          /* ليس موجباً */
+    *out = (int)val;
+    return 0;
+}
+
+int main(void) {
+    const char *inputs[] = {&quot;42&quot;, &quot;-5&quot;, &quot;abc&quot;, &quot;99999999999&quot;, &quot;7x&quot;};
+    for (int i = 0; i &lt; 5; i++) {
+        int value;
+        int rc = parse_positive_int(inputs[i], &amp;value);
+        if (rc == 0) printf(&quot;&#39;%s&#39; → %d\n&quot;, inputs[i], value);
+        else         printf(&quot;&#39;%s&#39; → خطأ %d\n&quot;, inputs[i], rc);
+    }
+    return 0;
+}</code></pre>
+<hr />
+<h3 id="مثال-محلول-3-خط-أنابيب-stl-تصفية-ترتيب-تلخيص">مثال محلول 3 — خط
+أنابيب STL: تصفية، ترتيب، تلخيص</h3>
+<pre class="cpp"><code>#include &lt;iostream&gt;    /* cout */
+#include &lt;vector&gt;      /* std::vector */
+#include &lt;algorithm&gt;   /* std::sort, std::count_if, std::remove_if */
+#include &lt;numeric&gt;     /* std::accumulate */
+#include &lt;string&gt;      /* std::string */
+
+struct Student {
+    std::string name;    /* اسم الطالب */
+    double grade;        /* الدرجة العددية */
+};
+
+int main() {
+    std::vector&lt;Student&gt; students = {
+        {&quot;أحمد&quot;, 87.5}, {&quot;فاطمة&quot;, 42.0}, {&quot;علي&quot;, 75.3},
+        {&quot;نور&quot;,  92.0}, {&quot;سارة&quot;, 38.0}
+    };
+
+    /* عدّ الطلاب الراسبين (أقل من 50) */
+    int failing = std::count_if(students.begin(), students.end(),
+        [](const Student &amp;s){ return s.grade &lt; 50.0; });
+    std::cout &lt;&lt; &quot;الراسبون: &quot; &lt;&lt; failing &lt;&lt; &quot;\n&quot;;
+
+    /* حذف الراسبين من القائمة */
+    students.erase(
+        std::remove_if(students.begin(), students.end(),
+            [](const Student &amp;s){ return s.grade &lt; 50.0; }),
+        students.end()
+    );
+
+    /* ترتيب الناجحين تنازلياً حسب الدرجة */
+    std::sort(students.begin(), students.end(),
+        [](const Student &amp;a, const Student &amp;b){ return a.grade &gt; b.grade; });
+
+    /* حساب المتوسط */
+    double sum = std::accumulate(students.begin(), students.end(), 0.0,
+        [](double acc, const Student &amp;s){ return acc + s.grade; });
+    double avg = sum / students.size();
+
+    std::cout &lt;&lt; &quot;الطلاب الناجحون (مرتبون):\n&quot;;
+    for (const auto &amp;s : students)
+        std::cout &lt;&lt; &quot;  &quot; &lt;&lt; s.name &lt;&lt; &quot;: &quot; &lt;&lt; s.grade &lt;&lt; &quot;\n&quot;;
+    std::cout &lt;&lt; &quot;متوسط الناجحين: &quot; &lt;&lt; avg &lt;&lt; &quot;\n&quot;;
+    return 0;
+}</code></pre>
+<hr />
+<h2 id="أسئلة-النقاش">أسئلة النقاش</h2>
+<ol type="1">
+<li>لماذا تكون الصياغة <code>(a &gt; b) - (a &lt; b)</code> أكثر أماناً
+من <code>a - b</code> كدالة مقارنة لـ <code>qsort</code>؟</li>
+<li>متى يجب استخدام <code>memmove</code> بدلاً من <code>memcpy</code>؟
+أعطِ مثالاً ملموساً.</li>
+<li>لماذا يجب تمرير <code>(unsigned char)c</code> إلى
+<code>isdigit</code> / <code>isalpha</code> بدلاً من <code>c</code>
+مباشرةً؟</li>
+<li>ماذا يعني <code>errno == EDOM</code> بعد استدعاء <code>sqrt</code>؟
+ما القيمة التي تُعيدها <code>sqrt(-1.0)</code>؟</li>
+<li>قرأت السلسلة <code>"3.14xyz"</code> من إدخال المستخدم وتريد القيمة
+العددية <code>3.14</code>. أيّ دالة تستخدم؟ وكيف تكتشف اللاحقة
+<code>"xyz"</code>؟</li>
+<li>ما الفرق بين <code>atoi("hello")</code>
+و<code>std::stoi("hello")</code>؟</li>
+<li>لماذا لا تصلح <code>rand()</code> لتوليد كلمات المرور أو مفاتيح
+التشفير؟</li>
+<li>ما Lambda في C++؟ اكتب lambda تُعيد <code>true</code> إذا كان العدد
+الصحيح فردياً.</li>
+<li><code>memset(arr, 0, n * sizeof(int))</code> تُصفّر مصفوفة
+<code>int</code> بشكل صحيح. لكن
+<code>memset(arr, 1, n * sizeof(int))</code> لا تضبط كل عنصر على 1. اشرح
+ما تفعله بالفعل.</li>
+<li><code>std::accumulate(v.begin(), v.end(), 0)</code> فيه خطأ دقيق إذا
+احتوت <code>v</code> على قيم <code>long long</code>. ما هو، وكيف
+تُصلحه؟</li>
+</ol>
+<hr />
+<h2 id="التحضير-للمحاضرة-18">التحضير للمحاضرة 18</h2>
+<p>المحاضرة 18 هي المحاضرة الختامية للمقرر. ستتناول تحليل التعقيد بمفهوم
+Big-O، والبنيات البيانية الأساسية (القائمة المترابطة، المكدس، الطابور،
+جدول التجزئة)، وخوارزميات الترتيب والبحث الكلاسيكية — مما يجمع كل ما
+تعلمناه على مدار الفصل في سياق شامل. تعال مستعداً للمقارنة بين مفاضلات
+الأداء في مختلف النهج.</p>
+
+</main>
+<footer>© 2025–2026 علي محمود منصور. جميع الحقوق محفوظة.</footer>
+</body>
+</html>

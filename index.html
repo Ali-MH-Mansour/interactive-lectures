@@ -14,7 +14,7 @@
       document.documentElement.setAttribute('data-theme', th);
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=20261209220638">
+  <link rel="stylesheet" href="styles.css?v=20261209221123">
   <style>
     /* Portal: courses → lectures → widgets. Dark tokens come from the library stylesheet; the light set is here. */
     :root[data-theme="light"] {
@@ -135,33 +135,33 @@
   <main class="sc-wrap" id="view"></main>
   <footer class="sc-footer" id="footer"></footer>
 
-  <script src="lib/of-explain.js?v=20261209220638"></script>
-  <script src="widgets/of-linear-fit/component.js?v=20261209220638"></script>
-  <script src="widgets/of-linear-fit/explain.js?v=20261209220638"></script>
-  <script src="widgets/of-gradient-descent-1d/component.js?v=20261209220638"></script>
-  <script src="widgets/of-gradient-descent-1d/explain.js?v=20261209220638"></script>
-  <script src="widgets/of-gd-linear-regression/component.js?v=20261209220638"></script>
-  <script src="widgets/of-gd-linear-regression/explain.js?v=20261209220638"></script>
-  <script src="widgets/of-single-neuron/component.js?v=20261209220638"></script>
-  <script src="widgets/of-single-neuron/explain.js?v=20261209220638"></script>
-  <script src="widgets/of-xor-problem/component.js?v=20261209220638"></script>
-  <script src="widgets/of-xor-problem/explain.js?v=20261209220638"></script>
-  <script src="widgets/of-mlp-forward/component.js?v=20261209220638"></script>
-  <script src="widgets/of-mlp-forward/explain.js?v=20261209220638"></script>
-  <script src="widgets/of-backprop-step/component.js?v=20261209220638"></script>
-  <script src="widgets/of-backprop-step/explain.js?v=20261209220638"></script>
-  <script src="widgets/of-kmeans-steps/component.js?v=20261209220638"></script>
-  <script src="widgets/of-kmeans-steps/explain.js?v=20261209220638"></script>
-  <script src="widgets/of-tokenizer/component.js?v=20261209220638"></script>
-  <script src="widgets/of-tokenizer/explain.js?v=20261209220638"></script>
-  <script src="widgets/of-bag-of-words/component.js?v=20261209220638"></script>
-  <script src="widgets/of-bag-of-words/explain.js?v=20261209220638"></script>
-  <script src="widgets/of-tfidf/component.js?v=20261209220638"></script>
-  <script src="widgets/of-tfidf/explain.js?v=20261209220638"></script>
-  <script src="widgets/of-word-embeddings/component.js?v=20261209220638"></script>
-  <script src="widgets/of-word-embeddings/explain.js?v=20261209220638"></script>
-  <script src="./data.js?v=20261209220638"></script>
-  <script src="./about.js?v=20261209220638"></script>
+  <script src="lib/of-explain.js?v=20261209221123"></script>
+  <script src="widgets/of-linear-fit/component.js?v=20261209221123"></script>
+  <script src="widgets/of-linear-fit/explain.js?v=20261209221123"></script>
+  <script src="widgets/of-gradient-descent-1d/component.js?v=20261209221123"></script>
+  <script src="widgets/of-gradient-descent-1d/explain.js?v=20261209221123"></script>
+  <script src="widgets/of-gd-linear-regression/component.js?v=20261209221123"></script>
+  <script src="widgets/of-gd-linear-regression/explain.js?v=20261209221123"></script>
+  <script src="widgets/of-single-neuron/component.js?v=20261209221123"></script>
+  <script src="widgets/of-single-neuron/explain.js?v=20261209221123"></script>
+  <script src="widgets/of-xor-problem/component.js?v=20261209221123"></script>
+  <script src="widgets/of-xor-problem/explain.js?v=20261209221123"></script>
+  <script src="widgets/of-mlp-forward/component.js?v=20261209221123"></script>
+  <script src="widgets/of-mlp-forward/explain.js?v=20261209221123"></script>
+  <script src="widgets/of-backprop-step/component.js?v=20261209221123"></script>
+  <script src="widgets/of-backprop-step/explain.js?v=20261209221123"></script>
+  <script src="widgets/of-kmeans-steps/component.js?v=20261209221123"></script>
+  <script src="widgets/of-kmeans-steps/explain.js?v=20261209221123"></script>
+  <script src="widgets/of-tokenizer/component.js?v=20261209221123"></script>
+  <script src="widgets/of-tokenizer/explain.js?v=20261209221123"></script>
+  <script src="widgets/of-bag-of-words/component.js?v=20261209221123"></script>
+  <script src="widgets/of-bag-of-words/explain.js?v=20261209221123"></script>
+  <script src="widgets/of-tfidf/component.js?v=20261209221123"></script>
+  <script src="widgets/of-tfidf/explain.js?v=20261209221123"></script>
+  <script src="widgets/of-word-embeddings/component.js?v=20261209221123"></script>
+  <script src="widgets/of-word-embeddings/explain.js?v=20261209221123"></script>
+  <script src="./data.js?v=20261209221123"></script>
+  <script src="./about.js?v=20261209221123"></script>
   <script>
     // Routes (hash): #/  · #/course/<id> · #/lecture/<course>/<n>[/<widget>] · #/library · #/widget/<id>
     // A non-empty search box replaces the current view with the search results.
@@ -200,6 +200,8 @@
       filtersBtn: { ru: 'Фильтры и темы', en: 'Filters and topics' }, moreKeys: { ru: 'ещё {n}', en: '{n} more' },
       sSlides: { ru: 'презентаций', en: 'slide decks' },
       slidesChip: { ru: 'слайды', en: 'slides' },
+      arChip: { ru: 'AR', en: 'AR' }, openAr: { ru: 'Текст лекции на арабском · النسخة العربية →', en: 'Lecture text in Arabic · النسخة العربية →' },
+      hAr: { ru: 'на арабском', en: 'in Arabic' },
       slidesTitle: { ru: 'Презентации', en: 'Slides' },
       slidesBtn: { ru: 'Презентации: {n} →', en: 'Slides: {n} →' },
       slidesText: { ru: 'Слайды лекций курса. Презентация открывается в отдельной вкладке; листайте стрелками, клавиша F — на весь экран, Esc — обзор всех слайдов.',
@@ -298,6 +300,7 @@
       ['slides',  'hSlides',  'sld',  (c) => c.lectures.filter((l) => l.slides).length],
       ['widgets', 'hWidgets', 'wid',  (c) => new Set([...(c.widgets || []), ...c.lectures.flatMap((l) => l.widgets || [])]).size],
       ['pages',   'hPages',   'mat',  (c) => c.lectures.reduce((n, l) => n + (l.materials || []).filter((x) => x.url).length, 0)],
+      ['ar',      'hAr',      '',     (c) => c.lectures.filter((l) => l.ar).length],
     ];
     function viewHome() {
       const nLect = COURSES.reduce((n, c) => n + c.lectures.length, 0);
@@ -374,6 +377,7 @@
         const b = [];
         if (l.url) b.push(`<span class="chip live">${t('chapter')}</span>`);
         if (l.slides) b.push(`<span class="chip sld">${t('slidesChip')}</span>`);
+        if (l.ar) b.push(`<span class="chip">${t('arChip')}</span>`);
         if (l.widgets && l.widgets.length) b.push(`<span class="chip wid">${t('widgetsN', { n: l.widgets.length })}</span>`);
         if (l.materials && l.materials.length) b.push(`<span class="chip mat">${t('materialsN', { n: l.materials.length })}</span>`);
         if (l.kind === 'lab') b.unshift(`<span class="chip">${t('lab')}</span>`);
@@ -403,8 +407,9 @@
       return `
         <div class="sc-crumbs"><a href="#/">${t('courses')}</a> / <a href="#/course/${c.id}">${esc(tx(c.title))}</a> /</div>
         <h1 class="sc-title">${unit(c, l)}. ${esc(tx(l.title))}</h1>
-        ${l.url || l.slides ? `<div class="sc-keys">${l.url ? `<a class="sc-btn" href="${l.url}" target="_blank" rel="noopener">${t('openChapter')}</a>` : ''}${
-            l.slides ? `<a class="sc-btn alt" href="${l.slides}" target="_blank" rel="noopener">${t('openSlides')}</a>` : ''}</div>`
+        ${l.url || l.slides || l.ar ? `<div class="sc-keys">${l.url ? `<a class="sc-btn" href="${l.url}" target="_blank" rel="noopener">${t('openChapter')}</a>` : ''}${
+            l.slides ? `<a class="sc-btn alt" href="${l.slides}" target="_blank" rel="noopener">${t('openSlides')}</a>` : ''}${
+            l.ar ? `<a class="sc-btn alt" href="${l.ar}" target="_blank" rel="noopener">${t('openAr')}</a>` : ''}</div>`
                 : (hasVisual(l) ? (mats ? '' : `<p class="sc-lead">${t('chapterSoon')}</p>`) : `<p class="sc-lead">${t('noVisual')}</p>`)}
         ${mats ? `<h2 class="sc-h2">${t('lecMaterials')}</h2><div class="sc-list">${mats}</div>` : ''}
         ${cur ? `<h2 class="sc-h2">${t('lecWidgets')}</h2><div class="sc-tabs">${tabs}</div>

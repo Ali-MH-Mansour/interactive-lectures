@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2025-2026 Ali Mansour (A. M. Mansour, ICTIS SFedU). All rights reserved. Proprietary work protected by copyright law (Civil Code of the Russian Federation, Part IV; Berne Convention). Viewing on the author's site only. No copying, modification, redistribution, reuse of this code or use for training machine-learning models without the author's prior written permission. See COPYRIGHT.md. -->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المحاضرة 7 — السلاسل النصية في
+C/C++ — Intuitio</title>
+<style>
+  :root { color-scheme: light dark; --bg: #fbfaf7; --fg: #1d1f24; --muted: #5d6470; --line: #dcdfe5; --card: #f1f0ec; --accent: #0b6fa4; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0d1117; --fg: #e6edf3; --muted: #9aa4b2; --line: #2a313c; --card: #161b22; --accent: #4cc9f0; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: "Segoe UI", Tahoma, "Noto Naskh Arabic", "Geeza Pro", sans-serif;
+         font-size: 1.08rem; line-height: 1.95; }
+  header { position: sticky; top: 0; display: flex; gap: 14px; align-items: center; padding: 10px 18px; background: var(--card);
+           border-bottom: 1px solid var(--line); font-size: .92rem; }
+  header a { color: var(--accent); text-decoration: none; }
+  header b { color: var(--accent); letter-spacing: .03em; }
+  main { max-width: 860px; margin: 0 auto; padding: 26px 20px 70px; }
+  h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 6px; }
+  h2 { font-size: 1.3rem; margin: 2.1em 0 .5em; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 1.1rem; margin: 1.6em 0 .4em; }
+  a { color: var(--accent); }
+  blockquote { margin: 1em 0; padding: 8px 16px; border-inline-start: 3px solid var(--accent); background: var(--card); color: var(--muted); }
+  blockquote p { margin: .3em 0; }
+  code { font-family: Consolas, "Cascadia Code", monospace; font-size: .92em; direction: ltr; unicode-bidi: embed;
+         background: var(--card); padding: 1px 5px; border-radius: 4px; }
+  pre { direction: ltr; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px;
+        overflow-x: auto; line-height: 1.55; font-size: .9rem; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  table { border-collapse: collapse; width: 100%; margin: 1.2em 0; font-size: .96rem; display: block; overflow-x: auto; }
+  th, td { border: 1px solid var(--line); padding: 7px 11px; text-align: start; vertical-align: top; }
+  th { background: var(--card); }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
+  footer { max-width: 860px; margin: 0 auto; padding: 0 20px 40px; color: var(--muted); font-size: .85rem; }
+</style>
+</head>
+<body>
+<header><b>Intuitio</b><a href="../../index.html#/course/programming">→ العودة إلى المقرر</a></header>
+<main>
+<h1 id="المحاضرة-7-السلاسل-النصية-في-cc">المحاضرة 7 — السلاسل النصية في
+C/C++</h1>
+<blockquote>
+<p><strong>الوحدة 3:</strong> المصفوفات، المؤشرات، السلاسل النصية
+<strong>المتطلبات السابقة:</strong> المحاضرة 6 (المصفوفات والمؤشرات)</p>
+</blockquote>
+<hr />
+<h2 id="مقدمة-كيف-يخزن-الحاسوب-النصوص">مقدمة: كيف يخزّن الحاسوب
+النصوص؟</h2>
+<p>الحاسوب لا يعرف سوى الأرقام — صفرًا وواحدًا. عندنا أنواع للأعداد
+الصحيحة (<code>int</code> — إنت) والأعداد العشرية (<code>double</code> —
+دَابل). فكيف نخزّن كلمةً مثل “مرحبًا”؟</p>
+<p>الإجابة في لغة C: نخزّنها كـ <strong>مصفوفة حرفية</strong> (Character
+Array — كَاراكتر أرِي)، وهي مصفوفة من النوع <code>char</code> تنتهي بحرف
+خاص يُسمى <strong>محرف النهاية</strong> (Null Terminator — نَال تِرميناتور)
+ويُكتب <code>'\0'</code>. هذا الحرف قيمته صفر، وهو ما يُعلم الدوال بأن
+السلسلة النصية قد انتهت.</p>
+<hr />
+<h2 id="ما-هي-السلسلة-النصية">1. ما هي السلسلة النصية؟</h2>
+<p><strong>السلسلة النصية</strong> (String — ستِرينغ) هي سلسلة من الحروف
+مخزّنة في مصفوفة <code>char</code>، وآخر عنصر فيها دائمًا
+<code>'\0'</code>.</p>
+<pre class="c"><code>char greeting[] = &quot;Hello&quot;;</code></pre>
+<p>في الذاكرة:</p>
+<pre><code>الفهرس:  0     1     2     3     4     5
+القيمة: &#39;H&#39;   &#39;e&#39;   &#39;l&#39;   &#39;l&#39;   &#39;o&#39;  &#39;\0&#39;
+          72   101   108   108   111    0</code></pre>
+<ul>
+<li><strong><code>sizeof(greeting)</code></strong> = 6 (خمسة حروف + محرف
+النهاية)</li>
+<li><strong><code>strlen(greeting)</code></strong> (ستِرلِن) = 5 (الحروف
+فقط، دون محرف النهاية)</li>
+</ul>
+<p><strong>ملاحظة مهمة:</strong> إذا نسيت <code>'\0'</code> عند بناء
+سلسلة يدويًا، فستقرأ دوال السلاسل النصية ما وراء المصفوفة في ذاكرة
+عشوائية — وهذا خطأ فادح.</p>
+<hr />
+<h2 id="تصريح-السلاسل-النصية-وتهيئتها">2. تصريح السلاسل النصية
+وتهيئتها</h2>
+<h3 id="الأساليب-الثلاثة">الأساليب الثلاثة</h3>
+<pre class="c"><code>char s1[] = &quot;Hello&quot;;          // (أ) مصفوفة — قابلة للتعديل
+char s2[10] = &quot;Hello&quot;;        // (ب) مصفوفة بحجم محدد — قابلة للتعديل
+char *s3 = &quot;Hello&quot;;           // (ج) مؤشر إلى حرفية للقراءة فقط — خطر</code></pre>
+<p><strong>الأسلوب الأول <code>s1</code>:</strong> يستنتج المصرِّف
+(Compiler — كُمبايلر) الحجم تلقائيًا = 6. يمكن تعديل الحروف:
+<code>s1[0] = 'h';</code> صحيح.</p>
+<p><strong>الأسلوب الثاني <code>s2</code>:</strong> 10 بايت محجوزة.
+الحروف تشغل البايتات الست الأولى؛ الباقية تُهيَّأ بصفر. يسع النص حتى 9 حروف
+(زائد محرف النهاية).</p>
+<p><strong>الأسلوب الثالث <code>s3</code> — خطر:</strong> السلسلة
+الحرفية (String Literal — ستِرينغ لِتِرَل) مخزّنة في ذاكرة للقراءة فقط.
+محاولة التعديل <code>s3[0] = 'h';</code> سلوكٌ غير معرَّف (Undefined
+Behavior — أَندِيفايند بِهِيفيَر) — وغالبًا تتوقف البرنامج على الفور.</p>
+<p><strong>بناء سلسلة يدويًا — لا تنسَ محرف النهاية:</strong></p>
+<pre class="c"><code>char name[6];
+name[0] = &#39;A&#39;; name[1] = &#39;l&#39;; name[2] = &#39;i&#39;;
+name[3] = &#39;\0&#39;;   // ضروري</code></pre>
+<hr />
+<h2 id="قراءة-السلاسل-النصية-من-المستخدم">3. قراءة السلاسل النصية من
+المستخدم</h2>
+<h3 id="الخيار-الأول-scanfs-name">الخيار الأول:
+<code>scanf("%s", name)</code></h3>
+<pre class="c"><code>char name[50];
+scanf(&quot;%s&quot;, name);   // يقرأ كلمة واحدة (يتوقف عند المسافة)</code></pre>
+<p><strong>لاحظ:</strong> لا نضع <code>&amp;</code> لأن اسم المصفوفة هو
+عنوان (مؤشر) بالأصالة — كما تعلمنا في المحاضرة 6.</p>
+<p><strong>خطر تجاوز المنطقة المؤقتة</strong> (Buffer Overflow — بَافِر
+أُوفِرفلو): إذا أدخل المستخدم أكثر من 49 حرفًا، تُكتب البيانات خارج
+المصفوفة. الحل: ضع عرضًا أقصى في المحدد:</p>
+<pre class="c"><code>scanf(&quot;%49s&quot;, name);   // الحد الأقصى 49 حرفًا (المصفوفة 50 بايت)</code></pre>
+<h3 id="الخيار-الثاني-fgets-الأسلوب-الآمن">الخيار الثاني:
+<code>fgets</code> — الأسلوب الآمن</h3>
+<pre class="c"><code>char name[50];
+fgets(name, sizeof(name), stdin);
+name[strcspn(name, &quot;\n&quot;)] = &#39;\0&#39;;   // إزالة حرف السطر الجديد</code></pre>
+<p><strong><code>fgets</code></strong> (إف-جِتس): تقرأ سطرًا كاملًا بما فيه
+المسافات، ولا تقرأ أكثر من <code>sizeof(name) - 1</code> حرفًا — دائمًا
+آمنة. تُضيف <code>'\n'</code> في النهاية؛ نحذفه بـ <code>strcspn</code>
+(ستِرسبَن).</p>
+<p><strong>لا تستخدم أبدًا <code>gets</code></strong> — أُزيلت من معيار
+C11 لافتقارها إلى أي حماية.</p>
+<hr />
+<h2 id="دوال-السلاسل-النصية-القياسية-string.h">4. دوال السلاسل النصية
+القياسية (‍<code>&lt;string.h&gt;</code>)</h2>
+<h3 id="strlen-طول-السلسلة"><code>strlen</code> — طول السلسلة</h3>
+<p><strong><code>strlen</code></strong> (ستِرلِن): تُعيد عدد الحروف دون
+محرف النهاية.</p>
+<pre class="c"><code>strlen(&quot;Hello&quot;)   // 5
+strlen(&quot;&quot;)        // 0</code></pre>
+<p>السلوك غير معرَّف إذا لم تنتهِ المصفوفة بـ <code>'\0'</code>.</p>
+<h3 id="strcpy-نسخ-السلسلة"><code>strcpy</code> — نسخ السلسلة</h3>
+<p><strong><code>strcpy</code></strong> (ستِركُوبي): تنسخ <code>src</code>
+إلى <code>dest</code> شاملةً <code>'\0'</code>.</p>
+<pre class="c"><code>char src[] = &quot;Hello&quot;;
+char dest[10];
+strcpy(dest, src);   // dest = &quot;Hello&quot;</code></pre>
+<p><strong>خطر:</strong> إذا كانت <code>dest</code> أصغر من
+<code>src</code>، فتجاوز المنطقة المؤقتة حتمي. البديل الآمن:</p>
+<pre class="c"><code>strncpy(dest, src, sizeof(dest) - 1);
+dest[sizeof(dest) - 1] = &#39;\0&#39;;   // strncpy لا تضمن محرف النهاية</code></pre>
+<h3 id="strcat-دمج-السلاسل-النصية"><code>strcat</code> — دمج السلاسل
+النصية</h3>
+<p><strong><code>strcat</code></strong> (ستِركَات): يُلحق <code>src</code>
+بنهاية <code>dest</code>.</p>
+<pre class="c"><code>char result[20] = &quot;Hello&quot;;
+strcat(result, &quot;, world!&quot;);   // &quot;Hello, world!&quot;</code></pre>
+<p>البديل الآمن:</p>
+<pre class="c"><code>strncat(dest, src, sizeof(dest) - strlen(dest) - 1);</code></pre>
+<h3 id="strcmp-مقارنة-السلاسل-النصية"><code>strcmp</code> — مقارنة
+السلاسل النصية</h3>
+<p><strong><code>strcmp</code></strong> (ستِركُمب): تقارن سلسلتين حرفًا
+بحرف.</p>
+<table>
+<thead>
+<tr>
+<th>القيمة المُعادة</th>
+<th>المعنى</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0</code></td>
+<td>السلسلتان <strong>متساويتان</strong></td>
+</tr>
+<tr>
+<td><code>&lt; 0</code></td>
+<td><code>s1</code> تسبق <code>s2</code> أبجديًا</td>
+</tr>
+<tr>
+<td><code>&gt; 0</code></td>
+<td><code>s1</code> تأتي بعد <code>s2</code> أبجديًا</td>
+</tr>
+</tbody>
+</table>
+<pre class="c"><code>if (strcmp(password, &quot;secret&quot;) == 0) {
+    printf(&quot;تم قبول كلمة المرور\n&quot;);
+}</code></pre>
+<p><strong>الخطأ الشائع:</strong></p>
+<pre class="c"><code>if (strcmp(s1, s2))        // يعني: غير متساويتين (صحيح عندما القيمة غير صفر)
+if (strcmp(s1, s2) == 0)   // يعني: متساويتان — الأسلوب الصحيح</code></pre>
+<p><strong>لماذا لا تعمل <code>s1 == s2</code>؟</strong> لأنها تقارن
+العناوين (المؤشرات) لا المحتوى. مصفوفتان مختلفتان بنفس المحتوى تملكان
+عنوانين مختلفين — لذا <code>==</code> تُعيد دائمًا <code>false</code>.</p>
+<h3 id="دوال-إضافية-مفيدة">دوال إضافية مفيدة</h3>
+<pre class="c"><code>strchr(s, &#39;e&#39;)           // مؤشر إلى أول &#39;e&#39; في s، أو NULL
+strstr(s, &quot;ell&quot;)         // مؤشر إلى أول ظهور لـ &quot;ell&quot; في s، أو NULL</code></pre>
+<hr />
+<h2 id="تجاوز-المنطقة-المؤقتة-والممارسات-الآمنة">5. تجاوز المنطقة
+المؤقتة والممارسات الآمنة</h2>
+<p><strong>تجاوز المنطقة المؤقتة</strong> (Buffer Overflow — بَافِر
+أُوفِرفلو): يحدث عند كتابة بيانات أكثر مما تتسع له المصفوفة. تُكتَب البيانات
+الزائدة فوق ذاكرة مجاورة — مما قد يُعطل البرنامج أو يُنشئ ثغرات أمنية
+خطيرة. هذه أكثر نقاط الضعف انتشارًا في برامج C التاريخية.</p>
+<p><strong>قائمة الممارسات الآمنة:</strong></p>
+<ol type="1">
+<li><strong>احجز دائمًا <code>strlen + 1</code> بايت</strong> — بايت
+إضافي لمحرف النهاية.</li>
+<li><strong>استخدم <code>fgets</code> لا <code>gets</code></strong> (أو
+<code>scanf</code> مع حد عرض).</li>
+<li><strong>استخدم <code>strncpy</code>/<code>strncat</code></strong> لا
+<code>strcpy</code>/<code>strcat</code>.</li>
+<li><strong>أضف محرف النهاية يدويًا بعد <code>strncpy</code></strong> —
+لا تضمنه.</li>
+<li><strong>استخدم <code>snprintf</code></strong> (سنبرينتف) لبناء نصوص
+منسَّقة:</li>
+</ol>
+<pre class="c"><code>char buf[50];
+snprintf(buf, sizeof(buf), &quot;الاسم: %s، العمر: %d&quot;, name, age);</code></pre>
+<hr />
+<h2 id="stdstring-في-c">6. <code>std::string</code> في C++</h2>
+<p>في C++، استخدم <strong><code>std::string</code></strong> (ستد-ستِرينغ)
+بدلًا من مصفوفات <code>char</code>. تُدير الذاكرة تلقائيًا — لا محرف نهاية،
+لا تجاوز مناطق مؤقتة.</p>
+<pre class="cpp"><code>#include &lt;string&gt;
+using namespace std;
+
+string s = &quot;Hello&quot;;
+s += &quot;, world!&quot;;
+cout &lt;&lt; s &lt;&lt; &quot;\n&quot;;             // Hello, world!
+cout &lt;&lt; s.length() &lt;&lt; &quot;\n&quot;;   // 13</code></pre>
+<p><strong>العمليات الأساسية:</strong></p>
+<pre class="cpp"><code>s.length()          // عدد الحروف (= s.size())
+s.empty()           // true إذا كانت فارغة
+s.substr(0, 5)      // &quot;Hello&quot; — أول 5 حروف
+s.find(&quot;world&quot;)     // فهرس أول ظهور، أو string::npos
+s.compare(t)        // 0 إذا تساوتا
+s + &quot; suffix&quot;       // دمج — يُعيد سلسلة جديدة</code></pre>
+<p><strong>التوافق مع دوال C:</strong></p>
+<pre class="cpp"><code>const char *c = s.c_str();   // سي-ستِر — مؤشر C للاستخدام مع دوال C التقليدية</code></pre>
+<hr />
+<h2 id="خلاصة">خلاصة</h2>
+<ol type="1">
+<li><strong>السلسلة النصية</strong> — مصفوفة <code>char</code> تنتهي بـ
+<code>'\0'</code>؛ <code>sizeof</code> تحسب محرف النهاية،
+<code>strlen</code> لا تفعل.</li>
+<li><strong>التصريح</strong> — استخدم <code>char s[]</code> أو
+<code>char s[N]</code> للسلاسل القابلة للتعديل؛
+<code>char *s = "..."</code> يشير إلى ذاكرة للقراءة فقط.</li>
+<li><strong>القراءة</strong> — <code>fgets</code> للأسطور الكاملة؛
+<code>scanf("%Ns")</code> للكلمات مع حد عرض؛ لا <code>gets</code>
+أبدًا.</li>
+<li><strong><code>strlen</code></strong> — الطول دون <code>'\0'</code>؛
+سلوك غير معرَّف على مصفوفة بدون محرف نهاية.</li>
+<li><strong><code>strcpy</code>/<code>strcat</code></strong> — نسخ ودمج؛
+خطر تجاوز المنطقة المؤقتة؛ استخدم
+<code>strncpy</code>/<code>strncat</code>.</li>
+<li><strong><code>strcmp</code></strong> — تُعيد 0 عند التساوي؛
+<code>if (strcmp(a,b))</code> تعني غير متساويتين.</li>
+<li><strong>تجاوز المنطقة المؤقتة</strong> — الكتابة خارج المصفوفة تُفسد
+الذاكرة؛ أشهر ثغرة في C.</li>
+<li><strong><code>std::string</code></strong> — حل C++ الآمن؛ لا إدارة
+يدوية للذاكرة؛ استخدم <code>.c_str()</code> للتوافق.</li>
+</ol>
+<hr />
+<h2 id="المصطلحات-الأساسية">المصطلحات الأساسية</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>الإنجليزي (نطق)</th>
+<th>العربي</th>
+<th>المعنى</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>String (ستِرينغ)</td>
+<td>سلسلة نصية</td>
+<td>سلسلة حروف مخزّنة في مصفوفة <code>char</code> تنتهي بـ
+<code>'\0'</code></td>
+</tr>
+<tr>
+<td>Null Terminator (نَال تِرميناتور)</td>
+<td>محرف النهاية</td>
+<td>البايت الصفري <code>'\0'</code> الذي يُعلم نهاية السلسلة</td>
+</tr>
+<tr>
+<td>ASCII (أسكي)</td>
+<td>أسكي</td>
+<td>الترميز القياسي: تعيين رقم لكل حرف (‘A’=65)</td>
+</tr>
+<tr>
+<td>Buffer (بَافِر)</td>
+<td>المنطقة المؤقتة</td>
+<td>مصفوفة ذات حجم ثابت لتخزين البيانات</td>
+</tr>
+<tr>
+<td>Buffer Overflow (بَافِر أُوفِرفلو)</td>
+<td>تجاوز المنطقة المؤقتة</td>
+<td>الكتابة خارج حدود المصفوفة — تُفسد الذاكرة المجاورة</td>
+</tr>
+<tr>
+<td>strlen (ستِرلِن)</td>
+<td>طول السلسلة</td>
+<td>تُعيد عدد الحروف دون <code>'\0'</code></td>
+</tr>
+<tr>
+<td>strcpy / strncpy (ستِركُوبي / ستِرِنكُوبي)</td>
+<td>نسخ السلسلة</td>
+<td>نسخ سلسلة في مصفوفة أخرى (strncpy محدودة بالطول)</td>
+</tr>
+<tr>
+<td>strcat / strncat (ستِركَات / ستِرِنكَات)</td>
+<td>دمج السلاسل</td>
+<td>إلحاق سلسلة بأخرى (strncat محدودة بالطول)</td>
+</tr>
+<tr>
+<td>strcmp (ستِركُمب)</td>
+<td>مقارنة السلاسل</td>
+<td>تُعيد 0 عند التساوي</td>
+</tr>
+<tr>
+<td>strchr (ستِركَار)</td>
+<td>البحث عن حرف</td>
+<td>تُعيد مؤشرًا لأول ظهور لحرف، أو NULL</td>
+</tr>
+<tr>
+<td>strstr (ستِرستِر)</td>
+<td>البحث عن سلسلة فرعية</td>
+<td>تُعيد مؤشرًا لأول ظهور لسلسلة فرعية</td>
+</tr>
+<tr>
+<td>fgets (إف-جِتس)</td>
+<td>قراءة سطر</td>
+<td>تقرأ سطرًا كاملًا بأمان مع حد للطول</td>
+</tr>
+<tr>
+<td>String Literal (ستِرينغ لِتِرَل)</td>
+<td>سلسلة حرفية</td>
+<td>نص بين علامتَي اقتباس؛ مخزّن في ذاكرة للقراءة فقط</td>
+</tr>
+<tr>
+<td>std::string (ستد-ستِرينغ)</td>
+<td>فئة السلسلة في C++</td>
+<td>تُدير الذاكرة تلقائيًا؛ بلا تجاوز مناطق مؤقتة</td>
+</tr>
+<tr>
+<td>snprintf (سنبرينتف)</td>
+<td>طباعة آمنة في سلسلة</td>
+<td>تبني سلسلة منسَّقة مع حد للطول</td>
+</tr>
+<tr>
+<td>Undefined Behavior (أَندِيفايند بِهِيفيَر)</td>
+<td>سلوك غير معرَّف</td>
+<td>ما يحدث عند انتهاك قواعد اللغة — أي شيء قد يحدث</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="أمثلة-عملية">أمثلة عملية</h2>
+<h3 id="المثال-الأول-عكس-سلسلة-نصية-في-موضعها">المثال الأول — عكس سلسلة
+نصية في موضعها</h3>
+<pre class="c"><code>#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+void reverse_string(char *s) {
+    int left = 0;
+    int right = (int)strlen(s) - 1;
+    while (left &lt; right) {
+        char tmp = s[left];
+        s[left]  = s[right];
+        s[right] = tmp;
+        left++;
+        right--;
+    }
+}
+
+int main(void) {
+    char word[] = &quot;race&quot;;
+    printf(&quot;قبل: %s\n&quot;, word);    // race
+    reverse_string(word);
+    printf(&quot;بعد: %s\n&quot;, word);    // ecar
+    return 0;
+}</code></pre>
+<hr />
+<h3 id="المثال-الثاني-عد-حروف-العلة">المثال الثاني — عدّ حروف العلة</h3>
+<pre class="c"><code>#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+int count_vowels(const char *s) {
+    int count = 0;
+    const char *vowels = &quot;aeiouAEIOU&quot;;
+    for (int i = 0; s[i] != &#39;\0&#39;; i++) {
+        if (strchr(vowels, s[i]) != NULL)
+            count++;
+    }
+    return count;
+}
+
+int main(void) {
+    char text[] = &quot;Programming is fun!&quot;;
+    printf(&quot;حروف العلة: %d\n&quot;, count_vowels(text));   // 6
+    return 0;
+}</code></pre>
+<p>حلقة <code>s[i] != '\0'</code> هي الطريقة الاصطلاحية للتنقل عبر سلسلة
+C.</p>
+<hr />
+<h3 id="المثال-الثالث-إدخال-آمن-مع-التحقق">المثال الثالث — إدخال آمن مع
+التحقق</h3>
+<pre class="c"><code>#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+int main(void) {
+    char name[50];
+    printf(&quot;أدخل اسمك: &quot;);
+    fgets(name, sizeof(name), stdin);
+    name[strcspn(name, &quot;\n&quot;)] = &#39;\0&#39;;
+
+    if (strlen(name) == 0) {
+        printf(&quot;خطأ: الاسم لا يمكن أن يكون فارغًا.\n&quot;);
+        return 1;
+    }
+
+    printf(&quot;مرحبًا، %s! اسمك يحتوي على %zu حرفًا.\n&quot;,
+           name, strlen(name));
+    return 0;
+}</code></pre>
+<hr />
+<h2 id="أسئلة-النقاش">أسئلة النقاش</h2>
+<ol type="1">
+<li>لماذا تستخدم لغة C محرف النهاية بدلًا من تخزين الطول مباشرةً؟</li>
+<li>ماذا يحدث إذا نسيت <code>'\0'</code> عند بناء سلسلة يدويًا؟</li>
+<li>لماذا يكون <code>s1 == s2</code> دائمًا خاطئًا لمقارنة السلاسل؟</li>
+<li>ما هو تجاوز المنطقة المؤقتة ولماذا يُعدّ ثغرة أمنية؟</li>
+<li>متى تستخدم <code>fgets</code> عوضًا عن <code>scanf("%s")</code>؟</li>
+<li>ما الفرق بين <code>char s[] = "Hello"</code>
+و<code>char *s = "Hello"</code>؟</li>
+<li>لماذا تُعدّ <code>std::string</code> أكثر أمانًا من مصفوفات
+<code>char</code>؟</li>
+<li>كيف تدمج سلسلتين في C بأمان؟</li>
+</ol>
+<hr />
+<h2 id="التحضير-للمحاضرة-8">التحضير للمحاضرة 8</h2>
+<p>المحاضرة القادمة: <strong>الدوال والتكرار</strong> — تعريف الدوال
+واستدعاؤها، النطاق، مكدس الاستدعاء، القيم المُعادة، والخوارزميات
+التكرارية.</p>
+<p>قبل المحاضرة 8: 1. اكتب برنامجًا يقرأ سلسلتين ويطبع أيهما تسبق الأخرى
+أبجديًا (استخدم <code>strcmp</code>). 2. اكتب دالة
+<code>int is_palindrome(const char *s)</code> تُعيد 1 إذا كانت السلسلة
+متناظرة (palindrome). 3. <em>(تحدٍّ)</em> اكتب دالة
+<code>void to_uppercase(char *s)</code> تُحوّل جميع الحروف الصغيرة إلى
+كبيرة (<code>toupper</code> من <code>&lt;ctype.h&gt;</code>).</p>
+
+</main>
+<footer>© 2025–2026 علي محمود منصور. جميع الحقوق محفوظة.</footer>
+</body>
+</html>

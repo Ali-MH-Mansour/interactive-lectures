@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2025-2026 Ali Mansour (A. M. Mansour, ICTIS SFedU). All rights reserved. Proprietary work protected by copyright law (Civil Code of the Russian Federation, Part IV; Berne Convention). Viewing on the author's site only. No copying, modification, redistribution, reuse of this code or use for training machine-learning models without the author's prior written permission. See COPYRIGHT.md. -->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المحاضرة
+التاسعة — معالجة الملفات: النصية والثنائية — Intuitio</title>
+<style>
+  :root { color-scheme: light dark; --bg: #fbfaf7; --fg: #1d1f24; --muted: #5d6470; --line: #dcdfe5; --card: #f1f0ec; --accent: #0b6fa4; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0d1117; --fg: #e6edf3; --muted: #9aa4b2; --line: #2a313c; --card: #161b22; --accent: #4cc9f0; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: "Segoe UI", Tahoma, "Noto Naskh Arabic", "Geeza Pro", sans-serif;
+         font-size: 1.08rem; line-height: 1.95; }
+  header { position: sticky; top: 0; display: flex; gap: 14px; align-items: center; padding: 10px 18px; background: var(--card);
+           border-bottom: 1px solid var(--line); font-size: .92rem; }
+  header a { color: var(--accent); text-decoration: none; }
+  header b { color: var(--accent); letter-spacing: .03em; }
+  main { max-width: 860px; margin: 0 auto; padding: 26px 20px 70px; }
+  h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 6px; }
+  h2 { font-size: 1.3rem; margin: 2.1em 0 .5em; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 1.1rem; margin: 1.6em 0 .4em; }
+  a { color: var(--accent); }
+  blockquote { margin: 1em 0; padding: 8px 16px; border-inline-start: 3px solid var(--accent); background: var(--card); color: var(--muted); }
+  blockquote p { margin: .3em 0; }
+  code { font-family: Consolas, "Cascadia Code", monospace; font-size: .92em; direction: ltr; unicode-bidi: embed;
+         background: var(--card); padding: 1px 5px; border-radius: 4px; }
+  pre { direction: ltr; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px;
+        overflow-x: auto; line-height: 1.55; font-size: .9rem; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  table { border-collapse: collapse; width: 100%; margin: 1.2em 0; font-size: .96rem; display: block; overflow-x: auto; }
+  th, td { border: 1px solid var(--line); padding: 7px 11px; text-align: start; vertical-align: top; }
+  th { background: var(--card); }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
+  footer { max-width: 860px; margin: 0 auto; padding: 0 20px 40px; color: var(--muted); font-size: .85rem; }
+</style>
+</head>
+<body>
+<header><b>Intuitio</b><a href="../../index.html#/course/programming">→ العودة إلى المقرر</a></header>
+<main>
+<h1 id="المحاضرة-التاسعة-معالجة-الملفات-النصية-والثنائية">المحاضرة
+التاسعة — معالجة الملفات: النصية والثنائية</h1>
+<blockquote>
+<p><strong>المتطلب السابق:</strong> المحاضرة الثامنة (الدوال
+والتعاوديّة)</p>
+</blockquote>
+<hr />
+<h2 id="لماذا-الملفات">1. لماذا الملفات؟</h2>
+<p><strong>الذاكرة العشوائية</strong> (RAM — رام): هي ذاكرة مؤقتة تُمحى
+عند إغلاق البرنامج أو إيقاف الجهاز. كل المتغيرات التي تُنشئها في برنامجك
+تختفي فور انتهائه. أما <strong>الملف</strong> (File — فايل): فهو وحدة
+تخزين دائمة على القرص، تبقى بعد إغلاق البرنامج وإيقاف الجهاز.</p>
+<p>يُعدّ التعامل مع الملفات من أساسيات البرمجة في سياقات حقيقية: كتابة
+السجلات (Log — لوغ)، وحفظ نتائج الحسابات، وقراءة ملفات الإعداد (Config —
+كونفيغ)، وتبادل البيانات بين برامج مختلفة.</p>
+<p>تُعامِل مكتبة C القياسية (<code>&lt;stdio.h&gt;</code>) الملفاتِ
+كـ<strong>تدفقات</strong> (Streams — ستريمز): تجريد موحّد يعمل بنفس
+الأسلوب مع الملف والطرفية (Terminal — تيرمينال) والشبكة. دوال
+<code>printf</code>/<code>scanf</code> هي نفسها إلا أنها تُستخدم مع
+<code>stdout</code>/<code>stdin</code> وهما تدفقان مفتوحان مسبقاً تجاه
+الشاشة ولوحة المفاتيح.</p>
+<hr />
+<h2 id="فتح-الملفات-وإغلاقها">2. فتح الملفات وإغلاقها</h2>
+<h3 id="fopen-فتح-تدفق"><code>fopen</code> — فتح تدفق</h3>
+<p><strong>المؤشر إلى الملف</strong> (FILE pointer — فايل بوينتر):
+<code>FILE *fp</code> هو المقبض الذي يُعطيك إياه النظام للتحكم بالملف
+المفتوح. هو مؤشر خاص لا تتعامل مع محتواه مباشرة، بل تمرّره لدوال
+المكتبة.</p>
+<pre class="c"><code>FILE *fp = fopen(&quot;data.txt&quot;, &quot;r&quot;);
+if (fp == NULL) {
+    perror(&quot;fopen&quot;);
+    return 1;
+}</code></pre>
+<p><strong>الأوضاع الشائعة:</strong></p>
+<table>
+<thead>
+<tr>
+<th>الوضع</th>
+<th>المعنى</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>"r"</code></td>
+<td>قراءة — الملف يجب أن يكون موجوداً</td>
+</tr>
+<tr>
+<td><code>"w"</code></td>
+<td>كتابة — يُنشئ الملف، أو يحذف محتواه إن وُجد</td>
+</tr>
+<tr>
+<td><code>"a"</code></td>
+<td>إضافة — يُنشئ الملف، يضيف في نهايته</td>
+</tr>
+<tr>
+<td><code>"rb"</code> / <code>"wb"</code></td>
+<td>نفس ما سبق لكن في الوضع الثنائي</td>
+</tr>
+</tbody>
+</table>
+<p><strong>قاعدة لا استثناء لها:</strong> تحقّق دائماً من أن
+<code>fopen</code> لم تُعِد <code>NULL</code>. استدعاء أي دالة على مؤشر
+<code>NULL</code> سلوكٌ غير معرَّف (Undefined Behavior — أندفايند
+بيهيفيور)، وغالباً ما يؤدي إلى تعطُّل البرنامج.</p>
+<h3 id="fclose-إغلاق-التدفق"><code>fclose</code> — إغلاق التدفق</h3>
+<pre class="c"><code>fclose(fp);</code></pre>
+<p><strong>الإغلاق</strong> (fclose — إف-كلوز): يُفرِّغ المخزن المؤقت
+(Buffer — بافر) إلى القرص ويُحرّر الموارد. نسيانه قد يُفقدك بيانات كتبتها
+ولم تُحفَظ بعد. كذلك فإن نظام التشغيل يحدّد عدداً أقصى للملفات المفتوحة في
+آنٍ واحد؛ كل ملف تفتحه دون إغلاق يستنزف هذا العدد.</p>
+<p><strong>القاعدة:</strong> كل <code>fopen</code> يقابله
+<code>fclose</code> — دون استثناء.</p>
+<hr />
+<h2 id="الملفات-النصية">3. الملفات النصية</h2>
+<h3 id="الكتابة-fprintf">الكتابة — <code>fprintf</code></h3>
+<p><strong>التنسيق إلى ملف</strong> (fprintf — إف-برينتف): مطابق
+لـ<code>printf</code> تماماً، لكن الوسيطة الأولى هي مؤشر الملف.</p>
+<pre class="c"><code>FILE *fp = fopen(&quot;log.txt&quot;, &quot;w&quot;);
+if (!fp) { perror(&quot;fopen&quot;); return 1; }
+
+fprintf(fp, &quot;الدرجة: %d\n&quot;, 95);
+fprintf(fp, &quot;المعدل: %.2f\n&quot;, 87.5);
+
+fclose(fp);</code></pre>
+<h3 id="القراءة-الآمنة-fgets">القراءة الآمنة — <code>fgets</code></h3>
+<p><strong>قراءة سطر</strong> (fgets — إف-غيتس): تقرأ ما لا يزيد على
+<code>n-1</code> حرفاً أو حتى نهاية السطر، وتضع الحرف <code>'\0'</code>
+في النهاية دائماً.</p>
+<pre class="c"><code>char line[256];
+while (fgets(line, sizeof(line), fp) != NULL) {
+    printf(&quot;%s&quot;, line);
+}</code></pre>
+<p><strong>لماذا <code>fgets</code> وليس <code>gets</code>؟</strong>
+دالة <code>gets</code> (غيتس) لا تُحدّد طول المخزن المؤقت مما يجعلها عرضة
+لثغرة <strong>تجاوز المخزن المؤقت</strong> (Buffer Overflow — بافر
+أوفرفلو)؛ أُزيلت من معيار C11 تماماً. استخدم <code>fgets</code> دائماً.</p>
+<h3 id="فخ-feof-خطأ-شائع">فخ <code>feof</code> — خطأ شائع</h3>
+<p><strong>نهاية الملف</strong> (EOF — إي-أو-إف) تُعني End Of File.
+الدالة <code>feof</code> (إف-إي-أو-إف) لا تُعيّن القيمة <code>1</code> إلا
+<em>بعد</em> فشل القراءة، لا قبلها.</p>
+<pre class="c"><code>// خطأ — يُعالج سطراً فارغاً زائداً
+while (!feof(fp)) {
+    fgets(line, sizeof(line), fp);
+    process(line);
+}
+
+// صحيح — يتحقق من نجاح القراءة مباشرة
+while (fgets(line, sizeof(line), fp) != NULL) {
+    process(line);
+}</code></pre>
+<p>إذا استخدمت <code>!feof(fp)</code> شرطاً للحلقة، فبعد قراءة السطر
+الأخير يُعيّن <code>feof</code> علمَه، ولكن الحلقة تعود مجدداً لتحاول قراءة
+سطر جديد يفشل فيُعيد <code>fgets</code> مؤشراً <code>NULL</code>، وتستمر
+في معالجة محتوى المخزن المؤقت القديم.</p>
+<h3 id="دوال-أخرى-للملفات-النصية">دوال أخرى للملفات النصية</h3>
+<pre class="c"><code>fputs(&quot;مرحباً\n&quot;, fp);   // كتابة سلسلة بلا تنسيق
+int c = fgetc(fp);       // قراءة حرف واحد (يُعيد int)
+fputc(&#39;A&#39;, fp);           // كتابة حرف واحد</code></pre>
+<p><strong>لماذا <code>int c</code> وليس <code>char c</code>؟</strong>
+لأن <code>EOF</code> تساوي <code>‑1</code> وهي خارج نطاق
+<code>char</code> في بعض التنفيذات. استخدام <code>int</code> يضمن تمييز
+<code>EOF</code> عن أي حرف حقيقي.</p>
+<h3 id="القراءة-المنظمة-fscanf">القراءة المنظّمة —
+<code>fscanf</code></h3>
+<p><strong>قراءة منسّقة من ملف</strong> (fscanf — إف-سكان-إف): مفيد
+لملفات تحتوي على أعمدة رقمية.</p>
+<pre class="c"><code>int id; float score;
+while (fscanf(fp, &quot;%d %f&quot;, &amp;id, &amp;score) == 2) {
+    printf(&quot;الطالب %d: %.1f\n&quot;, id, score);
+}</code></pre>
+<p>تحقق دائماً من القيمة المُعادة: عدد العناصر التي جُرِئ تحليلُها بنجاح.</p>
+<hr />
+<h2 id="الملفات-الثنائية">4. الملفات الثنائية</h2>
+<h3 id="متى-تستخدم-الوضع-الثنائي">متى تستخدم الوضع الثنائي؟</h3>
+<p>عندما تريد تخزين <strong>هياكل بيانات</strong> (Structs — ستراكتس)
+مباشرةً، أو معالجة ملفات صور/صوت، أو عندما تحتاج إلى تحكم دقيق على مستوى
+البايت (Byte — بايت).</p>
+<p>افتح الملف بإضافة <code>b</code> للوضع:</p>
+<pre class="c"><code>FILE *fp = fopen(&quot;data.bin&quot;, &quot;wb&quot;);   // للكتابة الثنائية
+FILE *fp = fopen(&quot;data.bin&quot;, &quot;rb&quot;);   // للقراءة الثنائية</code></pre>
+<p>على Windows، نسيان <code>b</code> يُسبب تحويل غير مرغوب فيه لمحارف
+نهاية السطر يُتلف البيانات الثنائية.</p>
+<h3 id="fwrite-كتابة-كتلة-من-البايتات"><code>fwrite</code> — كتابة كتلة
+من البايتات</h3>
+<pre class="c"><code>size_t fwrite(const void *ptr, size_t size, size_t count, FILE *fp);</code></pre>
+<ul>
+<li><code>ptr</code>: مؤشر إلى البيانات</li>
+<li><code>size</code>: حجم العنصر الواحد بالبايت</li>
+<li><code>count</code>: عدد العناصر</li>
+<li><strong>القيمة المُعادة</strong>: عدد العناصر التي كُتِبت فعلاً (تحقق
+منها)</li>
+</ul>
+<h3 id="fread-قراءة-كتلة-من-البايتات"><code>fread</code> — قراءة كتلة من
+البايتات</h3>
+<pre class="c"><code>size_t fread(void *ptr, size_t size, size_t count, FILE *fp);</code></pre>
+<p>نفس المعاملات. إذا كانت القيمة المُعادة أقل من <code>count</code> فهذا
+يعني إما نهاية الملف أو خطأ.</p>
+<h3 id="مثال-حفظ-سجلات-طلاب">مثال — حفظ سجلات طلاب</h3>
+<pre class="c"><code>typedef struct { int id; char name[32]; float gpa; } Student;
+
+Student db[] = {{1, &quot;Alice&quot;, 3.9f}, {2, &quot;Bob&quot;, 3.4f}};
+
+// الكتابة
+FILE *fp = fopen(&quot;students.bin&quot;, &quot;wb&quot;);
+if (!fp) { perror(&quot;fopen&quot;); return 1; }
+fwrite(db, sizeof(Student), 2, fp);
+fclose(fp);
+
+// القراءة
+Student s;
+fp = fopen(&quot;students.bin&quot;, &quot;rb&quot;);
+if (!fp) { perror(&quot;fopen&quot;); return 1; }
+while (fread(&amp;s, sizeof(Student), 1, fp) == 1)
+    printf(&quot;[%d] %s — GPA %.2f\n&quot;, s.id, s.name, s.gpa);
+fclose(fp);</code></pre>
+<h3 id="الوصول-العشوائي-fseek-و-ftell">الوصول العشوائي —
+<code>fseek</code> و <code>ftell</code></h3>
+<p><strong>الإزاحة في الملف</strong> (fseek — إف-سيك): تُتيح لك القفز
+مباشرةً إلى أي موضع في الملف بدلاً من القراءة بالتسلسل.</p>
+<pre class="c"><code>fseek(fp, 2 * sizeof(Student), SEEK_SET);  // الانتقال للسجل الثالث
+long pos = ftell(fp);                       // الموضع الحالي بالبايت
+rewind(fp);                                 // العودة للبداية</code></pre>
+<table>
+<thead>
+<tr>
+<th>الثابت</th>
+<th>المعنى</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SEEK_SET</code></td>
+<td>من بداية الملف</td>
+</tr>
+<tr>
+<td><code>SEEK_CUR</code></td>
+<td>من الموضع الحالي</td>
+</tr>
+<tr>
+<td><code>SEEK_END</code></td>
+<td>من نهاية الملف</td>
+</tr>
+</tbody>
+</table>
+<p><strong>حيلة</strong>: <code>fseek(fp, 0, SEEK_END)</code> ثم
+<code>ftell(fp)</code> يعطيك حجم الملف بالبايت.</p>
+<hr />
+<h2 id="معالجة-الأخطاء">5. معالجة الأخطاء</h2>
+<h3 id="errno-رمز-الخطأ-العام"><code>errno</code> — رمز الخطأ العام</h3>
+<p><strong>رمز الخطأ</strong> (errno — إيرنو): متغير عام معرَّف في
+<code>&lt;errno.h&gt;</code> يُعيّنه النظام عند فشل استدعاء مكتبي. اقرأه
+مباشرةً بعد الفشل — الاستدعاء التالي قد يُغيّره.</p>
+<h3 id="perror-طباعة-الخطأ"><code>perror</code> — طباعة الخطأ</h3>
+<p><strong>طباعة الخطأ</strong> (perror — بي-إيرور): تطبع رسالة مخصصة
+متبوعةً بوصف <code>errno</code> إلى <code>stderr</code>.</p>
+<pre class="c"><code>FILE *fp = fopen(&quot;missing.txt&quot;, &quot;r&quot;);
+if (!fp) {
+    perror(&quot;fopen&quot;);  // تطبع: &quot;fopen: No such file or directory&quot;
+    return 1;
+}</code></pre>
+<h3 id="strerror-الحصول-على-نص-الخطأ"><code>strerror</code> — الحصول على
+نص الخطأ</h3>
+<p><strong>وصف الخطأ كنص</strong> (strerror — ستر-إيرور):</p>
+<pre class="c"><code>printf(&quot;الخطأ: %s\n&quot;, strerror(errno));</code></pre>
+<h3 id="ferror-و-clearerr"><code>ferror</code> و
+<code>clearerr</code></h3>
+<pre class="c"><code>if (ferror(fp)) {
+    perror(&quot;خطأ في القراءة&quot;);
+    clearerr(fp);   // مسح علمَي الخطأ ونهاية الملف
+}</code></pre>
+<h3 id="النمط-القياسي-للكتابة-الصحيحة">النمط القياسي للكتابة
+الصحيحة</h3>
+<pre class="c"><code>FILE *fp = fopen(filename, mode);
+if (!fp) { perror(&quot;fopen&quot;); return 1; }
+
+// القراءة أو الكتابة...
+
+if (ferror(fp)) { perror(&quot;خطأ في I/O&quot;); }
+fclose(fp);</code></pre>
+<hr />
+<h2 id="الانضباط-وتدفقات-c">6. الانضباط وتدفقات C++</h2>
+<h3 id="قواعد-ثلاث-لا-تحيد-عنها">قواعد ثلاث لا تحيد عنها</h3>
+<ol type="1">
+<li><strong>كل <code>fopen</code> يقابله <code>fclose</code></strong> —
+حتى في مسارات الخطأ.</li>
+<li><strong>تحقق من كل <code>fopen</code> أنها لم تُعِد
+<code>NULL</code>.</strong></li>
+<li><strong>تحقق من القيمة المُعادة
+لـ<code>fread</code>/<code>fwrite</code></strong> — قد تكون القراءة أو
+الكتابة جزئية.</li>
+</ol>
+<h3 id="fflush-التفريغ-دون-إغلاق"><code>fflush</code> — التفريغ دون
+إغلاق</h3>
+<p><strong>تفريغ المخزن المؤقت</strong> (fflush — إف-فلاش): يُرسل
+البيانات المخزّنة مؤقتاً إلى القرص دون إغلاق الملف.</p>
+<pre class="c"><code>fprintf(fp, &quot;بدأت الخطوة الأولى.\n&quot;);
+fflush(fp);   // تُكتب في الملف فوراً حتى لو تعطّل البرنامج بعدها</code></pre>
+<p>مفيد في ملفات السجلات (Log files — لوغ فايلز).</p>
+<h3 id="تدفقات-c-البديل-الحديث">تدفقات C++ — البديل الحديث</h3>
+<pre class="cpp"><code>#include &lt;fstream&gt;
+#include &lt;string&gt;
+
+// الكتابة
+std::ofstream out(&quot;output.txt&quot;);
+out &lt;&lt; &quot;الدرجة: &quot; &lt;&lt; 95 &lt;&lt; &quot;\n&quot;;
+// الملف يُغلق تلقائياً عند خروج out من النطاق — RAII
+
+// القراءة
+std::ifstream in(&quot;data.txt&quot;);
+std::string line;
+while (std::getline(in, line)) {
+    std::cout &lt;&lt; line &lt;&lt; &quot;\n&quot;;
+}</code></pre>
+<p><strong>مزايا <code>ifstream</code>/<code>ofstream</code> على
+<code>FILE *</code>:</strong></p>
+<table>
+<thead>
+<tr>
+<th>الجانب</th>
+<th>C <code>FILE *</code></th>
+<th>C++ stream</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>الإغلاق</td>
+<td>يدوي — <code>fclose</code></td>
+<td>تلقائي — <strong>RAII</strong> (آر-إيه-آي-آي)</td>
+</tr>
+<tr>
+<td>أمان الأنواع</td>
+<td>لا (سلاسل تنسيق)</td>
+<td>نعم (<code>&lt;&lt;</code>/<code>&gt;&gt;</code>)</td>
+</tr>
+<tr>
+<td>معالجة الأخطاء</td>
+<td><code>errno</code> + <code>ferror</code></td>
+<td>استثناءات (اختياري)</td>
+</tr>
+</tbody>
+</table>
+<p>استخدم <code>FILE *</code> للكود C أو عند الحاجة إلى أداء ثنائي عالٍ.
+استخدم تدفقات C++ في معظم كود التطبيقات.</p>
+<hr />
+<h2 id="جدول-المصطلحات-الثنائي">جدول المصطلحات الثنائي</h2>
+<table>
+<colgroup>
+<col style="width: 61%" />
+<col style="width: 19%" />
+<col style="width: 19%" />
+</colgroup>
+<thead>
+<tr>
+<th>المصطلح الإنجليزي (نطق)</th>
+<th>العربي</th>
+<th>الشرح</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stream (ستريم)</td>
+<td>تدفق</td>
+<td>تجريد موحّد لمصدر أو وجهة بيانات</td>
+</tr>
+<tr>
+<td>FILE pointer (فايل بوينتر)</td>
+<td>مؤشر ملف</td>
+<td>المقبض الذي يُعطيه <code>fopen</code> للتحكم بالملف</td>
+</tr>
+<tr>
+<td>fopen (إف-أوبن)</td>
+<td>فتح الملف</td>
+<td>دالة فتح تدفق الملف</td>
+</tr>
+<tr>
+<td>fclose (إف-كلوز)</td>
+<td>إغلاق الملف</td>
+<td>يُفرِّغ المخزن ويُغلق الملف</td>
+</tr>
+<tr>
+<td>NULL (نال)</td>
+<td>فارغ</td>
+<td>القيمة التي تُعيدها <code>fopen</code> عند الفشل</td>
+</tr>
+<tr>
+<td>fprintf (إف-برينتف)</td>
+<td>طباعة منسّقة إلى ملف</td>
+<td>مثل printf لكن إلى ملف</td>
+</tr>
+<tr>
+<td>fscanf (إف-سكان-إف)</td>
+<td>قراءة منسّقة من ملف</td>
+<td>مثل scanf لكن من ملف</td>
+</tr>
+<tr>
+<td>fgets (إف-غيتس)</td>
+<td>قراءة سطر آمنة</td>
+<td>تقرأ حتى <code>\n</code> أو الحد الأقصى</td>
+</tr>
+<tr>
+<td>feof (إف-إي-أو-إف)</td>
+<td>نهاية الملف</td>
+<td>تُعيد 1 بعد فشل القراءة عند نهاية الملف</td>
+</tr>
+<tr>
+<td>Buffer Overflow (بافر أوفرفلو)</td>
+<td>تجاوز المخزن</td>
+<td>كتابة خارج حدود المصفوفة — ثغرة أمنية</td>
+</tr>
+<tr>
+<td>EOF (إي-أو-إف)</td>
+<td>نهاية الملف</td>
+<td>End Of File — القيمة <code>-1</code> من <code>fgetc</code></td>
+</tr>
+<tr>
+<td>fread (إف-ريد)</td>
+<td>قراءة ثنائية</td>
+<td>تقرأ كتلة من البايتات</td>
+</tr>
+<tr>
+<td>fwrite (إف-رايت)</td>
+<td>كتابة ثنائية</td>
+<td>تكتب كتلة من البايتات</td>
+</tr>
+<tr>
+<td>fseek (إف-سيك)</td>
+<td>الانتقال في الملف</td>
+<td>يُغيّر موضع القراءة/الكتابة</td>
+</tr>
+<tr>
+<td>ftell (إف-تيل)</td>
+<td>الموضع الحالي</td>
+<td>يُعيد موضع القراءة/الكتابة بالبايت</td>
+</tr>
+<tr>
+<td>rewind (ريوايند)</td>
+<td>العودة للبداية</td>
+<td>يُعيد الموضع إلى بداية الملف</td>
+</tr>
+<tr>
+<td>Binary mode (بايناري مود)</td>
+<td>الوضع الثنائي</td>
+<td>بدون تحويل لمحارف نهاية السطر</td>
+</tr>
+<tr>
+<td>Text mode (تكست مود)</td>
+<td>الوضع النصي</td>
+<td>مع تحويل <code>\r\n</code> ↔︎ <code>\n</code> على Windows</td>
+</tr>
+<tr>
+<td>errno (إيرنو)</td>
+<td>رمز الخطأ</td>
+<td>متغير عام يحمل كود الخطأ الأخير</td>
+</tr>
+<tr>
+<td>perror (بي-إيرور)</td>
+<td>طباعة الخطأ</td>
+<td>تطبع وصف <code>errno</code> إلى stderr</td>
+</tr>
+<tr>
+<td>strerror (ستر-إيرور)</td>
+<td>نص الخطأ</td>
+<td>يُعيد وصف <code>errno</code> كسلسلة نصية</td>
+</tr>
+<tr>
+<td>ferror (إف-إيرور)</td>
+<td>علم خطأ التدفق</td>
+<td>يتحقق من وجود خطأ في التدفق</td>
+</tr>
+<tr>
+<td>fflush (إف-فلاش)</td>
+<td>تفريغ المخزن</td>
+<td>يُرسل البيانات للقرص دون إغلاق</td>
+</tr>
+<tr>
+<td>Buffer (بافر)</td>
+<td>مخزن مؤقت</td>
+<td>ذاكرة وسيطة تُسرّع عمليات I/O</td>
+</tr>
+<tr>
+<td>RAII (آر-إيه-آي-آي)</td>
+<td>ربط المورد بعمر الكائن</td>
+<td>نمط C++: يُغلق المورد تلقائياً</td>
+</tr>
+<tr>
+<td>ifstream (آي-إف-ستريم)</td>
+<td>تدفق إدخال C++</td>
+<td>كائن C++ لقراءة الملفات</td>
+</tr>
+<tr>
+<td>ofstream (أو-إف-ستريم)</td>
+<td>تدفق إخراج C++</td>
+<td>كائن C++ لكتابة الملفات</td>
+</tr>
+<tr>
+<td>fstream (إف-ستريم)</td>
+<td>تدفق ثنائي الاتجاه C++</td>
+<td>للقراءة والكتابة معاً</td>
+</tr>
+</tbody>
+</table>
+
+</main>
+<footer>© 2025–2026 علي محمود منصور. جميع الحقوق محفوظة.</footer>
+</body>
+</html>

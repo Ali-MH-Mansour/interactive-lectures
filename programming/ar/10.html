@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2025-2026 Ali Mansour (A. M. Mansour, ICTIS SFedU). All rights reserved. Proprietary work protected by copyright law (Civil Code of the Russian Federation, Part IV; Berne Convention). Viewing on the author's site only. No copying, modification, redistribution, reuse of this code or use for training machine-learning models without the author's prior written permission. See COPYRIGHT.md. -->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المحاضرة العاشرة —
+تخصيص الذاكرة الديناميكي — Intuitio</title>
+<style>
+  :root { color-scheme: light dark; --bg: #fbfaf7; --fg: #1d1f24; --muted: #5d6470; --line: #dcdfe5; --card: #f1f0ec; --accent: #0b6fa4; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0d1117; --fg: #e6edf3; --muted: #9aa4b2; --line: #2a313c; --card: #161b22; --accent: #4cc9f0; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: "Segoe UI", Tahoma, "Noto Naskh Arabic", "Geeza Pro", sans-serif;
+         font-size: 1.08rem; line-height: 1.95; }
+  header { position: sticky; top: 0; display: flex; gap: 14px; align-items: center; padding: 10px 18px; background: var(--card);
+           border-bottom: 1px solid var(--line); font-size: .92rem; }
+  header a { color: var(--accent); text-decoration: none; }
+  header b { color: var(--accent); letter-spacing: .03em; }
+  main { max-width: 860px; margin: 0 auto; padding: 26px 20px 70px; }
+  h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 6px; }
+  h2 { font-size: 1.3rem; margin: 2.1em 0 .5em; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 1.1rem; margin: 1.6em 0 .4em; }
+  a { color: var(--accent); }
+  blockquote { margin: 1em 0; padding: 8px 16px; border-inline-start: 3px solid var(--accent); background: var(--card); color: var(--muted); }
+  blockquote p { margin: .3em 0; }
+  code { font-family: Consolas, "Cascadia Code", monospace; font-size: .92em; direction: ltr; unicode-bidi: embed;
+         background: var(--card); padding: 1px 5px; border-radius: 4px; }
+  pre { direction: ltr; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px;
+        overflow-x: auto; line-height: 1.55; font-size: .9rem; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  table { border-collapse: collapse; width: 100%; margin: 1.2em 0; font-size: .96rem; display: block; overflow-x: auto; }
+  th, td { border: 1px solid var(--line); padding: 7px 11px; text-align: start; vertical-align: top; }
+  th { background: var(--card); }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
+  footer { max-width: 860px; margin: 0 auto; padding: 0 20px 40px; color: var(--muted); font-size: .85rem; }
+</style>
+</head>
+<body>
+<header><b>Intuitio</b><a href="../../index.html#/course/programming">→ العودة إلى المقرر</a></header>
+<main>
+<h1 id="المحاضرة-العاشرة-تخصيص-الذاكرة-الديناميكي">المحاضرة العاشرة —
+تخصيص الذاكرة الديناميكي</h1>
+<p><strong>الوحدة السادسة · المحاضرة 10</strong></p>
+<hr />
+<h2 id="لماذا-نحتاج-الذاكرة-الديناميكية">1. لماذا نحتاج الذاكرة
+الديناميكية؟</h2>
+<p>حين نكتب <code>int arr[100]</code> فنحن نخصص مصفوفة على
+<strong>المكدس</strong> (Stack — ستاك): حجمها ثابت ومعروف وقت الترجمة.
+لكن ماذا لو احتجنا إلى تخزين درجات N طالب، وN تُعرف فقط بعد اكتمال
+التسجيل؟ هنا يعجز المكدس، ونلجأ إلى <strong>الكومة</strong> (Heap —
+هيب).</p>
+<p>الذاكرة في البرنامج منطقة منطقتين رئيسيتين:</p>
+<table>
+<thead>
+<tr>
+<th>الخاصية</th>
+<th>المكدس (Stack — ستاك)</th>
+<th>الكومة (Heap — هيب)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>متى يُحدَّد الحجم؟</td>
+<td>وقت الترجمة</td>
+<td>وقت التشغيل</td>
+</tr>
+<tr>
+<td>من يديره؟</td>
+<td>المصرِّف (تلقائي)</td>
+<td>أنت (يدوي بـ malloc/free)</td>
+</tr>
+<tr>
+<td>السرعة</td>
+<td>سريع جداً</td>
+<td>أبطأ قليلاً</td>
+</tr>
+<tr>
+<td>الدوام</td>
+<td>حتى نهاية الدالة</td>
+<td>حتى تستدعي <code>free</code></td>
+</tr>
+<tr>
+<td>الحد الأقصى</td>
+<td>~1–8 ميغابايت</td>
+<td>ذاكرة النظام المتاحة</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="malloc-وcalloc-التخصيص-وقت-التشغيل">2. <code>malloc</code>
+و<code>calloc</code> — التخصيص وقت التشغيل</h2>
+<p>لاستخدام تخصيص الذاكرة الديناميكي نضمّن الملف الرأسي:</p>
+<pre class="c"><code>#include &lt;stdlib.h&gt;</code></pre>
+<p><strong><code>malloc</code></strong> (مال-لوك) — تخصيص ذاكرة غير
+مهيَّأة:</p>
+<pre class="c"><code>void *malloc(size_t size);</code></pre>
+<p>تأخذ عدد البايتات المطلوبة وتعيد <strong>مؤشراً فارغ النوع</strong>
+(Void Pointer — فويد بوينتر) إلى بداية الكتلة المخصصة. محتوى الذاكرة
+<strong>غير محدد</strong> (Uninitialized — أن-إنيشلايزد) — لا تصفّر
+<code>malloc</code> الذاكرة. عند الفشل تعيد <code>NULL</code>.</p>
+<pre class="c"><code>int *arr = malloc(n * sizeof(int));   /* n عدد صحيح، محتواها غير محدد */</code></pre>
+<p>لماذا <code>sizeof(int)</code> لا الرقم 4 مباشرةً؟ لأن حجم
+<code>int</code> يختلف من منصة لأخرى، و<strong>sizeof</strong>
+(سايز-أوف) يعيد الحجم الصحيح دائماً.</p>
+<p><strong><code>calloc</code></strong> (كال-لوك) — تخصيص ذاكرة مهيَّأة
+بأصفار:</p>
+<pre class="c"><code>void *calloc(size_t nmemb, size_t size);</code></pre>
+<p>تأخذ <strong>عدد العناصر</strong> وحجم كل عنصر منفصلَين، وتخصص
+<code>nmemb × size</code> بايتاً <strong>مصفَّرة كلياً</strong>.</p>
+<pre class="c"><code>double *grades = calloc(n, sizeof(double));   /* كل عنصر = 0.0 */</code></pre>
+<p>متى نختار أياً منهما؟ نستخدم <code>calloc</code> حين نحتاج قيماً
+ابتدائية صفرية (مصفوفات الأعلام، مصفوفات المؤشرات)، ونستخدم
+<code>malloc</code> حين سنملأ كل عنصر قبل قراءته.</p>
+<hr />
+<h2 id="الحارس-الصفري-التحقق-من-null-إلزامي">3. الحارس الصفري — التحقق
+من <code>NULL</code> (إلزامي)</h2>
+<p><strong><code>malloc</code> و<code>calloc</code> تعيدان
+<code>NULL</code> عند الفشل.</strong> يحدث هذا حين لا تستطيع نظام
+التشغيل منح المزيد من الذاكرة، أو حين نطلب حجماً ضخماً جداً.</p>
+<p>ماذا يحدث إن أهملنا الفحص؟</p>
+<pre class="c"><code>int *arr = malloc(huge_n * sizeof(int));
+arr[0] = 42;   /* خطأ تجزئة — إلغاء إشارة مؤشر NULL */</code></pre>
+<p>الانهيار هو السيناريو الحسن؛ في برامج الإنتاج قد تُمرَّر
+<code>arr</code> إلى دالة أخرى تفسد الذاكرة بعيداً عن موضع التخصيص — أصعب
+بكثير في التصحيح.</p>
+<p><strong>النمط الإلزامي بعد كل تخصيص:</strong></p>
+<pre class="c"><code>int *arr = malloc(n * sizeof(int));
+if (arr == NULL) {
+    fprintf(stderr, &quot;فشل التخصيص\n&quot;);
+    exit(EXIT_FAILURE);
+}</code></pre>
+<p>كلا الشكلين صحيح:</p>
+<pre class="c"><code>if (arr == NULL) { ... }
+if (!arr)        { ... }   /* NULL قيمة خاطئة — كلاهما مكافئ */</code></pre>
+<hr />
+<h2 id="realloc-تغيير-حجم-التخصيص">4. <code>realloc</code> — تغيير حجم
+التخصيص</h2>
+<pre class="c"><code>void *realloc(void *ptr, size_t new_size);</code></pre>
+<p><strong><code>realloc</code></strong> (ري-أل-لوك) تُعيد تحجيم كتلة
+موجودة. قد <strong>تنقل الكتلة</strong> إلى عنوان جديد إن لم يكن هناك
+مساحة كافية مجاورة. عند الفشل تعيد <code>NULL</code> <strong>والكتلة
+القديمة تظل صالحة</strong>.</p>
+<p><strong>النمط الآمن دائماً:</strong></p>
+<pre class="c"><code>capacity *= 2;
+int *tmp = realloc(arr, capacity * sizeof(int));
+if (tmp == NULL) {
+    free(arr);                      /* لا تُسرِّب الكتلة القديمة */
+    fprintf(stderr, &quot;فشل realloc\n&quot;);
+    exit(EXIT_FAILURE);
+}
+arr = tmp;                          /* حدّث المؤشر */</code></pre>
+<p><strong>النمط الخطر (لا تفعله أبداً):</strong></p>
+<pre class="c"><code>arr = realloc(arr, new_size);   /* إن فشلت: arr = NULL والكتلة القديمة مُسرَّبة */</code></pre>
+<p>احفظ النتيجة دائماً في متغير مؤقت أولاً، ثم انقلها إلى المؤشر الأصلي
+بعد التحقق.</p>
+<hr />
+<h2 id="free-إعادة-الذاكرة-إلى-الكومة">5. <code>free</code> — إعادة
+الذاكرة إلى الكومة</h2>
+<pre class="c"><code>void free(void *ptr);</code></pre>
+<p><strong><code>free</code></strong> (فري) يعيد الكتلة المخصصة إلى
+المخصِّص ليعيد استخدامها. قواعد جوهرية:</p>
+<ul>
+<li>مرِّر فقط مؤشرات جاءت من
+<code>malloc</code>/<code>calloc</code>/<code>realloc</code>.</li>
+<li><code>free(NULL)</code> آمن تماماً — لا تأثير (مضمون بالمعيار).</li>
+<li>بعد <code>free</code>، <strong>اضبط المؤشر على
+<code>NULL</code></strong>:</li>
+</ul>
+<pre class="c"><code>free(arr);
+arr = NULL;</code></pre>
+<p>لماذا؟ سببان: 1. <strong>يمنع الاستخدام بعد التحرير</strong>
+(Use-After-Free — يوز-آفتر-فري): أي إلغاء إشارة خاطئ لاحق ينتج انهياراً
+فورياً بدل فساد صامت للذاكرة. 2. <strong>يجعل التحرير المزدوج
+آمناً</strong>: <code>free(NULL)</code> لا تأثير لها، فلو استُدعيت
+<code>free(arr)</code> مرة ثانية لن يحدث شيء.</p>
+<p><strong>القواعد الثلاث (اكتبها على السبورة):</strong> 1. لكل
+<code>malloc</code>/<code>calloc</code> تحرير واحد بالضبط. 2. حرِّر مؤشرات
+الكومة فقط. 3. اضبط المؤشر على <code>NULL</code> بعد التحرير.</p>
+<hr />
+<h2 id="أخطاء-الذاكرة-الشائعة">6. أخطاء الذاكرة الشائعة</h2>
+<h3 id="تسرب-الذاكرة-memory-leak-ميموري-ليك">تسرب الذاكرة (Memory Leak —
+ميموري ليك)</h3>
+<p>حين نخصص ذاكرة ولا نحررها أبداً:</p>
+<pre class="c"><code>void bad_function(int n) {
+    int *arr = malloc(n * sizeof(int));
+    /* ... عمل ما ... */
+    return;   /* arr لم تُحرَّر — تسرب عند كل استدعاء */
+}</code></pre>
+<p>الأعراض: يتباطأ البرنامج تدريجياً، ذاكرة النظام تنضب، نظام التشغيل
+يوقف العملية.</p>
+<p><strong>Valgrind</strong> (فال-غراند) — أداة كشف التسريب:</p>
+<pre class="bash"><code>valgrind --leak-check=full ./myprogram</code></pre>
+<p>تُخرج:
+<code>definitely lost: 40 bytes in 1 blocks at &lt;ملف&gt;:&lt;سطر&gt;</code>
+— تشير بدقة إلى موضع التخصيص.</p>
+<h3 id="المؤشر-المعلق-dangling-pointer-دانغلينغ-بوينتر">المؤشر المعلق
+(Dangling Pointer — دانغلينغ بوينتر)</h3>
+<p>مؤشر يشير إلى ذاكرة محررة:</p>
+<pre class="c"><code>int *p = malloc(sizeof(int));
+*p = 42;
+free(p);
+printf(&quot;%d\n&quot;, *p);   /* سلوك غير محدد — قد يطبع 42 أو يتعطل أو يفسد بيانات أخرى */</code></pre>
+<p>الكتلة المحررة قد تُعاد لتخصيصها لكائن آخر — القراءة أو الكتابة عبر
+المؤشر المعلق تفسد بيانات ذلك الكائن.</p>
+<p><strong>الوقاية:</strong> <code>free(p); p = NULL;</code></p>
+<h3 id="التحرير-المزدوج-double-free-دابل-فري">التحرير المزدوج
+(Double-Free — دابل فري)</h3>
+<p>استدعاء <code>free</code> مرتين على نفس المؤشر:</p>
+<pre class="c"><code>int *p = malloc(sizeof(int));
+free(p);
+/* ... */
+free(p);   /* فساد القائمة الداخلية للمخصِّص */</code></pre>
+<p>يتلف هذا البنية الداخلية لإدارة الذاكرة، ويؤدي إلى انهيار أو فساد
+صامت قد يظهر في مكان بعيد. وهو أيضاً ثغرة أمنية معروفة قابلة
+للاستغلال.</p>
+<p><strong>الوقاية:</strong> <code>free(p); p = NULL;</code> —
+<code>free(NULL)</code> لا تأثير لها.</p>
+<p><strong>جدول ملخص:</strong></p>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 21%" />
+<col style="width: 28%" />
+<col style="width: 28%" />
+</colgroup>
+<thead>
+<tr>
+<th>الخطأ</th>
+<th>السبب</th>
+<th>التأثير</th>
+<th>الوقاية</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>تسرب ذاكرة</td>
+<td>نسيان <code>free</code></td>
+<td>ذاكرة تتراكم؛ توقف النظام</td>
+<td><code>free</code> لكل <code>malloc</code>؛ Valgrind</td>
+</tr>
+<tr>
+<td>مؤشر معلق</td>
+<td>استخدام بعد <code>free</code></td>
+<td>فساد صامت / انهيار</td>
+<td><code>ptr = NULL</code> بعد <code>free</code></td>
+</tr>
+<tr>
+<td>تحرير مزدوج</td>
+<td><code>free</code> مرتين</td>
+<td>فساد الكومة / انهيار</td>
+<td><code>ptr = NULL</code> بعد <code>free</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="new-وdelete-في-c-والمؤشرات-الذكية">7. <code>new</code>
+و<code>delete</code> في C++ والمؤشرات الذكية</h2>
+<p>C++ توفر تخصيصاً آمن النوع بدون تحويل <code>void*</code>:</p>
+<pre class="cpp"><code>int *p   = new int;         /* عنصر واحد */
+int *arr = new int[n];      /* مصفوفة */
+
+delete p;                   /* تحرير العنصر */
+delete[] arr;               /* تحرير المصفوفة — يجب مطابقة new[] */</code></pre>
+<p>القواعد: - <strong><code>new</code></strong> (نيو) يُطلق استثناء
+<code>std::bad_alloc</code> (باد-أل-لوك) عند الفشل بدل إعادة NULL. -
+<strong>طابق دائماً:</strong> <code>new</code> → <code>delete</code>؛
+<code>new[]</code> → <code>delete[]</code>. الخلط سلوك غير محدد.</p>
+<p><strong>المؤشرات الذكية</strong> (Smart Pointers — سمارت بوينترز) —
+الأفضل في C++ الحديثة:</p>
+<pre class="cpp"><code>#include &lt;memory&gt;
+
+auto p = std::make_unique&lt;int&gt;(42);   /* unique_ptr — مالك وحيد */
+/* عند خروج p من النطاق، تُحرَّر الذاكرة تلقائياً — بدون delete */</code></pre>
+<p><strong><code>std::unique_ptr</code></strong> (يونيك-بوينتر): مالك
+وحيد، غير قابل للنسخ، لا عبء إضافي.</p>
+<p><strong><code>std::shared_ptr</code></strong> (شيرد-بوينتر): ملكية
+مشتركة، عدّاد مراجع، يحرر عند وصول العداد للصفر.</p>
+<p><strong>RAII</strong> (راي-آي — اختصار: Resource Acquisition Is
+Initialization): ربط دورة حياة المورد بدورة حياة المتغير — المُدمِّر يُحرِّر
+تلقائياً حتى عند الاستثناءات. هذا هو المبدأ الذي تُطبقه المؤشرات
+الذكية.</p>
+<p><strong>الخلاصة:</strong> في C++ الحديثة استخدم المؤشرات الذكية. في C
+أو عند التعامل مع مكتبات C استخدم <code>malloc</code>/<code>free</code>
+مع الأنماط الآمنة أعلاه.</p>
+<hr />
+<h2 id="أمثلة-عملية">8. أمثلة عملية</h2>
+<h3 id="المثال-الأول-مصفوفة-درجات-ديناميكية">المثال الأول — مصفوفة درجات
+ديناميكية</h3>
+<pre class="c"><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+int main(void) {
+    int n;
+    printf(&quot;عدد الطلاب: &quot;);
+    scanf(&quot;%d&quot;, &amp;n);
+    if (n &lt;= 0) { fprintf(stderr, &quot;عدد غير صالح\n&quot;); return EXIT_FAILURE; }
+
+    double *grades = calloc(n, sizeof(double));
+    if (!grades) { fprintf(stderr, &quot;فشل التخصيص\n&quot;); return EXIT_FAILURE; }
+
+    for (int i = 0; i &lt; n; i++) {
+        printf(&quot;درجة %d: &quot;, i + 1);
+        scanf(&quot;%lf&quot;, &amp;grades[i]);
+    }
+
+    double sum = 0.0;
+    for (int i = 0; i &lt; n; i++) sum += grades[i];
+    printf(&quot;المعدل: %.2f\n&quot;, sum / n);
+
+    free(grades);
+    grades = NULL;
+    return 0;
+}</code></pre>
+<p>نتتبع التنفيذ: n=3، calloc تخصص 24 بايتاً مصفَّرة، الحلقة تملأ القيم،
+نحسب المجموع والمعدل، ثم نحرر الذاكرة.</p>
+<h3 id="المثال-الثاني-مخزن-متنام-بـrealloc">المثال الثاني — مخزن متنامٍ
+بـ<code>realloc</code></h3>
+<pre class="c"><code>int capacity = 4, count = 0;
+int *arr = malloc(capacity * sizeof(int));
+if (!arr) { exit(EXIT_FAILURE); }
+
+int value;
+while (1) {
+    if (scanf(&quot;%d&quot;, &amp;value) != 1 || value == -1) break;
+    if (count == capacity) {
+        capacity *= 2;
+        int *tmp = realloc(arr, capacity * sizeof(int));
+        if (!tmp) { free(arr); exit(EXIT_FAILURE); }
+        arr = tmp;
+    }
+    arr[count++] = value;
+}
+free(arr);  arr = NULL;</code></pre>
+<p>لاحظ: مضاعفة الطاقة (capacity *= 2) تمنح تعقيداً O(1) مُهلَّلاً لكل
+إضافة.</p>
+<h3 id="المثال-الثالث-مصفوفة-هياكل-على-الكومة">المثال الثالث — مصفوفة
+هياكل على الكومة</h3>
+<pre class="c"><code>typedef struct { char name[50]; double gpa; } Student;
+
+Student *students = malloc(n * sizeof(Student));
+if (!students) { exit(EXIT_FAILURE); }
+/* ملء البيانات واستخدامها ... */
+free(students);
+students = NULL;</code></pre>
+<hr />
+<h2 id="قائمة-المصطلحات-الثنائية">9. قائمة المصطلحات الثنائية</h2>
+<table>
+<colgroup>
+<col style="width: 69%" />
+<col style="width: 30%" />
+</colgroup>
+<thead>
+<tr>
+<th>الإنجليزي (نطق)</th>
+<th>العربي</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dynamic memory (دايـ-نا-ميك ميموري)</td>
+<td>ذاكرة ديناميكية</td>
+</tr>
+<tr>
+<td>Heap (هيب)</td>
+<td>الكومة — منطقة الذاكرة المُدارة يدوياً</td>
+</tr>
+<tr>
+<td>Stack (ستاك)</td>
+<td>المكدس — ذاكرة الدوال التلقائية</td>
+</tr>
+<tr>
+<td><code>malloc</code> (مال-لوك)</td>
+<td>تخصيص ذاكرة غير مهيَّأة</td>
+</tr>
+<tr>
+<td><code>calloc</code> (كال-لوك)</td>
+<td>تخصيص ذاكرة مصفَّرة</td>
+</tr>
+<tr>
+<td><code>realloc</code> (ري-أل-لوك)</td>
+<td>إعادة تحجيم تخصيص قائم</td>
+</tr>
+<tr>
+<td><code>free</code> (فري)</td>
+<td>تحرير الذاكرة المخصصة وإعادتها</td>
+</tr>
+<tr>
+<td>NULL guard (نول غارد)</td>
+<td>التحقق من نتيجة <code>malloc</code> قبل الاستخدام</td>
+</tr>
+<tr>
+<td>Memory leak (ميموري ليك)</td>
+<td>تسرب ذاكرة — ذاكرة مخصصة لا تُحرَّر</td>
+</tr>
+<tr>
+<td>Dangling pointer (دانغلينغ بوينتر)</td>
+<td>مؤشر معلق — يشير إلى ذاكرة محررة</td>
+</tr>
+<tr>
+<td>Double-free (دابل فري)</td>
+<td>تحرير مزدوج — استدعاء <code>free</code> مرتين</td>
+</tr>
+<tr>
+<td>Valgrind (فال-غراند)</td>
+<td>أداة كشف تسريبات الذاكرة والأخطاء</td>
+</tr>
+<tr>
+<td><code>sizeof</code> (سايز-أوف)</td>
+<td>حجم نوع البيانات بالبايت وقت الترجمة</td>
+</tr>
+<tr>
+<td>Void pointer (فويد بوينتر)</td>
+<td>مؤشر فارغ النوع — يقبل أي نوع</td>
+</tr>
+<tr>
+<td>Uninitialized (أن-إنيشلايزد)</td>
+<td>غير مهيَّأ — محتوى عشوائي</td>
+</tr>
+<tr>
+<td><code>new</code> / <code>delete</code> (نيو / ديليت)</td>
+<td>تخصيص/تحرير في C++ (آمن النوع)</td>
+</tr>
+<tr>
+<td><code>new[]</code> / <code>delete[]</code> (نيو / ديليت)</td>
+<td>تخصيص/تحرير المصفوفات في C++</td>
+</tr>
+<tr>
+<td>Smart pointer (سمارت بوينتر)</td>
+<td>مؤشر ذكي — يُحرِّر تلقائياً</td>
+</tr>
+<tr>
+<td><code>unique_ptr</code> (يونيك-بوينتر)</td>
+<td>مؤشر ذكي بمالك وحيد</td>
+</tr>
+<tr>
+<td><code>shared_ptr</code> (شيرد-بوينتر)</td>
+<td>مؤشر ذكي بملكية مشتركة</td>
+</tr>
+<tr>
+<td>RAII (راي-آي)</td>
+<td>مبدأ ربط دورة حياة المورد بالنطاق</td>
+</tr>
+<tr>
+<td><code>std::bad_alloc</code> (باد-أل-لوك)</td>
+<td>استثناء فشل التخصيص في C++</td>
+</tr>
+<tr>
+<td><code>EXIT_FAILURE</code> (إكزيت فيليور)</td>
+<td>رمز خروج بالخطأ المعياري</td>
+</tr>
+<tr>
+<td><code>make_unique</code> (ميك-يونيك)</td>
+<td>مُنشئ آمن لـ<code>unique_ptr</code></td>
+</tr>
+<tr>
+<td>Reference counting (ريفرنس كاونتينغ)</td>
+<td>عدّ المراجع — آلية <code>shared_ptr</code></td>
+</tr>
+<tr>
+<td>Amortized O(1) (أمورتايزد أو-ون)</td>
+<td>تعقيد مُهلَّل — ثابت بالمتوسط</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="أسئلة-النقاش">10. أسئلة النقاش</h2>
+<ol type="1">
+<li>لماذا تُصفِّر <code>calloc</code> الذاكرة بينما لا تفعل ذلك
+<code>malloc</code>؟ اذكر حالة تُهم فيها هذه التفرقة.</li>
+<li>أعطِ ثلاث حالات تضطر فيها لاستخدام التخصيص الديناميكي بدلاً من مصفوفة
+ثابتة على المكدس.</li>
+<li>برنامج يخصص مخزناً بحجم 1 ميغابايت داخل حلقة تتكرر 10,000 مرة ويحرره
+مرة واحدة فقط في النهاية. هل هذا تسرب ذاكرة؟ كم حجم التسرب؟</li>
+<li>لماذا نكتب <code>int *tmp = realloc(arr, ...)</code> بدلاً من
+<code>arr = realloc(arr, ...)</code>؟</li>
+<li>ماذا يحدث حين تستدعي <code>free</code> على مؤشر إلى متغير محلي على
+المكدس؟</li>
+<li>لماذا التحرير المزدوج خطير؟ ما الذي يحدث تحديداً في البنية الداخلية
+للمخصِّص؟</li>
+<li>ما معنى مبدأ RAII؟ كيف يُطبِّقه <code>std::unique_ptr</code>؟</li>
+<li>متى تفضل <code>calloc</code> على
+<code>malloc(n * sizeof(type))</code>؟</li>
+</ol>
+
+</main>
+<footer>© 2025–2026 علي محمود منصور. جميع الحقوق محفوظة.</footer>
+</body>
+</html>

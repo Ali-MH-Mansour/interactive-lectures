@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2025-2026 Ali Mansour (A. M. Mansour, ICTIS SFedU). All rights reserved. Proprietary work protected by copyright law (Civil Code of the Russian Federation, Part IV; Berne Convention). Viewing on the author's site only. No copying, modification, redistribution, reuse of this code or use for training machine-learning models without the author's prior written permission. See COPYRIGHT.md. -->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المحاضرة
+الرابعة عشرة — الذكاء الاصطناعي على الأجهزة غير المتجانسة — Intuitio</title>
+<style>
+  :root { color-scheme: light dark; --bg: #fbfaf7; --fg: #1d1f24; --muted: #5d6470; --line: #dcdfe5; --card: #f1f0ec; --accent: #0b6fa4; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0d1117; --fg: #e6edf3; --muted: #9aa4b2; --line: #2a313c; --card: #161b22; --accent: #4cc9f0; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: "Segoe UI", Tahoma, "Noto Naskh Arabic", "Geeza Pro", sans-serif;
+         font-size: 1.08rem; line-height: 1.95; }
+  header { position: sticky; top: 0; display: flex; gap: 14px; align-items: center; padding: 10px 18px; background: var(--card);
+           border-bottom: 1px solid var(--line); font-size: .92rem; }
+  header a { color: var(--accent); text-decoration: none; }
+  header b { color: var(--accent); letter-spacing: .03em; }
+  main { max-width: 860px; margin: 0 auto; padding: 26px 20px 70px; }
+  h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 6px; }
+  h2 { font-size: 1.3rem; margin: 2.1em 0 .5em; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 1.1rem; margin: 1.6em 0 .4em; }
+  a { color: var(--accent); }
+  blockquote { margin: 1em 0; padding: 8px 16px; border-inline-start: 3px solid var(--accent); background: var(--card); color: var(--muted); }
+  blockquote p { margin: .3em 0; }
+  code { font-family: Consolas, "Cascadia Code", monospace; font-size: .92em; direction: ltr; unicode-bidi: embed;
+         background: var(--card); padding: 1px 5px; border-radius: 4px; }
+  pre { direction: ltr; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px;
+        overflow-x: auto; line-height: 1.55; font-size: .9rem; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  table { border-collapse: collapse; width: 100%; margin: 1.2em 0; font-size: .96rem; display: block; overflow-x: auto; }
+  th, td { border: 1px solid var(--line); padding: 7px 11px; text-align: start; vertical-align: top; }
+  th { background: var(--card); }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
+  footer { max-width: 860px; margin: 0 auto; padding: 0 20px 40px; color: var(--muted); font-size: .85rem; }
+</style>
+</head>
+<body>
+<header><b>Intuitio</b><a href="../../index.html#/course/programming">→ العودة إلى المقرر</a></header>
+<main>
+<h1
+id="المحاضرة-الرابعة-عشرة-الذكاء-الاصطناعي-على-الأجهزة-غير-المتجانسة">المحاضرة
+الرابعة عشرة — الذكاء الاصطناعي على الأجهزة غير المتجانسة</h1>
+<p><strong>الوحدة السابعة · المحاضرة 14</strong></p>
+<hr />
+<h2 id="منظومة-الحوسبة-غير-المتجانسة">1. منظومة الحوسبة غير
+المتجانسة</h2>
+<p>في أنظمة الذكاء الاصطناعي الحديثة لا يوجد جهاز واحد يفوز في كل
+الحالات:</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 22%" />
+<col style="width: 25%" />
+<col style="width: 22%" />
+<col style="width: 28%" />
+</colgroup>
+<thead>
+<tr>
+<th>المنصة</th>
+<th>الأنوية</th>
+<th>الطاقة</th>
+<th>الأفضل لـ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CPU (سي بي يو)</td>
+<td>4–64</td>
+<td>10–200 W</td>
+<td>تحكم عام، خوارزميات معقدة</td>
+</tr>
+<tr>
+<td>GPU (جي بي يو)</td>
+<td>آلاف</td>
+<td>50–700 W</td>
+<td>تدريب، استدلال دُفعي</td>
+</tr>
+<tr>
+<td>FPGA (إف بي جي إيه)</td>
+<td>مخصص</td>
+<td>1–30 W</td>
+<td>كمون فائق الانخفاض، حافة</td>
+</tr>
+<tr>
+<td>MCU/NPU (إم سي يو/إن بي يو)</td>
+<td>1–8</td>
+<td>ميلي واط</td>
+<td>أجهزة استشعار، أجهزة قابلة للارتداء</td>
+</tr>
+</tbody>
+</table>
+<p><strong>مسار النشر</strong>: تدريب على GPU ← ضغط النموذج ← نشر على
+MCU/FPGA/NPU.</p>
+<hr />
+<h2 id="بنية-وحدة-معالجة-الرسومات-gpu">2. بنية وحدة معالجة الرسومات
+GPU</h2>
+<p><strong>النموذج SIMT</strong> (Single Instruction Multiple Threads —
+سينغل إنستراكشن مَلتيبل ثريدز): آلاف الخيوط تُنفّذ التعليمة ذاتها في آنٍ
+واحد.</p>
+<p><strong>التسلسل الهرمي للخيوط:</strong></p>
+<pre><code>شبكة (Grid)
+ └── كتلة (Block) — تشترك في Shared Memory — حتى 1,024 خيط
+     └── خيط (Thread) — الوحدة الأصغر
+Warp (ووَرب) = 32 خيطاً يُنفَّذ في آنٍ واحد</code></pre>
+<p><strong>التسلسل الهرمي للذاكرة (من الأسرع للأبطأ):</strong></p>
+<pre><code>السجلات (Registers — للخيط) ← الذاكرة المشتركة (Shared memory — للكتلة) ← L1 ← الذاكرة العالمية (Global memory)</code></pre>
+<p><strong>اختناق النطاق الترددي</strong>: عمليات القراءة من الذاكرة
+العالمية بطيئة. المبدأ: حمّل البيانات إلى الذاكرة المشتركة مرةً واحدة، ثم
+أجرِ عمليات كثيرة.</p>
+<hr />
+<h2 id="cuda-c-النواة-الأولى">3. CUDA C++ — النواة الأولى</h2>
+<pre class="cpp"><code>// يُصرَّف بـ: nvcc vector_add.cu -o vector_add
+#include &lt;stdio.h&gt;
+
+__global__ void جمع(float *a, float *b, float *c, int n) {
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i &lt; n)
+        c[i] = a[i] + b[i];
+}</code></pre>
+<p><strong>مؤهّلات CUDA:</strong></p>
+<table>
+<thead>
+<tr>
+<th>المؤهّل</th>
+<th>يعمل على</th>
+<th>يُستدعى من</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>__global__</code> (غلوبال)</td>
+<td>GPU</td>
+<td>CPU</td>
+</tr>
+<tr>
+<td><code>__device__</code> (ديفايس)</td>
+<td>GPU</td>
+<td>GPU</td>
+</tr>
+<tr>
+<td><code>__host__</code> (هوست)</td>
+<td>CPU</td>
+<td>CPU</td>
+</tr>
+</tbody>
+</table>
+<p><strong>معادلة فهرس الخيط:</strong></p>
+<pre class="cpp"><code>int i = blockIdx.x * blockDim.x + threadIdx.x;</code></pre>
+<p><code>blockIdx.x</code>: رقم الكتلة. <code>blockDim.x</code>: خيوط
+لكل كتلة. <code>threadIdx.x</code>: رقم الخيط داخل الكتلة. الحاصل فهرس
+عالمي فريد.</p>
+<p><strong>سير العمل الثابت:</strong> 1. <code>malloc</code> — تخصيص
+ذاكرة المضيف (CPU). 2. <code>cudaMalloc</code> — تخصيص ذاكرة الجهاز
+(GPU). 3. <code>cudaMemcpy … HostToDevice</code> — نقل البيانات من CPU
+إلى GPU. 4. <code>&lt;&lt;&lt;شبكة, كتلة&gt;&gt;&gt;</code> — إطلاق
+النواة. 5. <code>cudaMemcpy … DeviceToHost</code> — نقل النتائج من GPU
+إلى CPU. 6. <code>cudaFree</code> + <code>free</code> — تحرير
+الذاكرة.</p>
+<hr />
+<h2 id="أعباء-الذكاء-الاصطناعي-على-gpu">4. أعباء الذكاء الاصطناعي على
+GPU</h2>
+<p><strong>GEMM</strong> (General Matrix Multiply — جيم إم إم): ضرب
+المصفوفات هو العملية المحورية في الشبكات العصبية. كل عنصر في المصفوفة
+الناتجة يُحسَب باستقلالية تامة — ينقلب إلى خيط CUDA.</p>
+<p><strong>مكتبات NVIDIA:</strong> - <strong>cuBLAS</strong> (كيو بلاس):
+ضرب مصفوفات عالي الأداء. - <strong>cuDNN</strong> (كيو دي إن إن):
+الالتفاف، التطبيع، التجميع. - <strong>TensorRT</strong> (تنسور أر تي):
+محرّك استدلال مُحسَّن (دمج، تكميم).</p>
+<hr />
+<h2 id="أساسيات-fpga">5. أساسيات FPGA</h2>
+<p><strong>FPGA</strong> (Field-Programmable Gate Array — فيلد
+بروغرامابل غيت أراي): رقاقة يُهيَّأ منطقها الرقمي من قِبَل المستخدم بلغة وصف
+الأجهزة (VHDL/Verilog) أو عبر <strong>HLS</strong> (High-Level Synthesis
+— إتش إل إس) من C/C++.</p>
+<p><strong>مزايا FPGA للاستدلال:</strong> - <strong>ضخّ خط
+الأنابيب</strong> (Pipeline — بايب لاين): عنصر جديد كل دورة ساعة. -
+<strong>كمون حتمي</strong> (Deterministic latency — ديترمينستك لاتنسي):
+بدون تذبذب نظام التشغيل. - <strong>طاقة منخفضة جداً</strong>.</p>
+<p><strong>مثال HLS:</strong></p>
+<pre class="cpp"><code>void ضرب(int *a, int *b, int *c, int n) {
+#pragma HLS PIPELINE II=1   // عنصر جديد كل دورة
+    for (int i = 0; i &lt; n; i++) c[i] = a[i] * b[i];
+}</code></pre>
+<p><strong>عيب FPGA</strong>: دورة التطوير طويلة (ساعات لأيام). GPU أسرع
+للتجريب.</p>
+<hr />
+<h2 id="تحسين-النماذج-للنشر">6. تحسين النماذج للنشر</h2>
+<p><strong>التكميم</strong> (Quantization — كوانتايزيشن): تحويل float32
+→ int8 للاستدلال.</p>
+<p><strong>التشذيب</strong> (Pruning — برونينغ): ضبط الأوزان الصغيرة على
+صفر → تخطّي ضربات الصفر.</p>
+<pre><code>50–90% من الأوزان تُشذَّب → تراجع الدقة &lt;1% (عادةً)</code></pre>
+<p><strong>التقطير المعرفي</strong> (Knowledge distillation — نولِج
+ديستيلَيشن): تدريب نموذج صغير (الطالب) ليُقلّد نموذجاً كبيراً (المعلم).</p>
+<hr />
+<h2 id="قاموس-المصطلحات">قاموس المصطلحات</h2>
+<table>
+<thead>
+<tr>
+<th>المصطلح العربي</th>
+<th>المصطلح الإنجليزي</th>
+<th>اللفظ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>وحدة معالجة رسومات</td>
+<td>GPU</td>
+<td>جي بي يو</td>
+</tr>
+<tr>
+<td>وحدة معالجة مركزية</td>
+<td>CPU</td>
+<td>سي بي يو</td>
+</tr>
+<tr>
+<td>مصفوفة بوابات قابلة للبرمجة</td>
+<td>FPGA</td>
+<td>إف بي جي إيه</td>
+</tr>
+<tr>
+<td>معالج عصبي</td>
+<td>NPU</td>
+<td>إن بي يو</td>
+</tr>
+<tr>
+<td>تعليمة واحدة، خيوط متعددة</td>
+<td>SIMT</td>
+<td>سيمت</td>
+</tr>
+<tr>
+<td>خيط</td>
+<td>Thread</td>
+<td>ثريد</td>
+</tr>
+<tr>
+<td>كتلة</td>
+<td>Block</td>
+<td>بلوك</td>
+</tr>
+<tr>
+<td>شبكة</td>
+<td>Grid</td>
+<td>غريد</td>
+</tr>
+<tr>
+<td>حزمة</td>
+<td>Warp</td>
+<td>ووَرب</td>
+</tr>
+<tr>
+<td>ذاكرة مشتركة</td>
+<td>Shared memory</td>
+<td>شيرد ميموري</td>
+</tr>
+<tr>
+<td>ذاكرة عالمية</td>
+<td>Global memory</td>
+<td>غلوبال ميموري</td>
+</tr>
+<tr>
+<td>نواة (برنامج GPU)</td>
+<td>Kernel</td>
+<td>كيرنل</td>
+</tr>
+<tr>
+<td>تخصيص ذاكرة GPU</td>
+<td>cudaMalloc</td>
+<td>كودا مالوك</td>
+</tr>
+<tr>
+<td>نقل البيانات CPU↔︎GPU</td>
+<td>cudaMemcpy</td>
+<td>كودا ميم كوبي</td>
+</tr>
+<tr>
+<td>ضرب مصفوفات عام</td>
+<td>GEMM</td>
+<td>جيم</td>
+</tr>
+<tr>
+<td>تركيب عالي المستوى</td>
+<td>HLS</td>
+<td>إتش إل إس</td>
+</tr>
+<tr>
+<td>تكميم</td>
+<td>Quantization</td>
+<td>كوانتايزيشن</td>
+</tr>
+<tr>
+<td>تشذيب</td>
+<td>Pruning</td>
+<td>برونينغ</td>
+</tr>
+<tr>
+<td>تقطير معرفي</td>
+<td>Knowledge distillation</td>
+<td>نولِج ديستيلَيشن</td>
+</tr>
+<tr>
+<td>محرّك استدلال</td>
+<td>TensorRT</td>
+<td>تنسور أر تي</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="أسئلة-للنقاش">أسئلة للنقاش</h2>
+<ol type="1">
+<li>لماذا يملك GPU آلاف الأنوية بينما CPU عشرات فقط؟ بماذا يُضحّي
+GPU؟</li>
+<li>ما الفرق بين الذاكرة العالمية والذاكرة المشتركة في CUDA؟</li>
+<li>لماذا يجب نقل البيانات صراحةً بين CPU وGPU؟</li>
+<li>كيف يحسب كل خيط فهرسه العالمي بالمعادلة
+<code>blockIdx.x * blockDim.x + threadIdx.x</code>؟</li>
+<li>لماذا GEMM هو المحور الأساسي للشبكات العصبية؟</li>
+<li>قارن FPGA وGPU للاستدلال — متى تختار كلاً منهما؟</li>
+<li>نموذج مُشذَّب بنسبة 80% — كيف يوفّر هذا العمليات الحسابية؟</li>
+<li>لماذا نُدرّب بـ float32 ثم نُكمّم للنشر، بدلاً من التدريب مباشرةً بـ
+int8؟</li>
+</ol>
+
+</main>
+<footer>© 2025–2026 علي محمود منصور. جميع الحقوق محفوظة.</footer>
+</body>
+</html>

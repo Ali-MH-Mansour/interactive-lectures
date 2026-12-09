@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2025-2026 Ali Mansour (A. M. Mansour, ICTIS SFedU). All rights reserved. Proprietary work protected by copyright law (Civil Code of the Russian Federation, Part IV; Berne Convention). Viewing on the author's site only. No copying, modification, redistribution, reuse of this code or use for training machine-learning models without the author's prior written permission. See COPYRIGHT.md. -->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المحاضرة الحادية عشرة —
+البنى والاتحادات — Intuitio</title>
+<style>
+  :root { color-scheme: light dark; --bg: #fbfaf7; --fg: #1d1f24; --muted: #5d6470; --line: #dcdfe5; --card: #f1f0ec; --accent: #0b6fa4; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0d1117; --fg: #e6edf3; --muted: #9aa4b2; --line: #2a313c; --card: #161b22; --accent: #4cc9f0; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: "Segoe UI", Tahoma, "Noto Naskh Arabic", "Geeza Pro", sans-serif;
+         font-size: 1.08rem; line-height: 1.95; }
+  header { position: sticky; top: 0; display: flex; gap: 14px; align-items: center; padding: 10px 18px; background: var(--card);
+           border-bottom: 1px solid var(--line); font-size: .92rem; }
+  header a { color: var(--accent); text-decoration: none; }
+  header b { color: var(--accent); letter-spacing: .03em; }
+  main { max-width: 860px; margin: 0 auto; padding: 26px 20px 70px; }
+  h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 6px; }
+  h2 { font-size: 1.3rem; margin: 2.1em 0 .5em; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 1.1rem; margin: 1.6em 0 .4em; }
+  a { color: var(--accent); }
+  blockquote { margin: 1em 0; padding: 8px 16px; border-inline-start: 3px solid var(--accent); background: var(--card); color: var(--muted); }
+  blockquote p { margin: .3em 0; }
+  code { font-family: Consolas, "Cascadia Code", monospace; font-size: .92em; direction: ltr; unicode-bidi: embed;
+         background: var(--card); padding: 1px 5px; border-radius: 4px; }
+  pre { direction: ltr; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px;
+        overflow-x: auto; line-height: 1.55; font-size: .9rem; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  table { border-collapse: collapse; width: 100%; margin: 1.2em 0; font-size: .96rem; display: block; overflow-x: auto; }
+  th, td { border: 1px solid var(--line); padding: 7px 11px; text-align: start; vertical-align: top; }
+  th { background: var(--card); }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
+  footer { max-width: 860px; margin: 0 auto; padding: 0 20px 40px; color: var(--muted); font-size: .85rem; }
+</style>
+</head>
+<body>
+<header><b>Intuitio</b><a href="../../index.html#/course/programming">→ العودة إلى المقرر</a></header>
+<main>
+<h1 id="المحاضرة-الحادية-عشرة-البنى-والاتحادات">المحاضرة الحادية عشرة —
+البنى والاتحادات</h1>
+<p><strong>الوحدة السادسة · المحاضرة 11</strong></p>
+<hr />
+<h2 id="لماذا-نجمع-البيانات-المترابطة">1. لماذا نجمع البيانات
+المترابطة؟</h2>
+<p>لنفترض أنك تريد تخزين اسم الطالب ورقمه الجامعي ودرجته. الحل البديهي:
+ثلاث مصفوفات منفصلة:</p>
+<pre class="c"><code>char   names[30][50];
+int    ids[30];
+double grades[30];</code></pre>
+<p>المشكلة: الطالب الواحد كيانٌ واحد موزَّع على ثلاثة أماكن. إذا رتّبتَ
+المصفوفات وفق الدرجات فعليك ترتيب الثلاث معاً في آنٍ واحد. إذا أضفتَ حقلاً
+رابعاً —مثلاً البريد الإلكتروني— أضفتَ مصفوفةً رابعة وعدَّلتَ كل حلقة.</p>
+<p>لغة C تقدّم <code>struct</code> (ستراكت)، وهي <strong>بنية</strong>
+تجمع حقولاً مترابطة في وحدة منطقية واحدة: حين تنسخها أو ترتّبها أو تمررها
+لدالة، تتحرك جميع الحقول معاً.</p>
+<hr />
+<h2 id="struct-التعريف-والإعلان-والوصول">2. <code>struct</code> —
+التعريف والإعلان والوصول</h2>
+<pre class="c"><code>typedef struct {
+    int    id;
+    char   name[50];
+    double grade;
+} Student;</code></pre>
+<ul>
+<li>الكلمة المحجوزة <code>struct</code> (ستراكت) تبدأ التعريف.</li>
+<li><code>Student</code> (ستيودنت) هو اسم النوع الجديد بفضل
+<code>typedef</code> (تايبدِف).</li>
+<li>الجسم قائمة حقول (Members — ميمبرز)، كل منها إعلان عادي.</li>
+<li>القوس الإغلاقي <code>};</code> ينهي التعريف — لاحظ الفاصلة المنقوطة
+بعده.</li>
+</ul>
+<p><strong>إعلان المتغير والتهيئة:</strong></p>
+<pre class="c"><code>Student s = { 1001, &quot;علي&quot;, 87.5 };                        /* ترتيبي */
+Student s = { .id = 1001, .name = &quot;علي&quot;, .grade = 87.5 }; /* مسمَّى (C99) */</code></pre>
+<p><strong>الوصول إلى الحقول — عامل النقطة <code>.</code> (Dot —
+دوت):</strong></p>
+<pre class="c"><code>printf(&quot;الاسم:  %s\n&quot;, s.name);
+printf(&quot;الدرجة: %.1f\n&quot;, s.grade);
+s.grade = 92.0;    /* التعديل يعمل بنفس الطريقة */</code></pre>
+<p><strong>تخطيط الذاكرة:</strong></p>
+<pre><code>s: [ id (4) ][ name (50) ][ grade (8) ][ حشو للمحاذاة ]
+    ↑ s.id     ↑ s.name     ↑ s.grade</code></pre>
+<p>قد يضيف المصرِّف بايتات <strong>حشو</strong> (Padding — باديينج) بين
+الحقول أو بعدها لضمان محاذاة الذاكرة. لذا قد يكون
+<code>sizeof(Student)</code> أكبر من مجموع أحجام الحقول.</p>
+<hr />
+<h2 id="المؤشرات-إلى-البنى-عامل-السهم--">3. المؤشرات إلى البنى — عامل
+السهم <code>-&gt;</code></h2>
+<p><strong>لماذا نستخدم مؤشراً إلى بنية؟</strong></p>
+<p>تمرير بنية بالقيمة ينسخ جميع بايتاتها. لبنية كبيرة هذا مكلف. تمرير
+مؤشر (Pointer — بوينتر) ينقل عنواناً واحداً (8 بايت على الأنظمة 64
+بت).</p>
+<pre class="c"><code>Student  s   = { 1001, &quot;علي&quot;, 87.5 };
+Student *ptr = &amp;s;         /* ptr يشير إلى s */</code></pre>
+<p><strong>طريقتان متكافئتان للوصول عبر المؤشر:</strong></p>
+<pre class="c"><code>(*ptr).grade = 90.0;   /* أولاً ارجع للقيمة، ثم صِل للحقل */
+ptr-&gt;grade   = 90.0;   /* عامل السهم — يؤدي نفس الوظيفة، أوضح في القراءة */</code></pre>
+<p>عامل السهم <code>-&gt;</code> (Arrow — آرو) يقرأ: <em>“اتبع المؤشر ثم
+صِل إلى الحقل”</em>.</p>
+<p><strong>خطأ شائع:</strong></p>
+<pre class="c"><code>Student *p;
+p-&gt;grade = 90.0;  /* انهيار — p غير مهيَّأ، يشير إلى موقع عشوائي */</code></pre>
+<p>هيِّئ المؤشر دائماً قبل استخدامه.</p>
+<hr />
+<h2 id="typedef-أسماء-نوع-أنظف">4. <code>typedef</code> — أسماء نوع
+أنظف</h2>
+<p>في C، كل إعلان متغير يحتاج <code>struct Student</code>. يمنحنا
+<code>typedef</code> اسماً مختصراً:</p>
+<pre class="c"><code>typedef struct {
+    int    id;
+    char   name[50];
+    double grade;
+} Student;</code></pre>
+<p>الآن نكتب <code>Student s;</code> بدلاً من
+<code>struct Student s;</code>. في C++ لا يُشترط ذكر <code>struct</code>
+أصلاً، لكن <code>typedef</code> شائع لأغراض التوافق.</p>
+<hr />
+<h2 id="البنى-المتداخلة-ومصفوفات-البنى">5. البنى المتداخلة ومصفوفات
+البنى</h2>
+<h3 id="أ.-البنى-المتداخلة-nested-structures-نيستد-ستراكتشرز">5أ. البنى
+المتداخلة (Nested Structures — نيستد ستراكتشرز)</h3>
+<p>بنية يمكن أن تحتوي بنيةً أخرى كحقل:</p>
+<pre class="c"><code>typedef struct { int day, month, year; } Date;
+
+typedef struct {
+    int    id;
+    char   name[50];
+    Date   dob;        /* تاريخ الميلاد */
+    double grade;
+} Student;</code></pre>
+<p><strong>الوصول إلى الحقول المتداخلة — نقطتان متسلسلتان:</strong></p>
+<pre class="c"><code>s.dob.year  = 2003;
+p-&gt;dob.month = 3;</code></pre>
+<h3 id="ب.-مصفوفات-البنى-array-of-structs-أراي-أوف-ستراكتس">5ب. مصفوفات
+البنى (Array of Structs — أرّاي أوف ستراكتس)</h3>
+<pre class="c"><code>Student class_list[30];
+
+class_list[0].id = 1001;
+strcpy(class_list[0].name, &quot;علي&quot;);
+class_list[0].grade = 87.5;
+
+/* حساب المعدل */
+double total = 0.0;
+for (int i = 0; i &lt; 30; i++)
+    total += class_list[i].grade;
+printf(&quot;المعدل: %.1f\n&quot;, total / 30);</code></pre>
+<p><strong>إيجاد أعلى درجة:</strong></p>
+<pre class="c"><code>int top = 0;
+for (int i = 1; i &lt; 30; i++)
+    if (class_list[i].grade &gt; class_list[top].grade)
+        top = i;
+printf(&quot;الأول: %s — %.1f\n&quot;, class_list[top].name, class_list[top].grade);</code></pre>
+<p><strong>تبادل عنصرين (swap):</strong> تعيين بنية
+(<code>Student tmp = class_list[i]</code>) ينسخ جميع الحقول — الترتيب
+يعمل بشكل صحيح لأن جميع البيانات تتحرك معاً.</p>
+<hr />
+<h2 id="البنى-كمعاملات-للدوال">6. البنى كمعاملات للدوال</h2>
+<table>
+<thead>
+<tr>
+<th>الأسلوب</th>
+<th>الكود</th>
+<th>التكلفة</th>
+<th>هل يغير الأصل؟</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>بالقيمة</td>
+<td><code>void f(Student s)</code></td>
+<td>نسخ كامل</td>
+<td>لا</td>
+</tr>
+<tr>
+<td>بمؤشر</td>
+<td><code>void f(Student *s)</code></td>
+<td>8 بايت</td>
+<td>نعم</td>
+</tr>
+<tr>
+<td>بمؤشر ثابت</td>
+<td><code>void f(const Student *s)</code></td>
+<td>8 بايت</td>
+<td>لا (قراءة فقط)</td>
+</tr>
+</tbody>
+</table>
+<pre class="c"><code>void print_student(const Student *s) {
+    printf(&quot;[%d] %s — %.1f\n&quot;, s-&gt;id, s-&gt;name, s-&gt;grade);
+}
+
+void set_grade(Student *s, double g) {
+    s-&gt;grade = g;
+}</code></pre>
+<p>استخدم المؤشر الثابت <code>const Student *</code> للدوال التي تقرأ
+فقط دون تعديل.</p>
+<hr />
+<h2 id="union-منطقة-مشتركة">7. <code>union</code> — منطقة مشتركة</h2>
+<p><code>union</code> (يونيون — اتحاد) يخصص ذاكرة بحجم <strong>أكبر
+حقوله</strong>. جميع الحقول تشترك في نفس المنطقة — الكتابة في حقل تلغي
+قيمة الحقول الأخرى.</p>
+<pre class="c"><code>union Data {
+    int   i;
+    float f;
+    char  c;
+};
+
+union Data d;
+d.i = 42;       /* كتبنا عدداً صحيحاً */
+d.f = 3.14f;    /* الآن d.i لا معنى له */</code></pre>
+<pre><code>sizeof(union Data) == max(4, 4, 1) == 4
+sizeof(struct { int i; float f; char c; }) ≈ 12  (مع الحشو)</code></pre>
+<p><strong>اتحاد مُوسوم (Tagged Union — تاغد يونيون):</strong> نمط شائع
+يقرن الاتحاد بمعرِّف نوع يوضح أي حقل نشط:</p>
+<pre class="c"><code>typedef enum { INT_VAL, FLOAT_VAL } ValType;
+typedef struct {
+    ValType type;
+    union { int i; float f; } val;
+} Variant;</code></pre>
+<p>تحقق من <code>v.type</code> قبل قراءة <code>v.val</code> — قراءة
+الحقل غير النشط سلوك غير محدد.</p>
+<hr />
+<h2 id="المصفوفات-الديناميكية-من-البنى">8. المصفوفات الديناميكية من
+البنى</h2>
+<p>نجمع هنا L10 (التخصيص الديناميكي) وL11 (البنى). النمط:
+<code>malloc(n * sizeof(TypeName))</code>.</p>
+<pre class="c"><code>int n;
+scanf(&quot;%d&quot;, &amp;n);
+
+Student *arr = malloc(n * sizeof(Student));
+if (!arr) { perror(&quot;malloc&quot;); exit(1); }
+
+for (int i = 0; i &lt; n; i++) {
+    arr[i].id = 1000 + i + 1;
+    scanf(&quot;%49s&quot;, arr[i].name);
+    scanf(&quot;%lf&quot;, &amp;arr[i].grade);
+}
+
+/* الوصول عبر الفهرس أو المؤشر — متكافئان */
+arr[2].grade     = 95.0;
+(arr + 2)-&gt;grade = 95.0;
+
+free(arr);
+arr = NULL;</code></pre>
+<p><strong>قاعدة الملكية (Ownership — أونَرشيب):</strong> مَن خصَّص الذاكرة
+(أو استلم المؤشر) هو المسؤول عن تحريرها بـ<code>free</code>. وثِّق ذلك في
+تعليق الدالة.</p>
+<hr />
+<h2 id="جدول-المصطلحات">جدول المصطلحات</h2>
+<table>
+<colgroup>
+<col style="width: 39%" />
+<col style="width: 60%" />
+</colgroup>
+<thead>
+<tr>
+<th>المصطلح (عربي)</th>
+<th>المصطلح (إنجليزي — نطق)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>بنية</td>
+<td>Struct — ستراكت</td>
+</tr>
+<tr>
+<td>اتحاد</td>
+<td>Union — يونيون</td>
+</tr>
+<tr>
+<td>حقل / عضو</td>
+<td>Member — ميمبر</td>
+</tr>
+<tr>
+<td>عامل النقطة</td>
+<td>Dot operator — دوت أوبريتر</td>
+</tr>
+<tr>
+<td>عامل السهم</td>
+<td>Arrow operator — آرو أوبريتر</td>
+</tr>
+<tr>
+<td>تعريف النوع</td>
+<td>Typedef — تايبدِف</td>
+</tr>
+<tr>
+<td>حشو / محاذاة</td>
+<td>Padding / Alignment — باديينج / الاينمنت</td>
+</tr>
+<tr>
+<td>مؤشر إلى بنية</td>
+<td>Pointer to struct — بوينتر تو ستراكت</td>
+</tr>
+<tr>
+<td>بنية متداخلة</td>
+<td>Nested struct — نيستد ستراكت</td>
+</tr>
+<tr>
+<td>مصفوفة بنى</td>
+<td>Array of structs — أرّاي أوف ستراكتس</td>
+</tr>
+<tr>
+<td>تبادل</td>
+<td>Swap — سواب</td>
+</tr>
+<tr>
+<td>اتحاد مُوسوم</td>
+<td>Tagged union — تاغد يونيون</td>
+</tr>
+<tr>
+<td>ملكية الذاكرة</td>
+<td>Memory ownership — ميموري أونَرشيب</td>
+</tr>
+<tr>
+<td>تخصيص ديناميكي</td>
+<td>Dynamic allocation — دايناميك ألوكيشن</td>
+</tr>
+<tr>
+<td>مصفوفة ديناميكية من البنى</td>
+<td>Dynamic array of structs — دايناميك أرّاي أوف ستراكتس</td>
+</tr>
+<tr>
+<td>إعلان</td>
+<td>Declaration — ديكليريشن</td>
+</tr>
+<tr>
+<td>تهيئة</td>
+<td>Initialization — إنيشلايزيشن</td>
+</tr>
+<tr>
+<td>مُعرِّف نوع</td>
+<td>Type tag — تايب تاغ</td>
+</tr>
+<tr>
+<td>سلوك غير محدد</td>
+<td>Undefined behavior — أن-ديفايند بيهيڤيور</td>
+</tr>
+<tr>
+<td>رمز التعداد</td>
+<td>Enum — إنيم</td>
+</tr>
+<tr>
+<td>قراءة فقط</td>
+<td>Read-only / const — ريد أونلي / كونست</td>
+</tr>
+<tr>
+<td>تعيين بنية</td>
+<td>Struct assignment — ستراكت أسينمنت</td>
+</tr>
+<tr>
+<td>تمرير بالقيمة</td>
+<td>Pass by value — باس باي فاليو</td>
+</tr>
+<tr>
+<td>تمرير بالمؤشر</td>
+<td>Pass by pointer — باس باي بوينتر</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="أسئلة-النقاش">أسئلة النقاش</h2>
+<ol type="1">
+<li>ما الفرق بين <code>struct</code> والمصفوفة؟ متى تستخدم كلاً
+منهما؟</li>
+<li>لماذا يوجد <code>ptr-&gt;member</code> رغم أن
+<code>(*ptr).member</code> مكافئ تماماً؟</li>
+<li>دالةٌ تأخذ <code>Student s</code> بالقيمة وتعدّل <code>s.grade</code>
+— هل يرى المستدعي التغيير؟ لماذا؟</li>
+<li>لماذا <code>sizeof(union)</code> يساوي حجم أكبر الحقول، بينما
+<code>sizeof</code> لبنية مكافئة تقريباً مجموع أحجام حقولها؟</li>
+<li>ما الذي يحدث إذا كتبتَ في <code>union.i</code> ثم قرأتَ
+<code>union.f</code>؟</li>
+<li>كيف تقارن تكلفة ترتيب مصفوفة بنى (تبادل القيم) مقابل ترتيب مصفوفة
+مؤشرات إلى بنى (تبادل العناوين)؟</li>
+<li>في <code>malloc(n * sizeof(Student))</code> لماذا
+<code>sizeof(Student)</code> وليس <code>sizeof(Student *)</code>؟</li>
+<li>دالة تخصص مصفوفة <code>Student</code> وتعيد مؤشراً — من المسؤول عن
+استدعاء <code>free</code>؟ وكيف توثّق ذلك؟</li>
+</ol>
+<hr />
+<h2 id="تمهيد-للمحاضرة-القادمة">تمهيد للمحاضرة القادمة</h2>
+<p><strong>L12 — البرمجة المتعددة الخيوط (Multithreading):</strong>
+ستكتشف كيف تُمرَّر البيانات لخيوط التنفيذ — وستكون البنية
+<code>struct</code> الأداة الطبيعية لتجميع الحجج المتعددة في معامل واحد
+تمريره لدالة الخيط.</p>
+
+</main>
+<footer>© 2025–2026 علي محمود منصور. جميع الحقوق محفوظة.</footer>
+</body>
+</html>
