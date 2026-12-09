@@ -69,6 +69,13 @@
     .sc-keys button { font-size: 0.82rem; padding: 3px 10px; border-radius: 999px; }
     .sc-stage { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--gap); overflow: auto; }
     .sc-used a { margin-inline-end: 10px; }
+    .sc-level { font-size: 1.05rem; letter-spacing: 0.02em; color: var(--text); padding-block-end: 6px; border-block-end: 1px solid var(--border); margin-block-start: 10px; }
+    .sc-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 14px; background: var(--bg-card);
+                  border: 1px solid var(--border); border-radius: var(--radius); }
+    .sc-quick a.chip { text-decoration: none; color: var(--text); }
+    .sc-quick a.chip:hover { border-color: var(--accent); color: var(--accent); }
+    .sc-libsearch { inline-size: 100%; max-inline-size: 520px; font-size: 1rem; padding: 10px 14px; }
+    .sc-search { border-color: var(--accent); }
     .sc-footer { padding: 16px 24px 28px; text-align: center; font-size: 0.8rem; color: var(--text-muted); }
     @media (max-width: 640px) { .sc-row { grid-template-columns: 32px 1fr; } .sc-row .badges { grid-column: 2; justify-content: flex-start; } }
   </style>
@@ -117,7 +124,7 @@
   <script>
     // Routes (hash): #/  · #/course/<id> · #/lecture/<course>/<n>[/<widget>] · #/library · #/widget/<id>
     // A non-empty search box replaces the current view with the search results.
-    const { WIDGETS, TOPICS, KEYWORDS, COURSES } = window.SHOWCASE;
+    const { LEVELS, WIDGETS, TOPICS, KEYWORDS, COURSES } = window.SHOWCASE;
     const UI = {
       brand:    { ru: 'Интерактивные учебные материалы', en: 'Interactive teaching materials' },
       courses:  { ru: 'Курсы', en: 'Courses' },
@@ -132,7 +139,16 @@
       nWidgets: { ru: 'Виджетов: {n}', en: '{n} widgets' },
       libText:  { ru: 'Небольшие интерактивные демонстрации по темам: регрессия, градиентный спуск, нейронные сети, кластеризация, представление текста.',
                   en: 'Small interactive demonstrations by topic: regression, gradient descent, neural networks, clustering, text representation.' },
-      lecture:  { ru: 'Лекция', en: 'Lecture' },
+      lecture:  { ru: 'Лекция', en: 'Lecture' }, lab: { ru: 'лабораторная', en: 'lab' },
+      teach:    { ru: 'Язык преподавания: {l}', en: 'Taught in {l}' },
+      lRu:      { ru: 'русский', en: 'Russian' }, lEn: { ru: 'английский', en: 'English' }, lAnd: { ru: ' и ', en: ' and ' },
+      fLevel:   { ru: 'Уровень', en: 'Level' }, fTeach: { ru: 'Язык преподавания', en: 'Teaching language' },
+      fAny:     { ru: 'Все', en: 'All' }, fRu: { ru: 'На русском', en: 'In Russian' }, fEn: { ru: 'На английском', en: 'In English' },
+      quick:    { ru: 'Быстрый переход', en: 'Quick access' },
+      noCourses:{ ru: 'Нет курсов с такими параметрами.', en: 'No courses match these filters.' },
+      libSearch:{ ru: 'Поиск по виджетам…', en: 'Search the widgets…' },
+      libAll:   { ru: 'Все темы', en: 'All topics' },
+      libNone:  { ru: 'Виджеты не найдены.', en: 'No widgets found.' },
       chapter:  { ru: 'интерактивная глава', en: 'interactive chapter' },
       widgetsN: { ru: 'виджеты: {n}', en: 'widgets: {n}' }, materialsN: { ru: 'материалы: {n}', en: 'materials: {n}' },
       soon:     { ru: 'скоро', en: 'soon' },
@@ -165,17 +181,19 @@
     const LANG_KEY = 'iw.showcase.lang', THEME_KEY = 'iw.showcase.theme';
     let lang = 'ru';
     try { const s = localStorage.getItem(LANG_KEY); if (s === 'en' || s === 'ru') lang = s; } catch (e) { /* storage blocked */ }
-    let filter = 'all';
+    let filter = 'all', homeLevel = 'all', homeTeach = 'all', libTopic = 'all', libQ = '';
 
     const t = (k, v = {}) => Object.entries(v).reduce((s, [a, b]) => s.replace('{' + a + '}', b), UI[k][lang]);
     const tx = (o) => (o ? o[lang] ?? o.en : '');
     const both = (o) => (o ? o.ru + ' ' + o.en : '');
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const widget = (id) => WIDGETS.find((w) => w.id === id);
+    const unit = (c, l) => `${tx(c.unit) || t('lecture')} ${l.n}`;
+    const teachText = (c) => t('teach', { l: c.teach.map((x) => t(x === 'ru' ? 'lRu' : 'lEn')).join(t('lAnd')) });
     const hasVisual = (l) => Boolean(l.url || (l.widgets && l.widgets.length) || (l.materials && l.materials.length));
     const usedIn = (id) => [
       ...COURSES.flatMap((c) => c.lectures.filter((l) => (l.widgets || []).includes(id))
-        .map((l) => ({ href: `#/lecture/${c.id}/${l.n}/${id}`, text: `${tx(c.title)} — ${t('lecture')} ${l.n}` }))),
+        .map((l) => ({ href: `#/lecture/${c.id}/${l.n}/${id}`, text: `${tx(c.title)} — ${unit(c, l)}` }))),
       ...COURSES.filter((c) => (c.widgets || []).includes(id)).map((c) => ({ href: `#/course/${c.id}`, text: tx(c.title) })),
     ];
     const keysOf = (id) => KEYWORDS.filter((k) => k.w.includes(id));
@@ -216,15 +234,23 @@
 
     function viewHome() {
       const nLect = COURSES.reduce((s, c) => s + c.lectures.length, 0);
-      const cards = COURSES.map((c) => `
+      const card = (c) => `
         <a class="sc-card" style="--c:${c.accent}" href="#/course/${c.id}">
           <span class="meta">${esc(tx(c.meta))}</span>
           <h3>${esc(tx(c.title))}</h3>
           <p>${esc(tx(c.about))}</p>
+          <span class="foot">${esc(teachText(c))}</span>
           <span class="foot">${c.lectures.length
             ? `${t('nLectures', { n: c.lectures.length })} · ${t('nVisual', { n: c.lectures.filter(hasVisual).length })}`
             : t('nWidgets', { n: (c.widgets || []).length })}</span>
-        </a>`).join('');
+        </a>`;
+      const shown = COURSES.filter((c) => (homeLevel === 'all' || c.level === homeLevel) && (homeTeach === 'all' || c.teach.includes(homeTeach)));
+      const chip = (grp, val, label) => `<button type="button" data-${grp}="${val}" aria-pressed="${(grp === 'level' ? homeLevel : homeTeach) === val}">${label}</button>`;
+      const sections = LEVELS.map((lv) => { const cs = shown.filter((c) => c.level === lv.id); return cs.length ? `
+        <h2 class="sc-h2 sc-level" id="level-${lv.id}">${esc(tx(lv.title))} · ${cs.length}</h2>
+        <div class="sc-grid">${cs.map(card).join('')}</div>` : ''; }).join('');
+      const quick = COURSES.map((c) => `<a class="chip" href="#/course/${c.id}">${esc(tx(c.title))}</a>`).join('')
+        + `<a class="chip" href="#/library">${t('library')}</a>`;
       return `
         <section class="sc-hero">
           <h1>${t('heroTitle')}</h1>
@@ -237,10 +263,17 @@
             <span class="sc-stat"><b>${nMaterials}</b>${t('sMaterials')}</span>
           </div>
         </section>
+        <h2 class="sc-h2">${t('quick')}</h2>
+        <div class="sc-keys sc-quick">${quick}</div>
         <h2 class="sc-h2">${t('keywords')}</h2>
         ${keyChips('')}
-        <h2 class="sc-h2">${t('courses')}</h2>
-        <div class="sc-grid">${cards}</div>
+        <div class="sc-filters">
+          <span class="muted">${t('fLevel')}:</span>
+          <div class="sc-tabs">${chip('level', 'all', t('fAny'))}${LEVELS.map((lv) => chip('level', lv.id, esc(tx(lv.title)))).join('')}</div>
+          <span class="muted">${t('fTeach')}:</span>
+          <div class="sc-tabs">${chip('teach', 'all', t('fAny'))}${chip('teach', 'ru', t('fRu'))}${chip('teach', 'en', t('fEn'))}</div>
+        </div>
+        ${sections || `<p class="sc-lead">${t('noCourses')}</p>`}
         <h2 class="sc-h2">${t('library')}</h2>
         <div class="sc-grid">
           <a class="sc-card" style="--c:var(--accent-2)" href="#/library">
@@ -257,14 +290,16 @@
         if (l.url) b.push(`<span class="chip live">${t('chapter')}</span>`);
         if (l.widgets && l.widgets.length) b.push(`<span class="chip wid">${t('widgetsN', { n: l.widgets.length })}</span>`);
         if (l.materials && l.materials.length) b.push(`<span class="chip mat">${t('materialsN', { n: l.materials.length })}</span>`);
-        if (!b.length) b.push(`<span class="chip planned">${t('soon')}</span>`);
+        if (l.kind === 'lab') b.unshift(`<span class="chip">${t('lab')}</span>`);
+        if (!hasVisual(l) && l.kind !== 'lab') b.push(`<span class="chip planned">${t('soon')}</span>`);
         return `<a class="sc-row" href="#/lecture/${c.id}/${l.n}"><span class="num">${String(l.n).padStart(2, '0')}</span>
                 <span>${esc(tx(l.title))}</span><span class="badges">${b.join('')}</span></a>`;
       }).join('');
       return `
         <div class="sc-crumbs"><a href="#/">${t('courses')}</a> /</div>
         <h1 class="sc-title">${esc(tx(c.title))}</h1>
-        <p class="sc-lead">${esc(tx(c.meta))} — ${esc(tx(c.about))}</p>
+        <p class="sc-lead">${esc(tx(c.meta))} · ${esc(teachText(c))}</p>
+        <p class="sc-lead">${esc(tx(c.about))}</p>
         ${c.book ? `<div><a class="sc-btn" href="${c.book}" target="_blank" rel="noopener">${t('openBook')}</a></div>` : ''}
         ${rows ? `<div class="sc-list">${rows}</div>` : `<p class="sc-lead">${t('lecturesSoon')}</p>`}
         ${(c.widgets || []).length ? `<h2 class="sc-h2">${t('courseWidgets')}</h2>${widgetCards(c.widgets)}` : ''}`;
@@ -279,7 +314,7 @@
         : `<div class="sc-row"><span class="num">·</span><span>${esc(tx(x.title))}</span><span class="badges"><span class="chip planned">${t('matSoon')}</span></span></div>`).join('');
       return `
         <div class="sc-crumbs"><a href="#/">${t('courses')}</a> / <a href="#/course/${c.id}">${esc(tx(c.title))}</a> /</div>
-        <h1 class="sc-title">${t('lecture')} ${l.n}. ${esc(tx(l.title))}</h1>
+        <h1 class="sc-title">${unit(c, l)}. ${esc(tx(l.title))}</h1>
         ${l.url ? `<div><a class="sc-btn" href="${l.url}" target="_blank" rel="noopener">${t('openChapter')}</a></div>`
                 : (hasVisual(l) ? (mats ? '' : `<p class="sc-lead">${t('chapterSoon')}</p>`) : `<p class="sc-lead">${t('noVisual')}</p>`)}
         ${mats ? `<h2 class="sc-h2">${t('lecMaterials')}</h2><div class="sc-list">${mats}</div>` : ''}
@@ -287,13 +322,25 @@
                  <p class="sc-lead">${esc(tx(cur.desc))}</p><div id="mount" data-widget="${cur.id}"></div>` : ''}`;
     }
 
+    function libGrid() {
+      const words = libQ.toLowerCase().split(/\s+/).filter(Boolean);
+      const hay = (w) => (both(w.title) + ' ' + both(w.desc) + ' ' + w.id + ' ' + keysOf(w.id).map((k) => k.ru + ' ' + k.en).join(' ')).toLowerCase();
+      const ok = WIDGETS.filter((w) => (libTopic === 'all' || w.topic === libTopic) && words.every((x) => hay(w).includes(x)));
+      return TOPICS.map((tp) => { const ws = ok.filter((w) => w.topic === tp.id); return ws.length ? `
+        <h2 class="sc-h2">${esc(tx(tp.title))} · ${ws.length}</h2>
+        ${widgetCards(ws.map((w) => w.id))}` : ''; }).join('') || `<p class="sc-lead">${t('libNone')}</p>`;
+    }
     function viewLibrary() {
+      const tabs = [{ id: 'all', title: null }, ...TOPICS].map((tp) => `<button type="button" data-topic="${tp.id}" aria-pressed="${libTopic === tp.id}">${
+        tp.title ? esc(tx(tp.title)) : t('libAll')}</button>`).join('');
+      const keys = KEYWORDS.filter((k) => k.w.length).map((k) => `<button type="button" data-libkey="${esc(tx(k))}">${esc(tx(k))}</button>`).join('');
       return `
         <h1 class="sc-title">${t('library')}</h1>
         <p class="sc-lead">${t('libText')}</p>
-        ${keyChips('')}` + TOPICS.map((tp) => `
-        <h2 class="sc-h2">${esc(tx(tp.title))}</h2>
-        ${widgetCards(WIDGETS.filter((w) => w.topic === tp.id).map((w) => w.id))}`).join('');
+        <input class="sc-libsearch" id="libq" type="search" autocomplete="off" placeholder="${t('libSearch')}" aria-label="${t('libSearch')}" value="${esc(libQ)}">
+        <div class="sc-tabs">${tabs}</div>
+        <div class="sc-keys">${keys}</div>
+        <div id="libgrid" style="display:grid;gap:22px">${libGrid()}</div>`;
     }
 
     function viewWidget(w) {
@@ -354,6 +401,15 @@
       const mount = view.querySelector('#mount');
       if (mount) mountWidget(mount, widget(mount.dataset.widget));
       view.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => { location.hash = b.dataset.go; }));
+      view.querySelectorAll('[data-level]').forEach((b) => b.addEventListener('click', () => { homeLevel = b.dataset.level; render(); }));
+      view.querySelectorAll('[data-teach]').forEach((b) => b.addEventListener('click', () => { homeTeach = b.dataset.teach; render(); }));
+      view.querySelectorAll('[data-topic]').forEach((b) => b.addEventListener('click', () => { libTopic = b.dataset.topic; render(); }));
+      const libq = view.querySelector('#libq');
+      if (libq) {
+        const refresh = () => { view.querySelector('#libgrid').innerHTML = libGrid(); };
+        libq.addEventListener('input', () => { libQ = libq.value.trim(); refresh(); });
+        view.querySelectorAll('[data-libkey]').forEach((b) => b.addEventListener('click', () => { libq.value = libQ = b.dataset.libkey; refresh(); }));
+      }
       view.querySelectorAll('[data-key]').forEach((b) => b.addEventListener('click', () => setQuery(b.dataset.key)));
       view.querySelectorAll('[data-filter]').forEach((b) => b.addEventListener('click', () => { filter = b.dataset.filter; render(); }));
       view.querySelectorAll('[data-clear]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); setQuery(''); }));

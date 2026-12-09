@@ -96,7 +96,7 @@ window.SHOWCASE = (() => {
 
   // ---- courses ----
   const csai = {
-    id: 'cs-ai', accent: 'var(--accent)',
+    id: 'cs-ai', level: 'bachelor', teach: ["en"], accent: 'var(--accent)',
     title: { ru: 'Основы компьютерных наук и искусственного интеллекта', en: 'Introduction to Computer Science and Artificial Intelligence' },
     meta:  { ru: 'Бакалавриат · 2026–2027', en: 'Bachelor · 2026–2027' },
     about: { ru: 'Как работает компьютер и как он начинает «думать»: от одного бита до идей современного искусственного интеллекта.',
@@ -130,7 +130,7 @@ window.SHOWCASE = (() => {
     ['Структуры данных и сложность', 'Data Structures & Complexity'],
   ];
   const prog = {
-    id: 'programming', accent: 'var(--ok)',
+    id: 'programming', level: 'bachelor', teach: ["en"], accent: 'var(--ok)',
     title: { ru: 'Программирование', en: 'Programming Fundamentals' },
     meta:  { ru: 'Бакалавриат · 2026–2027 · C / C++', en: 'Bachelor · 2026–2027 · C / C++' },
     about: { ru: 'Курс программирования на C и C++ для первого курса: от первой программы до указателей, памяти, файлов и применения языка в ИИ.',
@@ -143,7 +143,7 @@ window.SHOWCASE = (() => {
   // m(lectureNumber, file, ru, en) — a page under showcase/gen-ai/lecture-NN/ (copied from the course's teaching folder)
   const m = (n, file, ru, en) => ({ title: { ru, en }, url: 'gen-ai/lecture-' + p2(n) + '/' + file });
   const genai = {
-    id: 'gen-ai', accent: 'var(--accent-3)',
+    id: 'gen-ai', level: 'bachelor', teach: ["ru"], accent: 'var(--accent-3)',
     title: { ru: 'Генеративный искусственный интеллект и машинное обучение', en: 'Generative Artificial Intelligence and Machine Learning' },
     meta:  { ru: 'Бакалавриат · 2025–2026', en: 'Bachelor · 2025–2026' },
     about: { ru: 'От нейронных сетей к автоэнкодерам, GAN, трансформерам, большим языковым моделям и диффузионным моделям.',
@@ -204,15 +204,35 @@ window.SHOWCASE = (() => {
   // ---- courses without a published lecture list yet: `widgets` at course level (the widgets used in the course) ----
   const TEXT_KIT = ['of-tokenizer', 'of-bag-of-words', 'of-tfidf', 'of-word-embeddings'];
   const nlp = {
-    id: 'nlp', accent: 'var(--accent-2)',
+    id: 'nlp', level: 'bachelor', teach: ["ru"], accent: 'var(--accent-2)',
     title: { ru: 'Обработка естественного языка', en: 'Natural Language Processing' },
     meta:  { ru: 'Бакалавриат · 2025–2026', en: 'Bachelor · 2025–2026' },
     about: { ru: 'Как текст превращается в числа: токены, мешок слов, TF-IDF и векторные представления слов.',
              en: 'How text becomes numbers: tokens, bag of words, TF-IDF and word embeddings.' },
-    lectures: [], widgets: TEXT_KIT,
+    unit: { ru: 'Тема', en: 'Topic' },
+    lectures: [
+      {"n": 1, "title": {"ru": "Введение в дисциплину «Обработка естественного языка»", "en": "Introduction to Natural Language Processing"}},
+      {"n": 2, "title": {"ru": "Text mining: анализ текстовой информации", "en": "Text mining: analysing textual information"}, "widgets": ["of-tokenizer"]},
+      {"n": 3, "title": {"ru": "Приложения компьютерной лингвистики", "en": "Applications of computational linguistics"}},
+      {"n": 4, "title": {"ru": "Классификация текстовых документов", "en": "Classification of text documents"}, "widgets": ["of-bag-of-words", "of-tfidf"]},
+      {"n": 5, "title": {"ru": "Машинный перевод", "en": "Machine translation"}},
+      {"n": 6, "title": {"ru": "Лингвистические ресурсы: построение и применение", "en": "Linguistic resources: building and using them"}},
+      {"n": 7, "title": {"ru": "Морфологический анализ текстов. Представление текста в виде вектора", "en": "Morphological analysis. Text as a vector"}, "widgets": ["of-tokenizer", "of-bag-of-words", "of-word-embeddings"]},
+      {"n": 8, "title": {"ru": "Постморфологический и предсинтаксический анализ", "en": "Post-morphological and pre-syntactic analysis"}},
+      {"n": 9, "title": {"ru": "Извлечение информации из текста", "en": "Information extraction from text"}},
+      {"n": 10, "title": {"ru": "Автоматическое аннотирование текстов", "en": "Automatic text summarisation"}},
+      {"n": 11, "title": {"ru": "Машинное обучение в задачах извлечения информации", "en": "Machine learning for information extraction"}},
+      {"n": 12, "title": {"ru": "Ключевые слова и поисковые системы", "en": "Keywords and search engines"}, "widgets": ["of-tfidf"]},
+      {"n": 13, "title": {"ru": "Словари", "en": "Dictionaries"}},
+      {"n": 14, "title": {"ru": "Кластеризация текстовых документов", "en": "Clustering of text documents"}, "widgets": ["of-kmeans-steps"]},
+      {"n": 15, "title": {"ru": "Автоматические методы анализа тональности", "en": "Automatic sentiment analysis"}},
+      {"n": 16, "title": {"ru": "Корпуса текстов", "en": "Text corpora"}},
+      {"n": 17, "title": {"ru": "Приложения по автоматической обработке текстов на естественном языке", "en": "Applications for automatic natural-language text processing"}},
+      {"n": 18, "title": {"ru": "Системы обработки ЕЯ-текстов", "en": "Natural-language text processing systems"}},
+    ],
   };
   const knowledge = {
-    id: 'knowledge', accent: 'var(--accent)',
+    id: 'knowledge', level: 'master', teach: ["ru"], accent: 'var(--accent)',
     title: { ru: 'Извлечение и представление знаний в системах генеративного искусственного интеллекта',
              en: 'Knowledge Extraction and Representation in Generative AI Systems' },
     meta:  { ru: 'Магистратура · 2026–2027', en: 'Master · 2026–2027' },
@@ -221,13 +241,42 @@ window.SHOWCASE = (() => {
     lectures: [], widgets: ['of-word-embeddings', 'of-tfidf', 'of-bag-of-words', 'of-tokenizer'],
   };
   const solutions = {
-    id: 'ai-solutions', accent: 'var(--ok)',
+    id: 'ai-solutions', level: 'master', teach: ["ru", "en"], accent: 'var(--ok)',
     title: { ru: 'Современные методы разработки ИИ-решений', en: 'Modern Methods of Developing AI Solutions' },
     meta:  { ru: 'Магистратура · 2026–2027', en: 'Master · 2026–2027' },
     about: { ru: 'От модели к работающему решению: как устроены и обучаются нейронные сети и как представляются данные.',
              en: 'From a model to a working solution: how neural networks are built and trained and how data is represented.' },
-    lectures: [], widgets: ['of-mlp-forward', 'of-backprop-step', 'of-gd-linear-regression', 'of-word-embeddings', 'of-tokenizer'],
+    unit: { ru: 'Тема', en: 'Topic' },
+    lectures: [
+      {"n": 1, "title": {"ru": "Введение в инженерные аспекты ИИ", "en": "Introduction to the engineering side of AI"}},
+      {"n": 2, "title": {"ru": "Эволюция технологий ИИ: от экспертных систем до трансформеров", "en": "Evolution of AI technology: from expert systems to transformers"}},
+      {"n": 3, "title": {"ru": "Классификация данных с использованием Scikit-learn", "en": "Data classification with Scikit-learn"}, "kind": "lab"},
+      {"n": 4, "title": {"ru": "Математические основы машинного обучения", "en": "Mathematical foundations of machine learning"}, "widgets": ["of-linear-fit", "of-gradient-descent-1d", "of-gd-linear-regression"]},
+      {"n": 5, "title": {"ru": "Инженерные принципы обработки данных", "en": "Engineering principles of data processing"}},
+      {"n": 6, "title": {"ru": "Нейронные сети: архитектуры и инженерные задачи", "en": "Neural networks: architectures and engineering problems"}, "widgets": ["of-single-neuron", "of-xor-problem", "of-mlp-forward", "of-backprop-step"]},
+      {"n": 7, "title": {"ru": "Реализация нейросети на PyTorch / TensorFlow", "en": "Implementing a neural network in PyTorch / TensorFlow"}, "kind": "lab"},
+      {"n": 8, "title": {"ru": "Глубокое обучение: современные архитектуры", "en": "Deep learning: modern architectures"}},
+      {"n": 9, "title": {"ru": "Оптимизация и ускорение моделей", "en": "Model optimisation and acceleration"}},
+      {"n": 10, "title": {"ru": "Обработка естественного языка (NLP)", "en": "Natural language processing (NLP)"}, "widgets": ["of-tokenizer", "of-bag-of-words", "of-tfidf", "of-word-embeddings"]},
+      {"n": 11, "title": {"ru": "Работа с NLP: токенизация и Word2Vec", "en": "Working with NLP: tokenization and Word2Vec"}, "widgets": ["of-tokenizer", "of-word-embeddings"], "kind": "lab"},
+      {"n": 12, "title": {"ru": "Компьютерное зрение (CV)", "en": "Computer vision (CV)"}},
+      {"n": 13, "title": {"ru": "Обучение с подкреплением (RL)", "en": "Reinforcement learning (RL)"}},
+      {"n": 14, "title": {"ru": "Генеративные модели", "en": "Generative models"}},
+      {"n": 15, "title": {"ru": "Создание CNN для классификации изображений", "en": "Building a CNN for image classification"}, "kind": "lab"},
+      {"n": 16, "title": {"ru": "Интерпретируемость и объяснимый ИИ (XAI)", "en": "Interpretability and explainable AI (XAI)"}},
+      {"n": 17, "title": {"ru": "MLOps: жизненный цикл ИИ-проектов", "en": "MLOps: the life cycle of AI projects"}},
+      {"n": 18, "title": {"ru": "Разработка чат-бота с трансформерами", "en": "Building a chatbot with transformers"}, "kind": "lab"},
+      {"n": 19, "title": {"ru": "Распределённое обучение", "en": "Distributed training"}},
+      {"n": 20, "title": {"ru": "ИИ в промышленности: кейсы", "en": "AI in industry: case studies"}},
+      {"n": 21, "title": {"ru": "Обучение с подкреплением в среде OpenAI Gym", "en": "Reinforcement learning in OpenAI Gym"}, "kind": "lab"},
+      {"n": 22, "title": {"ru": "Этика и безопасность ИИ", "en": "AI ethics and safety"}},
+      {"n": 23, "title": {"ru": "Будущие направления: нейроморфные вычисления, квантовый ИИ", "en": "Future directions: neuromorphic computing, quantum AI"}},
+    ],
   };
 
-  return { WIDGETS, TOPICS, KEYWORDS, COURSES: [csai, prog, genai, nlp, solutions, knowledge] };
+  const LEVELS = [
+    { id: 'bachelor', title: { ru: 'Бакалавриат', en: 'Bachelor programmes' } },
+    { id: 'master',   title: { ru: 'Магистратура', en: 'Master programmes' } },
+  ];
+  return { LEVELS, WIDGETS, TOPICS, KEYWORDS, COURSES: [csai, prog, genai, nlp, solutions, knowledge] };
 })();
