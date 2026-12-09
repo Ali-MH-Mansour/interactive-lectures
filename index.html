@@ -14,7 +14,7 @@
       document.documentElement.setAttribute('data-theme', th);
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=20261209222514">
+  <link rel="stylesheet" href="styles.css?v=20261209223136">
   <style>
     /* Portal: courses → lectures → widgets. Dark tokens come from the library stylesheet; the light set is here. */
     :root[data-theme="light"] {
@@ -106,6 +106,9 @@
                      border: 1px solid var(--border); border-radius: var(--radius); }
     .sc-about-head img { border-radius: 50%; border: 2px solid var(--accent); object-fit: cover; }
     .sc-about-head > div { flex: 1 1 320px; }
+    [dir="rtl"] body { font-family: "Segoe UI", Tahoma, "Noto Naskh Arabic", sans-serif; }
+    [dir="rtl"] .sc-stage, [dir="rtl"] of-explain, [dir="rtl"] .sc-pubs { direction: ltr; text-align: start; }
+    [dir="rtl"] .sc-side h3, [dir="rtl"] .sc-h2 { letter-spacing: 0; }
     .sc-about[dir="rtl"] { font-family: "Segoe UI", Tahoma, "Noto Naskh Arabic", sans-serif; line-height: 1.9; }
     .sc-pubs { margin: 0; padding-inline-start: 22px; display: grid; gap: 8px; color: var(--text-muted); font-size: 0.92rem; }
     .sc-level { font-size: 1.05rem; letter-spacing: 0.02em; color: var(--text); padding-block-end: 6px; border-block-end: 1px solid var(--border); margin-block-start: 10px; }
@@ -130,38 +133,40 @@
     <div class="lang-switch" role="group" aria-label="Language">
       <button type="button" data-lang="ru">RU</button>
       <button type="button" data-lang="en">EN</button>
+      <button type="button" data-lang="ar">ع</button>
     </div>
   </header>
   <main class="sc-wrap" id="view"></main>
   <footer class="sc-footer" id="footer"></footer>
 
-  <script src="lib/of-explain.js?v=20261209222514"></script>
-  <script src="widgets/of-linear-fit/component.js?v=20261209222514"></script>
-  <script src="widgets/of-linear-fit/explain.js?v=20261209222514"></script>
-  <script src="widgets/of-gradient-descent-1d/component.js?v=20261209222514"></script>
-  <script src="widgets/of-gradient-descent-1d/explain.js?v=20261209222514"></script>
-  <script src="widgets/of-gd-linear-regression/component.js?v=20261209222514"></script>
-  <script src="widgets/of-gd-linear-regression/explain.js?v=20261209222514"></script>
-  <script src="widgets/of-single-neuron/component.js?v=20261209222514"></script>
-  <script src="widgets/of-single-neuron/explain.js?v=20261209222514"></script>
-  <script src="widgets/of-xor-problem/component.js?v=20261209222514"></script>
-  <script src="widgets/of-xor-problem/explain.js?v=20261209222514"></script>
-  <script src="widgets/of-mlp-forward/component.js?v=20261209222514"></script>
-  <script src="widgets/of-mlp-forward/explain.js?v=20261209222514"></script>
-  <script src="widgets/of-backprop-step/component.js?v=20261209222514"></script>
-  <script src="widgets/of-backprop-step/explain.js?v=20261209222514"></script>
-  <script src="widgets/of-kmeans-steps/component.js?v=20261209222514"></script>
-  <script src="widgets/of-kmeans-steps/explain.js?v=20261209222514"></script>
-  <script src="widgets/of-tokenizer/component.js?v=20261209222514"></script>
-  <script src="widgets/of-tokenizer/explain.js?v=20261209222514"></script>
-  <script src="widgets/of-bag-of-words/component.js?v=20261209222514"></script>
-  <script src="widgets/of-bag-of-words/explain.js?v=20261209222514"></script>
-  <script src="widgets/of-tfidf/component.js?v=20261209222514"></script>
-  <script src="widgets/of-tfidf/explain.js?v=20261209222514"></script>
-  <script src="widgets/of-word-embeddings/component.js?v=20261209222514"></script>
-  <script src="widgets/of-word-embeddings/explain.js?v=20261209222514"></script>
-  <script src="./data.js?v=20261209222514"></script>
-  <script src="./about.js?v=20261209222514"></script>
+  <script src="lib/of-explain.js?v=20261209223136"></script>
+  <script src="widgets/of-linear-fit/component.js?v=20261209223136"></script>
+  <script src="widgets/of-linear-fit/explain.js?v=20261209223136"></script>
+  <script src="widgets/of-gradient-descent-1d/component.js?v=20261209223136"></script>
+  <script src="widgets/of-gradient-descent-1d/explain.js?v=20261209223136"></script>
+  <script src="widgets/of-gd-linear-regression/component.js?v=20261209223136"></script>
+  <script src="widgets/of-gd-linear-regression/explain.js?v=20261209223136"></script>
+  <script src="widgets/of-single-neuron/component.js?v=20261209223136"></script>
+  <script src="widgets/of-single-neuron/explain.js?v=20261209223136"></script>
+  <script src="widgets/of-xor-problem/component.js?v=20261209223136"></script>
+  <script src="widgets/of-xor-problem/explain.js?v=20261209223136"></script>
+  <script src="widgets/of-mlp-forward/component.js?v=20261209223136"></script>
+  <script src="widgets/of-mlp-forward/explain.js?v=20261209223136"></script>
+  <script src="widgets/of-backprop-step/component.js?v=20261209223136"></script>
+  <script src="widgets/of-backprop-step/explain.js?v=20261209223136"></script>
+  <script src="widgets/of-kmeans-steps/component.js?v=20261209223136"></script>
+  <script src="widgets/of-kmeans-steps/explain.js?v=20261209223136"></script>
+  <script src="widgets/of-tokenizer/component.js?v=20261209223136"></script>
+  <script src="widgets/of-tokenizer/explain.js?v=20261209223136"></script>
+  <script src="widgets/of-bag-of-words/component.js?v=20261209223136"></script>
+  <script src="widgets/of-bag-of-words/explain.js?v=20261209223136"></script>
+  <script src="widgets/of-tfidf/component.js?v=20261209223136"></script>
+  <script src="widgets/of-tfidf/explain.js?v=20261209223136"></script>
+  <script src="widgets/of-word-embeddings/component.js?v=20261209223136"></script>
+  <script src="widgets/of-word-embeddings/explain.js?v=20261209223136"></script>
+  <script src="./data.js?v=20261209223136"></script>
+  <script src="./about.js?v=20261209223136"></script>
+  <script src="./i18n-ar.js?v=20261209223136"></script>
   <script>
     // Routes (hash): #/  · #/course/<id> · #/lecture/<course>/<n>[/<widget>] · #/library · #/widget/<id>
     // A non-empty search box replaces the current view with the search results.
@@ -239,13 +244,16 @@
     };
     const LANG_KEY = 'iw.showcase.lang', THEME_KEY = 'iw.showcase.theme';
     let lang = 'ru';
-    try { const s = localStorage.getItem(LANG_KEY); if (s === 'en' || s === 'ru') lang = s; } catch (e) { /* storage blocked */ }
+    try { const s = localStorage.getItem(LANG_KEY); if (s === 'en' || s === 'ru' || s === 'ar') lang = s; } catch (e) { /* storage blocked */ }
     let filter = 'all', homeLevel = 'all', homeTeach = 'all', libTopic = 'all', libQ = '', sideOpen = false;
     const homeHas = new Set();
 
-    const t = (k, v = {}) => Object.entries(v).reduce((s, [a, b]) => s.replace('{' + a + '}', b), UI[k][lang]);
-    const tx = (o) => (o ? o[lang] ?? o.en : '');
-    const both = (o) => (o ? o.ru + ' ' + o.en : '');
+    // Arabic lives in i18n-ar.js: interface strings by key, data texts by their English text; anything missing falls back to English
+    const AR = window.SHOWCASE_AR || { ui: {}, text: {} };
+    const t = (k, v = {}) => Object.entries(v).reduce((s, [a, b]) => s.replace('{' + a + '}', b), (lang === 'ar' ? AR.ui[k] : UI[k][lang]) ?? UI[k].en);
+    const tx = (o) => (o ? (lang === 'ar' ? o.ar ?? AR.text[o.en] : o[lang]) ?? o.en : '');
+    const both = (o) => (o ? o.ru + ' ' + o.en + ' ' + (o.ar ?? AR.text[o.en] ?? '') : '');
+    const wLang = () => (lang === 'ar' ? 'en' : lang);  // the widgets and their explanations have Russian and English only
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const widget = (id) => WIDGETS.find((w) => w.id === id);
     const unit = (c, l) => `${tx(c.unit) || t('lecture')} ${l.n}`;
@@ -270,14 +278,14 @@
       ...COURSES.flatMap((c) => c.lectures.flatMap((l) => (l.materials || []).map((x) => ({ kind: 'material', title: x.title, sub: c.title, n: l.n,
         href: x.url, ext: true, hay: both(x.title) + ' ' + both(l.title) })))),
       ...WIDGETS.map((w) => ({ kind: 'widget', title: w.title, sub: w.desc, href: `#/widget/${w.id}`,
-        hay: both(w.title) + ' ' + both(w.desc) + ' ' + w.id + ' ' + keysOf(w.id).map((k) => k.ru + ' ' + k.en).join(' ') })),
+        hay: both(w.title) + ' ' + both(w.desc) + ' ' + w.id + ' ' + keysOf(w.id).map(both).join(' ') })),
     ].map((x) => ({ ...x, hay: x.hay.toLowerCase() }));
     const search = (q) => { const words = q.toLowerCase().split(/\s+/).filter(Boolean); return INDEX.filter((x) => words.every((w) => x.hay.includes(w))); };
 
     function mountWidget(host, w) {
       host.innerHTML = '';
       const el = document.createElement(w.id);
-      el.setAttribute('lang', lang);
+      el.setAttribute('lang', wLang());
       el.setAttribute('config', JSON.stringify(w.config));
       const stage = document.createElement('div');
       stage.className = 'sc-stage';
@@ -287,7 +295,7 @@
       hint.textContent = t('explain');
       const ex = document.createElement('of-explain');
       ex.setAttribute('for', w.id);
-      ex.setAttribute('lang', lang);
+      ex.setAttribute('lang', wLang());
       host.append(stage, hint, ex);
     }
     const keyChips = (q) => `<div class="sc-keys">${KEYWORDS.map((k) => `<button type="button" data-key="${esc(tx(k))}" aria-pressed="${
@@ -418,7 +426,7 @@
 
     function libGrid() {
       const words = libQ.toLowerCase().split(/\s+/).filter(Boolean);
-      const hay = (w) => (both(w.title) + ' ' + both(w.desc) + ' ' + w.id + ' ' + keysOf(w.id).map((k) => k.ru + ' ' + k.en).join(' ')).toLowerCase();
+      const hay = (w) => (both(w.title) + ' ' + both(w.desc) + ' ' + w.id + ' ' + keysOf(w.id).map(both).join(' ')).toLowerCase();
       const ok = WIDGETS.filter((w) => (libTopic === 'all' || w.topic === libTopic) && words.every((x) => hay(w).includes(x)));
       return TOPICS.map((tp) => { const ws = ok.filter((w) => w.topic === tp.id); return ws.length ? `
         <h2 class="sc-h2">${esc(tx(tp.title))} · ${ws.length}</h2>
@@ -493,7 +501,8 @@
     };
     const viewLegal = () => `
         <h1 class="sc-title">${t('legal')}</h1>
-        ${LEGAL[lang].map(([h, b]) => `<h2 class="sc-h2">${esc(h)}</h2><p class="sc-lead">${esc(b)}</p>`).join('')}`;
+        ${lang === 'ar' ? `<p class="sc-lead">${AR.ui.legalNote}</p>` : ''}
+        <div dir="${lang === 'ar' ? 'ltr' : 'auto'}" style="display:grid;gap:18px">${LEGAL[lang === 'ar' ? 'en' : lang].map(([h, b]) => `<h2 class="sc-h2">${esc(h)}</h2><p class="sc-lead">${esc(b)}</p>`).join('')}</div>`;
 
     const ABOUT = window.SHOWCASE_ABOUT;
     function viewAbout(al) {
@@ -568,6 +577,7 @@
       const lib = !q && (parts[0] === 'library' || parts[0] === 'widget');
       const other = parts[0] === 'about' || parts[0] === 'legal';
       document.documentElement.lang = lang;
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
       document.title = `${t('brand')} — ${t('tagline')}`;
       document.getElementById('brand').textContent = t('brand');
       document.getElementById('nav-courses').textContent = t('courses');
