@@ -396,6 +396,7 @@
     window.addEventListener('hashchange', () => {
       // switching between widgets of the same lecture keeps the scroll position; any other move goes to the top
       const key = location.hash.split('/').slice(0, 4).join('/');
+      qInput.value = ''; // going to a page always leaves the search
       render();
       if (!(location.hash.startsWith('#/lecture/') && key === lastLecture)) window.scrollTo(0, 0);
       lastLecture = key;
