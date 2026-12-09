@@ -97,7 +97,7 @@ window.SHOWCASE = (() => {
 
   // ---- courses ----
   const csai = {
-    id: 'cs-ai', level: 'bachelor', teach: ["en"], content: ['en', 'ar'], accent: 'var(--accent)',
+    id: 'cs-ai', level: 'bachelor', teach: ["en"], content: ['en', 'ar'], accent: 'var(--link)',
     title: { ru: 'Основы компьютерных наук и искусственного интеллекта', en: 'Introduction to Computer Science and Artificial Intelligence' },
     meta:  { ru: 'Бакалавриат · 2026–2027', en: 'Bachelor · 2026–2027' },
     about: { ru: 'Как работает компьютер и как он начинает «думать»: от одного бита до идей современного искусственного интеллекта.',
@@ -239,7 +239,7 @@ window.SHOWCASE = (() => {
     ],
   };
   const knowledge = {
-    id: 'knowledge', level: 'master', teach: ["ru"], accent: 'var(--accent)',
+    id: 'knowledge', level: 'master', teach: ["ru"], accent: 'var(--ui)',
     title: { ru: 'Извлечение и представление знаний в системах генеративного искусственного интеллекта',
              en: 'Knowledge Extraction and Representation in Generative AI Systems' },
     meta:  { ru: 'Магистратура · 2026–2027', en: 'Master · 2026–2027' },
