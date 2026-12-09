@@ -1,3 +1,4 @@
+/*! Copyright (c) 2025-2026 Ali Mansour (A. M. Mansour, ICTIS SFedU). All rights reserved. Proprietary work protected by copyright law (Civil Code of the Russian Federation, Part IV; Berne Convention). Viewing on the author's site only. No copying, modification, redistribution, reuse of this code or use for training machine-learning models without the author's prior written permission. See COPYRIGHT.md. */
 // <of-tokenizer> — cutting text into tokens. A typed sentence goes through one of four tokenizers: whitespace,
 // words + punctuation, characters, or subword BPE trained on a tiny editable corpus with 0–30 merges. The text is
 // coloured by vocabulary entry, the vocabulary and its size are listed, the BPE merge table fills (pair → symbol),

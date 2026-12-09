@@ -1,3 +1,4 @@
+/*! Copyright (c) 2025-2026 Ali Mansour (A. M. Mansour, ICTIS SFedU). All rights reserved. Proprietary work protected by copyright law (Civil Code of the Russian Federation, Part IV; Berne Convention). Viewing on the author's site only. No copying, modification, redistribution, reuse of this code or use for training machine-learning models without the author's prior written permission. See COPYRIGHT.md. */
 // <of-backprop-step> — backpropagation step by step on a 2-2-1 network: forward pass, loss, the output
 // error signal δ, the gradients of the output weights, the hidden error signals (chain rule through the
 // output weights), the gradients of the hidden weights, then the update θ ← θ − η·∂L/∂θ and the loss after.

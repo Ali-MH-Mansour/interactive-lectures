@@ -1,3 +1,4 @@
+/*! Copyright (c) 2025-2026 Ali Mansour (A. M. Mansour, ICTIS SFedU). All rights reserved. Proprietary work protected by copyright law (Civil Code of the Russian Federation, Part IV; Berne Convention). Viewing on the author's site only. No copying, modification, redistribution, reuse of this code or use for training machine-learning models without the author's prior written permission. See COPYRIGHT.md. */
 // <of-kmeans-steps> — k-means one step at a time: Assign recolours the points to the nearest
 // centroid, Update moves each centroid to the mean of its points; inertia drops until it converges.
 // Plain script wrapped in an IIFE (loads from file:// and via import()). No imports, no exports.

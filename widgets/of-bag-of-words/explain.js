@@ -1,3 +1,4 @@
+/*! Copyright (c) 2025-2026 Ali Mansour (A. M. Mansour, ICTIS SFedU). All rights reserved. Proprietary work protected by copyright law (Civil Code of the Russian Federation, Part IV; Berne Convention). Viewing on the author's site only. No copying, modification, redistribution, reuse of this code or use for training machine-learning models without the author's prior written permission. See COPYRIGHT.md. */
 // Explanation data for <of-bag-of-words>. Pure data; strict JSON between the markers (read by tools).
 window.OF_EXPLAIN = window.OF_EXPLAIN || {};
 window.OF_EXPLAIN["of-bag-of-words"] = /* JSON-START */ {

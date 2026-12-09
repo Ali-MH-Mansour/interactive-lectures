@@ -1,3 +1,4 @@
+/*! Copyright (c) 2025-2026 Ali Mansour (A. M. Mansour, ICTIS SFedU). All rights reserved. Proprietary work protected by copyright law (Civil Code of the Russian Federation, Part IV; Berne Convention). Viewing on the author's site only. No copying, modification, redistribution, reuse of this code or use for training machine-learning models without the author's prior written permission. See COPYRIGHT.md. */
 // <of-xor-problem> — AND, OR and XOR with one neuron, then with a hidden layer: why a single line separates AND and
 // OR but not XOR, and how two hidden neurons (two lines) plus an output neuron solve it — by preset or by training.
 // Plain script wrapped in an IIFE (loads from file:// and via import()). No imports, no exports.

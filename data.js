@@ -1,3 +1,4 @@
+/*! Copyright (c) 2025-2026 Ali Mansour (A. M. Mansour, ICTIS SFedU). All rights reserved. Proprietary work protected by copyright law (Civil Code of the Russian Federation, Part IV; Berne Convention). Viewing on the author's site only. No copying, modification, redistribution, reuse of this code or use for training machine-learning models without the author's prior written permission. See COPYRIGHT.md. */
 // showcase/data.js — the content of the public portal: courses → lectures → widgets.
 // Edit THIS file to add a course, a lecture or a widget; index.html only renders it.
 // Every visible string is { ru, en }. A lecture may carry:

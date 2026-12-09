@@ -1,3 +1,4 @@
+/*! Copyright (c) 2025-2026 Ali Mansour (A. M. Mansour, ICTIS SFedU). All rights reserved. Proprietary work protected by copyright law (Civil Code of the Russian Federation, Part IV; Berne Convention). Viewing on the author's site only. No copying, modification, redistribution, reuse of this code or use for training machine-learning models without the author's prior written permission. See COPYRIGHT.md. */
 // <of-word-embeddings> — words as points. Two modes. (A) co-occurrence: the learner's own small corpus is tokenised with the
 // word tokenizer of <of-tokenizer>, every word gets a row of counts «how often each other word stood within ±window of me»,
 // and the rows are projected to 2-D by PCA (power iteration, in this file) — words used in similar company land near each

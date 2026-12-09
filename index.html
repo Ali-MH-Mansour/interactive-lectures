@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- Copyright (c) 2025-2026 Ali Mansour (A. M. Mansour, ICTIS SFedU). All rights reserved. Proprietary work protected by copyright law (Civil Code of the Russian Federation, Part IV; Berne Convention). Viewing on the author's site only. No copying, modification, redistribution, reuse of this code or use for training machine-learning models without the author's prior written permission. See COPYRIGHT.md. -->
 <html lang="ru" data-theme="dark">
 <head>
   <meta charset="utf-8">
@@ -13,7 +14,7 @@
       document.documentElement.setAttribute('data-theme', th);
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=20261209151820">
+  <link rel="stylesheet" href="styles.css?v=20261209153047">
   <style>
     /* Portal: courses → lectures → widgets. Dark tokens come from the library stylesheet; the light set is here. */
     :root[data-theme="light"] {
@@ -95,32 +96,32 @@
   <main class="sc-wrap" id="view"></main>
   <footer class="sc-footer" id="footer"></footer>
 
-  <script src="lib/of-explain.js?v=20261209151820"></script>
-  <script src="widgets/of-linear-fit/component.js?v=20261209151820"></script>
-  <script src="widgets/of-linear-fit/explain.js?v=20261209151820"></script>
-  <script src="widgets/of-gradient-descent-1d/component.js?v=20261209151820"></script>
-  <script src="widgets/of-gradient-descent-1d/explain.js?v=20261209151820"></script>
-  <script src="widgets/of-gd-linear-regression/component.js?v=20261209151820"></script>
-  <script src="widgets/of-gd-linear-regression/explain.js?v=20261209151820"></script>
-  <script src="widgets/of-single-neuron/component.js?v=20261209151820"></script>
-  <script src="widgets/of-single-neuron/explain.js?v=20261209151820"></script>
-  <script src="widgets/of-xor-problem/component.js?v=20261209151820"></script>
-  <script src="widgets/of-xor-problem/explain.js?v=20261209151820"></script>
-  <script src="widgets/of-mlp-forward/component.js?v=20261209151820"></script>
-  <script src="widgets/of-mlp-forward/explain.js?v=20261209151820"></script>
-  <script src="widgets/of-backprop-step/component.js?v=20261209151820"></script>
-  <script src="widgets/of-backprop-step/explain.js?v=20261209151820"></script>
-  <script src="widgets/of-kmeans-steps/component.js?v=20261209151820"></script>
-  <script src="widgets/of-kmeans-steps/explain.js?v=20261209151820"></script>
-  <script src="widgets/of-tokenizer/component.js?v=20261209151820"></script>
-  <script src="widgets/of-tokenizer/explain.js?v=20261209151820"></script>
-  <script src="widgets/of-bag-of-words/component.js?v=20261209151820"></script>
-  <script src="widgets/of-bag-of-words/explain.js?v=20261209151820"></script>
-  <script src="widgets/of-tfidf/component.js?v=20261209151820"></script>
-  <script src="widgets/of-tfidf/explain.js?v=20261209151820"></script>
-  <script src="widgets/of-word-embeddings/component.js?v=20261209151820"></script>
-  <script src="widgets/of-word-embeddings/explain.js?v=20261209151820"></script>
-  <script src="./data.js?v=20261209151820"></script>
+  <script src="lib/of-explain.js?v=20261209153047"></script>
+  <script src="widgets/of-linear-fit/component.js?v=20261209153047"></script>
+  <script src="widgets/of-linear-fit/explain.js?v=20261209153047"></script>
+  <script src="widgets/of-gradient-descent-1d/component.js?v=20261209153047"></script>
+  <script src="widgets/of-gradient-descent-1d/explain.js?v=20261209153047"></script>
+  <script src="widgets/of-gd-linear-regression/component.js?v=20261209153047"></script>
+  <script src="widgets/of-gd-linear-regression/explain.js?v=20261209153047"></script>
+  <script src="widgets/of-single-neuron/component.js?v=20261209153047"></script>
+  <script src="widgets/of-single-neuron/explain.js?v=20261209153047"></script>
+  <script src="widgets/of-xor-problem/component.js?v=20261209153047"></script>
+  <script src="widgets/of-xor-problem/explain.js?v=20261209153047"></script>
+  <script src="widgets/of-mlp-forward/component.js?v=20261209153047"></script>
+  <script src="widgets/of-mlp-forward/explain.js?v=20261209153047"></script>
+  <script src="widgets/of-backprop-step/component.js?v=20261209153047"></script>
+  <script src="widgets/of-backprop-step/explain.js?v=20261209153047"></script>
+  <script src="widgets/of-kmeans-steps/component.js?v=20261209153047"></script>
+  <script src="widgets/of-kmeans-steps/explain.js?v=20261209153047"></script>
+  <script src="widgets/of-tokenizer/component.js?v=20261209153047"></script>
+  <script src="widgets/of-tokenizer/explain.js?v=20261209153047"></script>
+  <script src="widgets/of-bag-of-words/component.js?v=20261209153047"></script>
+  <script src="widgets/of-bag-of-words/explain.js?v=20261209153047"></script>
+  <script src="widgets/of-tfidf/component.js?v=20261209153047"></script>
+  <script src="widgets/of-tfidf/explain.js?v=20261209153047"></script>
+  <script src="widgets/of-word-embeddings/component.js?v=20261209153047"></script>
+  <script src="widgets/of-word-embeddings/explain.js?v=20261209153047"></script>
+  <script src="./data.js?v=20261209153047"></script>
   <script>
     // Routes (hash): #/  · #/course/<id> · #/lecture/<course>/<n>[/<widget>] · #/library · #/widget/<id>
     // A non-empty search box replaces the current view with the search results.
@@ -142,8 +143,10 @@
       lecture:  { ru: 'Лекция', en: 'Lecture' }, lab: { ru: 'лабораторная', en: 'lab' },
       teach:    { ru: 'Язык преподавания: {l}', en: 'Taught in {l}' },
       lRu:      { ru: 'русский', en: 'Russian' }, lEn: { ru: 'английский', en: 'English' }, lAnd: { ru: ' и ', en: ' and ' },
-      fLevel:   { ru: 'Уровень', en: 'Level' }, fTeach: { ru: 'Язык преподавания', en: 'Teaching language' },
-      fAny:     { ru: 'Все', en: 'All' }, fRu: { ru: 'На русском', en: 'In Russian' }, fEn: { ru: 'На английском', en: 'In English' },
+      fLevel:   { ru: 'Уровень', en: 'Level' }, fTeach: { ru: 'Язык материалов', en: 'Language of materials' },
+      fAny:     { ru: 'Все', en: 'All' }, fRu: { ru: 'Русский', en: 'Russian' }, fEn: { ru: 'Английский', en: 'English' }, fAr: { ru: 'Арабский', en: 'Arabic' },
+      matLang:  { ru: 'Материалы: {l}', en: 'Materials: {l}' }, lAr: { ru: 'арабский', en: 'Arabic' },
+      legal:    { ru: 'Авторские права', en: 'Copyright' },
       quick:    { ru: 'Быстрый переход', en: 'Quick access' },
       noCourses:{ ru: 'Нет курсов с такими параметрами.', en: 'No courses match these filters.' },
       libSearch:{ ru: 'Поиск по виджетам…', en: 'Search the widgets…' },
@@ -175,8 +178,8 @@
       kWidget:  { ru: 'виджет', en: 'widget' }, kLecture: { ru: 'лекция', en: 'lecture' }, kMaterial: { ru: 'материал', en: 'material' }, kCourse: { ru: 'курс', en: 'course' },
       clear:    { ru: 'Сбросить поиск', en: 'Clear search' },
       thLight:  { ru: 'Светлая тема', en: 'Light theme' }, thDark: { ru: 'Тёмная тема', en: 'Dark theme' },
-      footer:   { ru: '© 2026 Али Мансур. Все права защищены. В библиотеке показана небольшая часть виджетов.',
-                  en: '© 2026 Ali Mansour. All rights reserved. The library shows a small part of the widgets.' },
+      footer:   { ru: '© 2025–2026 Али Мансур. Все права защищены. Копирование и использование материалов и программного кода без письменного разрешения автора запрещены.',
+                  en: '© 2025–2026 Ali Mansour. All rights reserved. Copying or using the materials or the source code without the author’s written permission is prohibited.' },
     };
     const LANG_KEY = 'iw.showcase.lang', THEME_KEY = 'iw.showcase.theme';
     let lang = 'ru';
@@ -190,6 +193,9 @@
     const widget = (id) => WIDGETS.find((w) => w.id === id);
     const unit = (c, l) => `${tx(c.unit) || t('lecture')} ${l.n}`;
     const teachText = (c) => t('teach', { l: c.teach.map((x) => t(x === 'ru' ? 'lRu' : 'lEn')).join(t('lAnd')) });
+    const contentOf = (c) => c.content || c.teach;
+    const CONTENT_LANGS = ['ru', 'en', 'ar'].filter((x) => COURSES.some((c) => contentOf(c).includes(x)));
+    const langName = (x) => t(x === 'ru' ? 'lRu' : x === 'en' ? 'lEn' : 'lAr');
     const hasVisual = (l) => Boolean(l.url || (l.widgets && l.widgets.length) || (l.materials && l.materials.length));
     const usedIn = (id) => [
       ...COURSES.flatMap((c) => c.lectures.filter((l) => (l.widgets || []).includes(id))
@@ -239,12 +245,12 @@
           <span class="meta">${esc(tx(c.meta))}</span>
           <h3>${esc(tx(c.title))}</h3>
           <p>${esc(tx(c.about))}</p>
-          <span class="foot">${esc(teachText(c))}</span>
+          <span class="foot">${esc(teachText(c))}${contentOf(c).join() !== c.teach.join() ? ' · ' + esc(t('matLang', { l: contentOf(c).map(langName).join(', ') })) : ''}</span>
           <span class="foot">${c.lectures.length
             ? `${t('nLectures', { n: c.lectures.length })} · ${t('nVisual', { n: c.lectures.filter(hasVisual).length })}`
             : t('nWidgets', { n: (c.widgets || []).length })}</span>
         </a>`;
-      const shown = COURSES.filter((c) => (homeLevel === 'all' || c.level === homeLevel) && (homeTeach === 'all' || c.teach.includes(homeTeach)));
+      const shown = COURSES.filter((c) => (homeLevel === 'all' || c.level === homeLevel) && (homeTeach === 'all' || contentOf(c).includes(homeTeach)));
       const chip = (grp, val, label) => `<button type="button" data-${grp}="${val}" aria-pressed="${(grp === 'level' ? homeLevel : homeTeach) === val}">${label}</button>`;
       const sections = LEVELS.map((lv) => { const cs = shown.filter((c) => c.level === lv.id); return cs.length ? `
         <h2 class="sc-h2 sc-level" id="level-${lv.id}">${esc(tx(lv.title))} · ${cs.length}</h2>
@@ -271,7 +277,7 @@
           <span class="muted">${t('fLevel')}:</span>
           <div class="sc-tabs">${chip('level', 'all', t('fAny'))}${LEVELS.map((lv) => chip('level', lv.id, esc(tx(lv.title)))).join('')}</div>
           <span class="muted">${t('fTeach')}:</span>
-          <div class="sc-tabs">${chip('teach', 'all', t('fAny'))}${chip('teach', 'ru', t('fRu'))}${chip('teach', 'en', t('fEn'))}</div>
+          <div class="sc-tabs">${chip('teach', 'all', t('fAny'))}${CONTENT_LANGS.map((x) => chip('teach', x, t(x === 'ru' ? 'fRu' : x === 'en' ? 'fEn' : 'fAr'))).join('')}</div>
         </div>
         ${sections || `<p class="sc-lead">${t('noCourses')}</p>`}
         <h2 class="sc-h2">${t('library')}</h2>
@@ -379,6 +385,28 @@
         ${keyChips(q)}`;
     }
 
+    const LEGAL = {
+      ru: [
+        ['Правообладатель', 'Все материалы этого сайта — тексты лекций, интерактивные страницы, виджеты, их программный код, пояснения, оформление и структура — созданы Али Мансуром (А. М. Мансур, ИКТИБ ЮФУ) и принадлежат ему. © 2025–2026 Али Мансур. Все права защищены.'],
+        ['Правовая охрана', 'Материалы являются объектами авторского права и охраняются частью четвёртой Гражданского кодекса Российской Федерации и международными договорами (Бернская конвенция). Программный код виджетов охраняется как программа для ЭВМ (ст. 1261 ГК РФ), подбор и расположение материалов — как составное произведение (ст. 1260 ГК РФ). Авторское право возникает в силу создания произведения и не требует регистрации (ст. 1259 ГК РФ). Авторство и даты создания каждой версии зафиксированы в истории версий проекта.'],
+        ['Что разрешено', 'Просматривать материалы на этом сайте, пользоваться ими для собственного обучения и ссылаться на них с указанием автора и адреса страницы.'],
+        ['Что запрещено без письменного разрешения автора', 'Копировать, скачивать для распространения, размещать на других сайтах и платформах, включать в другие курсы, книги и продукты, изменять, переводить, использовать программный код виджетов или его части, использовать в коммерческих целях, а также использовать для обучения моделей машинного обучения.'],
+        ['Ответственность', 'Нарушение исключительного права влечёт ответственность по законодательству РФ, включая взыскание компенсации (ст. 1301 ГК РФ), а в предусмотренных законом случаях — административную и уголовную ответственность (ст. 7.12 КоАП РФ, ст. 146 УК РФ).'],
+        ['Разрешения', 'Чтобы использовать материалы в своём курсе или проекте, получите письменное разрешение автора.'],
+      ],
+      en: [
+        ['Rights holder', 'Everything on this site — lecture texts, interactive pages, widgets, their source code, explanations, design and structure — was created by and belongs to Ali Mansour (ICTIS, Southern Federal University). © 2025–2026 Ali Mansour. All rights reserved.'],
+        ['Legal protection', 'The materials are protected by copyright under Part IV of the Civil Code of the Russian Federation and international treaties (the Berne Convention). The widget source code is protected as a computer program (Art. 1261), the selection and arrangement of the materials as a compilation (Art. 1260). Copyright arises on creation and requires no registration (Art. 1259). Authorship and the creation date of every version are recorded in the project version history.'],
+        ['What is allowed', 'Viewing the materials on this site, using them for your own study, and linking to them with the author and the page address named.'],
+        ['What is prohibited without the author’s written permission', 'Copying, downloading for redistribution, republishing on other sites or platforms, including in other courses, books or products, modifying, translating, using the widget source code or any part of it, commercial use, and use for training machine-learning models.'],
+        ['Liability', 'Infringement of the exclusive right entails liability under the law of the Russian Federation, including statutory compensation (Art. 1301 of the Civil Code) and, where the law provides, administrative and criminal liability.'],
+        ['Permissions', 'To use the materials in your own course or project, obtain the author’s written permission.'],
+      ],
+    };
+    const viewLegal = () => `
+        <h1 class="sc-title">${t('legal')}</h1>
+        ${LEGAL[lang].map(([h, b]) => `<h2 class="sc-h2">${esc(h)}</h2><p class="sc-lead">${esc(b)}</p>`).join('')}`;
+
     const qInput = document.getElementById('q');
     function setQuery(v) { qInput.value = v; filter = 'all'; render(); window.scrollTo(0, 0); }
 
@@ -389,6 +417,7 @@
       if (q) html = viewSearch(q);
       else if (!parts.length) html = viewHome();
       else if (parts[0] === 'library') html = viewLibrary();
+      else if (parts[0] === 'legal') html = viewLegal();
       else if (parts[0] === 'widget' && widget(parts[1])) html = viewWidget(widget(parts[1]));
       else if (parts[0] === 'course' || parts[0] === 'lecture') {
         const c = COURSES.find((x) => x.id === parts[1]);
@@ -431,7 +460,7 @@
       th.textContent = dark ? '☀' : '☾';
       th.title = dark ? t('thLight') : t('thDark');
       th.setAttribute('aria-label', th.title);
-      document.getElementById('footer').textContent = t('footer');
+      document.getElementById('footer').innerHTML = `${esc(t('footer'))} <a href="#/legal">${t('legal')}</a>`;
       document.querySelectorAll('.lang-switch button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
     }
 

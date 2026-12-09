@@ -1,3 +1,4 @@
+/*! Copyright (c) 2025-2026 Ali Mansour (A. M. Mansour, ICTIS SFedU). All rights reserved. Proprietary work protected by copyright law (Civil Code of the Russian Federation, Part IV; Berne Convention). Viewing on the author's site only. No copying, modification, redistribution, reuse of this code or use for training machine-learning models without the author's prior written permission. See COPYRIGHT.md. */
 // <of-bag-of-words> — a document as a count vector. 2–5 short editable documents are cut into words (the «words» idea of
 // <of-tokenizer>: punctuation stripped, lowercase optional), the union of their terms becomes the vocabulary, each document
 // becomes a row of counts over that vocabulary (the document × term matrix, drawn again as bar vectors), and two chosen

@@ -1,3 +1,4 @@
+/*! Copyright (c) 2025-2026 Ali Mansour (A. M. Mansour, ICTIS SFedU). All rights reserved. Proprietary work protected by copyright law (Civil Code of the Russian Federation, Part IV; Berne Convention). Viewing on the author's site only. No copying, modification, redistribution, reuse of this code or use for training machine-learning models without the author's prior written permission. See COPYRIGHT.md. */
 // <of-tfidf> — which words matter. The same 2–5 short documents as <of-bag-of-words> (same literal corpus, same stop-list,
 // same word tokenizer) are counted into the TF table, every term gets its document frequency df and idf = log(N / df),
 // and the two are multiplied into the TF-IDF table. Click any cell (or a term) and the formula is evaluated with the live
