@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2025-2026 Ali Mansour (A. M. Mansour, ICTIS SFedU). All rights reserved. Proprietary work protected by copyright law (Civil Code of the Russian Federation, Part IV; Berne Convention). Viewing on the author's site only. No copying, modification, redistribution, reuse of this code or use for training machine-learning models without the author's prior written permission. See COPYRIGHT.md. -->
+<html lang="en"><head>
+<script src="libs/clipboard/clipboard.min.js"></script>
+<script src="libs/quarto-html/tabby.min.js"></script>
+<script src="libs/quarto-html/popper.min.js"></script>
+<script src="libs/quarto-html/tippy.umd.min.js"></script>
+<link href="libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="libs/quarto-html/quarto-syntax-highlighting-dark-6453f418aeef366c23116eb9cb0b6816.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.10.19">
+
+  <meta name="author" content="Dr.&nbsp;Ali Mahmoud Mansour, PhD in AI and ML">
+  <title>Lecture 16 — Preprocessor, Multi-Module Programs, Build Systems</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <link rel="stylesheet" href="libs/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="libs/revealjs/dist/reveal.css">
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+      }
+    pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+    div.sourceCode
+      { color: #e1e4e8; background-color: #24292e; }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #e1e4e8; } /* Normal */
+    code span.al { color: #ff5555; font-weight: bold; } /* Alert */
+    code span.an { color: #6a737d; } /* Annotation */
+    code span.at { color: #f97583; } /* Attribute */
+    code span.bn { color: #79b8ff; } /* BaseN */
+    code span.bu { color: #f97583; } /* BuiltIn */
+    code span.cf { color: #f97583; } /* ControlFlow */
+    code span.ch { color: #9ecbff; } /* Char */
+    code span.cn { color: #79b8ff; } /* Constant */
+    code span.co { color: #6a737d; } /* Comment */
+    code span.cv { color: #6a737d; } /* CommentVar */
+    code span.do { color: #6a737d; } /* Documentation */
+    code span.dt { color: #f97583; } /* DataType */
+    code span.dv { color: #79b8ff; } /* DecVal */
+    code span.er { color: #ff5555; text-decoration: underline; } /* Error */
+    code span.ex { color: #f97583; font-weight: bold; } /* Extension */
+    code span.fl { color: #79b8ff; } /* Float */
+    code span.fu { color: #b392f0; } /* Function */
+    code span.im { color: #9ecbff; } /* Import */
+    code span.in { color: #6a737d; } /* Information */
+    code span.kw { color: #f97583; } /* Keyword */
+    code span.op { color: #e1e4e8; } /* Operator */
+    code span.ot { color: #b392f0; } /* Other */
+    code span.pp { color: #f97583; } /* Preprocessor */
+    code span.re { color: #6a737d; } /* RegionMarker */
+    code span.sc { color: #79b8ff; } /* SpecialChar */
+    code span.ss { color: #9ecbff; } /* SpecialString */
+    code span.st { color: #9ecbff; } /* String */
+    code span.va { color: #ffab70; } /* Variable */
+    code span.vs { color: #9ecbff; } /* VerbatimString */
+    code span.wa { color: #ff5555; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="libs/revealjs/dist/theme/quarto-84b150702567ae7e15cad124fb9039e2.css">
+  <link href="libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+</head>
+<body class="quarto-dark">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" class="quarto-title-block center">
+  <h1 class="title">Lecture 16 — Preprocessor, Multi-Module Programs, Build Systems</h1>
+  <p class="subtitle">Programming Course — Module 8</p>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Dr.&nbsp;Ali Mahmoud Mansour, PhD in AI and ML
+</div>
+</div>
+</div>
+
+</section>
+<section id="have-you-ever-seen-this" class="slide level2">
+<h2>Have You Ever Seen This?</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb1-1"><a href="" aria-label="1"></a><span class="co">/* main.c — 10,000 lines. Everything. Everyone. Everywhere. */</span></span>
+<span id="cb1-2"><a href="" aria-label="2"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb1-3"><a href="" aria-label="3"></a><span class="co">// student functions... 400 lines</span></span>
+<span id="cb1-4"><a href="" aria-label="4"></a><span class="co">// payment functions... 600 lines</span></span>
+<span id="cb1-5"><a href="" aria-label="5"></a><span class="co">// report functions... 500 lines</span></span>
+<span id="cb1-6"><a href="" aria-label="6"></a><span class="co">// network functions... 2000 lines</span></span>
+<span id="cb1-7"><a href="" aria-label="7"></a><span class="co">// ...</span></span>
+<span id="cb1-8"><a href="" aria-label="8"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span> <span class="co">/* 8,500 lines above this */</span> <span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Today we learn how professional programmers avoid this disaster.</strong></p>
+</section>
+<section id="why-split-your-code" class="slide level2">
+<h2>Why Split Your Code?</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 48%">
+<col style="width: 51%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Problem (single file)</th>
+<th>Solution (multi-module)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Recompile 10,000 lines to fix 1 bug</td>
+<td>Recompile only the changed module</td>
+</tr>
+<tr class="even">
+<td>Two programmers edit same file</td>
+<td>Each owns a different module</td>
+</tr>
+<tr class="odd">
+<td>Copy-paste code into the next project</td>
+<td>Drop in <code>students.c</code> + <code>students.h</code></td>
+</tr>
+<tr class="even">
+<td>Nobody knows where anything is</td>
+<td>Each file has ONE clear responsibility</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Goal of today:</strong> understand the C build pipeline well enough to organize any program into clean, maintainable modules.</p>
+</blockquote>
+</section>
+<section id="the-build-pipeline-overview" class="slide level2">
+<h2>The Build Pipeline — Overview</h2>
+<pre><code>source.c          (what you write)
+    │
+    ▼  Preprocessor   gcc -E
+source.i          (text with all #includes expanded)
+    │
+    ▼  Compiler        gcc -S
+source.s          (x86-64 assembly)
+    │
+    ▼  Assembler       gcc -c
+source.o          (machine code + symbol table)
+    │
+    ▼  Linker          gcc *.o -o program
+program           (executable: all symbols resolved)</code></pre>
+</section>
+<section id="stage-1-the-preprocessor" class="slide level2">
+<h2>Stage 1 — The Preprocessor</h2>
+<p><strong>What it is:</strong> A text substitution engine. It runs <strong>before</strong> the compiler and knows nothing about C types or semantics.</p>
+<p><strong>Three jobs:</strong> 1. <strong><code>#include</code></strong> — paste the entire file contents here 2. <strong><code>#define</code></strong> — replace every occurrence of this name with that text 3. <strong><code>#ifdef</code>/<code>#ifndef</code></strong> — conditionally include/exclude code blocks</p>
+<p><strong>To see what it produces:</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode numberSource sh number-lines code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="" aria-label="1"></a><span class="fu">gcc</span> <span class="at">-E</span> myfile.c <span class="at">-o</span> myfile.i   <span class="co"># stop after preprocessing</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Open <code>myfile.i</code> — you will see thousands of lines from <code>&lt;stdio.h&gt;</code> pasted in.</p>
+</section>
+<section id="include-and-define-in-action" class="slide level2">
+<h2><code>#include</code> and <code>#define</code> in Action</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb4-1"><a href="" aria-label="1"></a><span class="co">/* preprocessor_demo.c — the two most common directives */</span></span>
+<span id="cb4-2"><a href="" aria-label="2"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span><span class="pp">          </span><span class="co">/* paste all of stdio.h here */</span></span>
+<span id="cb4-3"><a href="" aria-label="3"></a><span class="pp">#include </span><span class="im">&lt;stdlib.h&gt;</span><span class="pp">         </span><span class="co">/* paste all of stdlib.h here */</span></span>
+<span id="cb4-4"><a href="" aria-label="4"></a></span>
+<span id="cb4-5"><a href="" aria-label="5"></a><span class="pp">#define PI     </span><span class="fl">3.14159265</span><span class="pp">   </span><span class="co">/* text alias: every PI → 3.14159265 */</span></span>
+<span id="cb4-6"><a href="" aria-label="6"></a><span class="pp">#define SQUARE</span><span class="op">(</span><span class="pp">x</span><span class="op">)</span><span class="pp">  </span><span class="op">((</span><span class="pp">x</span><span class="op">)*(</span><span class="pp">x</span><span class="op">))</span><span class="pp"> </span><span class="co">/* function-like macro: note the extra parens */</span></span>
+<span id="cb4-7"><a href="" aria-label="7"></a></span>
+<span id="cb4-8"><a href="" aria-label="8"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-9"><a href="" aria-label="9"></a>    <span class="dt">double</span> r <span class="op">=</span> <span class="fl">5.0</span><span class="op">;</span>                <span class="co">/* radius */</span></span>
+<span id="cb4-10"><a href="" aria-label="10"></a>    <span class="dt">double</span> area <span class="op">=</span> PI <span class="op">*</span> SQUARE<span class="op">(</span>r<span class="op">);</span>  <span class="co">/* PI expands; SQUARE(r) → ((r)*(r)) */</span></span>
+<span id="cb4-11"><a href="" aria-label="11"></a>    printf<span class="op">(</span><span class="st">"Circle area = </span><span class="sc">%.2f\n</span><span class="st">"</span><span class="op">,</span> area<span class="op">);</span>  <span class="co">/* print result */</span></span>
+<span id="cb4-12"><a href="" aria-label="12"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span>                      <span class="co">/* done */</span></span>
+<span id="cb4-13"><a href="" aria-label="13"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Real life:</strong> Every header file you have ever written (<code>&lt;stdio.h&gt;</code>, <code>&lt;string.h&gt;</code>) is handled exactly this way — the preprocessor pastes it in before the compiler ever sees your file.</p>
+</section>
+<section id="conditional-compilation" class="slide level2">
+<h2>Conditional Compilation</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb5-1"><a href="" aria-label="1"></a><span class="co">/* conditional_demo.c — include code only under certain conditions */</span></span>
+<span id="cb5-2"><a href="" aria-label="2"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span><span class="pp">          </span><span class="co">/* standard I/O */</span></span>
+<span id="cb5-3"><a href="" aria-label="3"></a></span>
+<span id="cb5-4"><a href="" aria-label="4"></a><span class="pp">#define DEBUG </span><span class="dv">1</span><span class="pp">             </span><span class="co">/* comment this line to disable debug output */</span></span>
+<span id="cb5-5"><a href="" aria-label="5"></a></span>
+<span id="cb5-6"><a href="" aria-label="6"></a><span class="dt">int</span> compute<span class="op">(</span><span class="dt">int</span> x<span class="op">,</span> <span class="dt">int</span> y<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-7"><a href="" aria-label="7"></a>    <span class="dt">int</span> result <span class="op">=</span> x <span class="op">*</span> y <span class="op">+</span> x<span class="op">;</span> <span class="co">/* some computation */</span></span>
+<span id="cb5-8"><a href="" aria-label="8"></a></span>
+<span id="cb5-9"><a href="" aria-label="9"></a><span class="pp">#ifdef DEBUG                </span><span class="co">/* compiler includes this block ONLY if DEBUG defined */</span></span>
+<span id="cb5-10"><a href="" aria-label="10"></a>    printf<span class="op">(</span><span class="st">"[debug] compute(</span><span class="sc">%d</span><span class="st">,</span><span class="sc">%d</span><span class="st">) = </span><span class="sc">%d\n</span><span class="st">"</span><span class="op">,</span> x<span class="op">,</span> y<span class="op">,</span> result<span class="op">);</span></span>
+<span id="cb5-11"><a href="" aria-label="11"></a><span class="pp">#endif                      </span><span class="co">/* end of conditional block */</span></span>
+<span id="cb5-12"><a href="" aria-label="12"></a></span>
+<span id="cb5-13"><a href="" aria-label="13"></a>    <span class="cf">return</span> result<span class="op">;</span>          <span class="co">/* return the value */</span></span>
+<span id="cb5-14"><a href="" aria-label="14"></a><span class="op">}</span></span>
+<span id="cb5-15"><a href="" aria-label="15"></a></span>
+<span id="cb5-16"><a href="" aria-label="16"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-17"><a href="" aria-label="17"></a>    <span class="dt">int</span> v <span class="op">=</span> compute<span class="op">(</span><span class="dv">3</span><span class="op">,</span> <span class="dv">4</span><span class="op">);</span>  <span class="co">/* call the function */</span></span>
+<span id="cb5-18"><a href="" aria-label="18"></a>    printf<span class="op">(</span><span class="st">"result = </span><span class="sc">%d\n</span><span class="st">"</span><span class="op">,</span> v<span class="op">);</span>  <span class="co">/* print final answer */</span></span>
+<span id="cb5-19"><a href="" aria-label="19"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span>               <span class="co">/* done */</span></span>
+<span id="cb5-20"><a href="" aria-label="20"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Compile-time switch:</strong> Delete the <code>#define DEBUG</code> line and the debug print disappears — zero cost in release builds.</p>
+</section>
+<section id="advanced-directives-error-warning-predefined-macros" class="slide level2">
+<h2>Advanced Directives: <code>#error</code>, <code>#warning</code>, Predefined Macros</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb6-1"><a href="" aria-label="1"></a><span class="co">/* advanced_directives.c — compile-time checks and built-in macros */</span></span>
+<span id="cb6-2"><a href="" aria-label="2"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span><span class="pp">          </span><span class="co">/* standard I/O */</span></span>
+<span id="cb6-3"><a href="" aria-label="3"></a></span>
+<span id="cb6-4"><a href="" aria-label="4"></a><span class="co">/* Abort compilation if C99 not available */</span></span>
+<span id="cb6-5"><a href="" aria-label="5"></a><span class="pp">#if __STDC_VERSION__ &lt; 199901L</span></span>
+<span id="cb6-6"><a href="" aria-label="6"></a>    <span class="pp">#error "This code requires C99 or later: compile with -std=c99"</span></span>
+<span id="cb6-7"><a href="" aria-label="7"></a><span class="pp">#endif</span></span>
+<span id="cb6-8"><a href="" aria-label="8"></a></span>
+<span id="cb6-9"><a href="" aria-label="9"></a><span class="co">/* Warn but continue if GCC version is old */</span></span>
+<span id="cb6-10"><a href="" aria-label="10"></a><span class="pp">#if defined(__GNUC__) &amp;&amp; (__GNUC__ &lt; 7)</span></span>
+<span id="cb6-11"><a href="" aria-label="11"></a>    <span class="pp">#warning "GCC 7+ recommended for best diagnostics"</span></span>
+<span id="cb6-12"><a href="" aria-label="12"></a><span class="pp">#endif</span></span>
+<span id="cb6-13"><a href="" aria-label="13"></a></span>
+<span id="cb6-14"><a href="" aria-label="14"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb6-15"><a href="" aria-label="15"></a>    <span class="co">/* __FILE__, __LINE__, __DATE__, __TIME__, __func__ are built in */</span></span>
+<span id="cb6-16"><a href="" aria-label="16"></a>    printf<span class="op">(</span><span class="st">"Source: </span><span class="sc">%s</span><span class="st"> line </span><span class="sc">%d\n</span><span class="st">"</span><span class="op">,</span> __FILE__<span class="op">,</span> __LINE__<span class="op">);</span>  <span class="co">/* file + line */</span></span>
+<span id="cb6-17"><a href="" aria-label="17"></a>    printf<span class="op">(</span><span class="st">"Built:  </span><span class="sc">%s</span><span class="st"> </span><span class="sc">%s\n</span><span class="st">"</span><span class="op">,</span>      __DATE__<span class="op">,</span> __TIME__<span class="op">);</span>  <span class="co">/* build timestamp */</span></span>
+<span id="cb6-18"><a href="" aria-label="18"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span>                           <span class="co">/* done */</span></span>
+<span id="cb6-19"><a href="" aria-label="19"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Macro</th>
+<th>Expands to</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>__FILE__</code></td>
+<td><code>"main.c"</code></td>
+</tr>
+<tr class="even">
+<td><code>__LINE__</code></td>
+<td><code>42</code></td>
+</tr>
+<tr class="odd">
+<td><code>__DATE__</code></td>
+<td><code>"Nov 23 2026"</code></td>
+</tr>
+<tr class="even">
+<td><code>__func__</code></td>
+<td><code>"main"</code></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="macro-pitfalls-theory" class="slide level2">
+<h2>Macro Pitfalls — Theory</h2>
+<p><strong>Function-like macros have three well-known traps:</strong></p>
+<ol type="1">
+<li><strong>Double evaluation</strong> — an argument with a side effect is evaluated twice
+<ul>
+<li><code>MAX(i++, j)</code> calls <code>i++</code> twice</li>
+</ul></li>
+<li><strong>Missing parentheses</strong> — operator precedence causes unexpected results
+<ul>
+<li><code>#define DOUBLE(x) x*2</code> → <code>DOUBLE(3+1)</code> = <code>3+1*2</code> = <strong>5</strong>, not 8</li>
+</ul></li>
+<li><strong>No type checking</strong> — the macro blindly pastes text; wrong types compile silently</li>
+</ol>
+<p><strong>Rule:</strong> Every macro argument must be wrapped in parentheses; the whole expression too.</p>
+</section>
+<section id="macro-pitfalls-code" class="slide level2">
+<h2>Macro Pitfalls — Code</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb7-1"><a href="" aria-label="1"></a><span class="co">/* macro_pitfall.c — classic macro bug with side effects */</span></span>
+<span id="cb7-2"><a href="" aria-label="2"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span><span class="pp">          </span><span class="co">/* standard I/O */</span></span>
+<span id="cb7-3"><a href="" aria-label="3"></a></span>
+<span id="cb7-4"><a href="" aria-label="4"></a><span class="co">/* BAD: missing outer parens on the whole expression */</span></span>
+<span id="cb7-5"><a href="" aria-label="5"></a><span class="pp">#define BAD_DOUBLE</span><span class="op">(</span><span class="pp">x</span><span class="op">)</span><span class="pp">    x </span><span class="op">*</span><span class="pp"> </span><span class="dv">2</span></span>
+<span id="cb7-6"><a href="" aria-label="6"></a></span>
+<span id="cb7-7"><a href="" aria-label="7"></a><span class="co">/* SAFE: every argument and the result are parenthesized */</span></span>
+<span id="cb7-8"><a href="" aria-label="8"></a><span class="pp">#define SAFE_DOUBLE</span><span class="op">(</span><span class="pp">x</span><span class="op">)</span><span class="pp">   </span><span class="op">((</span><span class="pp">x</span><span class="op">)</span><span class="pp"> </span><span class="op">*</span><span class="pp"> </span><span class="dv">2</span><span class="op">)</span></span>
+<span id="cb7-9"><a href="" aria-label="9"></a></span>
+<span id="cb7-10"><a href="" aria-label="10"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-11"><a href="" aria-label="11"></a>    <span class="dt">int</span> a <span class="op">=</span> <span class="dv">3</span><span class="op">;</span>                              <span class="co">/* test value */</span></span>
+<span id="cb7-12"><a href="" aria-label="12"></a></span>
+<span id="cb7-13"><a href="" aria-label="13"></a>    <span class="co">/* BAD_DOUBLE(a + 1) expands to: a + 1 * 2 = a + 2 = 5 (not 8!) */</span></span>
+<span id="cb7-14"><a href="" aria-label="14"></a>    printf<span class="op">(</span><span class="st">"BAD  = </span><span class="sc">%d\n</span><span class="st">"</span><span class="op">,</span> BAD_DOUBLE<span class="op">(</span>a <span class="op">+</span> <span class="dv">1</span><span class="op">));</span>   <span class="co">/* prints 5 */</span></span>
+<span id="cb7-15"><a href="" aria-label="15"></a></span>
+<span id="cb7-16"><a href="" aria-label="16"></a>    <span class="co">/* SAFE_DOUBLE(a + 1) expands to: ((a + 1) * 2) = 8 */</span></span>
+<span id="cb7-17"><a href="" aria-label="17"></a>    printf<span class="op">(</span><span class="st">"SAFE = </span><span class="sc">%d\n</span><span class="st">"</span><span class="op">,</span> SAFE_DOUBLE<span class="op">(</span>a <span class="op">+</span> <span class="dv">1</span><span class="op">));</span>  <span class="co">/* prints 8 */</span></span>
+<span id="cb7-18"><a href="" aria-label="18"></a></span>
+<span id="cb7-19"><a href="" aria-label="19"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span>                               <span class="co">/* done */</span></span>
+<span id="cb7-20"><a href="" aria-label="20"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="c-alternatives-to-macros" class="slide level2">
+<h2>C++ Alternatives to Macros</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb8-1"><a href="" aria-label="1"></a><span class="co">/* cpp_alternatives.cpp — type-safe, debuggable, no double evaluation */</span></span>
+<span id="cb8-2"><a href="" aria-label="2"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span><span class="pp">         </span><span class="co">/* C++ I/O */</span></span>
+<span id="cb8-3"><a href="" aria-label="3"></a></span>
+<span id="cb8-4"><a href="" aria-label="4"></a><span class="co">/* const: type-checked, scoped — unlike #define */</span></span>
+<span id="cb8-5"><a href="" aria-label="5"></a><span class="at">const</span> <span class="dt">int</span> MAX_STUDENTS <span class="op">=</span> <span class="dv">100</span><span class="op">;</span></span>
+<span id="cb8-6"><a href="" aria-label="6"></a></span>
+<span id="cb8-7"><a href="" aria-label="7"></a><span class="co">/* constexpr: computed at compile time, type-safe */</span></span>
+<span id="cb8-8"><a href="" aria-label="8"></a><span class="kw">constexpr</span> <span class="dt">double</span> PI <span class="op">=</span> <span class="fl">3.14159265358979</span><span class="op">;</span></span>
+<span id="cb8-9"><a href="" aria-label="9"></a></span>
+<span id="cb8-10"><a href="" aria-label="10"></a><span class="co">/* inline: compiler inserts the body — no function-call overhead */</span></span>
+<span id="cb8-11"><a href="" aria-label="11"></a><span class="kw">inline</span> <span class="dt">int</span> safe_max<span class="op">(</span><span class="dt">int</span> a<span class="op">,</span> <span class="dt">int</span> b<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb8-12"><a href="" aria-label="12"></a>    <span class="cf">return</span> <span class="op">(</span>a <span class="op">&gt;</span> b<span class="op">)</span> <span class="op">?</span> a <span class="op">:</span> b<span class="op">;</span>  <span class="co">/* evaluated once, type-checked */</span></span>
+<span id="cb8-13"><a href="" aria-label="13"></a><span class="op">}</span></span>
+<span id="cb8-14"><a href="" aria-label="14"></a></span>
+<span id="cb8-15"><a href="" aria-label="15"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb8-16"><a href="" aria-label="16"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> safe_max<span class="op">(</span><span class="dv">7</span><span class="op">,</span> <span class="dv">3</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">"</span><span class="sc">\n</span><span class="st">"</span><span class="op">;</span>   <span class="co">/* safe — a and b evaluated once */</span></span>
+<span id="cb8-17"><a href="" aria-label="17"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> PI <span class="op">*</span> <span class="dv">4</span> <span class="op">&lt;&lt;</span> <span class="st">"</span><span class="sc">\n</span><span class="st">"</span><span class="op">;</span>           <span class="co">/* compile-time constant */</span></span>
+<span id="cb8-18"><a href="" aria-label="18"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span>                              <span class="co">/* done */</span></span>
+<span id="cb8-19"><a href="" aria-label="19"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Use <code>#define</code> for</th>
+<th>Use C++ alternative for</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Include guards</td>
+<td><code>#pragma once</code></td>
+</tr>
+<tr class="even">
+<td>Numeric constants</td>
+<td><code>const</code> / <code>constexpr</code></td>
+</tr>
+<tr class="odd">
+<td>Function-like macros</td>
+<td><code>inline</code> function</td>
+</tr>
+<tr class="even">
+<td>Conditional compilation</td>
+<td>Still use <code>#ifdef</code></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="include-guards-theory" class="slide level2">
+<h2>Include Guards — Theory</h2>
+<p><strong>The problem:</strong> including the same header twice causes duplicate definitions.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb9-1"><a href="" aria-label="1"></a><span class="pp">#include </span><span class="im">"students.h"</span><span class="pp">   </span><span class="co">/* defines struct Student */</span></span>
+<span id="cb9-2"><a href="" aria-label="2"></a><span class="pp">#include </span><span class="im">"students.h"</span><span class="pp">   </span><span class="co">/* ERROR: struct Student defined again */</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Why this happens:</strong> <code>#include</code> literally pastes the file contents. Including twice = pasting twice = duplicate definition.</p>
+<p><strong>Two solutions:</strong></p>
+<ol type="1">
+<li><strong>Traditional guard</strong> — <code>#ifndef HEADER_H</code> / <code>#define HEADER_H</code> / <code>#endif</code></li>
+<li><strong>Modern</strong> — <code>#pragma once</code></li>
+</ol>
+<p>Both are correct. <code>#pragma once</code> is shorter and cannot be accidentally misspelled.</p>
+</section>
+<section id="include-guards-code" class="slide level2">
+<h2>Include Guards — Code</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb10-1"><a href="" aria-label="1"></a><span class="co">/* students.h — with an include guard */</span></span>
+<span id="cb10-2"><a href="" aria-label="2"></a><span class="pp">#ifndef STUDENTS_H          </span><span class="co">/* if STUDENTS_H is not yet defined... */</span></span>
+<span id="cb10-3"><a href="" aria-label="3"></a><span class="pp">#define STUDENTS_H          </span><span class="co">/* ...define it now as a flag */</span></span>
+<span id="cb10-4"><a href="" aria-label="4"></a></span>
+<span id="cb10-5"><a href="" aria-label="5"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span><span class="pp">         </span><span class="co">/* needed for string operations */</span></span>
+<span id="cb10-6"><a href="" aria-label="6"></a></span>
+<span id="cb10-7"><a href="" aria-label="7"></a><span class="kw">typedef</span> <span class="kw">struct</span> <span class="op">{</span>            <span class="co">/* Student record — defined ONCE */</span></span>
+<span id="cb10-8"><a href="" aria-label="8"></a>    <span class="dt">int</span>    id<span class="op">;</span>              <span class="co">/* student ID */</span></span>
+<span id="cb10-9"><a href="" aria-label="9"></a>    <span class="dt">char</span>   name<span class="op">[</span><span class="dv">50</span><span class="op">];</span>        <span class="co">/* student name (max 49 chars + null) */</span></span>
+<span id="cb10-10"><a href="" aria-label="10"></a>    <span class="dt">double</span> grade<span class="op">;</span>           <span class="co">/* grade 0.0–100.0 */</span></span>
+<span id="cb10-11"><a href="" aria-label="11"></a><span class="op">}</span> Student<span class="op">;</span></span>
+<span id="cb10-12"><a href="" aria-label="12"></a></span>
+<span id="cb10-13"><a href="" aria-label="13"></a><span class="co">/* declarations only — no function bodies in a header! */</span></span>
+<span id="cb10-14"><a href="" aria-label="14"></a><span class="dt">void</span>   sort_students<span class="op">(</span>Student <span class="op">*</span>arr<span class="op">,</span> <span class="dt">int</span> n<span class="op">);</span></span>
+<span id="cb10-15"><a href="" aria-label="15"></a><span class="dt">double</span> average_grade<span class="op">(</span><span class="dt">const</span> Student <span class="op">*</span>arr<span class="op">,</span> <span class="dt">int</span> n<span class="op">);</span></span>
+<span id="cb10-16"><a href="" aria-label="16"></a><span class="dt">int</span>    find_student <span class="op">(</span><span class="dt">const</span> Student <span class="op">*</span>arr<span class="op">,</span> <span class="dt">int</span> n<span class="op">,</span> <span class="dt">int</span> id<span class="op">);</span></span>
+<span id="cb10-17"><a href="" aria-label="17"></a></span>
+<span id="cb10-18"><a href="" aria-label="18"></a><span class="pp">#endif </span><span class="co">/* STUDENTS_H */</span><span class="pp">     </span><span class="co">/* end of the guard block */</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Second <code>#include "students.h"</code> → <code>STUDENTS_H</code> already defined → entire block skipped.</p>
+</section>
+<section id="translation-units-theory" class="slide level2">
+<h2>Translation Units — Theory</h2>
+<p><strong>Translation Unit (TU):</strong> The text that the compiler actually compiles — one <code>.c</code> file after the preprocessor has pasted in all <code>#include</code>d headers.</p>
+<pre><code>              students.h (20 lines of declarations)
+                  │
+                  ▼ pasted in by preprocessor
+students.c (150 lines) ──────────────► TU (170 lines for the compiler)</code></pre>
+<p><strong>Key rule:</strong> The compiler sees one TU at a time. It has <strong>no knowledge</strong> of other <code>.c</code> files in your project. The linker is the one that combines the object files.</p>
+</section>
+<section id="declaration-vs-definition" class="slide level2">
+<h2>Declaration vs Definition</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb12-1"><a href="" aria-label="1"></a><span class="co">/* declarations_vs_definitions.c — the most important distinction in C */</span></span>
+<span id="cb12-2"><a href="" aria-label="2"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span><span class="pp">          </span><span class="co">/* standard I/O */</span></span>
+<span id="cb12-3"><a href="" aria-label="3"></a></span>
+<span id="cb12-4"><a href="" aria-label="4"></a><span class="co">/* DECLARATION: tells the compiler the symbol exists somewhere */</span></span>
+<span id="cb12-5"><a href="" aria-label="5"></a><span class="kw">extern</span> <span class="dt">int</span> counter<span class="op">;</span>         <span class="co">/* no storage — just a promise */</span></span>
+<span id="cb12-6"><a href="" aria-label="6"></a><span class="kw">extern</span> <span class="dt">void</span> increment<span class="op">(</span><span class="dt">void</span><span class="op">);</span> <span class="co">/* function prototype — no body */</span></span>
+<span id="cb12-7"><a href="" aria-label="7"></a></span>
+<span id="cb12-8"><a href="" aria-label="8"></a><span class="co">/* DEFINITION: creates storage or provides a function body */</span></span>
+<span id="cb12-9"><a href="" aria-label="9"></a><span class="dt">int</span> counter <span class="op">=</span> <span class="dv">0</span><span class="op">;</span>            <span class="co">/* storage created here */</span></span>
+<span id="cb12-10"><a href="" aria-label="10"></a></span>
+<span id="cb12-11"><a href="" aria-label="11"></a><span class="dt">void</span> increment<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span>      <span class="co">/* function body defined here */</span></span>
+<span id="cb12-12"><a href="" aria-label="12"></a>    counter<span class="op">++;</span>              <span class="co">/* modify the global counter */</span></span>
+<span id="cb12-13"><a href="" aria-label="13"></a><span class="op">}</span></span>
+<span id="cb12-14"><a href="" aria-label="14"></a></span>
+<span id="cb12-15"><a href="" aria-label="15"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb12-16"><a href="" aria-label="16"></a>    increment<span class="op">();</span>            <span class="co">/* use the function */</span></span>
+<span id="cb12-17"><a href="" aria-label="17"></a>    increment<span class="op">();</span></span>
+<span id="cb12-18"><a href="" aria-label="18"></a>    printf<span class="op">(</span><span class="st">"counter = </span><span class="sc">%d\n</span><span class="st">"</span><span class="op">,</span> counter<span class="op">);</span>  <span class="co">/* print value */</span></span>
+<span id="cb12-19"><a href="" aria-label="19"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span>               <span class="co">/* done */</span></span>
+<span id="cb12-20"><a href="" aria-label="20"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Rule:</strong> You may declare a symbol <strong>many times</strong> (in every file that uses it). You may define it <strong>exactly once</strong> in the entire program.</p>
+</section>
+<section id="one-definition-rule-odr" class="slide level2">
+<h2>One Definition Rule (ODR)</h2>
+<p><strong>The rule:</strong> Every symbol (variable, function, type) must be <strong>defined exactly once</strong> across all translation units.</p>
+<p><strong>Common ODR violation:</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb13-1"><a href="" aria-label="1"></a><span class="co">/* utils.h — WRONG: function BODY in a header */</span></span>
+<span id="cb13-2"><a href="" aria-label="2"></a><span class="dt">int</span> clamp<span class="op">(</span><span class="dt">int</span> v<span class="op">,</span> <span class="dt">int</span> lo<span class="op">,</span> <span class="dt">int</span> hi<span class="op">)</span> <span class="op">{</span>  <span class="co">/* this is a DEFINITION */</span></span>
+<span id="cb13-3"><a href="" aria-label="3"></a>    <span class="cf">return</span> v <span class="op">&lt;</span> lo <span class="op">?</span> lo <span class="op">:</span> v <span class="op">&gt;</span> hi <span class="op">?</span> hi <span class="op">:</span> v<span class="op">;</span></span>
+<span id="cb13-4"><a href="" aria-label="4"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>If <code>main.c</code> and <code>report.c</code> both include <code>utils.h</code>, the linker sees two definitions of <code>clamp</code> → <strong>duplicate symbol error</strong>.</p>
+<p><strong>Fix:</strong> Put only the <strong>declaration</strong> in the header:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb14-1"><a href="" aria-label="1"></a><span class="co">/* utils.h — CORRECT */</span></span>
+<span id="cb14-2"><a href="" aria-label="2"></a><span class="dt">int</span> clamp<span class="op">(</span><span class="dt">int</span> v<span class="op">,</span> <span class="dt">int</span> lo<span class="op">,</span> <span class="dt">int</span> hi<span class="op">);</span>  <span class="co">/* declaration only */</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Put the <strong>definition</strong> in <code>utils.c</code> — compiled once, linked by everyone.</p>
+</section>
+<section id="linkage-controlling-visibility" class="slide level2">
+<h2>Linkage — Controlling Visibility</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb15-1"><a href="" aria-label="1"></a><span class="co">/* linkage_demo.c — static controls whether a symbol crosses TU boundaries */</span></span>
+<span id="cb15-2"><a href="" aria-label="2"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span><span class="pp">          </span><span class="co">/* standard I/O */</span></span>
+<span id="cb15-3"><a href="" aria-label="3"></a></span>
+<span id="cb15-4"><a href="" aria-label="4"></a><span class="co">/* external linkage (default): other .c files can use this */</span></span>
+<span id="cb15-5"><a href="" aria-label="5"></a><span class="dt">int</span> shared_counter <span class="op">=</span> <span class="dv">0</span><span class="op">;</span>     <span class="co">/* visible to ALL translation units */</span></span>
+<span id="cb15-6"><a href="" aria-label="6"></a></span>
+<span id="cb15-7"><a href="" aria-label="7"></a><span class="co">/* internal linkage: only THIS file can see this */</span></span>
+<span id="cb15-8"><a href="" aria-label="8"></a><span class="dt">static</span> <span class="dt">int</span> private_counter <span class="op">=</span> <span class="dv">0</span><span class="op">;</span>    <span class="co">/* invisible outside this file */</span></span>
+<span id="cb15-9"><a href="" aria-label="9"></a></span>
+<span id="cb15-10"><a href="" aria-label="10"></a><span class="dt">static</span> <span class="dt">void</span> private_helper<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span> <span class="co">/* only callable from this file */</span></span>
+<span id="cb15-11"><a href="" aria-label="11"></a>    private_counter<span class="op">++;</span>             <span class="co">/* update the private counter */</span></span>
+<span id="cb15-12"><a href="" aria-label="12"></a><span class="op">}</span></span>
+<span id="cb15-13"><a href="" aria-label="13"></a></span>
+<span id="cb15-14"><a href="" aria-label="14"></a><span class="dt">void</span> public_api<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span>         <span class="co">/* callable from other .c files */</span></span>
+<span id="cb15-15"><a href="" aria-label="15"></a>    private_helper<span class="op">();</span>           <span class="co">/* allowed: same TU */</span></span>
+<span id="cb15-16"><a href="" aria-label="16"></a>    shared_counter<span class="op">++;</span>           <span class="co">/* also increment the public one */</span></span>
+<span id="cb15-17"><a href="" aria-label="17"></a>    printf<span class="op">(</span><span class="st">"calls: </span><span class="sc">%d\n</span><span class="st">"</span><span class="op">,</span> shared_counter<span class="op">);</span>  <span class="co">/* print the count */</span></span>
+<span id="cb15-18"><a href="" aria-label="18"></a><span class="op">}</span></span>
+<span id="cb15-19"><a href="" aria-label="19"></a></span>
+<span id="cb15-20"><a href="" aria-label="20"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-21"><a href="" aria-label="21"></a>    public_api<span class="op">();</span>               <span class="co">/* use the public function */</span></span>
+<span id="cb15-22"><a href="" aria-label="22"></a>    public_api<span class="op">();</span></span>
+<span id="cb15-23"><a href="" aria-label="23"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span>                   <span class="co">/* done */</span></span>
+<span id="cb15-24"><a href="" aria-label="24"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Use <code>static</code> for every helper function</strong> that is not part of your module’s public API.</p>
+</section>
+<section id="headersource-split-theory" class="slide level2">
+<h2>Header/Source Split — Theory</h2>
+<p><strong>The contract model:</strong></p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 19%">
+<col style="width: 29%">
+<col style="width: 51%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>File</th>
+<th>Contains</th>
+<th>Who includes it</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>module.h</code></td>
+<td>Types + declarations</td>
+<td>Everyone who uses the module</td>
+</tr>
+<tr class="even">
+<td><code>module.c</code></td>
+<td>Definitions (function bodies)</td>
+<td>Nobody — it’s compiled directly</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Rule:</strong> Declarations go in <code>.h</code>. Definitions go in <code>.c</code>. <strong>Never</strong> put a function body in a header (unless it’s <code>inline</code> or <code>static</code>).</p>
+</section>
+<section id="headersource-split-code" class="slide level2">
+<h2>Header/Source Split — Code</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb16-1"><a href="" aria-label="1"></a><span class="co">/* students.h — the public contract */</span></span>
+<span id="cb16-2"><a href="" aria-label="2"></a><span class="pp">#pragma once</span></span>
+<span id="cb16-3"><a href="" aria-label="3"></a><span class="kw">typedef</span> <span class="kw">struct</span> <span class="op">{</span> <span class="dt">int</span> id<span class="op">;</span> <span class="dt">char</span> name<span class="op">[</span><span class="dv">50</span><span class="op">];</span> <span class="dt">double</span> grade<span class="op">;</span> <span class="op">}</span> Student<span class="op">;</span></span>
+<span id="cb16-4"><a href="" aria-label="4"></a><span class="dt">void</span> sort_students<span class="op">(</span>Student <span class="op">*</span>arr<span class="op">,</span> <span class="dt">int</span> n<span class="op">);</span>       <span class="co">/* declaration */</span></span>
+<span id="cb16-5"><a href="" aria-label="5"></a><span class="dt">double</span> average_grade<span class="op">(</span><span class="dt">const</span> Student <span class="op">*</span>arr<span class="op">,</span> <span class="dt">int</span> n<span class="op">);</span> <span class="co">/* declaration */</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb17-1"><a href="" aria-label="1"></a><span class="co">/* students.c — the implementation */</span></span>
+<span id="cb17-2"><a href="" aria-label="2"></a><span class="pp">#include </span><span class="im">"students.h"</span><span class="pp">       </span><span class="co">/* our own header */</span></span>
+<span id="cb17-3"><a href="" aria-label="3"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span><span class="pp">          </span><span class="co">/* printf */</span></span>
+<span id="cb17-4"><a href="" aria-label="4"></a></span>
+<span id="cb17-5"><a href="" aria-label="5"></a><span class="dt">void</span> sort_students<span class="op">(</span>Student <span class="op">*</span>arr<span class="op">,</span> <span class="dt">int</span> n<span class="op">)</span> <span class="op">{</span>       <span class="co">/* definition */</span></span>
+<span id="cb17-6"><a href="" aria-label="6"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> n<span class="op">-</span><span class="dv">1</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span>            <span class="co">/* outer loop */</span></span>
+<span id="cb17-7"><a href="" aria-label="7"></a>        <span class="dt">int</span> max_j <span class="op">=</span> i<span class="op">;</span>                          <span class="co">/* find max index */</span></span>
+<span id="cb17-8"><a href="" aria-label="8"></a>        <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> j <span class="op">=</span> i<span class="op">+</span><span class="dv">1</span><span class="op">;</span> j <span class="op">&lt;</span> n<span class="op">;</span> j<span class="op">++)</span>          <span class="co">/* inner loop */</span></span>
+<span id="cb17-9"><a href="" aria-label="9"></a>            <span class="cf">if</span> <span class="op">(</span>arr<span class="op">[</span>j<span class="op">].</span>grade <span class="op">&gt;</span> arr<span class="op">[</span>max_j<span class="op">].</span>grade<span class="op">)</span> max_j <span class="op">=</span> j<span class="op">;</span></span>
+<span id="cb17-10"><a href="" aria-label="10"></a>        <span class="cf">if</span> <span class="op">(</span>max_j <span class="op">!=</span> i<span class="op">)</span> <span class="op">{</span>                       <span class="co">/* swap if needed */</span></span>
+<span id="cb17-11"><a href="" aria-label="11"></a>            Student tmp <span class="op">=</span> arr<span class="op">[</span>i<span class="op">];</span> arr<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> arr<span class="op">[</span>max_j<span class="op">];</span> arr<span class="op">[</span>max_j<span class="op">]</span> <span class="op">=</span> tmp<span class="op">;</span></span>
+<span id="cb17-12"><a href="" aria-label="12"></a>        <span class="op">}</span></span>
+<span id="cb17-13"><a href="" aria-label="13"></a>    <span class="op">}</span></span>
+<span id="cb17-14"><a href="" aria-label="14"></a><span class="op">}</span></span>
+<span id="cb17-15"><a href="" aria-label="15"></a></span>
+<span id="cb17-16"><a href="" aria-label="16"></a><span class="dt">double</span> average_grade<span class="op">(</span><span class="dt">const</span> Student <span class="op">*</span>arr<span class="op">,</span> <span class="dt">int</span> n<span class="op">)</span> <span class="op">{</span>  <span class="co">/* definition */</span></span>
+<span id="cb17-17"><a href="" aria-label="17"></a>    <span class="dt">double</span> sum <span class="op">=</span> <span class="fl">0.0</span><span class="op">;</span>                           <span class="co">/* accumulator */</span></span>
+<span id="cb17-18"><a href="" aria-label="18"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> n<span class="op">;</span> i<span class="op">++)</span> sum <span class="op">+=</span> arr<span class="op">[</span>i<span class="op">].</span>grade<span class="op">;</span>  <span class="co">/* sum all */</span></span>
+<span id="cb17-19"><a href="" aria-label="19"></a>    <span class="cf">return</span> n <span class="op">&gt;</span> <span class="dv">0</span> <span class="op">?</span> sum <span class="op">/</span> n <span class="op">:</span> <span class="fl">0.0</span><span class="op">;</span>              <span class="co">/* return mean */</span></span>
+<span id="cb17-20"><a href="" aria-label="20"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="multi-file-compilation-manual" class="slide level2">
+<h2>Multi-File Compilation — Manual</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb18-1"><a href="" aria-label="1"></a><span class="co">/* main.c — the program entry point */</span></span>
+<span id="cb18-2"><a href="" aria-label="2"></a><span class="pp">#include </span><span class="im">"students.h"</span><span class="pp">       </span><span class="co">/* import the module interface */</span></span>
+<span id="cb18-3"><a href="" aria-label="3"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span><span class="pp">          </span><span class="co">/* standard I/O */</span></span>
+<span id="cb18-4"><a href="" aria-label="4"></a></span>
+<span id="cb18-5"><a href="" aria-label="5"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-6"><a href="" aria-label="6"></a>    Student roster<span class="op">[]</span> <span class="op">=</span> <span class="op">{</span>                        <span class="co">/* sample data */</span></span>
+<span id="cb18-7"><a href="" aria-label="7"></a>        <span class="op">{</span><span class="dv">1001</span><span class="op">,</span> <span class="st">"Alice Johnson"</span><span class="op">,</span>  <span class="fl">88.5</span><span class="op">},</span>         <span class="co">/* student 1 */</span></span>
+<span id="cb18-8"><a href="" aria-label="8"></a>        <span class="op">{</span><span class="dv">1002</span><span class="op">,</span> <span class="st">"Bob Smith"</span><span class="op">,</span>      <span class="fl">72.0</span><span class="op">},</span>         <span class="co">/* student 2 */</span></span>
+<span id="cb18-9"><a href="" aria-label="9"></a>        <span class="op">{</span><span class="dv">1003</span><span class="op">,</span> <span class="st">"Carol Williams"</span><span class="op">,</span> <span class="fl">95.5</span><span class="op">},</span>         <span class="co">/* student 3 */</span></span>
+<span id="cb18-10"><a href="" aria-label="10"></a>    <span class="op">};</span></span>
+<span id="cb18-11"><a href="" aria-label="11"></a>    <span class="dt">int</span> n <span class="op">=</span> <span class="dv">3</span><span class="op">;</span>                                  <span class="co">/* number of students */</span></span>
+<span id="cb18-12"><a href="" aria-label="12"></a>    sort_students<span class="op">(</span>roster<span class="op">,</span> n<span class="op">);</span>                   <span class="co">/* sort by grade */</span></span>
+<span id="cb18-13"><a href="" aria-label="13"></a>    printf<span class="op">(</span><span class="st">"Average: </span><span class="sc">%.2f\n</span><span class="st">"</span><span class="op">,</span> average_grade<span class="op">(</span>roster<span class="op">,</span> n<span class="op">));</span> <span class="co">/* print mean */</span></span>
+<span id="cb18-14"><a href="" aria-label="14"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span>                                   <span class="co">/* done */</span></span>
+<span id="cb18-15"><a href="" aria-label="15"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode numberSource sh number-lines code-with-copy"><code class="sourceCode bash"><span id="cb19-1"><a href="" aria-label="1"></a><span class="fu">gcc</span> <span class="at">-Wall</span> <span class="at">-g</span> <span class="at">-c</span> students.c <span class="at">-o</span> students.o  <span class="co"># compile module</span></span>
+<span id="cb19-2"><a href="" aria-label="2"></a><span class="fu">gcc</span> <span class="at">-Wall</span> <span class="at">-g</span> <span class="at">-c</span> main.c     <span class="at">-o</span> main.o      <span class="co"># compile main</span></span>
+<span id="cb19-3"><a href="" aria-label="3"></a><span class="fu">gcc</span> students.o main.o <span class="at">-o</span> grade_manager    <span class="co"># link</span></span>
+<span id="cb19-4"><a href="" aria-label="4"></a><span class="ex">./grade_manager</span>                            <span class="co"># run</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="makefile-theory" class="slide level2">
+<h2>Makefile — Theory</h2>
+<p><strong>The problem with manual compilation:</strong> 10 files = 10 commands. Change one file = remember which commands to re-run. Mistakes are silent.</p>
+<p><strong>What <code>make</code> does:</strong> 1. Reads <code>Makefile</code> for <strong>targets</strong>, <strong>dependencies</strong>, and <strong>build commands</strong> 2. Checks timestamps: if a dependency is <strong>newer</strong> than the target → rebuild 3. Rebuilds only what is <strong>out of date</strong></p>
+<p><strong>Three concepts:</strong> - <strong>Target</strong> — the file to produce (<code>grade_manager</code>, <code>main.o</code>) - <strong>Dependencies</strong> — files the target depends on (<code>main.c</code>, <code>students.h</code>) - <strong>Recipe</strong> — the command to build it (must be indented with a TAB, not spaces)</p>
+</section>
+<section id="makefile-code" class="slide level2">
+<h2>Makefile — Code</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode numberSource makefile number-lines code-with-copy"><code class="sourceCode makefile"><span id="cb20-1"><a href="" aria-label="1"></a><span class="co"># Makefile — build automation for the grade manager</span></span>
+<span id="cb20-2"><a href="" aria-label="2"></a><span class="dt">CC</span>      <span class="ch">=</span><span class="st"> gcc                    </span><span class="co"># compiler</span></span>
+<span id="cb20-3"><a href="" aria-label="3"></a><span class="dt">CFLAGS</span>  <span class="ch">=</span><span class="st"> -Wall -Wextra -g       </span><span class="co"># warning + debug flags</span></span>
+<span id="cb20-4"><a href="" aria-label="4"></a><span class="dt">TARGET</span>  <span class="ch">=</span><span class="st"> grade_manager          </span><span class="co"># final executable name</span></span>
+<span id="cb20-5"><a href="" aria-label="5"></a></span>
+<span id="cb20-6"><a href="" aria-label="6"></a><span class="co"># Default: build the executable</span></span>
+<span id="cb20-7"><a href="" aria-label="7"></a><span class="dv">all:</span><span class="dt"> </span><span class="ch">$(</span><span class="dt">TARGET</span><span class="ch">)</span></span>
+<span id="cb20-8"><a href="" aria-label="8"></a></span>
+<span id="cb20-9"><a href="" aria-label="9"></a><span class="co"># Link step: combine object files</span></span>
+<span id="cb20-10"><a href="" aria-label="10"></a><span class="dv">$(TARGET):</span><span class="dt"> main.o students.o</span></span>
+<span id="cb20-11"><a href="" aria-label="11"></a><span class="er">    </span><span class="ch">$(</span><span class="dt">CC</span><span class="ch">)</span> main.o students.o -o <span class="ch">$(</span><span class="dt">TARGET</span><span class="ch">)</span></span>
+<span id="cb20-12"><a href="" aria-label="12"></a></span>
+<span id="cb20-13"><a href="" aria-label="13"></a><span class="co"># Compile main.c (depends on main.c AND students.h)</span></span>
+<span id="cb20-14"><a href="" aria-label="14"></a><span class="dv">main.o:</span><span class="dt"> main.c students.h</span></span>
+<span id="cb20-15"><a href="" aria-label="15"></a><span class="er">    </span><span class="ch">$(</span><span class="dt">CC</span><span class="ch">)</span> <span class="ch">$(</span><span class="dt">CFLAGS</span><span class="ch">)</span> -c main.c</span>
+<span id="cb20-16"><a href="" aria-label="16"></a></span>
+<span id="cb20-17"><a href="" aria-label="17"></a><span class="co"># Compile students.c</span></span>
+<span id="cb20-18"><a href="" aria-label="18"></a><span class="dv">students.o:</span><span class="dt"> students.c students.h</span></span>
+<span id="cb20-19"><a href="" aria-label="19"></a><span class="er">    </span><span class="ch">$(</span><span class="dt">CC</span><span class="ch">)</span> <span class="ch">$(</span><span class="dt">CFLAGS</span><span class="ch">)</span> -c students.c</span>
+<span id="cb20-20"><a href="" aria-label="20"></a></span>
+<span id="cb20-21"><a href="" aria-label="21"></a><span class="co"># Remove all generated files</span></span>
+<span id="cb20-22"><a href="" aria-label="22"></a><span class="dv">clean:</span></span>
+<span id="cb20-23"><a href="" aria-label="23"></a><span class="er">    </span>rm -f *.o <span class="ch">$(</span><span class="dt">TARGET</span><span class="ch">)</span></span>
+<span id="cb20-24"><a href="" aria-label="24"></a></span>
+<span id="cb20-25"><a href="" aria-label="25"></a><span class="ot">.PHONY:</span><span class="dt"> all clean      </span><span class="co"># these are not file names</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode numberSource sh number-lines code-with-copy"><code class="sourceCode bash"><span id="cb21-1"><a href="" aria-label="1"></a><span class="fu">make</span>           <span class="co"># build — only compiles what changed</span></span>
+<span id="cb21-2"><a href="" aria-label="2"></a><span class="fu">make</span> clean     <span class="co"># remove all .o files and the executable</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="make-in-action" class="slide level2">
+<h2>Make in Action</h2>
+<p><strong>Initial build:</strong></p>
+<pre><code>gcc -Wall -Wextra -g -c main.c     → main.o
+gcc -Wall -Wextra -g -c students.c → students.o
+gcc main.o students.o -o grade_manager</code></pre>
+<p><strong>Edit only <code>students.c</code>, then <code>make</code> again:</strong></p>
+<pre><code>gcc -Wall -Wextra -g -c students.c → students.o  (recompiled)
+gcc main.o students.o -o grade_manager            (re-linked)</code></pre>
+<p><code>main.o</code> is <strong>not</strong> recompiled — <code>main.c</code> did not change.</p>
+<p><strong>Real life:</strong> The Linux kernel has ~6,000 Makefiles. <code>make -j$(nproc)</code> compiles them in parallel using all CPU cores.</p>
+</section>
+<section id="cmake-theory" class="slide level2">
+<h2>CMake — Theory</h2>
+<p><strong>What CMake is:</strong> A build system <strong>generator</strong>. It reads <code>CMakeLists.txt</code> and writes a Makefile (Linux), Xcode project (Mac), or <code>.sln</code> (Windows).</p>
+<p><strong>Why use it instead of plain Makefile?</strong> - <strong>Platform independent</strong> — same <code>CMakeLists.txt</code> works everywhere - <strong>Automatic dependency tracking</strong> — no need to list every <code>.h</code> dependency by hand - <strong>Library discovery</strong> — <code>find_package(OpenCV)</code> finds the library wherever it is installed - <strong>Out-of-source builds</strong> — generated files go in a separate <code>build/</code> directory</p>
+</section>
+<section id="cmake-code" class="slide level2">
+<h2>CMake — Code</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="sourceCode numberSource cmake number-lines code-with-copy"><code class="sourceCode cmake"><span id="cb24-1"><a href="" aria-label="1"></a><span class="co"># CMakeLists.txt — basic and advanced in one file</span></span>
+<span id="cb24-2"><a href="" aria-label="2"></a><span class="kw">cmake_minimum_required</span>(<span class="ot">VERSION</span> <span class="dt">3.20</span>)    <span class="co"># minimum CMake version</span></span>
+<span id="cb24-3"><a href="" aria-label="3"></a><span class="kw">project</span>(GradeManager <span class="ot">C</span>)                 <span class="co"># project name</span></span>
+<span id="cb24-4"><a href="" aria-label="4"></a></span>
+<span id="cb24-5"><a href="" aria-label="5"></a><span class="kw">set</span>(<span class="dv">CMAKE_C_STANDARD</span> 11)                <span class="co"># require C11</span></span>
+<span id="cb24-6"><a href="" aria-label="6"></a><span class="kw">set</span>(<span class="dv">CMAKE_C_STANDARD_REQUIRED</span> <span class="ot">ON</span>)       <span class="co"># enforce it</span></span>
+<span id="cb24-7"><a href="" aria-label="7"></a></span>
+<span id="cb24-8"><a href="" aria-label="8"></a><span class="co"># Create a static library from students.c</span></span>
+<span id="cb24-9"><a href="" aria-label="9"></a><span class="kw">add_library</span>(<span class="bn">students_lib</span> <span class="ot">STATIC</span> students.c)</span>
+<span id="cb24-10"><a href="" aria-label="10"></a></span>
+<span id="cb24-11"><a href="" aria-label="11"></a><span class="co"># Tell users of students_lib where to find the headers</span></span>
+<span id="cb24-12"><a href="" aria-label="12"></a><span class="kw">target_include_directories</span>(<span class="bn">students_lib</span> <span class="ot">PUBLIC</span> <span class="dv">${CMAKE_SOURCE_DIR}</span>)</span>
+<span id="cb24-13"><a href="" aria-label="13"></a></span>
+<span id="cb24-14"><a href="" aria-label="14"></a><span class="co"># Main executable uses the library</span></span>
+<span id="cb24-15"><a href="" aria-label="15"></a><span class="kw">add_executable</span>(<span class="bn">grade_manager</span> main.c)</span>
+<span id="cb24-16"><a href="" aria-label="16"></a><span class="kw">target_link_libraries</span>(<span class="bn">grade_manager</span> <span class="ot">PRIVATE</span> students_lib)</span>
+<span id="cb24-17"><a href="" aria-label="17"></a></span>
+<span id="cb24-18"><a href="" aria-label="18"></a><span class="co"># Different flags for Debug and Release</span></span>
+<span id="cb24-19"><a href="" aria-label="19"></a><span class="kw">target_compile_options</span>(<span class="bn">grade_manager</span> <span class="ot">PRIVATE</span></span>
+<span id="cb24-20"><a href="" aria-label="20"></a>    <span class="ot">$&lt;$&lt;</span><span class="kw">CONFIG</span><span class="ot">:Debug&gt;:-g -DDEBUG&gt;</span>       <span class="co"># debug: include symbols</span></span>
+<span id="cb24-21"><a href="" aria-label="21"></a>    <span class="ot">$&lt;$&lt;</span><span class="kw">CONFIG</span><span class="ot">:Release&gt;:-O3 -DNDEBUG&gt;</span>   <span class="co"># release: optimize</span></span>
+<span id="cb24-22"><a href="" aria-label="22"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="sourceCode numberSource sh number-lines code-with-copy"><code class="sourceCode bash"><span id="cb25-1"><a href="" aria-label="1"></a><span class="fu">cmake</span> <span class="at">-S</span> . <span class="at">-B</span> build                     <span class="co"># configure</span></span>
+<span id="cb25-2"><a href="" aria-label="2"></a><span class="fu">cmake</span> <span class="at">--build</span> build                     <span class="co"># compile</span></span>
+<span id="cb25-3"><a href="" aria-label="3"></a><span class="fu">cmake</span> <span class="at">-S</span> . <span class="at">-B</span> build-rel <span class="at">-DCMAKE_BUILD_TYPE</span><span class="op">=</span>Release</span>
+<span id="cb25-4"><a href="" aria-label="4"></a><span class="fu">cmake</span> <span class="at">--build</span> build-rel                 <span class="co"># optimized build</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="static-vs-dynamic-linking" class="slide level2">
+<h2>Static vs Dynamic Linking</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb26-1"><a href="" aria-label="1"></a><span class="co">/* linking_demo.c — link with libm two ways */</span></span>
+<span id="cb26-2"><a href="" aria-label="2"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span><span class="pp">          </span><span class="co">/* standard I/O */</span></span>
+<span id="cb26-3"><a href="" aria-label="3"></a><span class="pp">#include </span><span class="im">&lt;math.h&gt;</span><span class="pp">           </span><span class="co">/* sqrt — in libm */</span></span>
+<span id="cb26-4"><a href="" aria-label="4"></a></span>
+<span id="cb26-5"><a href="" aria-label="5"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb26-6"><a href="" aria-label="6"></a>    <span class="dt">double</span> x <span class="op">=</span> <span class="fl">2.0</span><span class="op">;</span>             <span class="co">/* base value */</span></span>
+<span id="cb26-7"><a href="" aria-label="7"></a>    printf<span class="op">(</span><span class="st">"sqrt(2) = </span><span class="sc">%.6f\n</span><span class="st">"</span><span class="op">,</span> sqrt<span class="op">(</span>x<span class="op">));</span>  <span class="co">/* use sqrt from libm */</span></span>
+<span id="cb26-8"><a href="" aria-label="8"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span>                   <span class="co">/* done */</span></span>
+<span id="cb26-9"><a href="" aria-label="9"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="sourceCode numberSource sh number-lines code-with-copy"><code class="sourceCode bash"><span id="cb27-1"><a href="" aria-label="1"></a><span class="co"># Dynamic linking (default): libm.so loaded at runtime</span></span>
+<span id="cb27-2"><a href="" aria-label="2"></a><span class="fu">gcc</span> linking_demo.c <span class="at">-lm</span> <span class="at">-o</span> dynamic_prog        <span class="co"># small executable</span></span>
+<span id="cb27-3"><a href="" aria-label="3"></a><span class="fu">ldd</span> dynamic_prog                               <span class="co"># shows libm.so.6</span></span>
+<span id="cb27-4"><a href="" aria-label="4"></a></span>
+<span id="cb27-5"><a href="" aria-label="5"></a><span class="co"># Static linking: libm.a copied INTO the executable</span></span>
+<span id="cb27-6"><a href="" aria-label="6"></a><span class="fu">gcc</span> linking_demo.c <span class="at">-lm</span> <span class="at">-static</span> <span class="at">-o</span> static_prog  <span class="co"># larger, self-contained</span></span>
+<span id="cb27-7"><a href="" aria-label="7"></a><span class="fu">ldd</span> static_prog                                <span class="co"># "not a dynamic executable"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th></th>
+<th>Dynamic</th>
+<th>Static</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Size</td>
+<td>Small</td>
+<td>Large</td>
+</tr>
+<tr class="even">
+<td>Deployment</td>
+<td>Needs library installed</td>
+<td>Self-contained</td>
+</tr>
+<tr class="odd">
+<td>Security patches</td>
+<td>All programs benefit</td>
+<td>Must recompile</td>
+</tr>
+<tr class="even">
+<td>Embedded systems</td>
+<td>Rarely possible</td>
+<td>Standard</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="internationalization" class="slide level2">
+<h2>Internationalization</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb28-1"><a href="" aria-label="1"></a><span class="co">/* i18n_demo.c — handling multibyte and wide characters */</span></span>
+<span id="cb28-2"><a href="" aria-label="2"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span><span class="pp">          </span><span class="co">/* printf */</span></span>
+<span id="cb28-3"><a href="" aria-label="3"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span><span class="pp">         </span><span class="co">/* strlen */</span></span>
+<span id="cb28-4"><a href="" aria-label="4"></a><span class="pp">#include </span><span class="im">&lt;locale.h&gt;</span><span class="pp">         </span><span class="co">/* setlocale */</span></span>
+<span id="cb28-5"><a href="" aria-label="5"></a><span class="pp">#include </span><span class="im">&lt;wchar.h&gt;</span><span class="pp">          </span><span class="co">/* wchar_t, wprintf, wcslen */</span></span>
+<span id="cb28-6"><a href="" aria-label="6"></a></span>
+<span id="cb28-7"><a href="" aria-label="7"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb28-8"><a href="" aria-label="8"></a>    <span class="co">/* UTF-8: each Cyrillic/Arabic char = 2 bytes */</span></span>
+<span id="cb28-9"><a href="" aria-label="9"></a>    <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>utf8 <span class="op">=</span> <span class="st">"Привет"</span><span class="op">;</span>      <span class="co">/* Russian Hello */</span></span>
+<span id="cb28-10"><a href="" aria-label="10"></a>    printf<span class="op">(</span><span class="st">"strlen = </span><span class="sc">%zu\n</span><span class="st">"</span><span class="op">,</span> strlen<span class="op">(</span>utf8<span class="op">));</span>   <span class="co">/* 12, not 6 */</span></span>
+<span id="cb28-11"><a href="" aria-label="11"></a>    printf<span class="op">(</span><span class="st">"</span><span class="sc">%s\n</span><span class="st">"</span><span class="op">,</span> utf8<span class="op">);</span>             <span class="co">/* correct on UTF-8 terminal */</span></span>
+<span id="cb28-12"><a href="" aria-label="12"></a></span>
+<span id="cb28-13"><a href="" aria-label="13"></a>    <span class="co">/* Wide chars: each character = wchar_t (2 or 4 bytes) */</span></span>
+<span id="cb28-14"><a href="" aria-label="14"></a>    setlocale<span class="op">(</span>LC_ALL<span class="op">,</span> <span class="st">""</span><span class="op">);</span>            <span class="co">/* use system locale */</span></span>
+<span id="cb28-15"><a href="" aria-label="15"></a>    <span class="dt">const</span> <span class="dt">wchar_t</span> <span class="op">*</span>wide <span class="op">=</span> <span class="st">L"Привет"</span><span class="op">;</span> <span class="co">/* L prefix = wide string */</span></span>
+<span id="cb28-16"><a href="" aria-label="16"></a>    wprintf<span class="op">(</span><span class="st">L"wcslen = </span><span class="sc">%zu\n</span><span class="st">"</span><span class="op">,</span> wcslen<span class="op">(</span>wide<span class="op">));</span> <span class="co">/* 6 — counts chars */</span></span>
+<span id="cb28-17"><a href="" aria-label="17"></a>    wprintf<span class="op">(</span><span class="st">L"</span><span class="sc">%ls\n</span><span class="st">"</span><span class="op">,</span> wide<span class="op">);</span>          <span class="co">/* print with %ls */</span></span>
+<span id="cb28-18"><a href="" aria-label="18"></a></span>
+<span id="cb28-19"><a href="" aria-label="19"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span>                         <span class="co">/* done */</span></span>
+<span id="cb28-20"><a href="" aria-label="20"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="sourceCode numberSource sh number-lines code-with-copy"><code class="sourceCode bash"><span id="cb29-1"><a href="" aria-label="1"></a><span class="co"># Windows: enable UTF-8 output first</span></span>
+<span id="cb29-2"><a href="" aria-label="2"></a><span class="ex">chcp</span> 65001</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="summary-table" class="slide level2">
+<h2>Summary Table</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Concept</th>
+<th>Key rule</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Preprocessor</td>
+<td>Text substitution before compilation; use <code>gcc -E</code> to inspect</td>
+</tr>
+<tr class="even">
+<td><code>#include</code></td>
+<td>Pastes file; use include guards or <code>#pragma once</code></td>
+</tr>
+<tr class="odd">
+<td>Macros</td>
+<td>Parenthesize everything; prefer <code>const</code>/<code>inline</code>/<code>constexpr</code> in C++</td>
+</tr>
+<tr class="even">
+<td>Translation unit</td>
+<td>One <code>.c</code> + its headers; compiler sees one TU at a time</td>
+</tr>
+<tr class="odd">
+<td>Declaration</td>
+<td>Announces a symbol; can appear many times</td>
+</tr>
+<tr class="even">
+<td>Definition</td>
+<td>Creates storage/body; must appear exactly <strong>once</strong> (ODR)</td>
+</tr>
+<tr class="odd">
+<td><code>static</code> at file scope</td>
+<td>Internal linkage — symbol hidden from other TUs</td>
+</tr>
+<tr class="even">
+<td>Header/source split</td>
+<td>Declarations in <code>.h</code>; definitions in <code>.c</code></td>
+</tr>
+<tr class="odd">
+<td>Makefile</td>
+<td>Dependency-driven build; rebuilds only what changed</td>
+</tr>
+<tr class="even">
+<td>CMake</td>
+<td>Portable build generator; use out-of-source builds</td>
+</tr>
+<tr class="odd">
+<td>Static library</td>
+<td><code>.a</code> — copied into executable; self-contained</td>
+</tr>
+<tr class="even">
+<td>Dynamic library</td>
+<td><code>.so</code>/<code>.dll</code> — loaded at runtime; shared between programs</td>
+</tr>
+<tr class="odd">
+<td>UTF-8</td>
+<td><code>strlen</code> counts <strong>bytes</strong>, not characters</td>
+</tr>
+<tr class="even">
+<td><code>wchar_t</code></td>
+<td>Wide character — counts characters, platform-dependent width</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="discussion-questions" class="slide level2">
+<h2>Discussion Questions</h2>
+<ol type="1">
+<li>What does the preprocessor do, and why does it run before the compiler?</li>
+<li>Write a macro <code>CUBE(x)</code> correctly with all necessary parentheses. What happens without them on <code>CUBE(a + 1)</code>?</li>
+<li>What is the ODR? What error do you get if you define a function in a header included by two <code>.c</code> files?</li>
+<li>What is the difference between <code>extern int x;</code> and <code>int x;</code> at file scope?</li>
+<li>When you run <code>make</code> and edit only <code>students.c</code>, which files are rebuilt? Why?</li>
+<li>Why should you prefer CMake over a plain Makefile for a cross-platform project?</li>
+<li>When is static linking better than dynamic linking? Give one real-world scenario for each.</li>
+<li>Why does <code>strlen("مرحباً")</code> return a larger number than the visible character count?</li>
+</ol>
+</section>
+<section id="whats-next-lecture-17" class="slide level2">
+<h2>What’s Next — Lecture 17</h2>
+<p><strong>Standard Libraries and Type Conversions</strong></p>
+<ul>
+<li><code>&lt;stdlib.h&gt;</code> — <code>qsort</code>, <code>bsearch</code>, <code>rand</code>, <code>malloc</code>/<code>free</code></li>
+<li><code>&lt;string.h&gt;</code> — <code>memcpy</code>, <code>memmove</code>, <code>memset</code>, <code>memcmp</code></li>
+<li><code>&lt;math.h&gt;</code> — <code>sqrt</code>, <code>pow</code>, <code>fabs</code>, <code>ceil</code>/<code>floor</code> (compile with <code>-lm</code>)</li>
+<li><code>&lt;time.h&gt;</code> — timing with <code>clock()</code>, date/time formatting with <code>strftime</code></li>
+<li><code>&lt;ctype.h&gt;</code> — <code>isdigit</code>, <code>isalpha</code>, <code>toupper</code> (the <code>unsigned char</code> pitfall)</li>
+<li>Safe string-to-number: <code>strtol</code>, <code>strtod</code> (why <code>atoi</code> is dangerous)</li>
+<li>C++ STL glimpse: <code>std::vector</code>, <code>std::sort</code>, <code>std::string</code></li>
+</ul>
+
+</section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<div class="footer footer-default">
+
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="libs/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="libs/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="libs/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="libs/revealjs/plugin/notes/notes.js"></script>
+  <script src="libs/revealjs/plugin/search/search.js"></script>
+  <script src="libs/revealjs/plugin/zoom/zoom.js"></script>
+  <script src="libs/revealjs/plugin/math/math.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': true,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'slide',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1050,
+
+        height: 700,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 0.1,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp('/' + window.location.host + '/');
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>

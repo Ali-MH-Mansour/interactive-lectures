@@ -130,6 +130,7 @@ window.SHOWCASE = (() => {
     ['Препроцессор и системы сборки', 'Preprocessor & Build Systems'], ['Стандартные библиотеки', 'Standard Libraries'],
     ['Структуры данных и сложность', 'Data Structures & Complexity'],
   ];
+  const PROG_SLIDES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 15, 16];
   const prog = {
     id: 'programming', level: 'bachelor', teach: ["en"], accent: 'var(--ok)',
     title: { ru: 'Программирование', en: 'Programming Fundamentals' },
@@ -139,7 +140,9 @@ window.SHOWCASE = (() => {
     book: PROG,
     links: [{ url: 'https://ali-mh-mansour.github.io/Programming-Course-Lectures/',
               title: { ru: 'Полный текст лекций (книга) →', en: 'Full lecture texts (book) →' } }],
+    // slide decks (Reveal.js) under showcase/programming/slides/, sharing one copy of the libraries
     lectures: progTitles.map(([ru, en], n) => ({ n, url: PROG + 'lecture-' + p2(n) + '.html', title: { ru, en },
+      slides: PROG_SLIDES.includes(n) ? 'programming/slides/L' + p2(n) + '.html' : undefined,
       widgets: n === 13 ? ['of-kmeans-steps'] : undefined })),
   };
 

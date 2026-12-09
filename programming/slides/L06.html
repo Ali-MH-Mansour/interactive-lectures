@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2025-2026 Ali Mansour (A. M. Mansour, ICTIS SFedU). All rights reserved. Proprietary work protected by copyright law (Civil Code of the Russian Federation, Part IV; Berne Convention). Viewing on the author's site only. No copying, modification, redistribution, reuse of this code or use for training machine-learning models without the author's prior written permission. See COPYRIGHT.md. -->
+<html lang="en"><head>
+<script src="libs/clipboard/clipboard.min.js"></script>
+<script src="libs/quarto-html/tabby.min.js"></script>
+<script src="libs/quarto-html/popper.min.js"></script>
+<script src="libs/quarto-html/tippy.umd.min.js"></script>
+<link href="libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.10.18">
+
+  <meta name="author" content="Dr.&nbsp;Ali Mahmoud Mansour, PhD in AI and ML">
+  <title>Lecture 6 — Arrays and Pointers</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <link rel="stylesheet" href="libs/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="libs/revealjs/dist/reveal.css">
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      { color: #003b4f; background-color: #f1f3f5; }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #003b4f; } /* Normal */
+    code span.al { color: #ad0000; } /* Alert */
+    code span.an { color: #5e5e5e; } /* Annotation */
+    code span.at { color: #657422; } /* Attribute */
+    code span.bn { color: #ad0000; } /* BaseN */
+    code span.bu { } /* BuiltIn */
+    code span.cf { color: #003b4f; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #20794d; } /* Char */
+    code span.cn { color: #8f5902; } /* Constant */
+    code span.co { color: #5e5e5e; } /* Comment */
+    code span.cv { color: #5e5e5e; font-style: italic; } /* CommentVar */
+    code span.do { color: #5e5e5e; font-style: italic; } /* Documentation */
+    code span.dt { color: #ad0000; } /* DataType */
+    code span.dv { color: #ad0000; } /* DecVal */
+    code span.er { color: #ad0000; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #ad0000; } /* Float */
+    code span.fu { color: #4758ab; } /* Function */
+    code span.im { color: #00769e; } /* Import */
+    code span.in { color: #5e5e5e; } /* Information */
+    code span.kw { color: #003b4f; font-weight: bold; } /* Keyword */
+    code span.op { color: #5e5e5e; } /* Operator */
+    code span.ot { color: #003b4f; } /* Other */
+    code span.pp { color: #ad0000; } /* Preprocessor */
+    code span.sc { color: #5e5e5e; } /* SpecialChar */
+    code span.ss { color: #20794d; } /* SpecialString */
+    code span.st { color: #20794d; } /* String */
+    code span.va { color: #111111; } /* Variable */
+    code span.vs { color: #20794d; } /* VerbatimString */
+    code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="libs/revealjs/dist/theme/quarto-0427d8d92a431aa6a6430e53ec02a470.css">
+  <link href="libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" class="quarto-title-block center">
+  <h1 class="title">Lecture 6 — Arrays and Pointers</h1>
+  <p class="subtitle">declaration, indexing, processing patterns, pointers, pointer arithmetic, arrays as parameters, and 2D arrays</p>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Dr.&nbsp;Ali Mahmoud Mansour, PhD in AI and ML
+</div>
+</div>
+</div>
+
+</section>
+<section id="how-to-read-the-code-in-this-lecture" class="slide level2">
+<h2>How to read the code in this lecture</h2>
+<p>Every code slide is a <strong>complete program</strong> you can copy, compile, and run — nothing is left out, and <strong>every line carries a comment</strong>.</p>
+<p>After each simple idea comes a <strong>real-life example</strong> slide: the same concept in a slightly richer everyday setting — no new difficulty, just so you see the idea in a fuller program.</p>
+<blockquote>
+<p>Compile C with <code>gcc file.c -o prog</code>; compile C++ with <code>g++ file.cpp -o prog</code>. Then run <code>./prog</code>.</p>
+</blockquote>
+</section>
+<section id="the-opening-hook-an-index-that-lies" class="slide level2">
+<h2>The opening hook — an index that lies</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb1-1"><a href="" aria-label="1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span><span class="pp">                       </span><span class="co">// for printf</span></span>
+<span id="cb1-2"><a href="" aria-label="2"></a></span>
+<span id="cb1-3"><a href="" aria-label="3"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span>                         <span class="co">// program entry point</span></span>
+<span id="cb1-4"><a href="" aria-label="4"></a>    <span class="dt">int</span> arr<span class="op">[</span><span class="dv">3</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="dv">10</span><span class="op">,</span> <span class="dv">20</span><span class="op">,</span> <span class="dv">30</span><span class="op">};</span>           <span class="co">// a 3-element array: valid indices are 0,1,2</span></span>
+<span id="cb1-5"><a href="" aria-label="5"></a>    printf<span class="op">(</span><span class="st">"</span><span class="sc">%d\n</span><span class="st">"</span><span class="op">,</span> arr<span class="op">[</span><span class="dv">0</span><span class="op">]);</span>              <span class="co">// 10 — the first element (index 0, not 1)</span></span>
+<span id="cb1-6"><a href="" aria-label="6"></a>    printf<span class="op">(</span><span class="st">"</span><span class="sc">%d\n</span><span class="st">"</span><span class="op">,</span> arr<span class="op">[</span><span class="dv">3</span><span class="op">]);</span>              <span class="co">// OUT OF BOUNDS — arr[3] does not exist</span></span>
+<span id="cb1-7"><a href="" aria-label="7"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span>                            <span class="co">// signal success to the OS</span></span>
+<span id="cb1-8"><a href="" aria-label="8"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<blockquote>
+<p><em>“This compiles without a single warning. What does the second line print?”</em></p>
+</blockquote>
+<p><strong>Nobody can say.</strong> <code>arr[3]</code> reads one past the end of a 3-element array — that is <strong>undefined behavior</strong>. It might print garbage, print <code>0</code>, or crash — and on another run, do something else.</p>
+<p>→ <strong>C does not check array bounds for you.</strong> Today is about arrays, the addresses beneath them, and the off-by-one mistakes that cause most C bugs.</p>
+</section>
+<section id="why-arrays-many-values-under-one-name" class="slide level2">
+<h2>Why arrays? — many values under one name</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb2-1"><a href="" aria-label="1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span><span class="pp">                       </span><span class="co">// for printf</span></span>
+<span id="cb2-2"><a href="" aria-label="2"></a></span>
+<span id="cb2-3"><a href="" aria-label="3"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span>                         <span class="co">// program entry point</span></span>
+<span id="cb2-4"><a href="" aria-label="4"></a>    <span class="dt">int</span> scores<span class="op">[</span><span class="dv">5</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="dv">85</span><span class="op">,</span> <span class="dv">92</span><span class="op">,</span> <span class="dv">78</span><span class="op">,</span> <span class="dv">95</span><span class="op">,</span> <span class="dv">88</span><span class="op">};</span> <span class="co">// ONE name holds 5 ints, packed together</span></span>
+<span id="cb2-5"><a href="" aria-label="5"></a>    <span class="dt">int</span> total <span class="op">=</span> <span class="dv">0</span><span class="op">;</span>                       <span class="co">// running sum</span></span>
+<span id="cb2-6"><a href="" aria-label="6"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">5</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span>        <span class="co">// visit each of the 5 slots by index</span></span>
+<span id="cb2-7"><a href="" aria-label="7"></a>        total <span class="op">+=</span> scores<span class="op">[</span>i<span class="op">];</span>              <span class="co">// add element i into the total</span></span>
+<span id="cb2-8"><a href="" aria-label="8"></a>    <span class="op">}</span>                                    <span class="co">// no need for score1, score2, score3...</span></span>
+<span id="cb2-9"><a href="" aria-label="9"></a>    printf<span class="op">(</span><span class="st">"total = </span><span class="sc">%d\n</span><span class="st">"</span><span class="op">,</span> total<span class="op">);</span>       <span class="co">// → total = 438</span></span>
+<span id="cb2-10"><a href="" aria-label="10"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span>                            <span class="co">// success</span></span>
+<span id="cb2-11"><a href="" aria-label="11"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>An <strong>array</strong> holds many values of the <strong>same type</strong> under one name, stored <strong>contiguously</strong> — no gaps.</p>
+<ul>
+<li><code>scores[0]</code> sits at the base address; <code>scores[1]</code> is exactly <code>sizeof(int)</code> (4 bytes) later.</li>
+<li>The real power: an <strong>index is a variable</strong>, so a loop can touch every element.</li>
+</ul>
+</section>
+<section id="real-life-example-daily-rainfall-for-a-week" class="slide level2">
+<h2>Real-life example — daily rainfall for a week</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb3-1"><a href="" aria-label="1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span><span class="pp">                       </span><span class="co">// for printf</span></span>
+<span id="cb3-2"><a href="" aria-label="2"></a></span>
+<span id="cb3-3"><a href="" aria-label="3"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span>                         <span class="co">// program entry point</span></span>
+<span id="cb3-4"><a href="" aria-label="4"></a>    <span class="dt">double</span> rain<span class="op">[</span><span class="dv">7</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="fl">0.0</span><span class="op">,</span> <span class="fl">3.2</span><span class="op">,</span> <span class="fl">1.1</span><span class="op">,</span> <span class="fl">0.0</span><span class="op">,</span> <span class="fl">5.6</span><span class="op">,</span> <span class="fl">2.0</span><span class="op">,</span> <span class="fl">0.4</span><span class="op">};</span> <span class="co">// mm per day, Mon..Sun</span></span>
+<span id="cb3-5"><a href="" aria-label="5"></a>    <span class="dt">double</span> week <span class="op">=</span> <span class="fl">0.0</span><span class="op">;</span>                   <span class="co">// total rainfall for the week</span></span>
+<span id="cb3-6"><a href="" aria-label="6"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> day <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> day <span class="op">&lt;</span> <span class="dv">7</span><span class="op">;</span> day<span class="op">++)</span> <span class="op">{</span>  <span class="co">// one pass per day, index 0..6</span></span>
+<span id="cb3-7"><a href="" aria-label="7"></a>        week <span class="op">+=</span> rain<span class="op">[</span>day<span class="op">];</span>               <span class="co">// accumulate this day's rainfall</span></span>
+<span id="cb3-8"><a href="" aria-label="8"></a>    <span class="op">}</span>                                    <span class="co">// seven readings, one variable name</span></span>
+<span id="cb3-9"><a href="" aria-label="9"></a>    printf<span class="op">(</span><span class="st">"Weekly rainfall: </span><span class="sc">%.1f</span><span class="st"> mm</span><span class="sc">\n</span><span class="st">"</span><span class="op">,</span> week<span class="op">);</span> <span class="co">// → 12.3 mm</span></span>
+<span id="cb3-10"><a href="" aria-label="10"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span>                            <span class="co">// success</span></span>
+<span id="cb3-11"><a href="" aria-label="11"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Seven separate <code>double</code> variables would need seven lines to add up. <strong>One array plus one loop</strong> scales to 7, 70, or 700 readings without changing the code shape.</p>
+</section>
+<section id="declaring-and-initializing-arrays" class="slide level2">
+<h2>Declaring and initializing arrays</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb4-1"><a href="" aria-label="1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span><span class="pp">                       </span><span class="co">// for printf</span></span>
+<span id="cb4-2"><a href="" aria-label="2"></a></span>
+<span id="cb4-3"><a href="" aria-label="3"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span>                         <span class="co">// program entry point</span></span>
+<span id="cb4-4"><a href="" aria-label="4"></a>    <span class="dt">int</span> primes<span class="op">[</span><span class="dv">5</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="dv">2</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="dv">5</span><span class="op">,</span> <span class="dv">7</span><span class="op">,</span> <span class="dv">11</span><span class="op">};</span>    <span class="co">// fully initialized — all 5 given</span></span>
+<span id="cb4-5"><a href="" aria-label="5"></a>    <span class="dt">int</span> zeros<span class="op">[</span><span class="dv">100</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="dv">0</span><span class="op">};</span>                <span class="co">// ALL 100 elements set to 0</span></span>
+<span id="cb4-6"><a href="" aria-label="6"></a>    <span class="dt">int</span> partial<span class="op">[</span><span class="dv">5</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">};</span>             <span class="co">// = {1, 2, 0, 0, 0} — rest zero-filled</span></span>
+<span id="cb4-7"><a href="" aria-label="7"></a>    <span class="dt">int</span> autos<span class="op">[]</span> <span class="op">=</span> <span class="op">{</span><span class="dv">10</span><span class="op">,</span> <span class="dv">20</span><span class="op">,</span> <span class="dv">30</span><span class="op">};</span>          <span class="co">// no size → compiler counts them = 3</span></span>
+<span id="cb4-8"><a href="" aria-label="8"></a>    printf<span class="op">(</span><span class="st">"</span><span class="sc">%d</span><span class="st"> </span><span class="sc">%d\n</span><span class="st">"</span><span class="op">,</span> primes<span class="op">[</span><span class="dv">4</span><span class="op">],</span> zeros<span class="op">[</span><span class="dv">99</span><span class="op">]);</span> <span class="co">// → 11 0</span></span>
+<span id="cb4-9"><a href="" aria-label="9"></a>    printf<span class="op">(</span><span class="st">"</span><span class="sc">%d</span><span class="st"> </span><span class="sc">%d\n</span><span class="st">"</span><span class="op">,</span> partial<span class="op">[</span><span class="dv">2</span><span class="op">],</span> autos<span class="op">[</span><span class="dv">2</span><span class="op">]);</span> <span class="co">// → 0 30</span></span>
+<span id="cb4-10"><a href="" aria-label="10"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span>                            <span class="co">// success</span></span>
+<span id="cb4-11"><a href="" aria-label="11"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>Array size must be a <strong>compile-time constant</strong> in standard C — use <code>#define N 30</code> for a reusable size.</li>
+<li><strong>Partial initialization zeros the rest</strong> — <code>{0}</code> is the idiom for “all zero”.</li>
+<li>Leaving <code>[]</code> empty lets the compiler <strong>count the initializers</strong> for you.</li>
+</ul>
+</section>
+<section id="real-life-example-a-lookup-table-of-month-lengths" class="slide level2">
+<h2>Real-life example — a lookup table of month lengths</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb5-1"><a href="" aria-label="1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span><span class="pp">                       </span><span class="co">// for printf</span></span>
+<span id="cb5-2"><a href="" aria-label="2"></a></span>
+<span id="cb5-3"><a href="" aria-label="3"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span>                         <span class="co">// program entry point</span></span>
+<span id="cb5-4"><a href="" aria-label="4"></a>    <span class="pp">#define MONTHS </span><span class="dv">12</span><span class="pp">                     </span><span class="co">// a named compile-time size</span></span>
+<span id="cb5-5"><a href="" aria-label="5"></a>    <span class="dt">int</span> days<span class="op">[</span>MONTHS<span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="dv">31</span><span class="op">,</span><span class="dv">28</span><span class="op">,</span><span class="dv">31</span><span class="op">,</span><span class="dv">30</span><span class="op">,</span><span class="dv">31</span><span class="op">,</span><span class="dv">30</span><span class="op">,</span> <span class="co">// Jan..Jun day counts</span></span>
+<span id="cb5-6"><a href="" aria-label="6"></a>                        <span class="dv">31</span><span class="op">,</span><span class="dv">31</span><span class="op">,</span><span class="dv">30</span><span class="op">,</span><span class="dv">31</span><span class="op">,</span><span class="dv">30</span><span class="op">,</span><span class="dv">31</span><span class="op">};</span> <span class="co">// Jul..Dec day counts</span></span>
+<span id="cb5-7"><a href="" aria-label="7"></a>    <span class="dt">int</span> month <span class="op">=</span> <span class="dv">4</span><span class="op">;</span>                        <span class="co">// April (1-based for humans)</span></span>
+<span id="cb5-8"><a href="" aria-label="8"></a>    printf<span class="op">(</span><span class="st">"Month </span><span class="sc">%d</span><span class="st"> has </span><span class="sc">%d</span><span class="st"> days</span><span class="sc">\n</span><span class="st">"</span><span class="op">,</span>      <span class="co">// translate human month → array index</span></span>
+<span id="cb5-9"><a href="" aria-label="9"></a>           month<span class="op">,</span> days<span class="op">[</span>month <span class="op">-</span> <span class="dv">1</span><span class="op">]);</span>       <span class="co">// index = month-1 → days[3] = 30</span></span>
+<span id="cb5-10"><a href="" aria-label="10"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span>                            <span class="co">// success</span></span>
+<span id="cb5-11"><a href="" aria-label="11"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>A fixed table of constants is a classic array use. Note the <strong><code>month - 1</code></strong>: humans count April as month 4, but the array’s fourth slot is index <strong>3</strong>. Mixing the two up is the everyday off-by-one bug.</p>
+</section>
+<section id="indexing-0-to-n1-and-the-off-by-one-trap" class="slide level2">
+<h2>Indexing — 0 to N−1, and the off-by-one trap</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb6-1"><a href="" aria-label="1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span><span class="pp">                       </span><span class="co">// for printf</span></span>
+<span id="cb6-2"><a href="" aria-label="2"></a></span>
+<span id="cb6-3"><a href="" aria-label="3"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span>                         <span class="co">// program entry point</span></span>
+<span id="cb6-4"><a href="" aria-label="4"></a>    <span class="dt">int</span> arr<span class="op">[</span><span class="dv">5</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="dv">10</span><span class="op">,</span> <span class="dv">20</span><span class="op">,</span> <span class="dv">30</span><span class="op">,</span> <span class="dv">40</span><span class="op">,</span> <span class="dv">50</span><span class="op">};</span>   <span class="co">// valid indices are 0,1,2,3,4</span></span>
+<span id="cb6-5"><a href="" aria-label="5"></a>    <span class="dt">int</span> n <span class="op">=</span> <span class="dv">5</span><span class="op">;</span>                           <span class="co">// number of elements</span></span>
+<span id="cb6-6"><a href="" aria-label="6"></a>    printf<span class="op">(</span><span class="st">"first = </span><span class="sc">%d\n</span><span class="st">"</span><span class="op">,</span> arr<span class="op">[</span><span class="dv">0</span><span class="op">]);</span>      <span class="co">// 10 — index 0 is the FIRST element</span></span>
+<span id="cb6-7"><a href="" aria-label="7"></a>    printf<span class="op">(</span><span class="st">"last  = </span><span class="sc">%d\n</span><span class="st">"</span><span class="op">,</span> arr<span class="op">[</span>n <span class="op">-</span> <span class="dv">1</span><span class="op">]);</span>  <span class="co">// 50 — the last is index n-1, NOT n</span></span>
+<span id="cb6-8"><a href="" aria-label="8"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> n<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span>        <span class="co">// ✅ i &lt; n stops at 4 — correct</span></span>
+<span id="cb6-9"><a href="" aria-label="9"></a>        printf<span class="op">(</span><span class="st">"</span><span class="sc">%d</span><span class="st"> "</span><span class="op">,</span> arr<span class="op">[</span>i<span class="op">]);</span>           <span class="co">// 10 20 30 40 50</span></span>
+<span id="cb6-10"><a href="" aria-label="10"></a>    <span class="op">}</span>                                    <span class="co">// a loop using i &lt;= n would read arr[5] — a </span><span class="al">BUG</span></span>
+<span id="cb6-11"><a href="" aria-label="11"></a>    printf<span class="op">(</span><span class="st">"</span><span class="sc">\n</span><span class="st">"</span><span class="op">);</span>                        <span class="co">// finish the line</span></span>
+<span id="cb6-12"><a href="" aria-label="12"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span>                            <span class="co">// success</span></span>
+<span id="cb6-13"><a href="" aria-label="13"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Indices run <strong><code>0</code> to <code>N−1</code></strong>. The last valid index is <strong><code>n - 1</code></strong>, so a correct loop uses <strong><code>i &lt; n</code></strong>, never <code>i &lt;= n</code>.</p>
+<p><strong><code>i &lt;= n</code> reads <code>arr[n]</code></strong> — one past the end — which is undefined behavior. This single mistake is the most common bug in all of C.</p>
+</section>
+<section id="real-life-example-printing-seats-1..n-to-humans" class="slide level2">
+<h2>Real-life example — printing seats 1..N to humans</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb7-1"><a href="" aria-label="1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span><span class="pp">                       </span><span class="co">// for printf</span></span>
+<span id="cb7-2"><a href="" aria-label="2"></a></span>
+<span id="cb7-3"><a href="" aria-label="3"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span>                         <span class="co">// program entry point</span></span>
+<span id="cb7-4"><a href="" aria-label="4"></a>    <span class="dt">char</span> <span class="op">*</span>seats<span class="op">[</span><span class="dv">4</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="st">"Ann"</span><span class="op">,</span> <span class="st">"Ben"</span><span class="op">,</span> <span class="st">"Cy"</span><span class="op">,</span> <span class="st">"Dana"</span><span class="op">};</span> <span class="co">// 4 seat occupants, index 0..3</span></span>
+<span id="cb7-5"><a href="" aria-label="5"></a>    <span class="dt">int</span> n <span class="op">=</span> <span class="dv">4</span><span class="op">;</span>                           <span class="co">// number of seats</span></span>
+<span id="cb7-6"><a href="" aria-label="6"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> n<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span>        <span class="co">// scan every seat, 0-based internally</span></span>
+<span id="cb7-7"><a href="" aria-label="7"></a>        printf<span class="op">(</span><span class="st">"Seat </span><span class="sc">%d</span><span class="st">: </span><span class="sc">%s\n</span><span class="st">"</span><span class="op">,</span> i <span class="op">+</span> <span class="dv">1</span><span class="op">,</span> seats<span class="op">[</span>i<span class="op">]);</span> <span class="co">// show 1-based to the human, read 0-based</span></span>
+<span id="cb7-8"><a href="" aria-label="8"></a>    <span class="op">}</span>                                    <span class="co">// Seat 1: Ann ... Seat 4: Dana</span></span>
+<span id="cb7-9"><a href="" aria-label="9"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span>                            <span class="co">// success</span></span>
+<span id="cb7-10"><a href="" aria-label="10"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The array is indexed <code>0..3</code>, but people expect <strong>“Seat 1”</strong>. The fix is to <strong>store 0-based, display <code>i + 1</code></strong> — never shift the loop bounds, which would step off the end.</p>
+</section>
+<section id="the-sizeof-trick-how-many-elements" class="slide level2">
+<h2>The <code>sizeof</code> trick — how many elements?</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb8-1"><a href="" aria-label="1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span><span class="pp">                       </span><span class="co">// for printf</span></span>
+<span id="cb8-2"><a href="" aria-label="2"></a></span>
+<span id="cb8-3"><a href="" aria-label="3"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span>                         <span class="co">// program entry point</span></span>
+<span id="cb8-4"><a href="" aria-label="4"></a>    <span class="dt">int</span> arr<span class="op">[]</span> <span class="op">=</span> <span class="op">{</span><span class="dv">2</span><span class="op">,</span> <span class="dv">4</span><span class="op">,</span> <span class="dv">6</span><span class="op">,</span> <span class="dv">8</span><span class="op">,</span> <span class="dv">10</span><span class="op">,</span> <span class="dv">12</span><span class="op">};</span>    <span class="co">// let the compiler count → 6 elements</span></span>
+<span id="cb8-5"><a href="" aria-label="5"></a>    <span class="dt">int</span> n <span class="op">=</span> <span class="kw">sizeof</span><span class="op">(</span>arr<span class="op">)</span> <span class="op">/</span> <span class="kw">sizeof</span><span class="op">(</span>arr<span class="op">[</span><span class="dv">0</span><span class="op">]);</span> <span class="co">// total bytes / bytes-per-element = count</span></span>
+<span id="cb8-6"><a href="" aria-label="6"></a>    printf<span class="op">(</span><span class="st">"bytes total   = </span><span class="sc">%zu\n</span><span class="st">"</span><span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span>arr<span class="op">));</span>    <span class="co">// 24 = 6 * 4</span></span>
+<span id="cb8-7"><a href="" aria-label="7"></a>    printf<span class="op">(</span><span class="st">"bytes each    = </span><span class="sc">%zu\n</span><span class="st">"</span><span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span>arr<span class="op">[</span><span class="dv">0</span><span class="op">]));</span> <span class="co">// 4  (one int)</span></span>
+<span id="cb8-8"><a href="" aria-label="8"></a>    printf<span class="op">(</span><span class="st">"element count = </span><span class="sc">%d\n</span><span class="st">"</span><span class="op">,</span> n<span class="op">);</span>   <span class="co">// → 6, computed, not hard-coded</span></span>
+<span id="cb8-9"><a href="" aria-label="9"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span>                            <span class="co">// success</span></span>
+<span id="cb8-10"><a href="" aria-label="10"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>sizeof(arr)</code> is the <strong>whole array’s</strong> size in bytes; <code>sizeof(arr[0])</code> is <strong>one element’s</strong> size. Dividing gives the count — so you never hard-code <code>6</code>.</p>
+<p>⚠️ <strong>This only works where the array was declared.</strong> Once passed to a function it becomes a pointer, and the trick breaks — we’ll see that later.</p>
+</section>
+<section id="processing-pattern-sum-and-average" class="slide level2">
+<h2>Processing pattern — sum and average</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb9-1"><a href="" aria-label="1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span><span class="pp">                       </span><span class="co">// for printf</span></span>
+<span id="cb9-2"><a href="" aria-label="2"></a></span>
+<span id="cb9-3"><a href="" aria-label="3"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span>                         <span class="co">// program entry point</span></span>
+<span id="cb9-4"><a href="" aria-label="4"></a>    <span class="dt">int</span> a<span class="op">[</span><span class="dv">5</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="dv">85</span><span class="op">,</span> <span class="dv">92</span><span class="op">,</span> <span class="dv">78</span><span class="op">,</span> <span class="dv">95</span><span class="op">,</span> <span class="dv">88</span><span class="op">};</span>     <span class="co">// five values to summarize</span></span>
+<span id="cb9-5"><a href="" aria-label="5"></a>    <span class="dt">int</span> n <span class="op">=</span> <span class="dv">5</span><span class="op">;</span>                           <span class="co">// element count</span></span>
+<span id="cb9-6"><a href="" aria-label="6"></a>    <span class="dt">int</span> sum <span class="op">=</span> <span class="dv">0</span><span class="op">;</span>                         <span class="co">// accumulator starts at 0</span></span>
+<span id="cb9-7"><a href="" aria-label="7"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> n<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span>        <span class="co">// visit each element once</span></span>
+<span id="cb9-8"><a href="" aria-label="8"></a>        sum <span class="op">+=</span> a<span class="op">[</span>i<span class="op">];</span>                     <span class="co">// add it into the running total</span></span>
+<span id="cb9-9"><a href="" aria-label="9"></a>    <span class="op">}</span>                                    <span class="co">// sum = 438 after the loop</span></span>
+<span id="cb9-10"><a href="" aria-label="10"></a>    <span class="dt">double</span> avg <span class="op">=</span> <span class="op">(</span><span class="dt">double</span><span class="op">)</span>sum <span class="op">/</span> n<span class="op">;</span>        <span class="co">// CAST first, or integer division truncates</span></span>
+<span id="cb9-11"><a href="" aria-label="11"></a>    printf<span class="op">(</span><span class="st">"sum = </span><span class="sc">%d</span><span class="st">, avg = </span><span class="sc">%.1f\n</span><span class="st">"</span><span class="op">,</span> sum<span class="op">,</span> avg<span class="op">);</span> <span class="co">// → sum = 438, avg = 87.6</span></span>
+<span id="cb9-12"><a href="" aria-label="12"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span>                            <span class="co">// success</span></span>
+<span id="cb9-13"><a href="" aria-label="13"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The <strong>accumulator</strong> pattern from L05, now driven across an array.</p>
+<p><strong>The cast matters:</strong> <code>(double)sum / n</code> gives <code>87.6</code>; without it, <code>sum / n</code> is integer division and you lose the fraction — <code>87</code>.</p>
+</section>
+<section id="real-life-example-average-speed-of-a-delivery-route" class="slide level2">
+<h2>Real-life example — average speed of a delivery route</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb10-1"><a href="" aria-label="1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span><span class="pp">                       </span><span class="co">// for printf</span></span>
+<span id="cb10-2"><a href="" aria-label="2"></a></span>
+<span id="cb10-3"><a href="" aria-label="3"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span>                         <span class="co">// program entry point</span></span>
+<span id="cb10-4"><a href="" aria-label="4"></a>    <span class="dt">double</span> km<span class="op">[</span><span class="dv">4</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="fl">12.5</span><span class="op">,</span> <span class="fl">8.0</span><span class="op">,</span> <span class="fl">15.2</span><span class="op">,</span> <span class="fl">6.3</span><span class="op">};</span> <span class="co">// distance of each leg, in km</span></span>
+<span id="cb10-5"><a href="" aria-label="5"></a>    <span class="dt">int</span> legs <span class="op">=</span> <span class="dv">4</span><span class="op">;</span>                        <span class="co">// number of legs driven</span></span>
+<span id="cb10-6"><a href="" aria-label="6"></a>    <span class="dt">double</span> hours <span class="op">=</span> <span class="fl">1.5</span><span class="op">;</span>                  <span class="co">// total driving time in hours</span></span>
+<span id="cb10-7"><a href="" aria-label="7"></a>    <span class="dt">double</span> total <span class="op">=</span> <span class="fl">0.0</span><span class="op">;</span>                  <span class="co">// accumulate the distance</span></span>
+<span id="cb10-8"><a href="" aria-label="8"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> legs<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span>     <span class="co">// add up every leg</span></span>
+<span id="cb10-9"><a href="" aria-label="9"></a>        total <span class="op">+=</span> km<span class="op">[</span>i<span class="op">];</span>                  <span class="co">// running kilometre total</span></span>
+<span id="cb10-10"><a href="" aria-label="10"></a>    <span class="op">}</span>                                    <span class="co">// total = 42.0 km</span></span>
+<span id="cb10-11"><a href="" aria-label="11"></a>    printf<span class="op">(</span><span class="st">"Average speed: </span><span class="sc">%.1f</span><span class="st"> km/h</span><span class="sc">\n</span><span class="st">"</span><span class="op">,</span> total <span class="op">/</span> hours<span class="op">);</span> <span class="co">// → 28.0 km/h</span></span>
+<span id="cb10-12"><a href="" aria-label="12"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span>                            <span class="co">// success</span></span>
+<span id="cb10-13"><a href="" aria-label="13"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Summing an array and dividing is how you turn raw readings — legs of a trip, items on a bill, marks in a class — into a single <strong>meaningful average</strong>.</p>
+</section>
+<section id="processing-pattern-max-min-from-the-first-element" class="slide level2">
+<h2>Processing pattern — max / min from the first element</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb11-1"><a href="" aria-label="1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span><span class="pp">                       </span><span class="co">// for printf</span></span>
+<span id="cb11-2"><a href="" aria-label="2"></a></span>
+<span id="cb11-3"><a href="" aria-label="3"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span>                         <span class="co">// program entry point</span></span>
+<span id="cb11-4"><a href="" aria-label="4"></a>    <span class="dt">int</span> a<span class="op">[</span><span class="dv">6</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="dv">23</span><span class="op">,</span> <span class="op">-</span><span class="dv">4</span><span class="op">,</span> <span class="dv">42</span><span class="op">,</span> <span class="op">-</span><span class="dv">15</span><span class="op">,</span> <span class="dv">8</span><span class="op">,</span> <span class="dv">16</span><span class="op">};</span> <span class="co">// note: some values are negative</span></span>
+<span id="cb11-5"><a href="" aria-label="5"></a>    <span class="dt">int</span> n <span class="op">=</span> <span class="dv">6</span><span class="op">;</span>                           <span class="co">// element count</span></span>
+<span id="cb11-6"><a href="" aria-label="6"></a>    <span class="dt">int</span> max <span class="op">=</span> a<span class="op">[</span><span class="dv">0</span><span class="op">];</span>                      <span class="co">// SEED with the first element...</span></span>
+<span id="cb11-7"><a href="" aria-label="7"></a>    <span class="dt">int</span> min <span class="op">=</span> a<span class="op">[</span><span class="dv">0</span><span class="op">];</span>                      <span class="co">// ...never with 0 — the data may be negative</span></span>
+<span id="cb11-8"><a href="" aria-label="8"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> i <span class="op">&lt;</span> n<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span>        <span class="co">// start at 1 — element 0 is already the seed</span></span>
+<span id="cb11-9"><a href="" aria-label="9"></a>        <span class="cf">if</span> <span class="op">(</span>a<span class="op">[</span>i<span class="op">]</span> <span class="op">&gt;</span> max<span class="op">)</span> max <span class="op">=</span> a<span class="op">[</span>i<span class="op">];</span>      <span class="co">// found a new largest?</span></span>
+<span id="cb11-10"><a href="" aria-label="10"></a>        <span class="cf">if</span> <span class="op">(</span>a<span class="op">[</span>i<span class="op">]</span> <span class="op">&lt;</span> min<span class="op">)</span> min <span class="op">=</span> a<span class="op">[</span>i<span class="op">];</span>      <span class="co">// found a new smallest?</span></span>
+<span id="cb11-11"><a href="" aria-label="11"></a>    <span class="op">}</span>                                    <span class="co">// one pass finds both</span></span>
+<span id="cb11-12"><a href="" aria-label="12"></a>    printf<span class="op">(</span><span class="st">"max = </span><span class="sc">%d</span><span class="st">, min = </span><span class="sc">%d\n</span><span class="st">"</span><span class="op">,</span> max<span class="op">,</span> min<span class="op">);</span> <span class="co">// → max = 42, min = -15</span></span>
+<span id="cb11-13"><a href="" aria-label="13"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span>                            <span class="co">// success</span></span>
+<span id="cb11-14"><a href="" aria-label="14"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Seed <code>max</code>/<code>min</code> with <code>a[0]</code>, not <code>0</code>.</strong> If every value were negative, starting <code>max</code> at <code>0</code> would report <code>0</code> — a value that isn’t even in the array.</p>
+<p>Then start the loop at index <strong>1</strong>, since element <code>0</code> is already the current best.</p>
+</section>
+<section id="real-life-example-the-coldest-night-this-week" class="slide level2">
+<h2>Real-life example — the coldest night this week</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb12-1"><a href="" aria-label="1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span><span class="pp">                       </span><span class="co">// for printf</span></span>
+<span id="cb12-2"><a href="" aria-label="2"></a></span>
+<span id="cb12-3"><a href="" aria-label="3"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span>                         <span class="co">// program entry point</span></span>
+<span id="cb12-4"><a href="" aria-label="4"></a>    <span class="dt">double</span> temp<span class="op">[</span><span class="dv">7</span><span class="op">]</span> <span class="op">=</span> <span class="op">{-</span><span class="fl">2.5</span><span class="op">,</span> <span class="fl">1.0</span><span class="op">,</span> <span class="op">-</span><span class="fl">6.3</span><span class="op">,</span> <span class="fl">0.4</span><span class="op">,</span> <span class="op">-</span><span class="fl">1.1</span><span class="op">,</span> <span class="fl">3.2</span><span class="op">,</span> <span class="op">-</span><span class="fl">4.0</span><span class="op">};</span> <span class="co">// °C per night</span></span>
+<span id="cb12-5"><a href="" aria-label="5"></a>    <span class="dt">int</span> n <span class="op">=</span> <span class="dv">7</span><span class="op">;</span>                           <span class="co">// seven readings</span></span>
+<span id="cb12-6"><a href="" aria-label="6"></a>    <span class="dt">double</span> low <span class="op">=</span> temp<span class="op">[</span><span class="dv">0</span><span class="op">];</span>                <span class="co">// seed with the FIRST real reading</span></span>
+<span id="cb12-7"><a href="" aria-label="7"></a>    <span class="dt">int</span> lowDay <span class="op">=</span> <span class="dv">0</span><span class="op">;</span>                      <span class="co">// remember WHICH day it was</span></span>
+<span id="cb12-8"><a href="" aria-label="8"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> i <span class="op">&lt;</span> n<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span>        <span class="co">// scan the remaining nights</span></span>
+<span id="cb12-9"><a href="" aria-label="9"></a>        <span class="cf">if</span> <span class="op">(</span>temp<span class="op">[</span>i<span class="op">]</span> <span class="op">&lt;</span> low<span class="op">)</span> <span class="op">{</span>             <span class="co">// colder than the coldest so far?</span></span>
+<span id="cb12-10"><a href="" aria-label="10"></a>            low <span class="op">=</span> temp<span class="op">[</span>i<span class="op">];</span>               <span class="co">// record the new low</span></span>
+<span id="cb12-11"><a href="" aria-label="11"></a>            lowDay <span class="op">=</span> i<span class="op">;</span>                  <span class="co">// and the day it happened</span></span>
+<span id="cb12-12"><a href="" aria-label="12"></a>        <span class="op">}</span>                                <span class="co">// ...</span></span>
+<span id="cb12-13"><a href="" aria-label="13"></a>    <span class="op">}</span>                                    <span class="co">// done scanning</span></span>
+<span id="cb12-14"><a href="" aria-label="14"></a>    printf<span class="op">(</span><span class="st">"Coldest: </span><span class="sc">%.1f</span><span class="st"> C on day </span><span class="sc">%d\n</span><span class="st">"</span><span class="op">,</span> low<span class="op">,</span> lowDay <span class="op">+</span> <span class="dv">1</span><span class="op">);</span> <span class="co">// → -6.3 C on day 3</span></span>
+<span id="cb12-15"><a href="" aria-label="15"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span>                            <span class="co">// success</span></span>
+<span id="cb12-16"><a href="" aria-label="16"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Seeding from the <strong>first real reading</strong> — never a made-up <code>0</code> — is what keeps min/max correct for temperatures that dip below zero. Tracking the <strong>index</strong> as well tells you not just <em>what</em> but <em>when</em>.</p>
+</section>
+<section id="processing-pattern-linear-search" class="slide level2">
+<h2>Processing pattern — linear search</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb13-1"><a href="" aria-label="1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span><span class="pp">                       </span><span class="co">// for printf</span></span>
+<span id="cb13-2"><a href="" aria-label="2"></a></span>
+<span id="cb13-3"><a href="" aria-label="3"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span>                         <span class="co">// program entry point</span></span>
+<span id="cb13-4"><a href="" aria-label="4"></a>    <span class="dt">int</span> a<span class="op">[</span><span class="dv">6</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="dv">4</span><span class="op">,</span> <span class="dv">8</span><span class="op">,</span> <span class="dv">15</span><span class="op">,</span> <span class="dv">16</span><span class="op">,</span> <span class="dv">23</span><span class="op">,</span> <span class="dv">42</span><span class="op">};</span>   <span class="co">// the list to search</span></span>
+<span id="cb13-5"><a href="" aria-label="5"></a>    <span class="dt">int</span> n <span class="op">=</span> <span class="dv">6</span><span class="op">;</span>                           <span class="co">// element count</span></span>
+<span id="cb13-6"><a href="" aria-label="6"></a>    <span class="dt">int</span> target <span class="op">=</span> <span class="dv">15</span><span class="op">;</span>                     <span class="co">// the value we are looking for</span></span>
+<span id="cb13-7"><a href="" aria-label="7"></a>    <span class="dt">int</span> found <span class="op">=</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span>                      <span class="co">// -1 means "not found yet"</span></span>
+<span id="cb13-8"><a href="" aria-label="8"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> n<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span>        <span class="co">// scan left to right</span></span>
+<span id="cb13-9"><a href="" aria-label="9"></a>        <span class="cf">if</span> <span class="op">(</span>a<span class="op">[</span>i<span class="op">]</span> <span class="op">==</span> target<span class="op">)</span> <span class="op">{</span>            <span class="co">// is this the one?</span></span>
+<span id="cb13-10"><a href="" aria-label="10"></a>            found <span class="op">=</span> i<span class="op">;</span>                   <span class="co">// remember where we found it</span></span>
+<span id="cb13-11"><a href="" aria-label="11"></a>            <span class="cf">break</span><span class="op">;</span>                       <span class="co">// stop — no need to scan the rest</span></span>
+<span id="cb13-12"><a href="" aria-label="12"></a>        <span class="op">}</span>                                <span class="co">// ...</span></span>
+<span id="cb13-13"><a href="" aria-label="13"></a>    <span class="op">}</span>                                    <span class="co">// loop ends (early if found)</span></span>
+<span id="cb13-14"><a href="" aria-label="14"></a>    <span class="cf">if</span> <span class="op">(</span>found <span class="op">&gt;=</span> <span class="dv">0</span><span class="op">)</span>                      <span class="co">// did we find it?</span></span>
+<span id="cb13-15"><a href="" aria-label="15"></a>        printf<span class="op">(</span><span class="st">"Found at index </span><span class="sc">%d\n</span><span class="st">"</span><span class="op">,</span> found<span class="op">);</span> <span class="co">// → index 2</span></span>
+<span id="cb13-16"><a href="" aria-label="16"></a>    <span class="cf">else</span>                                 <span class="co">// never matched</span></span>
+<span id="cb13-17"><a href="" aria-label="17"></a>        printf<span class="op">(</span><span class="st">"Not found</span><span class="sc">\n</span><span class="st">"</span><span class="op">);</span>           <span class="co">// report absence</span></span>
+<span id="cb13-18"><a href="" aria-label="18"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span>                            <span class="co">// success</span></span>
+<span id="cb13-19"><a href="" aria-label="19"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Linear search</strong> walks the array until it finds the target, then <code>break</code>s. The sentinel <strong><code>found = -1</code></strong> distinguishes “not there” from “found at index 0”.</p>
+</section>
+<section id="real-life-example-is-this-student-id-enrolled" class="slide level2">
+<h2>Real-life example — is this student ID enrolled?</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb14-1"><a href="" aria-label="1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span><span class="pp">                       </span><span class="co">// for printf</span></span>
+<span id="cb14-2"><a href="" aria-label="2"></a></span>
+<span id="cb14-3"><a href="" aria-label="3"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span>                         <span class="co">// program entry point</span></span>
+<span id="cb14-4"><a href="" aria-label="4"></a>    <span class="dt">int</span> roster<span class="op">[</span><span class="dv">5</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="dv">1021</span><span class="op">,</span> <span class="dv">1044</span><span class="op">,</span> <span class="dv">1067</span><span class="op">,</span> <span class="dv">1090</span><span class="op">,</span> <span class="dv">1113</span><span class="op">};</span> <span class="co">// enrolled student IDs</span></span>
+<span id="cb14-5"><a href="" aria-label="5"></a>    <span class="dt">int</span> n <span class="op">=</span> <span class="dv">5</span><span class="op">;</span>                           <span class="co">// number enrolled</span></span>
+<span id="cb14-6"><a href="" aria-label="6"></a>    <span class="dt">int</span> query <span class="op">=</span> <span class="dv">1067</span><span class="op">;</span>                    <span class="co">// the ID we want to check</span></span>
+<span id="cb14-7"><a href="" aria-label="7"></a>    <span class="dt">int</span> seat <span class="op">=</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span>                       <span class="co">// -1 = not enrolled</span></span>
+<span id="cb14-8"><a href="" aria-label="8"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> n<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span>        <span class="co">// scan the roster</span></span>
+<span id="cb14-9"><a href="" aria-label="9"></a>        <span class="cf">if</span> <span class="op">(</span>roster<span class="op">[</span>i<span class="op">]</span> <span class="op">==</span> query<span class="op">)</span> <span class="op">{</span>        <span class="co">// match on the ID?</span></span>
+<span id="cb14-10"><a href="" aria-label="10"></a>            seat <span class="op">=</span> i<span class="op">;</span>                    <span class="co">// record the position</span></span>
+<span id="cb14-11"><a href="" aria-label="11"></a>            <span class="cf">break</span><span class="op">;</span>                       <span class="co">// found — stop searching</span></span>
+<span id="cb14-12"><a href="" aria-label="12"></a>        <span class="op">}</span>                                <span class="co">// ...</span></span>
+<span id="cb14-13"><a href="" aria-label="13"></a>    <span class="op">}</span>                                    <span class="co">// ...</span></span>
+<span id="cb14-14"><a href="" aria-label="14"></a>    <span class="cf">if</span> <span class="op">(</span>seat <span class="op">&gt;=</span> <span class="dv">0</span><span class="op">)</span>                       <span class="co">// was the ID present?</span></span>
+<span id="cb14-15"><a href="" aria-label="15"></a>        printf<span class="op">(</span><span class="st">"ID </span><span class="sc">%d</span><span class="st"> is enrolled (row </span><span class="sc">%d</span><span class="st">)</span><span class="sc">\n</span><span class="st">"</span><span class="op">,</span> query<span class="op">,</span> seat <span class="op">+</span> <span class="dv">1</span><span class="op">);</span> <span class="co">// → row 3</span></span>
+<span id="cb14-16"><a href="" aria-label="16"></a>    <span class="cf">else</span>                                 <span class="co">// absent</span></span>
+<span id="cb14-17"><a href="" aria-label="17"></a>        printf<span class="op">(</span><span class="st">"ID </span><span class="sc">%d</span><span class="st"> not found</span><span class="sc">\n</span><span class="st">"</span><span class="op">,</span> query<span class="op">);</span> <span class="co">// report it</span></span>
+<span id="cb14-18"><a href="" aria-label="18"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span>                            <span class="co">// success</span></span>
+<span id="cb14-19"><a href="" aria-label="19"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Checking membership — an ID against a roster, a barcode against a catalogue — is linear search in everyday clothes: <strong>scan, match, stop at the first hit.</strong></p>
+</section>
+<section id="pointers-address-of-and-dereference" class="slide level2">
+<h2>Pointers — address-of <code>&amp;</code> and dereference <code>*</code></h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb15-1"><a href="" aria-label="1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span><span class="pp">                       </span><span class="co">// for printf</span></span>
+<span id="cb15-2"><a href="" aria-label="2"></a></span>
+<span id="cb15-3"><a href="" aria-label="3"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span>                         <span class="co">// program entry point</span></span>
+<span id="cb15-4"><a href="" aria-label="4"></a>    <span class="dt">int</span> x <span class="op">=</span> <span class="dv">42</span><span class="op">;</span>                          <span class="co">// an ordinary int living somewhere in memory</span></span>
+<span id="cb15-5"><a href="" aria-label="5"></a>    <span class="dt">int</span> <span class="op">*</span>p <span class="op">=</span> <span class="op">&amp;</span>x<span class="op">;</span>                         <span class="co">// p HOLDS the address of x (&amp;x = "address of x")</span></span>
+<span id="cb15-6"><a href="" aria-label="6"></a>    printf<span class="op">(</span><span class="st">"x   = </span><span class="sc">%d\n</span><span class="st">"</span><span class="op">,</span> x<span class="op">);</span>             <span class="co">// 42 — the value directly</span></span>
+<span id="cb15-7"><a href="" aria-label="7"></a>    printf<span class="op">(</span><span class="st">"*p  = </span><span class="sc">%d\n</span><span class="st">"</span><span class="op">,</span> <span class="op">*</span>p<span class="op">);</span>            <span class="co">// 42 — *p = "the value at the address p holds"</span></span>
+<span id="cb15-8"><a href="" aria-label="8"></a>    <span class="op">*</span>p <span class="op">=</span> <span class="dv">100</span><span class="op">;</span>                            <span class="co">// write THROUGH the pointer into x</span></span>
+<span id="cb15-9"><a href="" aria-label="9"></a>    printf<span class="op">(</span><span class="st">"x   = </span><span class="sc">%d\n</span><span class="st">"</span><span class="op">,</span> x<span class="op">);</span>             <span class="co">// → 100 — x changed without naming x</span></span>
+<span id="cb15-10"><a href="" aria-label="10"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span>                            <span class="co">// success</span></span>
+<span id="cb15-11"><a href="" aria-label="11"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>A <strong>pointer</strong> stores a <strong>memory address</strong>, not a value.</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Operator</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>&amp;x</code></td>
+<td>address-of — <em>where</em> is <code>x</code>?</td>
+<td><code>p = &amp;x</code></td>
+</tr>
+<tr class="even">
+<td><code>*p</code></td>
+<td>dereference — <em>what value</em> is there?</td>
+<td><code>*p = 100</code></td>
+</tr>
+</tbody>
+</table>
+<p>Writing <code>*p = 100</code> changes <code>x</code> itself, because <code>p</code> points <strong>at</strong> <code>x</code>.</p>
+</section>
+<section id="real-life-example-a-function-that-swaps-two-values" class="slide level2">
+<h2>Real-life example — a function that swaps two values</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb16-1"><a href="" aria-label="1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span><span class="pp">                       </span><span class="co">// for printf</span></span>
+<span id="cb16-2"><a href="" aria-label="2"></a></span>
+<span id="cb16-3"><a href="" aria-label="3"></a><span class="dt">void</span> swap<span class="op">(</span><span class="dt">int</span> <span class="op">*</span>a<span class="op">,</span> <span class="dt">int</span> <span class="op">*</span>b<span class="op">)</span> <span class="op">{</span>              <span class="co">// receive the ADDRESSES of two ints</span></span>
+<span id="cb16-4"><a href="" aria-label="4"></a>    <span class="dt">int</span> tmp <span class="op">=</span> <span class="op">*</span>a<span class="op">;</span>                        <span class="co">// save the value a points to</span></span>
+<span id="cb16-5"><a href="" aria-label="5"></a>    <span class="op">*</span>a <span class="op">=</span> <span class="op">*</span>b<span class="op">;</span>                             <span class="co">// copy b's value into a's location</span></span>
+<span id="cb16-6"><a href="" aria-label="6"></a>    <span class="op">*</span>b <span class="op">=</span> tmp<span class="op">;</span>                            <span class="co">// put the saved value into b's location</span></span>
+<span id="cb16-7"><a href="" aria-label="7"></a><span class="op">}</span>                                        <span class="co">// the originals in main are now swapped</span></span>
+<span id="cb16-8"><a href="" aria-label="8"></a></span>
+<span id="cb16-9"><a href="" aria-label="9"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span>                         <span class="co">// program entry point</span></span>
+<span id="cb16-10"><a href="" aria-label="10"></a>    <span class="dt">int</span> x <span class="op">=</span> <span class="dv">5</span><span class="op">,</span> y <span class="op">=</span> <span class="dv">9</span><span class="op">;</span>                    <span class="co">// two values to exchange</span></span>
+<span id="cb16-11"><a href="" aria-label="11"></a>    printf<span class="op">(</span><span class="st">"before: x=</span><span class="sc">%d</span><span class="st"> y=</span><span class="sc">%d\n</span><span class="st">"</span><span class="op">,</span> x<span class="op">,</span> y<span class="op">);</span> <span class="co">// → before: x=5 y=9</span></span>
+<span id="cb16-12"><a href="" aria-label="12"></a>    swap<span class="op">(&amp;</span>x<span class="op">,</span> <span class="op">&amp;</span>y<span class="op">);</span>                        <span class="co">// pass ADDRESSES so swap can reach the originals</span></span>
+<span id="cb16-13"><a href="" aria-label="13"></a>    printf<span class="op">(</span><span class="st">"after:  x=</span><span class="sc">%d</span><span class="st"> y=</span><span class="sc">%d\n</span><span class="st">"</span><span class="op">,</span> x<span class="op">,</span> y<span class="op">);</span> <span class="co">// → after:  x=9 y=5</span></span>
+<span id="cb16-14"><a href="" aria-label="14"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span>                            <span class="co">// success</span></span>
+<span id="cb16-15"><a href="" aria-label="15"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>C passes arguments <strong>by value</strong> — a plain <code>swap(x, y)</code> would only swap copies. Passing <strong>addresses</strong> (<code>&amp;x</code>, <code>&amp;y</code>) lets the function reach back and change the caller’s own variables. This is <em>why</em> pointers exist.</p>
+</section>
+<section id="arrays-and-pointers-arri-arr-i" class="slide level2">
+<h2>Arrays and pointers — <code>arr[i]</code> ≡ <code>*(arr + i)</code></h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb17-1"><a href="" aria-label="1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span><span class="pp">                       </span><span class="co">// for printf</span></span>
+<span id="cb17-2"><a href="" aria-label="2"></a></span>
+<span id="cb17-3"><a href="" aria-label="3"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span>                         <span class="co">// program entry point</span></span>
+<span id="cb17-4"><a href="" aria-label="4"></a>    <span class="dt">int</span> arr<span class="op">[</span><span class="dv">5</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="dv">10</span><span class="op">,</span> <span class="dv">20</span><span class="op">,</span> <span class="dv">30</span><span class="op">,</span> <span class="dv">40</span><span class="op">,</span> <span class="dv">50</span><span class="op">};</span>   <span class="co">// an ordinary array</span></span>
+<span id="cb17-5"><a href="" aria-label="5"></a>    <span class="dt">int</span> <span class="op">*</span>p <span class="op">=</span> arr<span class="op">;</span>                        <span class="co">// arr DECAYS to &amp;arr[0] — p points at the first</span></span>
+<span id="cb17-6"><a href="" aria-label="6"></a>    printf<span class="op">(</span><span class="st">"</span><span class="sc">%d</span><span class="st"> </span><span class="sc">%d\n</span><span class="st">"</span><span class="op">,</span> arr<span class="op">[</span><span class="dv">1</span><span class="op">],</span> p<span class="op">[</span><span class="dv">1</span><span class="op">]);</span>     <span class="co">// 20 20 — a pointer can be indexed too</span></span>
+<span id="cb17-7"><a href="" aria-label="7"></a>    printf<span class="op">(</span><span class="st">"</span><span class="sc">%d</span><span class="st"> </span><span class="sc">%d\n</span><span class="st">"</span><span class="op">,</span> arr<span class="op">[</span><span class="dv">2</span><span class="op">],</span> <span class="op">*(</span>p <span class="op">+</span> <span class="dv">2</span><span class="op">));</span> <span class="co">// 30 30 — arr[i] IS *(arr + i), by definition</span></span>
+<span id="cb17-8"><a href="" aria-label="8"></a>    printf<span class="op">(</span><span class="st">"</span><span class="sc">%d\n</span><span class="st">"</span><span class="op">,</span> <span class="op">*(</span>arr <span class="op">+</span> <span class="dv">3</span><span class="op">));</span>          <span class="co">// 40 — the array name works the same way</span></span>
+<span id="cb17-9"><a href="" aria-label="9"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span>                            <span class="co">// success</span></span>
+<span id="cb17-10"><a href="" aria-label="10"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>arr[i]</code> is <strong>defined</strong> as <code>*(arr + i)</code> — the subscript is just shorthand for pointer arithmetic.</p>
+<p><strong>Pointer arithmetic scales by type:</strong> <code>p + 1</code> advances by <code>sizeof(int)</code> (4 bytes), not 1 byte. The compiler multiplies for you, so <code>p + 2</code> lands exactly on <code>arr[2]</code>.</p>
+</section>
+<section id="real-life-example-walking-a-string-with-a-pointer" class="slide level2">
+<h2>Real-life example — walking a string with a pointer</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb18-1"><a href="" aria-label="1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span><span class="pp">                       </span><span class="co">// for printf</span></span>
+<span id="cb18-2"><a href="" aria-label="2"></a></span>
+<span id="cb18-3"><a href="" aria-label="3"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span>                         <span class="co">// program entry point</span></span>
+<span id="cb18-4"><a href="" aria-label="4"></a>    <span class="dt">char</span> word<span class="op">[]</span> <span class="op">=</span> <span class="st">"HELLO"</span><span class="op">;</span>               <span class="co">// a char array ending in a hidden '\0'</span></span>
+<span id="cb18-5"><a href="" aria-label="5"></a>    <span class="dt">char</span> <span class="op">*</span>p <span class="op">=</span> word<span class="op">;</span>                      <span class="co">// p points at the first character 'H'</span></span>
+<span id="cb18-6"><a href="" aria-label="6"></a>    <span class="cf">while</span> <span class="op">(*</span>p <span class="op">!=</span> <span class="ch">'</span><span class="sc">\0</span><span class="ch">'</span><span class="op">)</span> <span class="op">{</span>                 <span class="co">// '\0' marks the end of the text</span></span>
+<span id="cb18-7"><a href="" aria-label="7"></a>        printf<span class="op">(</span><span class="st">"</span><span class="sc">%c</span><span class="st"> "</span><span class="op">,</span> <span class="op">*</span>p<span class="op">);</span>               <span class="co">// print the char p currently points at</span></span>
+<span id="cb18-8"><a href="" aria-label="8"></a>        p<span class="op">++;</span>                             <span class="co">// advance ONE char (sizeof(char) = 1 byte)</span></span>
+<span id="cb18-9"><a href="" aria-label="9"></a>    <span class="op">}</span>                                    <span class="co">// H E L L O, then stop at the terminator</span></span>
+<span id="cb18-10"><a href="" aria-label="10"></a>    printf<span class="op">(</span><span class="st">"</span><span class="sc">\n</span><span class="st">"</span><span class="op">);</span>                        <span class="co">// finish the line</span></span>
+<span id="cb18-11"><a href="" aria-label="11"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span>                            <span class="co">// success</span></span>
+<span id="cb18-12"><a href="" aria-label="12"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Advancing a pointer through memory — <code>p++</code> — is how you scan a sequence element by element. This is the exact mechanism behind every string function you’ll meet in <strong>Lecture 7</strong>.</p>
+</section>
+<section id="arrays-as-function-parameters-they-decay-to-pointers" class="slide level2">
+<h2>Arrays as function parameters — they decay to pointers</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb19-1"><a href="" aria-label="1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span><span class="pp">                       </span><span class="co">// for printf</span></span>
+<span id="cb19-2"><a href="" aria-label="2"></a></span>
+<span id="cb19-3"><a href="" aria-label="3"></a><span class="dt">void</span> scale<span class="op">(</span><span class="dt">int</span> <span class="op">*</span>arr<span class="op">,</span> <span class="dt">int</span> n<span class="op">,</span> <span class="dt">int</span> factor<span class="op">)</span> <span class="op">{</span> <span class="co">// arr is really a POINTER to the caller's data</span></span>
+<span id="cb19-4"><a href="" aria-label="4"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> n<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span>        <span class="co">// n must be passed — the function can't measure it</span></span>
+<span id="cb19-5"><a href="" aria-label="5"></a>        arr<span class="op">[</span>i<span class="op">]</span> <span class="op">*=</span> factor<span class="op">;</span>                <span class="co">// this changes the ORIGINAL array, not a copy</span></span>
+<span id="cb19-6"><a href="" aria-label="6"></a>    <span class="op">}</span>                                    <span class="co">// ...</span></span>
+<span id="cb19-7"><a href="" aria-label="7"></a><span class="op">}</span></span>
+<span id="cb19-8"><a href="" aria-label="8"></a></span>
+<span id="cb19-9"><a href="" aria-label="9"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span>                         <span class="co">// program entry point</span></span>
+<span id="cb19-10"><a href="" aria-label="10"></a>    <span class="dt">int</span> nums<span class="op">[]</span> <span class="op">=</span> <span class="op">{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="dv">4</span><span class="op">,</span> <span class="dv">5</span><span class="op">};</span>        <span class="co">// the array lives here, in main</span></span>
+<span id="cb19-11"><a href="" aria-label="11"></a>    <span class="dt">int</span> n <span class="op">=</span> <span class="kw">sizeof</span><span class="op">(</span>nums<span class="op">)</span> <span class="op">/</span> <span class="kw">sizeof</span><span class="op">(</span>nums<span class="op">[</span><span class="dv">0</span><span class="op">]);</span> <span class="co">// sizeof trick WORKS here — real array</span></span>
+<span id="cb19-12"><a href="" aria-label="12"></a>    scale<span class="op">(</span>nums<span class="op">,</span> n<span class="op">,</span> <span class="dv">3</span><span class="op">);</span>                   <span class="co">// pass the array (decays to &amp;nums[0]) and its size</span></span>
+<span id="cb19-13"><a href="" aria-label="13"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> n<span class="op">;</span> i<span class="op">++)</span>          <span class="co">// print the modified array</span></span>
+<span id="cb19-14"><a href="" aria-label="14"></a>        printf<span class="op">(</span><span class="st">"</span><span class="sc">%d</span><span class="st"> "</span><span class="op">,</span> nums<span class="op">[</span>i<span class="op">]);</span>          <span class="co">// → 3 6 9 12 15 — the originals changed</span></span>
+<span id="cb19-15"><a href="" aria-label="15"></a>    printf<span class="op">(</span><span class="st">"</span><span class="sc">\n</span><span class="st">"</span><span class="op">);</span>                        <span class="co">// finish the line</span></span>
+<span id="cb19-16"><a href="" aria-label="16"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span>                            <span class="co">// success</span></span>
+<span id="cb19-17"><a href="" aria-label="17"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>A passed array <strong>decays to a pointer</strong> — the function gets the <strong>address</strong>, not a copy, so it can modify the caller’s data.</p>
+<p>⚠️ <strong><code>sizeof(arr)</code> inside the function gives the pointer size (8 bytes), not the array — always pass <code>n</code> separately.</strong> <code>void f(int arr[], int n)</code> and <code>void f(int *arr, int n)</code> mean <strong>exactly the same thing</strong>.</p>
+</section>
+<section id="real-life-example-const-protects-read-only-data" class="slide level2">
+<h2>Real-life example — <code>const</code> protects read-only data</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb20-1"><a href="" aria-label="1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span><span class="pp">                       </span><span class="co">// for printf</span></span>
+<span id="cb20-2"><a href="" aria-label="2"></a></span>
+<span id="cb20-3"><a href="" aria-label="3"></a><span class="dt">double</span> average<span class="op">(</span><span class="dt">const</span> <span class="dt">double</span> <span class="op">*</span>a<span class="op">,</span> <span class="dt">int</span> n<span class="op">)</span> <span class="op">{</span> <span class="co">// const = "I promise not to change your data"</span></span>
+<span id="cb20-4"><a href="" aria-label="4"></a>    <span class="dt">double</span> sum <span class="op">=</span> <span class="fl">0.0</span><span class="op">;</span>                    <span class="co">// accumulator</span></span>
+<span id="cb20-5"><a href="" aria-label="5"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> n<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span>        <span class="co">// read every element</span></span>
+<span id="cb20-6"><a href="" aria-label="6"></a>        sum <span class="op">+=</span> a<span class="op">[</span>i<span class="op">];</span>                     <span class="co">// a[i] = 99; would now be a COMPILE ERROR</span></span>
+<span id="cb20-7"><a href="" aria-label="7"></a>    <span class="op">}</span>                                    <span class="co">// the compiler enforces the promise</span></span>
+<span id="cb20-8"><a href="" aria-label="8"></a>    <span class="cf">return</span> sum <span class="op">/</span> n<span class="op">;</span>                      <span class="co">// hand back the mean</span></span>
+<span id="cb20-9"><a href="" aria-label="9"></a><span class="op">}</span></span>
+<span id="cb20-10"><a href="" aria-label="10"></a></span>
+<span id="cb20-11"><a href="" aria-label="11"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span>                         <span class="co">// program entry point</span></span>
+<span id="cb20-12"><a href="" aria-label="12"></a>    <span class="dt">double</span> marks<span class="op">[</span><span class="dv">4</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="fl">70.0</span><span class="op">,</span> <span class="fl">85.5</span><span class="op">,</span> <span class="fl">90.0</span><span class="op">,</span> <span class="fl">60.5</span><span class="op">};</span> <span class="co">// the caller's data, must stay intact</span></span>
+<span id="cb20-13"><a href="" aria-label="13"></a>    <span class="dt">int</span> n <span class="op">=</span> <span class="dv">4</span><span class="op">;</span>                           <span class="co">// element count</span></span>
+<span id="cb20-14"><a href="" aria-label="14"></a>    printf<span class="op">(</span><span class="st">"class average = </span><span class="sc">%.2f\n</span><span class="st">"</span><span class="op">,</span> average<span class="op">(</span>marks<span class="op">,</span> n<span class="op">));</span> <span class="co">// → 76.50</span></span>
+<span id="cb20-15"><a href="" aria-label="15"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span>                            <span class="co">// success</span></span>
+<span id="cb20-16"><a href="" aria-label="16"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Mark a parameter <strong><code>const</code></strong> when the function only <em>reads</em>. It documents intent <strong>and</strong> lets the compiler reject an accidental write — a free safety net for functions that must not disturb the caller’s array.</p>
+</section>
+<section id="two-dimensional-arrays-a-grid-stored-row-by-row" class="slide level2">
+<h2>Two-dimensional arrays — a grid, stored row by row</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb21-1"><a href="" aria-label="1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span><span class="pp">                       </span><span class="co">// for printf</span></span>
+<span id="cb21-2"><a href="" aria-label="2"></a></span>
+<span id="cb21-3"><a href="" aria-label="3"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span>                         <span class="co">// program entry point</span></span>
+<span id="cb21-4"><a href="" aria-label="4"></a>    <span class="dt">int</span> m<span class="op">[</span><span class="dv">2</span><span class="op">][</span><span class="dv">3</span><span class="op">]</span> <span class="op">=</span> <span class="op">{{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">3</span><span class="op">},</span>            <span class="co">// row 0</span></span>
+<span id="cb21-5"><a href="" aria-label="5"></a>                   <span class="op">{</span><span class="dv">4</span><span class="op">,</span> <span class="dv">5</span><span class="op">,</span> <span class="dv">6</span><span class="op">}};</span>           <span class="co">// row 1  — 2 rows, 3 columns</span></span>
+<span id="cb21-6"><a href="" aria-label="6"></a>    printf<span class="op">(</span><span class="st">"m[1][2] = </span><span class="sc">%d\n</span><span class="st">"</span><span class="op">,</span> m<span class="op">[</span><span class="dv">1</span><span class="op">][</span><span class="dv">2</span><span class="op">]);</span>   <span class="co">// → 6 — row 1, column 2</span></span>
+<span id="cb21-7"><a href="" aria-label="7"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> row <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> row <span class="op">&lt;</span> <span class="dv">2</span><span class="op">;</span> row<span class="op">++)</span> <span class="op">{</span>  <span class="co">// outer loop walks the rows</span></span>
+<span id="cb21-8"><a href="" aria-label="8"></a>        <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> col <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> col <span class="op">&lt;</span> <span class="dv">3</span><span class="op">;</span> col<span class="op">++)</span> <span class="op">{</span> <span class="co">// inner loop walks the columns</span></span>
+<span id="cb21-9"><a href="" aria-label="9"></a>            printf<span class="op">(</span><span class="st">"</span><span class="sc">%3d</span><span class="st"> "</span><span class="op">,</span> m<span class="op">[</span>row<span class="op">][</span>col<span class="op">]);</span> <span class="co">// print one cell, width 3</span></span>
+<span id="cb21-10"><a href="" aria-label="10"></a>        <span class="op">}</span>                                <span class="co">// one full row printed</span></span>
+<span id="cb21-11"><a href="" aria-label="11"></a>        printf<span class="op">(</span><span class="st">"</span><span class="sc">\n</span><span class="st">"</span><span class="op">);</span>                    <span class="co">// newline after each row</span></span>
+<span id="cb21-12"><a href="" aria-label="12"></a>    <span class="op">}</span>                                    <span class="co">// grid printed row by row</span></span>
+<span id="cb21-13"><a href="" aria-label="13"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span>                            <span class="co">// success</span></span>
+<span id="cb21-14"><a href="" aria-label="14"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>A 2D array is indexed <code>m[row][col]</code>. Two nested loops visit every cell — the outer picks a row, the inner walks its columns.</p>
+<p><strong>Row-major storage:</strong> in memory the cells run <code>m[0][0] m[0][1] m[0][2] m[1][0] m[1][1] m[1][2]</code> — one whole row, then the next, contiguous with no gaps.</p>
+</section>
+<section id="real-life-example-a-small-gradebook-students-tests" class="slide level2">
+<h2>Real-life example — a small gradebook (students × tests)</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb22-1"><a href="" aria-label="1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span><span class="pp">                       </span><span class="co">// for printf</span></span>
+<span id="cb22-2"><a href="" aria-label="2"></a></span>
+<span id="cb22-3"><a href="" aria-label="3"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span>                         <span class="co">// program entry point</span></span>
+<span id="cb22-4"><a href="" aria-label="4"></a>    <span class="dt">int</span> grades<span class="op">[</span><span class="dv">3</span><span class="op">][</span><span class="dv">2</span><span class="op">]</span> <span class="op">=</span> <span class="op">{{</span><span class="dv">80</span><span class="op">,</span> <span class="dv">90</span><span class="op">},</span>        <span class="co">// student 0: test1, test2</span></span>
+<span id="cb22-5"><a href="" aria-label="5"></a>                        <span class="op">{</span><span class="dv">70</span><span class="op">,</span> <span class="dv">60</span><span class="op">},</span>        <span class="co">// student 1</span></span>
+<span id="cb22-6"><a href="" aria-label="6"></a>                        <span class="op">{</span><span class="dv">95</span><span class="op">,</span> <span class="dv">88</span><span class="op">}};</span>       <span class="co">// student 2  — 3 students, 2 tests</span></span>
+<span id="cb22-7"><a href="" aria-label="7"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> s <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> s <span class="op">&lt;</span> <span class="dv">3</span><span class="op">;</span> s<span class="op">++)</span> <span class="op">{</span>        <span class="co">// one pass per student (row)</span></span>
+<span id="cb22-8"><a href="" aria-label="8"></a>        <span class="dt">int</span> sum <span class="op">=</span> <span class="dv">0</span><span class="op">;</span>                     <span class="co">// that student's total</span></span>
+<span id="cb22-9"><a href="" aria-label="9"></a>        <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> t <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> t <span class="op">&lt;</span> <span class="dv">2</span><span class="op">;</span> t<span class="op">++)</span> <span class="op">{</span>    <span class="co">// walk this student's tests (columns)</span></span>
+<span id="cb22-10"><a href="" aria-label="10"></a>            sum <span class="op">+=</span> grades<span class="op">[</span>s<span class="op">][</span>t<span class="op">];</span>         <span class="co">// add each test score</span></span>
+<span id="cb22-11"><a href="" aria-label="11"></a>        <span class="op">}</span>                                <span class="co">// student s fully summed</span></span>
+<span id="cb22-12"><a href="" aria-label="12"></a>        printf<span class="op">(</span><span class="st">"Student </span><span class="sc">%d</span><span class="st"> average: </span><span class="sc">%.1f\n</span><span class="st">"</span><span class="op">,</span> s<span class="op">,</span> sum <span class="op">/</span> <span class="fl">2.0</span><span class="op">);</span> <span class="co">// per-student mean</span></span>
+<span id="cb22-13"><a href="" aria-label="13"></a>    <span class="op">}</span>                                    <span class="co">// → 85.0, 65.0, 91.5</span></span>
+<span id="cb22-14"><a href="" aria-label="14"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span>                            <span class="co">// success</span></span>
+<span id="cb22-15"><a href="" aria-label="15"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>A table of rows and columns — students down, tests across — is a natural 2D array. The <strong>outer loop is the row (student)</strong>, the <strong>inner loop the column (test)</strong>: the same nested-loop shape as printing the grid, now doing real work per row.</p>
+</section>
+<section id="summary-what-this-lecture-covered" class="slide level2">
+<h2>Summary — what this lecture covered</h2>
+<ol type="1">
+<li><strong>Arrays</strong> — many same-type values under one name, stored <strong>contiguously</strong>; declare with a compile-time size; <code>{0}</code> zero-fills, <code>[]</code> lets the compiler count.</li>
+<li><strong>Indexing</strong> — <code>0</code> to <code>N−1</code>; the last index is <code>n − 1</code>; loop with <strong><code>i &lt; n</code></strong>, never <code>i &lt;= n</code>; out-of-bounds is <strong>undefined behavior</strong>.</li>
+<li><strong><code>sizeof</code> trick</strong> — <code>sizeof(arr)/sizeof(arr[0])</code> counts elements — <strong>only where the array is declared</strong>.</li>
+<li><strong>Patterns</strong> — sum/avg (cast before dividing), <strong>min/max seeded from the first element</strong>, linear search with a <code>-1</code> sentinel + <code>break</code>.</li>
+<li><strong>Pointers</strong> — <code>&amp;</code> takes an address, <code>*</code> dereferences it; passing addresses lets a function change the caller’s variables (swap).</li>
+<li><strong><code>arr[i]</code> ≡ <code>*(arr + i)</code></strong> — subscripting <em>is</em> pointer arithmetic; <code>p + 1</code> scales by <code>sizeof(element)</code>.</li>
+<li><strong>Arrays as parameters</strong> — they <strong>decay to pointers</strong>, so pass <code>n</code> separately; use <strong><code>const</code></strong> for read-only; <code>sizeof</code> inside a function gives the pointer size.</li>
+<li><strong>2D arrays</strong> — <code>m[row][col]</code>, nested loops, <strong>row-major</strong> contiguous storage.</li>
+</ol>
+</section>
+<section id="before-lecture-7" class="slide level2">
+<h2>Before Lecture 7</h2>
+<ol type="1">
+<li>Write a program that reads <code>n</code> integers into an array and prints them <strong>in reverse</strong> — swap <code>arr[i]</code> with <code>arr[n-1-i]</code> for <code>i &lt; n/2</code>.</li>
+<li>Write a function <code>int contains(const int *a, int n, int target)</code> that returns <code>1</code> if <code>target</code> is in the array, else <code>0</code> (linear search + <code>const</code>).</li>
+<li><strong>Challenge:</strong> fill a <code>3×3</code> 2D array and print its <strong>transpose</strong> (swap rows and columns) using nested loops.</li>
+</ol>
+<p>Next: <strong>Strings</strong> — <code>char</code> arrays, the null terminator <code>'\0'</code>, reading input safely, the <code>&lt;string.h&gt;</code> functions, buffer overflow, and C++ <code>std::string</code>.</p>
+
+</section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<div class="footer footer-default">
+<p>© 2026 Dr.&nbsp;Ali Mahmoud Mansour · Programming 2026–2027</p>
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="libs/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="libs/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="libs/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="libs/revealjs/plugin/notes/notes.js"></script>
+  <script src="libs/revealjs/plugin/search/search.js"></script>
+  <script src="libs/revealjs/plugin/zoom/zoom.js"></script>
+  <script src="libs/revealjs/plugin/math/math.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': true,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'slide',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1050,
+
+        height: 700,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 0.1,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp('/' + window.location.host + '/');
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>

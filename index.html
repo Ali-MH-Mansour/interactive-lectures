@@ -14,7 +14,7 @@
       document.documentElement.setAttribute('data-theme', th);
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=20261209212734">
+  <link rel="stylesheet" href="styles.css?v=20261209215622">
   <style>
     /* Portal: courses → lectures → widgets. Dark tokens come from the library stylesheet; the light set is here. */
     :root[data-theme="light"] {
@@ -38,6 +38,29 @@
     .sc-hero h1 { margin: 0 0 8px; font-size: 1.9rem; line-height: 1.2; }
     .sc-hero p { margin: 0; max-inline-size: 72ch; color: var(--text-muted); font-size: 1.02rem; }
     .sc-stats { display: flex; flex-wrap: wrap; gap: 10px; margin-block-start: 16px; }
+    .sc-home { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 26px; align-items: start; }
+    .sc-main { display: grid; gap: 18px; min-inline-size: 0; }
+    .sc-main .sc-hero h1 { margin: 0 0 6px; }
+    .sc-line { margin-block-start: 8px; font-size: .85rem; }
+    .sc-side { position: sticky; inset-block-start: 76px; max-block-size: calc(100vh - 92px); overflow: auto; padding: 14px;
+               background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); }
+    .sc-side > summary { display: none; }
+    .sc-side-body { display: grid; gap: 16px; }
+    .sc-side h3 { margin: 0 0 8px; font-size: .74rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
+    .sc-side .sc-tabs { gap: 6px; }
+    .sc-side .sc-tabs.col { display: grid; }
+    .sc-side .sc-tabs.col button { text-align: start; }
+    .sc-side .sc-keys { gap: 6px; }
+    .sc-side .more { margin-block-start: 8px; }
+    .sc-side .more summary { cursor: pointer; color: var(--accent); font-size: .85rem; margin-block-end: 8px; }
+    .sc-reset { justify-self: start; background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; font: inherit; font-size: .85rem; }
+    .sc-card .badges { display: flex; flex-wrap: wrap; gap: 6px; }
+    @media (max-width: 860px) {
+      .sc-home { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+      .sc-side { position: static; max-block-size: none; }
+      .sc-side > summary { display: block; cursor: pointer; font-weight: 600; }
+      .sc-side[open] > summary { margin-block-end: 14px; }
+    }
     .sc-stat { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 14px; }
     .sc-stat b { font-size: 1.25rem; color: var(--accent-2); margin-inline-end: 6px; }
     .sc-h2 { margin: 6px 0 0; font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
@@ -62,6 +85,7 @@
     .sc-row .sub { display: block; font-size: 0.82rem; color: var(--text-muted); }
     .sc-row .badges { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
     .chip.live { border-color: var(--ok); color: var(--ok); }
+    .chip.sld { border-color: var(--accent); color: var(--accent); }
     .chip.wid { border-color: var(--accent); color: var(--accent); }
     .chip.mat { border-color: var(--accent-3); color: var(--accent-3); }
     .sc-btn { display: inline-block; padding: 8px 16px; border-radius: 8px; background: var(--accent); color: var(--on-accent);
@@ -105,33 +129,33 @@
   <main class="sc-wrap" id="view"></main>
   <footer class="sc-footer" id="footer"></footer>
 
-  <script src="lib/of-explain.js?v=20261209212734"></script>
-  <script src="widgets/of-linear-fit/component.js?v=20261209212734"></script>
-  <script src="widgets/of-linear-fit/explain.js?v=20261209212734"></script>
-  <script src="widgets/of-gradient-descent-1d/component.js?v=20261209212734"></script>
-  <script src="widgets/of-gradient-descent-1d/explain.js?v=20261209212734"></script>
-  <script src="widgets/of-gd-linear-regression/component.js?v=20261209212734"></script>
-  <script src="widgets/of-gd-linear-regression/explain.js?v=20261209212734"></script>
-  <script src="widgets/of-single-neuron/component.js?v=20261209212734"></script>
-  <script src="widgets/of-single-neuron/explain.js?v=20261209212734"></script>
-  <script src="widgets/of-xor-problem/component.js?v=20261209212734"></script>
-  <script src="widgets/of-xor-problem/explain.js?v=20261209212734"></script>
-  <script src="widgets/of-mlp-forward/component.js?v=20261209212734"></script>
-  <script src="widgets/of-mlp-forward/explain.js?v=20261209212734"></script>
-  <script src="widgets/of-backprop-step/component.js?v=20261209212734"></script>
-  <script src="widgets/of-backprop-step/explain.js?v=20261209212734"></script>
-  <script src="widgets/of-kmeans-steps/component.js?v=20261209212734"></script>
-  <script src="widgets/of-kmeans-steps/explain.js?v=20261209212734"></script>
-  <script src="widgets/of-tokenizer/component.js?v=20261209212734"></script>
-  <script src="widgets/of-tokenizer/explain.js?v=20261209212734"></script>
-  <script src="widgets/of-bag-of-words/component.js?v=20261209212734"></script>
-  <script src="widgets/of-bag-of-words/explain.js?v=20261209212734"></script>
-  <script src="widgets/of-tfidf/component.js?v=20261209212734"></script>
-  <script src="widgets/of-tfidf/explain.js?v=20261209212734"></script>
-  <script src="widgets/of-word-embeddings/component.js?v=20261209212734"></script>
-  <script src="widgets/of-word-embeddings/explain.js?v=20261209212734"></script>
-  <script src="./data.js?v=20261209212734"></script>
-  <script src="./about.js?v=20261209212734"></script>
+  <script src="lib/of-explain.js?v=20261209215622"></script>
+  <script src="widgets/of-linear-fit/component.js?v=20261209215622"></script>
+  <script src="widgets/of-linear-fit/explain.js?v=20261209215622"></script>
+  <script src="widgets/of-gradient-descent-1d/component.js?v=20261209215622"></script>
+  <script src="widgets/of-gradient-descent-1d/explain.js?v=20261209215622"></script>
+  <script src="widgets/of-gd-linear-regression/component.js?v=20261209215622"></script>
+  <script src="widgets/of-gd-linear-regression/explain.js?v=20261209215622"></script>
+  <script src="widgets/of-single-neuron/component.js?v=20261209215622"></script>
+  <script src="widgets/of-single-neuron/explain.js?v=20261209215622"></script>
+  <script src="widgets/of-xor-problem/component.js?v=20261209215622"></script>
+  <script src="widgets/of-xor-problem/explain.js?v=20261209215622"></script>
+  <script src="widgets/of-mlp-forward/component.js?v=20261209215622"></script>
+  <script src="widgets/of-mlp-forward/explain.js?v=20261209215622"></script>
+  <script src="widgets/of-backprop-step/component.js?v=20261209215622"></script>
+  <script src="widgets/of-backprop-step/explain.js?v=20261209215622"></script>
+  <script src="widgets/of-kmeans-steps/component.js?v=20261209215622"></script>
+  <script src="widgets/of-kmeans-steps/explain.js?v=20261209215622"></script>
+  <script src="widgets/of-tokenizer/component.js?v=20261209215622"></script>
+  <script src="widgets/of-tokenizer/explain.js?v=20261209215622"></script>
+  <script src="widgets/of-bag-of-words/component.js?v=20261209215622"></script>
+  <script src="widgets/of-bag-of-words/explain.js?v=20261209215622"></script>
+  <script src="widgets/of-tfidf/component.js?v=20261209215622"></script>
+  <script src="widgets/of-tfidf/explain.js?v=20261209215622"></script>
+  <script src="widgets/of-word-embeddings/component.js?v=20261209215622"></script>
+  <script src="widgets/of-word-embeddings/explain.js?v=20261209215622"></script>
+  <script src="./data.js?v=20261209215622"></script>
+  <script src="./about.js?v=20261209215622"></script>
   <script>
     // Routes (hash): #/  · #/course/<id> · #/lecture/<course>/<n>[/<widget>] · #/library · #/widget/<id>
     // A non-empty search box replaces the current view with the search results.
@@ -165,6 +189,18 @@
       libAll:   { ru: 'Все темы', en: 'All topics' },
       libNone:  { ru: 'Виджеты не найдены.', en: 'No widgets found.' },
       chapter:  { ru: 'интерактивная глава', en: 'interactive chapter' },
+      fHas: { ru: 'Что есть в курсе', en: 'What the course has' }, fReset: { ru: 'Сбросить фильтры', en: 'Reset filters' },
+      hBook: { ru: 'книга', en: 'book' }, hSlides: { ru: 'слайды', en: 'slides' }, hWidgets: { ru: 'виджеты', en: 'widgets' }, hPages: { ru: 'страницы', en: 'pages' },
+      filtersBtn: { ru: 'Фильтры и темы', en: 'Filters and topics' }, moreKeys: { ru: 'ещё {n}', en: '{n} more' },
+      sSlides: { ru: 'презентаций', en: 'slide decks' },
+      slidesChip: { ru: 'слайды', en: 'slides' },
+      slidesTitle: { ru: 'Презентации', en: 'Slides' },
+      slidesBtn: { ru: 'Презентации: {n} →', en: 'Slides: {n} →' },
+      slidesText: { ru: 'Слайды лекций курса. Презентация открывается в отдельной вкладке; листайте стрелками, клавиша F — на весь экран, Esc — обзор всех слайдов.',
+                    en: 'The lecture slides of the course. A deck opens in a new tab; use the arrow keys to move, F for full screen, Esc for an overview of all slides.' },
+      openSlides: { ru: 'Открыть презентацию →', en: 'Open the slides →' },
+      slidesOpen: { ru: 'открыть', en: 'open' },
+      toLecture: { ru: 'страница лекции', en: 'lecture page' },
       widgetsN: { ru: 'виджеты: {n}', en: 'widgets: {n}' }, materialsN: { ru: 'материалы: {n}', en: 'materials: {n}' },
       soon:     { ru: 'скоро', en: 'soon' },
       openChapter: { ru: 'Открыть интерактивную главу →', en: 'Open the interactive chapter →' },
@@ -196,7 +232,8 @@
     const LANG_KEY = 'iw.showcase.lang', THEME_KEY = 'iw.showcase.theme';
     let lang = 'ru';
     try { const s = localStorage.getItem(LANG_KEY); if (s === 'en' || s === 'ru') lang = s; } catch (e) { /* storage blocked */ }
-    let filter = 'all', homeLevel = 'all', homeTeach = 'all', libTopic = 'all', libQ = '';
+    let filter = 'all', homeLevel = 'all', homeTeach = 'all', libTopic = 'all', libQ = '', sideOpen = false;
+    const homeHas = new Set();
 
     const t = (k, v = {}) => Object.entries(v).reduce((s, [a, b]) => s.replace('{' + a + '}', b), UI[k][lang]);
     const tx = (o) => (o ? o[lang] ?? o.en : '');
@@ -250,63 +287,87 @@
     const widgetCards = (ids) => `<div class="sc-grid">${ids.map(widget).filter(Boolean).map((w) => `
       <a class="sc-card" href="#/widget/${w.id}"><h3>${esc(tx(w.title))}</h3><p>${esc(tx(w.desc))}</p></a>`).join('')}</div>`;
 
+    const HAS = [
+      ['book',    'hBook',    'live', (c) => c.lectures.filter((l) => l.url).length],
+      ['slides',  'hSlides',  'sld',  (c) => c.lectures.filter((l) => l.slides).length],
+      ['widgets', 'hWidgets', 'wid',  (c) => new Set([...(c.widgets || []), ...c.lectures.flatMap((l) => l.widgets || [])]).size],
+      ['pages',   'hPages',   'mat',  (c) => c.lectures.reduce((n, l) => n + (l.materials || []).filter((x) => x.url).length, 0)],
+    ];
     function viewHome() {
-      const nLect = COURSES.reduce((s, c) => s + c.lectures.length, 0);
+      const nLect = COURSES.reduce((n, c) => n + c.lectures.length, 0);
+      const nSlides = COURSES.reduce((n, c) => n + c.lectures.filter((l) => l.slides).length, 0);
       const card = (c) => `
         <a class="sc-card" style="--c:${c.accent}" href="#/course/${c.id}">
           <span class="meta">${esc(tx(c.meta))}</span>
           <h3>${esc(tx(c.title))}</h3>
           <p>${esc(tx(c.about))}</p>
-          <span class="foot">${esc(teachText(c))}${contentOf(c).join() !== c.teach.join() ? ' · ' + esc(t('matLang', { l: contentOf(c).map(langName).join(', ') })) : ''}</span>
-          <span class="foot">${c.lectures.length
-            ? `${t('nLectures', { n: c.lectures.length })} · ${t('nVisual', { n: c.lectures.filter(hasVisual).length })}`
-            : t('nWidgets', { n: (c.widgets || []).length })}</span>
+          <span class="badges">${HAS.map(([, key, cls, n]) => n(c) ? `<span class="chip ${cls}">${t(key)} · ${n(c)}</span>` : '').join('')
+            || `<span class="chip planned">${t('soon')}</span>`}</span>
+          <span class="foot">${esc(teachText(c))}${contentOf(c).join() !== c.teach.join() ? ' · ' + esc(t('matLang', { l: contentOf(c).map(langName).join(', ') })) : ''}${
+            c.lectures.length ? ' · ' + t('nLectures', { n: c.lectures.length }) : ''}</span>
         </a>`;
-      const shown = COURSES.filter((c) => (homeLevel === 'all' || c.level === homeLevel) && (homeTeach === 'all' || contentOf(c).includes(homeTeach)));
+      const shown = COURSES.filter((c) => (homeLevel === 'all' || c.level === homeLevel) && (homeTeach === 'all' || contentOf(c).includes(homeTeach))
+        && HAS.every(([id, , , n]) => !homeHas.has(id) || n(c) > 0));
       const chip = (grp, val, label) => `<button type="button" data-${grp}="${val}" aria-pressed="${(grp === 'level' ? homeLevel : homeTeach) === val}">${label}</button>`;
       const sections = LEVELS.map((lv) => { const cs = shown.filter((c) => c.level === lv.id); return cs.length ? `
         <h2 class="sc-h2 sc-level" id="level-${lv.id}">${esc(tx(lv.title))} · ${cs.length}</h2>
         <div class="sc-grid">${cs.map(card).join('')}</div>` : ''; }).join('');
-      const quick = COURSES.map((c) => `<a class="chip" href="#/course/${c.id}">${esc(tx(c.title))}</a>`).join('')
-        + `<a class="chip" href="#/library">${t('library')}</a>`;
+      const key = (k) => `<button type="button" data-key="${esc(tx(k))}">${esc(tx(k))}</button>`;
+      const filtered = homeLevel !== 'all' || homeTeach !== 'all' || homeHas.size > 0;
       return `
-        <section class="sc-hero">
-          <p class="sc-h2" style="margin:0 0 6px">Intuitio · ${t('tagline')}</p>
-          <h1>${t('heroTitle')}</h1>
-          <p>${t('heroText')}</p>
-          <p class="muted" style="margin-block-start:8px;font-size:.85rem">${t('author')}</p>
-          <div class="sc-stats">
-            <span class="sc-stat"><b>${COURSES.length}</b>${t('sCourses')}</span>
-            <span class="sc-stat"><b>${nLect}</b>${t('sLectures')}</span>
-            <span class="sc-stat"><b>${WIDGETS.length}</b>${t('sWidgets')}</span>
-            <span class="sc-stat"><b>${nMaterials}</b>${t('sMaterials')}</span>
+        <div class="sc-home">
+          <details class="sc-side" ${sideOpen || matchMedia('(min-width: 861px)').matches ? 'open' : ''}>
+            <summary>${t('filtersBtn')}${filtered ? ' •' : ''}</summary>
+            <div class="sc-side-body">
+              <div class="grp"><h3>${t('fLevel')}</h3>
+                <div class="sc-tabs col">${chip('level', 'all', `${t('fAny')} · ${COURSES.length}`)}${LEVELS.map((lv) =>
+                  chip('level', lv.id, `${esc(tx(lv.title))} · ${COURSES.filter((c) => c.level === lv.id).length}`)).join('')}</div></div>
+              <div class="grp"><h3>${t('fTeach')}</h3>
+                <div class="sc-tabs">${chip('teach', 'all', t('fAny'))}${CONTENT_LANGS.map((x) => chip('teach', x, t(x === 'ru' ? 'fRu' : x === 'en' ? 'fEn' : 'fAr'))).join('')}</div></div>
+              <div class="grp"><h3>${t('fHas')}</h3>
+                <div class="sc-tabs col">${HAS.map(([id, k]) => `<button type="button" data-has="${id}" aria-pressed="${homeHas.has(id)}">${t(k)}</button>`).join('')}</div></div>
+              ${filtered ? `<button type="button" class="sc-reset" data-reset>${t('fReset')}</button>` : ''}
+              <div class="grp"><h3>${t('keywords')}</h3>
+                <div class="sc-keys">${KEYWORDS.slice(0, 8).map(key).join('')}</div>
+                <details class="more"><summary>${t('moreKeys', { n: KEYWORDS.length - 8 })}</summary><div class="sc-keys">${KEYWORDS.slice(8).map(key).join('')}</div></details></div>
+            </div>
+          </details>
+          <div class="sc-main">
+            <section class="sc-hero">
+              <h1>${t('heroTitle')}</h1>
+              <p>${t('heroText')}</p>
+              <p class="muted sc-line">${t('author')} · ${COURSES.length} ${t('sCourses')} · ${nLect} ${t('sLectures')} · ${WIDGETS.length} ${t('sWidgets')} · ${nMaterials} ${t('sMaterials')} · ${nSlides} ${t('sSlides')}</p>
+            </section>
+            ${sections || `<p class="sc-lead">${t('noCourses')}</p>`}
+            <h2 class="sc-h2">${t('library')}</h2>
+            <div class="sc-grid">
+              <a class="sc-card" style="--c:var(--accent-2)" href="#/library">
+                <span class="meta">${WIDGETS.length} ${t('sWidgets')}</span>
+                <h3>${t('library')}</h3>
+                <p>${t('libText')}</p>
+              </a>
+            </div>
           </div>
-        </section>
-        <h2 class="sc-h2">${t('quick')}</h2>
-        <div class="sc-keys sc-quick">${quick}</div>
-        <h2 class="sc-h2">${t('keywords')}</h2>
-        ${keyChips('')}
-        <div class="sc-filters">
-          <span class="muted">${t('fLevel')}:</span>
-          <div class="sc-tabs">${chip('level', 'all', t('fAny'))}${LEVELS.map((lv) => chip('level', lv.id, esc(tx(lv.title)))).join('')}</div>
-          <span class="muted">${t('fTeach')}:</span>
-          <div class="sc-tabs">${chip('teach', 'all', t('fAny'))}${CONTENT_LANGS.map((x) => chip('teach', x, t(x === 'ru' ? 'fRu' : x === 'en' ? 'fEn' : 'fAr'))).join('')}</div>
-        </div>
-        ${sections || `<p class="sc-lead">${t('noCourses')}</p>`}
-        <h2 class="sc-h2">${t('library')}</h2>
-        <div class="sc-grid">
-          <a class="sc-card" style="--c:var(--accent-2)" href="#/library">
-            <span class="meta">${WIDGETS.length} ${t('sWidgets')}</span>
-            <h3>${t('library')}</h3>
-            <p>${t('libText')}</p>
-          </a>
         </div>`;
+    }
+
+    const slidesOf = (c) => c.lectures.filter((l) => l.slides);
+    function viewSlides(c) {
+      const rows = slidesOf(c).map((l) => `<a class="sc-row" href="${l.slides}" target="_blank" rel="noopener">
+        <span class="num">${String(l.n).padStart(2, '0')}</span><span>${esc(tx(l.title))}</span>
+        <span class="badges"><span class="chip sld">${t('slidesOpen')} ↗</span></span></a>`).join('');
+      return `
+        <div class="sc-crumbs"><a href="#/">${t('courses')}</a> / <a href="#/course/${c.id}">${esc(tx(c.title))}</a> /</div>
+        <h1 class="sc-title">${t('slidesTitle')} · ${esc(tx(c.title))}</h1>
+        <p class="sc-lead">${t('slidesText')}</p>
+        <div class="sc-list">${rows}</div>`;
     }
 
     function viewCourse(c) {
       const rows = c.lectures.map((l) => {
         const b = [];
         if (l.url) b.push(`<span class="chip live">${t('chapter')}</span>`);
+        if (l.slides) b.push(`<span class="chip sld">${t('slidesChip')}</span>`);
         if (l.widgets && l.widgets.length) b.push(`<span class="chip wid">${t('widgetsN', { n: l.widgets.length })}</span>`);
         if (l.materials && l.materials.length) b.push(`<span class="chip mat">${t('materialsN', { n: l.materials.length })}</span>`);
         if (l.kind === 'lab') b.unshift(`<span class="chip">${t('lab')}</span>`);
@@ -319,8 +380,9 @@
         <h1 class="sc-title">${esc(tx(c.title))}</h1>
         <p class="sc-lead">${esc(tx(c.meta))} · ${esc(teachText(c))}</p>
         <p class="sc-lead">${esc(tx(c.about))}</p>
-        ${c.book || c.links ? `<div class="sc-keys">${c.book ? `<a class="sc-btn" href="${c.book}" target="_blank" rel="noopener">${t('openBook')}</a>` : ''}${
-          (c.links || []).map((x) => `<a class="sc-btn alt" href="${x.url}" target="_blank" rel="noopener">${esc(tx(x.title))}</a>`).join('')}</div>` : ''}
+        ${c.book || c.links || slidesOf(c).length ? `<div class="sc-keys">${c.book ? `<a class="sc-btn" href="${c.book}" target="_blank" rel="noopener">${t('openBook')}</a>` : ''}${
+          (c.links || []).map((x) => `<a class="sc-btn alt" href="${x.url}" target="_blank" rel="noopener">${esc(tx(x.title))}</a>`).join('')}${
+          slidesOf(c).length ? `<a class="sc-btn alt" href="#/slides/${c.id}">${t('slidesBtn', { n: slidesOf(c).length })}</a>` : ''}</div>` : ''}
         ${rows ? `<div class="sc-list">${rows}</div>` : `<p class="sc-lead">${t('lecturesSoon')}</p>`}
         ${(c.widgets || []).length ? `<h2 class="sc-h2">${t('courseWidgets')}</h2>${widgetCards(c.widgets)}` : ''}`;
     }
@@ -335,7 +397,8 @@
       return `
         <div class="sc-crumbs"><a href="#/">${t('courses')}</a> / <a href="#/course/${c.id}">${esc(tx(c.title))}</a> /</div>
         <h1 class="sc-title">${unit(c, l)}. ${esc(tx(l.title))}</h1>
-        ${l.url ? `<div><a class="sc-btn" href="${l.url}" target="_blank" rel="noopener">${t('openChapter')}</a></div>`
+        ${l.url || l.slides ? `<div class="sc-keys">${l.url ? `<a class="sc-btn" href="${l.url}" target="_blank" rel="noopener">${t('openChapter')}</a>` : ''}${
+            l.slides ? `<a class="sc-btn alt" href="${l.slides}" target="_blank" rel="noopener">${t('openSlides')}</a>` : ''}</div>`
                 : (hasVisual(l) ? (mats ? '' : `<p class="sc-lead">${t('chapterSoon')}</p>`) : `<p class="sc-lead">${t('noVisual')}</p>`)}
         ${mats ? `<h2 class="sc-h2">${t('lecMaterials')}</h2><div class="sc-list">${mats}</div>` : ''}
         ${cur ? `<h2 class="sc-h2">${t('lecWidgets')}</h2><div class="sc-tabs">${tabs}</div>
@@ -459,10 +522,11 @@
       else if (parts[0] === 'legal') html = viewLegal();
       else if (parts[0] === 'about') html = viewAbout(parts[1]);
       else if (parts[0] === 'widget' && widget(parts[1])) html = viewWidget(widget(parts[1]));
-      else if (parts[0] === 'course' || parts[0] === 'lecture') {
+      else if (parts[0] === 'course' || parts[0] === 'lecture' || parts[0] === 'slides') {
         const c = COURSES.find((x) => x.id === parts[1]);
         const l = c && parts[0] === 'lecture' ? c.lectures.find((x) => String(x.n) === parts[2]) : null;
         if (c && parts[0] === 'course') html = viewCourse(c);
+        else if (c && parts[0] === 'slides' && slidesOf(c).length) html = viewSlides(c);
         else if (c && l) html = viewLecture(c, l, parts[3]);
       }
       const view = document.getElementById('view');
@@ -472,6 +536,10 @@
       view.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => { location.hash = b.dataset.go; }));
       view.querySelectorAll('[data-level]').forEach((b) => b.addEventListener('click', () => { homeLevel = b.dataset.level; render(); }));
       view.querySelectorAll('[data-teach]').forEach((b) => b.addEventListener('click', () => { homeTeach = b.dataset.teach; render(); }));
+      view.querySelectorAll('[data-has]').forEach((b) => b.addEventListener('click', () => { const h = b.dataset.has; homeHas.has(h) ? homeHas.delete(h) : homeHas.add(h); render(); }));
+      view.querySelectorAll('[data-reset]').forEach((b) => b.addEventListener('click', () => { homeLevel = 'all'; homeTeach = 'all'; homeHas.clear(); render(); }));
+      const side = view.querySelector('.sc-side');
+      if (side) side.addEventListener('toggle', () => { sideOpen = side.open; });
       view.querySelectorAll('[data-topic]').forEach((b) => b.addEventListener('click', () => { libTopic = b.dataset.topic; render(); }));
       const libq = view.querySelector('#libq');
       if (libq) {
