@@ -137,6 +137,8 @@ window.SHOWCASE = (() => {
     about: { ru: 'Курс программирования на C и C++ для первого курса: от первой программы до указателей, памяти, файлов и применения языка в ИИ.',
              en: 'A first-year C/C++ course: from the first program to pointers, memory, files and how the language is used for AI.' },
     book: PROG,
+    links: [{ url: 'https://ali-mh-mansour.github.io/Programming-Course-Lectures/',
+              title: { ru: 'Полный текст лекций (книга) →', en: 'Full lecture texts (book) →' } }],
     lectures: progTitles.map(([ru, en], n) => ({ n, url: PROG + 'lecture-' + p2(n) + '.html', title: { ru, en },
       widgets: n === 13 ? ['of-kmeans-steps'] : undefined })),
   };

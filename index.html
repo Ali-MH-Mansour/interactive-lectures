@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Интерактивные учебные материалы</title>
+  <title>Intuitio — Интерактивные учебные материалы</title>
   <script>
     // theme before first paint: saved choice, else the system setting
     (function () {
@@ -14,7 +14,7 @@
       document.documentElement.setAttribute('data-theme', th);
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=20261209153047">
+  <link rel="stylesheet" href="styles.css?v=20261209174043">
   <style>
     /* Portal: courses → lectures → widgets. Dark tokens come from the library stylesheet; the light set is here. */
     :root[data-theme="light"] {
@@ -28,7 +28,8 @@
 
     .sc-top { position: sticky; inset-block-start: 0; z-index: 5; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
               padding: 10px 24px; background: var(--bg-elev); border-block-end: 1px solid var(--border); }
-    .sc-brand { font-weight: 700; color: var(--text); text-decoration: none; }
+    .sc-brand { font-weight: 800; font-size: 1.15rem; letter-spacing: 0.04em; color: var(--accent); text-decoration: none; }
+    .sc-btn.alt { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
     .sc-top a.nav { color: var(--text-muted); text-decoration: none; font-size: 0.92rem; }
     .sc-top a.nav:hover, .sc-top a.nav[aria-current="page"] { color: var(--accent); }
     .sc-search { flex: 1 1 220px; max-inline-size: 420px; margin-inline-start: auto; }
@@ -96,38 +97,39 @@
   <main class="sc-wrap" id="view"></main>
   <footer class="sc-footer" id="footer"></footer>
 
-  <script src="lib/of-explain.js?v=20261209153047"></script>
-  <script src="widgets/of-linear-fit/component.js?v=20261209153047"></script>
-  <script src="widgets/of-linear-fit/explain.js?v=20261209153047"></script>
-  <script src="widgets/of-gradient-descent-1d/component.js?v=20261209153047"></script>
-  <script src="widgets/of-gradient-descent-1d/explain.js?v=20261209153047"></script>
-  <script src="widgets/of-gd-linear-regression/component.js?v=20261209153047"></script>
-  <script src="widgets/of-gd-linear-regression/explain.js?v=20261209153047"></script>
-  <script src="widgets/of-single-neuron/component.js?v=20261209153047"></script>
-  <script src="widgets/of-single-neuron/explain.js?v=20261209153047"></script>
-  <script src="widgets/of-xor-problem/component.js?v=20261209153047"></script>
-  <script src="widgets/of-xor-problem/explain.js?v=20261209153047"></script>
-  <script src="widgets/of-mlp-forward/component.js?v=20261209153047"></script>
-  <script src="widgets/of-mlp-forward/explain.js?v=20261209153047"></script>
-  <script src="widgets/of-backprop-step/component.js?v=20261209153047"></script>
-  <script src="widgets/of-backprop-step/explain.js?v=20261209153047"></script>
-  <script src="widgets/of-kmeans-steps/component.js?v=20261209153047"></script>
-  <script src="widgets/of-kmeans-steps/explain.js?v=20261209153047"></script>
-  <script src="widgets/of-tokenizer/component.js?v=20261209153047"></script>
-  <script src="widgets/of-tokenizer/explain.js?v=20261209153047"></script>
-  <script src="widgets/of-bag-of-words/component.js?v=20261209153047"></script>
-  <script src="widgets/of-bag-of-words/explain.js?v=20261209153047"></script>
-  <script src="widgets/of-tfidf/component.js?v=20261209153047"></script>
-  <script src="widgets/of-tfidf/explain.js?v=20261209153047"></script>
-  <script src="widgets/of-word-embeddings/component.js?v=20261209153047"></script>
-  <script src="widgets/of-word-embeddings/explain.js?v=20261209153047"></script>
-  <script src="./data.js?v=20261209153047"></script>
+  <script src="lib/of-explain.js?v=20261209174043"></script>
+  <script src="widgets/of-linear-fit/component.js?v=20261209174043"></script>
+  <script src="widgets/of-linear-fit/explain.js?v=20261209174043"></script>
+  <script src="widgets/of-gradient-descent-1d/component.js?v=20261209174043"></script>
+  <script src="widgets/of-gradient-descent-1d/explain.js?v=20261209174043"></script>
+  <script src="widgets/of-gd-linear-regression/component.js?v=20261209174043"></script>
+  <script src="widgets/of-gd-linear-regression/explain.js?v=20261209174043"></script>
+  <script src="widgets/of-single-neuron/component.js?v=20261209174043"></script>
+  <script src="widgets/of-single-neuron/explain.js?v=20261209174043"></script>
+  <script src="widgets/of-xor-problem/component.js?v=20261209174043"></script>
+  <script src="widgets/of-xor-problem/explain.js?v=20261209174043"></script>
+  <script src="widgets/of-mlp-forward/component.js?v=20261209174043"></script>
+  <script src="widgets/of-mlp-forward/explain.js?v=20261209174043"></script>
+  <script src="widgets/of-backprop-step/component.js?v=20261209174043"></script>
+  <script src="widgets/of-backprop-step/explain.js?v=20261209174043"></script>
+  <script src="widgets/of-kmeans-steps/component.js?v=20261209174043"></script>
+  <script src="widgets/of-kmeans-steps/explain.js?v=20261209174043"></script>
+  <script src="widgets/of-tokenizer/component.js?v=20261209174043"></script>
+  <script src="widgets/of-tokenizer/explain.js?v=20261209174043"></script>
+  <script src="widgets/of-bag-of-words/component.js?v=20261209174043"></script>
+  <script src="widgets/of-bag-of-words/explain.js?v=20261209174043"></script>
+  <script src="widgets/of-tfidf/component.js?v=20261209174043"></script>
+  <script src="widgets/of-tfidf/explain.js?v=20261209174043"></script>
+  <script src="widgets/of-word-embeddings/component.js?v=20261209174043"></script>
+  <script src="widgets/of-word-embeddings/explain.js?v=20261209174043"></script>
+  <script src="./data.js?v=20261209174043"></script>
   <script>
     // Routes (hash): #/  · #/course/<id> · #/lecture/<course>/<n>[/<widget>] · #/library · #/widget/<id>
     // A non-empty search box replaces the current view with the search results.
     const { LEVELS, WIDGETS, TOPICS, KEYWORDS, COURSES } = window.SHOWCASE;
     const UI = {
-      brand:    { ru: 'Интерактивные учебные материалы', en: 'Interactive teaching materials' },
+      brand:    { ru: 'Intuitio', en: 'Intuitio' },
+      tagline:  { ru: 'Интерактивные учебные материалы', en: 'Interactive teaching materials' },
       courses:  { ru: 'Курсы', en: 'Courses' },
       library:  { ru: 'Библиотека виджетов', en: 'Widget library' },
       heroTitle:{ ru: 'Лекции, которые можно потрогать', en: 'Lectures you can play with' },
@@ -259,6 +261,7 @@
         + `<a class="chip" href="#/library">${t('library')}</a>`;
       return `
         <section class="sc-hero">
+          <p class="sc-h2" style="margin:0 0 6px">Intuitio · ${t('tagline')}</p>
           <h1>${t('heroTitle')}</h1>
           <p>${t('heroText')}</p>
           <p class="muted" style="margin-block-start:8px;font-size:.85rem">${t('author')}</p>
@@ -306,7 +309,8 @@
         <h1 class="sc-title">${esc(tx(c.title))}</h1>
         <p class="sc-lead">${esc(tx(c.meta))} · ${esc(teachText(c))}</p>
         <p class="sc-lead">${esc(tx(c.about))}</p>
-        ${c.book ? `<div><a class="sc-btn" href="${c.book}" target="_blank" rel="noopener">${t('openBook')}</a></div>` : ''}
+        ${c.book || c.links ? `<div class="sc-keys">${c.book ? `<a class="sc-btn" href="${c.book}" target="_blank" rel="noopener">${t('openBook')}</a>` : ''}${
+          (c.links || []).map((x) => `<a class="sc-btn alt" href="${x.url}" target="_blank" rel="noopener">${esc(tx(x.title))}</a>`).join('')}</div>` : ''}
         ${rows ? `<div class="sc-list">${rows}</div>` : `<p class="sc-lead">${t('lecturesSoon')}</p>`}
         ${(c.widgets || []).length ? `<h2 class="sc-h2">${t('courseWidgets')}</h2>${widgetCards(c.widgets)}` : ''}`;
     }
@@ -448,7 +452,7 @@
       const dark = document.documentElement.getAttribute('data-theme') !== 'light';
       const lib = !q && (parts[0] === 'library' || parts[0] === 'widget');
       document.documentElement.lang = lang;
-      document.title = t('brand');
+      document.title = `${t('brand')} — ${t('tagline')}`;
       document.getElementById('brand').textContent = t('brand');
       document.getElementById('nav-courses').textContent = t('courses');
       document.getElementById('nav-library').textContent = t('library');
