@@ -22,7 +22,7 @@ window.SHOWCASE_AR = {
     fLevel: 'المستوى', fTeach: 'لغة المواد',
     fAny: 'الكل', fRu: 'الروسية', fEn: 'الإنجليزية', fAr: 'العربية',
     matLang: 'المواد: {l}',
-    legal: 'حقوق النشر', about: 'عن المؤلفين', publications: 'المنشورات', quick: 'انتقال سريع',
+    legal: 'حقوق النشر', about: 'أعضاء المنصة', publications: 'المنشورات', quick: 'انتقال سريع',
     noCourses: 'لا توجد مقررات بهذه الخيارات.',
     libSearch: 'ابحث في الودجت…', libFind: 'بحث', libTopic: 'القسم', libAll: 'كل المواضيع', libNone: 'لم يُعثر على ودجت.',
     chapter: 'فصل تفاعلي',

@@ -9,11 +9,11 @@ window.SHOWCASE_PUBS = {
     juman: { ru: 'Мохаммад Жуман Хуссайн', en: 'Juman Hussein Mohammad', ar: 'جمان حسين محمد' },
   },
   ui: {
-    ru: { title: 'Публикации', lead: 'Научные публикации авторов портала: {n}.', author: 'Автор', all: 'Все публикации',
+    ru: { title: 'Публикации', lead: 'Научные публикации участников платформы: {n}.', author: 'Автор', all: 'Все публикации',
           journal: 'Страница издания', read: 'Читать полный текст', none: 'Публикации будут добавлены позже.' },
-    en: { title: 'Publications', lead: 'Research publications by the authors of this portal: {n}.', author: 'Author', all: 'All publications',
+    en: { title: 'Publications', lead: 'Research publications by the members of this platform: {n}.', author: 'Author', all: 'All publications',
           journal: 'Publisher page', read: 'Read the full text', none: 'Publications will be added later.' },
-    ar: { title: 'المنشورات', lead: 'المنشورات العلمية لمؤلفي هذه المنصة: {n}.', author: 'المؤلف', all: 'كل المنشورات',
+    ar: { title: 'المنشورات', lead: 'المنشورات العلمية لأعضاء هذه المنصة: {n}.', author: 'المؤلف', all: 'كل المنشورات',
           journal: 'صفحة الناشر', read: 'اقرأ النص الكامل', none: 'ستُضاف المنشورات لاحقًا.' },
   },
   list: [

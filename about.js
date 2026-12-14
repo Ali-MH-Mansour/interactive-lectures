@@ -3,9 +3,9 @@
 // Each language is a separate view (#/about/ru, #/about/en, #/about/ar). Publications are on their own page (publications.js).
 window.SHOWCASE_ABOUT = {
   ui: {
-    ru: { label: 'Русский', title: 'Об авторах', people: 'Авторы', lang: 'Язык страницы', pubs: 'Публикации →' },
-    en: { label: 'English', title: 'About', people: 'People', lang: 'Page language', pubs: 'Publications →' },
-    ar: { label: 'العربية', title: 'عن المؤلفين', people: 'المؤلفون', lang: 'لغة الصفحة', pubs: 'المنشورات ←', rtl: true },
+    ru: { label: 'Русский', title: 'Участники платформы', people: 'Участники', lang: 'Язык страницы', pubs: 'Публикации →' },
+    en: { label: 'English', title: 'Platform members', people: 'Members', lang: 'Page language', pubs: 'Publications →' },
+    ar: { label: 'العربية', title: 'أعضاء المنصة', people: 'الأعضاء', lang: 'لغة الصفحة', pubs: 'المنشورات ←', rtl: true },
   },
   people: [
     { id: 'ali', photo: 'assets/author.png',
@@ -72,28 +72,25 @@ window.SHOWCASE_ABOUT = {
     { id: 'juman', photo: '', initials: { ru: 'Ж', en: 'J', ar: 'ج' }, links: [],
       ru: {
         name: 'Мохаммад Жуман Хуссайн',
-        role: 'Соавтор платформы Intuitio',
         sections: [
           ['О себе', [
-            'Принимала участие в создании этой платформы. Подробная информация о научной и преподавательской деятельности, а также работы будут добавлены позже.',
+            'Информация о научной и преподавательской деятельности, а также работы будут добавлены позже.',
           ]],
         ],
       },
       en: {
         name: 'Juman Hussein Mohammad',
-        role: 'Co-author of the Intuitio platform',
         sections: [
           ['About', [
-            'Took part in building this platform. Details of her research and teaching, and her works, will be added later.',
+            'Details of her research and teaching, and her works, will be added later.',
           ]],
         ],
       },
       ar: {
         name: 'جمان حسين محمد',
-        role: 'شاركت في بناء منصة Intuitio',
         sections: [
           ['نبذة', [
-            'ساهمت في بناء هذه المنصة. ستُضاف لاحقًا معلومات عن نشاطها العلمي والتدريسي وأعمالها.',
+            'ستُضاف لاحقًا معلومات عن نشاطها العلمي والتدريسي وأعمالها.',
           ]],
         ],
       },
