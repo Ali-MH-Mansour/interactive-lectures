@@ -69,7 +69,7 @@ window.SHOWCASE_ABOUT = {
       },
     },
     // Her profile, publications and works are to be added; until then the page shows a short placeholder.
-    { id: 'juman', photo: '', initials: { ru: 'Ж', en: 'J', ar: 'ج' }, links: [],
+    { id: 'juman', photo: 'assets/juman.jpg', initials: { ru: 'Ж', en: 'J', ar: 'ج' }, links: [],
       ru: {
         name: 'Мохаммад Жуман Хуссайн',
         sections: [
