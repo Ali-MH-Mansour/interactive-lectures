@@ -68,14 +68,24 @@ window.SHOWCASE_ABOUT = {
         ],
       },
     },
-    // Her profile, publications and works are to be added; until then the page shows a short placeholder.
     { id: 'juman', photo: 'assets/juman.jpg', initials: { ru: 'Ж', en: 'J', ar: 'ج' }, links: [],
       ru: {
         name: 'Мохаммад Жуман Хуссайн',
         sections: [
           ['О себе', [
-            '17 декабря 2026 года защитила диссертацию на соискание учёной степени кандидата технических наук по специальности 1.2.1 «Искусственный интеллект и машинное обучение».',
-            'Информация о научной и преподавательской деятельности, а также работы будут добавлены позже.',
+            '17 декабря 2026 года защитила диссертацию «Модель, метод и алгоритмы веб-инженерии для интеллектуальной персонализации контента веб-сайтов» на соискание учёной степени кандидата технических наук по специальности 1.2.1 «Искусственный интеллект и машинное обучение». Научный руководитель – доктор технических наук Ю. А. Кравченко.',
+            'В 2019 году с отличием окончила магистратуру Донского государственного технического университета по направлению «Информационные системы и технологии», в 2023 году – аспирантуру Южного федерального университета с квалификацией «Исследователь. Преподаватель-исследователь».',
+          ]],
+          ['Область научных интересов', [
+            'Обработка естественного языка (NLP); извлечение ключевых фраз; устранение неоднозначности смысла слов; автоматическое построение онтологий; онтологическое моделирование интересов пользователя; персонализация контента веб-сайтов и поиска; большие языковые модели.',
+          ]],
+          ['Научные результаты', [
+            'В диссертации предложены метод извлечения ключевых фраз FBKE, алгоритм устранения неоднозначности смысла слов Lesk-SBERT, онтологическая модель интересов пользователя и алгоритм персонализированного поиска веб-сайтов.',
+            'По теме диссертации опубликовано 17 научных работ: 4 статьи в изданиях из перечня ВАК, 3 – в изданиях, индексируемых Scopus и Web of Science, и 10 – в трудах конгрессов и конференций. Получены 2 свидетельства о государственной регистрации программ для ЭВМ.',
+            'Результаты внедрены в ИТ-компании ООО «Ит-Эффект» и используются в учебном процессе ИКТИБ ЮФУ.',
+          ]],
+          ['Участие в конференциях', [
+            'Результаты исследований представлены на международных и всероссийских конференциях, в том числе RusAutoCon (Сочи, 2023), UCIENCIA (Гавана, 2023 и 2025), «Технологии разработки информационных систем» (Таганрог, 2022) и «Информационные технологии, системный анализ и управление» (Таганрог).',
           ]],
         ],
       },
@@ -83,8 +93,19 @@ window.SHOWCASE_ABOUT = {
         name: 'Juman Hussein Mohammad',
         sections: [
           ['About', [
-            'On 17 December 2026 she defended her dissertation for the degree of Candidate of Technical Sciences (PhD) in speciality 1.2.1 “Artificial Intelligence and Machine Learning”.',
-            'Details of her research and teaching, and her works, will be added later.',
+            'On 17 December 2026 she defended her dissertation, “Model, Method and Algorithms of Web Engineering for Intelligent Personalization of Website Content”, for the degree of Candidate of Technical Sciences (PhD) in speciality 1.2.1 “Artificial Intelligence and Machine Learning”. Her supervisor was Yury Kravchenko, Doctor of Technical Sciences.',
+            'She received a master’s degree with honours in Information Systems and Technologies from Don State Technical University in 2019, and completed postgraduate studies at Southern Federal University in 2023 with the qualification of Researcher and Lecturer-Researcher.',
+          ]],
+          ['Research interests', [
+            'Natural language processing (NLP); key-phrase extraction; word sense disambiguation; automatic ontology construction; ontological modelling of user interests; personalization of website content and search; large language models.',
+          ]],
+          ['Research results', [
+            'Her dissertation proposes the FBKE key-phrase extraction method, the Lesk-SBERT word sense disambiguation algorithm, an ontological model of user interests, and an algorithm for personalized website search.',
+            'She has published 17 works on the topic of the dissertation: 4 articles in journals from the list of the Higher Attestation Commission, 3 in publications indexed by Scopus and Web of Science, and 10 in the proceedings of congresses and conferences. She also holds 2 certificates of state registration of computer programs.',
+            'The results have been put into use at the IT company It-Effect and are used in teaching at ICTIS, Southern Federal University.',
+          ]],
+          ['Conferences', [
+            'Her research has been presented at international and Russian conferences, including RusAutoCon (Sochi, 2023), UCIENCIA (Havana, 2023 and 2025), Technologies of Information Systems Development (Taganrog, 2022), and Information Technologies, System Analysis and Control (Taganrog).',
           ]],
         ],
       },
@@ -92,8 +113,19 @@ window.SHOWCASE_ABOUT = {
         name: 'جمان حسين محمد',
         sections: [
           ['نبذة', [
-            'دافعت في 17 ديسمبر 2026 عن أطروحتها لنيل درجة مرشّح العلوم التقنية (دكتوراه) في الاختصاص 1.2.1 «الذكاء الاصطناعي وتعلّم الآلة».',
-            'ستُضاف لاحقًا معلومات عن نشاطها العلمي والتدريسي وأعمالها.',
+            'دافعت في 17 ديسمبر 2026 عن أطروحتها «نموذج وطريقة وخوارزميات في هندسة الويب للتخصيص الذكي لمحتوى المواقع» لنيل درجة مرشّح العلوم التقنية (دكتوراه) في الاختصاص 1.2.1 «الذكاء الاصطناعي وتعلّم الآلة»، بإشراف الدكتور في العلوم التقنية يوري كرافتشينكو.',
+            'نالت درجة الماجستير بامتياز من جامعة الدون التقنية الحكومية عام 2019 في اختصاص «نظم وتقنيات المعلومات»، وأنهت الدراسات العليا في الجامعة الفيدرالية الجنوبية عام 2023 بمؤهل «باحث، مدرّس باحث».',
+          ]],
+          ['الاهتمامات البحثية', [
+            'معالجة اللغة الطبيعية (NLP)؛ استخراج العبارات المفتاحية؛ إزالة التباس معاني الكلمات؛ البناء الآلي للأنطولوجيات؛ النمذجة الأنطولوجية لاهتمامات المستخدم؛ تخصيص محتوى المواقع والبحث؛ النماذج اللغوية الكبيرة.',
+          ]],
+          ['النتائج العلمية', [
+            'قدّمت في أطروحتها طريقة FBKE لاستخراج العبارات المفتاحية، وخوارزمية Lesk-SBERT لإزالة التباس معاني الكلمات، ونموذجًا أنطولوجيًا لاهتمامات المستخدم، وخوارزمية للبحث المخصّص عن المواقع.',
+            'نشرت في موضوع الأطروحة 17 عملًا علميًا: 4 مقالات في مجلات قائمة الهيئة العليا للتصديق (ВАК)، و3 في منشورات مفهرسة في Scopus و Web of Science، و10 في أعمال المؤتمرات. ولديها شهادتا تسجيل حكومي لبرامج حاسوبية.',
+            'طُبّقت النتائج في شركة تقنية المعلومات «Ит-Эффект»، وتُستخدم في التدريس في معهد تقنيات الحاسوب وأمن المعلومات بالجامعة الفيدرالية الجنوبية.',
+          ]],
+          ['المشاركة في المؤتمرات', [
+            'عُرضت أبحاثها في مؤتمرات دولية وروسية، منها RusAutoCon (سوتشي، 2023)، و UCIENCIA (هافانا، 2023 و2025)، و«تقنيات تطوير نظم المعلومات» (تاغانروغ، 2022)، و«تقنيات المعلومات وتحليل النظم والتحكم» (تاغانروغ).',
           ]],
         ],
       },
