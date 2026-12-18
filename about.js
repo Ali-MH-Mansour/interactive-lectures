@@ -74,6 +74,7 @@ window.SHOWCASE_ABOUT = {
         name: 'Мохаммад Жуман Хуссайн',
         sections: [
           ['О себе', [
+            '17 декабря 2026 года защитила диссертацию на соискание учёной степени кандидата технических наук по специальности 1.2.1 «Искусственный интеллект и машинное обучение».',
             'Информация о научной и преподавательской деятельности, а также работы будут добавлены позже.',
           ]],
         ],
@@ -82,6 +83,7 @@ window.SHOWCASE_ABOUT = {
         name: 'Juman Hussein Mohammad',
         sections: [
           ['About', [
+            'On 17 December 2026 she defended her dissertation for the degree of Candidate of Technical Sciences (PhD) in speciality 1.2.1 “Artificial Intelligence and Machine Learning”.',
             'Details of her research and teaching, and her works, will be added later.',
           ]],
         ],
@@ -90,6 +92,7 @@ window.SHOWCASE_ABOUT = {
         name: 'جمان حسين محمد',
         sections: [
           ['نبذة', [
+            'دافعت في 17 ديسمبر 2026 عن أطروحتها لنيل درجة مرشّح العلوم التقنية (دكتوراه) في الاختصاص 1.2.1 «الذكاء الاصطناعي وتعلّم الآلة».',
             'ستُضاف لاحقًا معلومات عن نشاطها العلمي والتدريسي وأعمالها.',
           ]],
         ],
