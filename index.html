@@ -14,7 +14,7 @@
       document.documentElement.setAttribute('data-theme', th);
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=20261220100000">
+  <link rel="stylesheet" href="styles.css?v=20261221100000">
   <style>
     /* Portal: courses → lectures → widgets. Dark tokens come from the library stylesheet; the light set is here. */
     :root[data-theme="light"] {
@@ -208,6 +208,37 @@
     .mk-card .meta { font-size: .82rem; color: var(--text-muted); }
     .mk-card .foot { margin-block-start: auto; padding-block-start: 6px; font-size: .86rem; color: var(--text); }
     @media (max-width: 900px) { .mk { gap: 44px; } .mk-hero { grid-template-columns: minmax(0, 1fr); gap: 28px; } .sc-wrap:has(> .mk) { padding: 28px 16px 48px; } .mk-play { padding: 14px; } }
+    /* lecture reader */
+    .lx-toc { display: grid; gap: 2px; }
+    .lx-toc .lx-course { display: block; margin-block-end: 10px; font-weight: 700; line-height: 1.35; color: var(--text); text-decoration: none; }
+    .lx-toc .lx-course:hover { color: var(--link); }
+    .lx-item { display: grid; grid-template-columns: 2.2em 1fr; gap: 6px; padding: 7px 8px; border-radius: 8px; color: var(--text); text-decoration: none; font-size: .9rem; line-height: 1.35; }
+    .lx-item .n { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+    .lx-item:hover { background: var(--ui-dim); }
+    .lx-item[aria-current="page"] { background: var(--ui); color: var(--ui-fg); }
+    .lx-item[aria-current="page"] .n { color: inherit; }
+    .lx-item.empty:not([aria-current]) { color: var(--text-muted); }
+    .lx-meta { margin: 0; font-size: .88rem; color: var(--text-muted); }
+    .lx-main h1 { margin: 2px 0 0; font-size: clamp(1.4rem, 2.4vw, 1.9rem); line-height: 1.25; }
+    .lx-tabs { display: flex; flex-wrap: wrap; gap: 4px; border-block-end: 1px solid var(--border); margin-block-start: 6px; }
+    .lx-tabs button { border: 0; border-radius: 0; background: none; padding: 10px 14px; color: var(--text-muted); border-block-end: 2px solid transparent; margin-block-end: -1px; font-size: .95rem; }
+    .lx-tabs button:hover { color: var(--text); border-color: transparent; border-block-end-color: var(--border); }
+    .lx-tabs button[aria-selected="true"] { color: var(--text); border-block-end-color: var(--btn); font-weight: 600; }
+    .lx-frame { position: relative; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .lx-frame iframe { display: block; inline-size: 100%; block-size: max(520px, calc(100vh - var(--top-h, 57px) - 230px)); border: 0; background: #fff; }
+    .lx-frame.deck iframe { block-size: auto; aspect-ratio: 16 / 9; background: #000; }
+    .lx-frame:fullscreen iframe { block-size: 100%; aspect-ratio: auto; }
+    .lx-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; font-size: .9rem; color: var(--text-muted); }
+    .lx-bar a { color: var(--link); }
+    .lx-bar button { font-size: .88rem; }
+    .lx-empty { padding: 48px 24px; text-align: center; color: var(--text-muted); background: var(--bg-card); border: 1px dashed var(--border); border-radius: 12px; }
+    .lx-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-block-start: 10px; }
+    .lx-nav a { display: grid; gap: 4px; padding: 14px 16px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; color: inherit; text-decoration: none; }
+    .lx-nav a:hover { border-color: var(--text-muted); }
+    .lx-nav a.next { text-align: end; grid-column: 2; }
+    .lx-nav small { color: var(--text-muted); font-size: .82rem; }
+    .lx-nav b { font-weight: 600; line-height: 1.35; }
+    @media (max-width: 640px) { .lx-nav { grid-template-columns: 1fr; } .lx-nav a.next { grid-column: 1; } .lx-tabs button { padding: 9px 10px; } }
     @media (prefers-reduced-motion: reduce) { .mk-card, .mk-grip::before { transition: none; } .mk-card:hover { transform: none; } }
   </style>
 </head>
@@ -229,59 +260,59 @@
   <main class="sc-wrap" id="view"></main>
   <footer class="sc-footer" id="footer"></footer>
 
-  <script src="lib/of-explain.js?v=20261220100000"></script>
-  <script src="widgets/of-linear-fit/component.js?v=20261220100000"></script>
-  <script src="widgets/of-linear-fit/explain.js?v=20261220100000"></script>
-  <script src="widgets/of-gradient-descent-1d/component.js?v=20261220100000"></script>
-  <script src="widgets/of-gradient-descent-1d/explain.js?v=20261220100000"></script>
-  <script src="widgets/of-gd-linear-regression/component.js?v=20261220100000"></script>
-  <script src="widgets/of-gd-linear-regression/explain.js?v=20261220100000"></script>
-  <script src="widgets/of-single-neuron/component.js?v=20261220100000"></script>
-  <script src="widgets/of-single-neuron/explain.js?v=20261220100000"></script>
-  <script src="widgets/of-xor-problem/component.js?v=20261220100000"></script>
-  <script src="widgets/of-xor-problem/explain.js?v=20261220100000"></script>
-  <script src="widgets/of-mlp-forward/component.js?v=20261220100000"></script>
-  <script src="widgets/of-mlp-forward/explain.js?v=20261220100000"></script>
-  <script src="widgets/of-backprop-step/component.js?v=20261220100000"></script>
-  <script src="widgets/of-backprop-step/explain.js?v=20261220100000"></script>
-  <script src="widgets/of-kmeans-steps/component.js?v=20261220100000"></script>
-  <script src="widgets/of-kmeans-steps/explain.js?v=20261220100000"></script>
-  <script src="widgets/of-tokenizer/component.js?v=20261220100000"></script>
-  <script src="widgets/of-tokenizer/explain.js?v=20261220100000"></script>
-  <script src="widgets/of-bag-of-words/component.js?v=20261220100000"></script>
-  <script src="widgets/of-bag-of-words/explain.js?v=20261220100000"></script>
-  <script src="widgets/of-tfidf/component.js?v=20261220100000"></script>
-  <script src="widgets/of-tfidf/explain.js?v=20261220100000"></script>
-  <script src="widgets/of-word-embeddings/component.js?v=20261220100000"></script>
-  <script src="widgets/of-word-embeddings/explain.js?v=20261220100000"></script>
-  <script src="widgets/of-conv-filter/component.js?v=20261220100000"></script>
-  <script src="widgets/of-conv-filter/explain.js?v=20261220100000"></script>
-  <script src="widgets/of-pooling/component.js?v=20261220100000"></script>
-  <script src="widgets/of-pooling/explain.js?v=20261220100000"></script>
-  <script src="widgets/of-cnn-layers/component.js?v=20261220100000"></script>
-  <script src="widgets/of-cnn-layers/explain.js?v=20261220100000"></script>
-  <script src="widgets/of-feature-hierarchy/component.js?v=20261220100000"></script>
-  <script src="widgets/of-feature-hierarchy/explain.js?v=20261220100000"></script>
-  <script src="widgets/of-rnn-unrolled/component.js?v=20261220100000"></script>
-  <script src="widgets/of-rnn-unrolled/explain.js?v=20261220100000"></script>
-  <script src="widgets/of-vanishing-gradient/component.js?v=20261220100000"></script>
-  <script src="widgets/of-vanishing-gradient/explain.js?v=20261220100000"></script>
-  <script src="widgets/of-lstm-gates/component.js?v=20261220100000"></script>
-  <script src="widgets/of-lstm-gates/explain.js?v=20261220100000"></script>
-  <script src="widgets/of-logistic-regression/component.js?v=20261220100000"></script>
-  <script src="widgets/of-logistic-regression/explain.js?v=20261220100000"></script>
-  <script src="widgets/of-naive-bayes/component.js?v=20261220100000"></script>
-  <script src="widgets/of-naive-bayes/explain.js?v=20261220100000"></script>
-  <script src="widgets/of-tree-split/component.js?v=20261220100000"></script>
-  <script src="widgets/of-tree-split/explain.js?v=20261220100000"></script>
-  <script src="widgets/of-confusion-matrix/component.js?v=20261220100000"></script>
-  <script src="widgets/of-confusion-matrix/explain.js?v=20261220100000"></script>
-  <script src="widgets/of-quantization/component.js?v=20261220100000"></script>
-  <script src="widgets/of-quantization/explain.js?v=20261220100000"></script>
-  <script src="./data.js?v=20261220100000"></script>
-  <script src="./about.js?v=20261220100000"></script>
-  <script src="./publications.js?v=20261220100000"></script>
-  <script src="./i18n-ar.js?v=20261220100000"></script>
+  <script src="lib/of-explain.js?v=20261221100000"></script>
+  <script src="widgets/of-linear-fit/component.js?v=20261221100000"></script>
+  <script src="widgets/of-linear-fit/explain.js?v=20261221100000"></script>
+  <script src="widgets/of-gradient-descent-1d/component.js?v=20261221100000"></script>
+  <script src="widgets/of-gradient-descent-1d/explain.js?v=20261221100000"></script>
+  <script src="widgets/of-gd-linear-regression/component.js?v=20261221100000"></script>
+  <script src="widgets/of-gd-linear-regression/explain.js?v=20261221100000"></script>
+  <script src="widgets/of-single-neuron/component.js?v=20261221100000"></script>
+  <script src="widgets/of-single-neuron/explain.js?v=20261221100000"></script>
+  <script src="widgets/of-xor-problem/component.js?v=20261221100000"></script>
+  <script src="widgets/of-xor-problem/explain.js?v=20261221100000"></script>
+  <script src="widgets/of-mlp-forward/component.js?v=20261221100000"></script>
+  <script src="widgets/of-mlp-forward/explain.js?v=20261221100000"></script>
+  <script src="widgets/of-backprop-step/component.js?v=20261221100000"></script>
+  <script src="widgets/of-backprop-step/explain.js?v=20261221100000"></script>
+  <script src="widgets/of-kmeans-steps/component.js?v=20261221100000"></script>
+  <script src="widgets/of-kmeans-steps/explain.js?v=20261221100000"></script>
+  <script src="widgets/of-tokenizer/component.js?v=20261221100000"></script>
+  <script src="widgets/of-tokenizer/explain.js?v=20261221100000"></script>
+  <script src="widgets/of-bag-of-words/component.js?v=20261221100000"></script>
+  <script src="widgets/of-bag-of-words/explain.js?v=20261221100000"></script>
+  <script src="widgets/of-tfidf/component.js?v=20261221100000"></script>
+  <script src="widgets/of-tfidf/explain.js?v=20261221100000"></script>
+  <script src="widgets/of-word-embeddings/component.js?v=20261221100000"></script>
+  <script src="widgets/of-word-embeddings/explain.js?v=20261221100000"></script>
+  <script src="widgets/of-conv-filter/component.js?v=20261221100000"></script>
+  <script src="widgets/of-conv-filter/explain.js?v=20261221100000"></script>
+  <script src="widgets/of-pooling/component.js?v=20261221100000"></script>
+  <script src="widgets/of-pooling/explain.js?v=20261221100000"></script>
+  <script src="widgets/of-cnn-layers/component.js?v=20261221100000"></script>
+  <script src="widgets/of-cnn-layers/explain.js?v=20261221100000"></script>
+  <script src="widgets/of-feature-hierarchy/component.js?v=20261221100000"></script>
+  <script src="widgets/of-feature-hierarchy/explain.js?v=20261221100000"></script>
+  <script src="widgets/of-rnn-unrolled/component.js?v=20261221100000"></script>
+  <script src="widgets/of-rnn-unrolled/explain.js?v=20261221100000"></script>
+  <script src="widgets/of-vanishing-gradient/component.js?v=20261221100000"></script>
+  <script src="widgets/of-vanishing-gradient/explain.js?v=20261221100000"></script>
+  <script src="widgets/of-lstm-gates/component.js?v=20261221100000"></script>
+  <script src="widgets/of-lstm-gates/explain.js?v=20261221100000"></script>
+  <script src="widgets/of-logistic-regression/component.js?v=20261221100000"></script>
+  <script src="widgets/of-logistic-regression/explain.js?v=20261221100000"></script>
+  <script src="widgets/of-naive-bayes/component.js?v=20261221100000"></script>
+  <script src="widgets/of-naive-bayes/explain.js?v=20261221100000"></script>
+  <script src="widgets/of-tree-split/component.js?v=20261221100000"></script>
+  <script src="widgets/of-tree-split/explain.js?v=20261221100000"></script>
+  <script src="widgets/of-confusion-matrix/component.js?v=20261221100000"></script>
+  <script src="widgets/of-confusion-matrix/explain.js?v=20261221100000"></script>
+  <script src="widgets/of-quantization/component.js?v=20261221100000"></script>
+  <script src="widgets/of-quantization/explain.js?v=20261221100000"></script>
+  <script src="./data.js?v=20261221100000"></script>
+  <script src="./about.js?v=20261221100000"></script>
+  <script src="./publications.js?v=20261221100000"></script>
+  <script src="./i18n-ar.js?v=20261221100000"></script>
   <script>
     // Routes (hash): #/  · #/course/<id> · #/lecture/<course>/<n>[/<widget>] · #/library · #/widget/<id>
     // A non-empty search box replaces the current view with the search results.
@@ -373,6 +404,20 @@
       tryH:   { ru: 'Попробуйте прямо сейчас', en: 'Try one now', ar: 'جرّب الآن' },
       w:      { ru: 'Наклон w', en: 'Slope w', ar: 'الميل w' }, b: { ru: 'Сдвиг b', en: 'Shift b', ar: 'الإزاحة b' },
     };
+    Object.assign(MK, {
+      tChapter: { ru: 'Интерактивная глава', en: 'Interactive chapter', ar: 'الفصل التفاعلي' },
+      tSlides:  { ru: 'Слайды', en: 'Slides', ar: 'الشرائح' },
+      tAr:      { ru: 'Текст на арабском', en: 'Arabic text', ar: 'النص العربي' },
+      tWidgets: { ru: 'Виджеты', en: 'Widgets', ar: 'الودجات' },
+      tPages:   { ru: 'Интерактивные страницы', en: 'Interactive pages', ar: 'صفحات تفاعلية' },
+      newTab:   { ru: 'Открыть в новой вкладке ↗', en: 'Open in a new tab ↗', ar: 'افتح في نافذة جديدة ↗' },
+      full:     { ru: 'На весь экран', en: 'Full screen', ar: 'ملء الشاشة' },
+      prev:     { ru: '← Предыдущая', en: '← Previous', ar: 'السابقة →' },
+      next:     { ru: 'Следующая →', en: 'Next →', ar: 'التالية ←' },
+      of:       { ru: '{n} из {m}', en: '{n} of {m}', ar: '{n} من {m}' },
+      toc:      { ru: 'Лекции курса', en: 'Lectures of the course', ar: 'محاضرات المقرر' },
+      empty:    { ru: 'Материалы этой лекции готовятся.', en: 'The materials of this lecture are in preparation.', ar: 'مواد هذه المحاضرة قيد الإعداد.' },
+    });
     const mk = (k) => MK[k][lang];
     const COURSE_PIC = { 'cs-ai': 'of-xor-problem', 'gen-ai': 'of-mlp-forward', nlp: 'of-tfidf', 'ai-solutions': 'of-gradient-descent-1d', knowledge: 'of-word-embeddings' };
     const PICKS = ['of-tree-split', 'of-kmeans-steps', 'of-naive-bayes', 'of-single-neuron', 'of-cnn-layers', 'of-conv-filter'];
@@ -566,23 +611,42 @@
         ${(c.widgets || []).length ? `<h2 class="sc-h2">${t('courseWidgets')}</h2>${widgetCards(c.widgets)}` : ''}`;
     }
 
-    function viewLecture(c, l, wid) {
+    const lecHas = (l) => Boolean(l.url || l.slides || l.ar || (l.widgets || []).length || (l.materials || []).length);
+    function viewLecture(c, l, sel) {
       const ws = (l.widgets || []).map(widget).filter(Boolean);
-      const cur = ws.find((w) => w.id === wid) || ws[0];
-      const tabs = ws.map((w) => `<button type="button" data-go="#/lecture/${c.id}/${l.n}/${w.id}" aria-pressed="${w === cur}">${esc(tx(w.title))}</button>`).join('');
-      const mats = (l.materials || []).map((x) => x.url
+      const kinds = [l.url && 'chapter', l.slides && 'slides', ws.length && 'widgets', (l.materials || []).length && 'pages', l.ar && 'ar'].filter(Boolean);
+      const cur = ws.find((w) => w.id === sel) || ws[0];
+      const tab = kinds.includes(sel) ? sel : ws.some((w) => w.id === sel) ? 'widgets' : (lang === 'ar' && l.ar ? 'ar' : kinds[0]);
+      const label = { chapter: mk('tChapter'), slides: mk('tSlides'), ar: mk('tAr'), widgets: `${mk('tWidgets')} · ${ws.length}`, pages: `${mk('tPages')} · ${(l.materials || []).length}` };
+      const base = `#/lecture/${c.id}/${l.n}`;
+      const frame = (src, deck) => `<div class="lx-frame${deck ? ' deck' : ''}" id="lx-frame"><iframe src="${src}" title="${esc(label[tab])}" allow="fullscreen" allowfullscreen></iframe></div>
+        <div class="lx-bar"><a href="${src}" target="_blank" rel="noopener">${mk('newTab')}</a><button type="button" data-lxfull>${mk('full')}</button></div>`;
+      let body = `<div class="lx-empty">${mk('empty')}</div>`;
+      if (tab === 'chapter') body = frame(l.url);
+      else if (tab === 'slides') body = frame(l.slides, true);
+      else if (tab === 'ar') body = frame(l.ar);
+      else if (tab === 'pages') body = `<div class="sc-list">${(l.materials || []).map((x) => x.url
         ? `<a class="sc-row" href="${x.url}" target="_blank" rel="noopener"><span class="num">↗</span><span>${esc(tx(x.title))}</span><span class="badges"><span class="chip mat">${t('matOpen')}</span></span></a>`
-        : `<div class="sc-row"><span class="num">·</span><span>${esc(tx(x.title))}</span><span class="badges"><span class="chip planned">${t('matSoon')}</span></span></div>`).join('');
+        : `<div class="sc-row"><span class="num">·</span><span>${esc(tx(x.title))}</span><span class="badges"><span class="chip planned">${t('matSoon')}</span></span></div>`).join('')}</div>`;
+      else if (tab === 'widgets') body = `${ws.length > 1 ? `<div class="sc-tabs">${ws.map((w) => `<button type="button" data-go="${base}/${w.id}" aria-pressed="${w === cur}">${esc(tx(w.title))}</button>`).join('')}</div>` : ''}
+        <p class="sc-lead">${esc(tx(cur.desc))}</p><div id="mount" data-widget="${cur.id}"></div>`;
+      const i = c.lectures.indexOf(l), prev = c.lectures[i - 1], next = c.lectures[i + 1];
+      const navLink = (x, cls) => x ? `<a class="${cls}" href="#/lecture/${c.id}/${x.n}"><small>${mk(cls)}</small><b>${unit(c, x)}. ${esc(tx(x.title))}</b></a>` : '';
       return `
-        <div class="sc-crumbs"><a href="#/">${t('courses')}</a> / <a href="#/course/${c.id}">${esc(tx(c.title))}</a> /</div>
-        <h1 class="sc-title">${unit(c, l)}. ${esc(tx(l.title))}</h1>
-        ${l.url || l.slides || l.ar ? `<div class="sc-keys">${l.url ? `<a class="sc-btn" href="${l.url}" target="_blank" rel="noopener">${t('openChapter')}</a>` : ''}${
-            l.slides ? `<a class="sc-btn alt" href="${l.slides}" target="_blank" rel="noopener">${t('openSlides')}</a>` : ''}${
-            l.ar ? `<a class="sc-btn alt" href="${l.ar}" target="_blank" rel="noopener">${t('openAr')}</a>` : ''}</div>`
-                : (hasVisual(l) ? (mats ? '' : `<p class="sc-lead">${t('chapterSoon')}</p>`) : `<p class="sc-lead">${t('noVisual')}</p>`)}
-        ${mats ? `<h2 class="sc-h2">${t('lecMaterials')}</h2><div class="sc-list">${mats}</div>` : ''}
-        ${cur ? `<h2 class="sc-h2">${t('lecWidgets')}</h2><div class="sc-tabs">${tabs}</div>
-                 <p class="sc-lead">${esc(tx(cur.desc))}</p><div id="mount" data-widget="${cur.id}"></div>` : ''}`;
+        <div class="sc-home">
+          <details class="sc-side" ${sideOpen || matchMedia('(min-width: 861px)').matches ? 'open' : ''}>
+            <summary>${mk('toc')} · ${c.lectures.length}</summary>
+            <nav class="lx-toc" aria-label="${mk('toc')}"><a class="lx-course" href="#/course/${c.id}">${esc(tx(c.title))}</a>
+              ${c.lectures.map((x) => `<a class="lx-item${lecHas(x) ? '' : ' empty'}" href="#/lecture/${c.id}/${x.n}" ${x === l ? 'aria-current="page"' : ''}><span class="n">${x.n}</span><span>${esc(tx(x.title))}</span></a>`).join('')}</nav>
+          </details>
+          <div class="sc-main lx-main">
+            <div class="sc-crumbs"><a href="#/">${t('courses')}</a> / <a href="#/course/${c.id}">${esc(tx(c.title))}</a> /</div>
+            <div><p class="lx-meta">${unit(c, l)}</p><h1>${esc(tx(l.title))}</h1></div>
+            ${kinds.length > 1 ? `<div class="lx-tabs" role="tablist">${kinds.map((k) => `<button type="button" role="tab" aria-selected="${k === tab}" data-go="${base}/${k}">${label[k]}</button>`).join('')}</div>` : ''}
+            ${body}
+            <nav class="lx-nav">${navLink(prev, 'prev')}${navLink(next, 'next')}</nav>
+          </div>
+        </div>`;
     }
 
     function libGrid() {
@@ -773,6 +837,9 @@
       view.innerHTML = html ?? `<p class="sc-lead">${t('notFound')} <a href="#/">${t('courses')}</a></p>`;
       const mount = view.querySelector('#mount');
       if (mount) mountWidget(mount, widget(mount.dataset.widget));
+      view.querySelectorAll('[data-lxfull]').forEach((b) => b.addEventListener('click', () => { const f = view.querySelector('#lx-frame'); if (f && f.requestFullscreen) f.requestFullscreen(); }));
+      const curItem = view.querySelector('.lx-item[aria-current]');
+      if (curItem && matchMedia('(min-width: 861px)').matches) curItem.scrollIntoView({ block: 'nearest' });
       const play = view.querySelector('#mk-play');
       if (play) mountHero(play);
       view.querySelectorAll('[data-mkgo]').forEach((b) => b.addEventListener('click', () => document.getElementById(b.dataset.mkgo).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })));
