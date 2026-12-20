@@ -14,7 +14,7 @@
       document.documentElement.setAttribute('data-theme', th);
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=20261218150000">
+  <link rel="stylesheet" href="styles.css?v=20261220100000">
   <style>
     /* Portal: courses → lectures → widgets. Dark tokens come from the library stylesheet; the light set is here. */
     :root[data-theme="light"] {
@@ -162,6 +162,53 @@
     .sc-search:focus { border-color: var(--btn); }
     .sc-footer { padding: 16px 24px 28px; text-align: center; font-size: 0.8rem; color: var(--text-muted); }
     @media (max-width: 640px) { .sc-row { grid-template-columns: 32px 1fr; } .sc-row .badges { grid-column: 2; justify-content: flex-start; } }
+
+    /* ---- interaction-first home and picture cards ---- */
+    html[lang="ar"] { font-size: 17.5px; }
+    html[lang="ar"] body { font-size: 1rem; line-height: 1.7; }
+    html[lang="ar"] .mk-hero h1, html[lang="ar"] .mk-card h3 { line-height: 1.45; }
+    .mk { display: grid; gap: 56px; min-inline-size: 0; }
+    .sc-wrap:has(> .mk) { max-inline-size: 1240px; padding-block: 40px 64px; }
+    .mk-hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; align-items: center; }
+    .mk-hero h1 { margin: 0 0 16px; font-size: clamp(1.9rem, 3.6vw, 2.9rem); line-height: 1.12; text-wrap: balance; }
+    .mk-hero .lead { margin: 0 0 24px; color: var(--text-muted); font-size: 1.05rem; line-height: 1.6; max-inline-size: 46ch; }
+    .mk-cta { display: flex; flex-wrap: wrap; gap: 10px; }
+    .mk-cta .sc-btn { padding: 11px 20px; }
+    .mk-facts { margin: 24px 0 0; color: var(--text-muted); font-size: .88rem; line-height: 1.6; }
+    .mk-play { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; min-inline-size: 0; }
+    .mk-play .task { margin: 0 0 12px; font-size: 1.02rem; font-weight: 600; line-height: 1.45; }
+    .mk-stage { position: relative; direction: ltr; }
+    .mk-grip { position: absolute; inline-size: 44px; block-size: 44px; margin: -22px 0 0 -22px; cursor: grab; touch-action: none; display: grid; place-items: center; }
+    .mk-grip::before { content: ''; inline-size: 20px; block-size: 20px; border-radius: 50%; background: var(--bg-card); border: 4px solid var(--accent); box-sizing: border-box; transition: transform .12s ease; }
+    .mk-grip:hover::before, .mk-grip.on::before { transform: scale(1.25); }
+    .mk-grip.on { cursor: grabbing; }
+    .mk-err { display: grid; grid-template-columns: auto minmax(60px, 1fr) auto; gap: 12px; align-items: center; margin-block-start: 14px; font-size: .92rem; }
+    .mk-err b { font-variant-numeric: tabular-nums; min-inline-size: 5ch; text-align: end; }
+    .mk-bar { block-size: 8px; border-radius: 4px; background: var(--ui-dim); overflow: hidden; }
+    .mk-bar i { display: block; block-size: 100%; inline-size: 100%; border-radius: 4px; background: var(--danger); }
+    .mk-play.won .mk-bar i { background: var(--ok); }
+    .mk-say { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; margin: 10px 0 0; min-block-size: 1.6em; font-size: .92rem; color: var(--text-muted); }
+    .mk-play.won .mk-say span { color: var(--text); font-weight: 600; }
+    .mk-say a, .mk-head a { color: var(--link); }
+    .mk-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-block-end: 18px; }
+    .mk-head h2 { margin: 0; font-size: 1.45rem; line-height: 1.3; }
+    .mk-sec { scroll-margin-block-start: calc(var(--top-h, 57px) + 20px); min-inline-size: 0; }
+    .mk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 20px; }
+    .mk-card { display: flex; flex-direction: column; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; color: inherit;
+               text-decoration: none; transition: border-color .12s ease, transform .12s ease; }
+    .mk-card:hover { border-color: var(--text-muted); transform: translateY(-2px); }
+    .mk-card:focus-visible { outline: 2px solid var(--btn); outline-offset: 2px; }
+    .mk-pic { aspect-ratio: 16 / 9; background: var(--bg); border-block-end: 1px solid var(--border); display: grid; place-items: center; padding: 12px; overflow: hidden; }
+    .mk-pic img { inline-size: 100%; block-size: 100%; min-block-size: 0; object-fit: contain; display: block; }
+    .mk-pic pre { direction: ltr; text-align: left; margin: 0; padding: 0; border: 0; background: none; font-size: .86rem; line-height: 1.6; white-space: pre; }
+    .mk-pic pre b { color: var(--link); font-weight: 400; } .mk-pic pre i { color: var(--ok); font-style: normal; }
+    .mk-body { display: flex; flex-direction: column; gap: 8px; padding: 16px 18px 18px; flex: 1; }
+    .mk-card h3 { margin: 0; font-size: 1.08rem; line-height: 1.35; }
+    .mk-card p { margin: 0; color: var(--text-muted); font-size: .92rem; line-height: 1.55; }
+    .mk-card .meta { font-size: .82rem; color: var(--text-muted); }
+    .mk-card .foot { margin-block-start: auto; padding-block-start: 6px; font-size: .86rem; color: var(--text); }
+    @media (max-width: 900px) { .mk { gap: 44px; } .mk-hero { grid-template-columns: minmax(0, 1fr); gap: 28px; } .sc-wrap:has(> .mk) { padding: 28px 16px 48px; } .mk-play { padding: 14px; } }
+    @media (prefers-reduced-motion: reduce) { .mk-card, .mk-grip::before { transition: none; } .mk-card:hover { transform: none; } }
   </style>
 </head>
 <body>
@@ -182,59 +229,59 @@
   <main class="sc-wrap" id="view"></main>
   <footer class="sc-footer" id="footer"></footer>
 
-  <script src="lib/of-explain.js?v=20261218150000"></script>
-  <script src="widgets/of-linear-fit/component.js?v=20261218150000"></script>
-  <script src="widgets/of-linear-fit/explain.js?v=20261218150000"></script>
-  <script src="widgets/of-gradient-descent-1d/component.js?v=20261218150000"></script>
-  <script src="widgets/of-gradient-descent-1d/explain.js?v=20261218150000"></script>
-  <script src="widgets/of-gd-linear-regression/component.js?v=20261218150000"></script>
-  <script src="widgets/of-gd-linear-regression/explain.js?v=20261218150000"></script>
-  <script src="widgets/of-single-neuron/component.js?v=20261218150000"></script>
-  <script src="widgets/of-single-neuron/explain.js?v=20261218150000"></script>
-  <script src="widgets/of-xor-problem/component.js?v=20261218150000"></script>
-  <script src="widgets/of-xor-problem/explain.js?v=20261218150000"></script>
-  <script src="widgets/of-mlp-forward/component.js?v=20261218150000"></script>
-  <script src="widgets/of-mlp-forward/explain.js?v=20261218150000"></script>
-  <script src="widgets/of-backprop-step/component.js?v=20261218150000"></script>
-  <script src="widgets/of-backprop-step/explain.js?v=20261218150000"></script>
-  <script src="widgets/of-kmeans-steps/component.js?v=20261218150000"></script>
-  <script src="widgets/of-kmeans-steps/explain.js?v=20261218150000"></script>
-  <script src="widgets/of-tokenizer/component.js?v=20261218150000"></script>
-  <script src="widgets/of-tokenizer/explain.js?v=20261218150000"></script>
-  <script src="widgets/of-bag-of-words/component.js?v=20261218150000"></script>
-  <script src="widgets/of-bag-of-words/explain.js?v=20261218150000"></script>
-  <script src="widgets/of-tfidf/component.js?v=20261218150000"></script>
-  <script src="widgets/of-tfidf/explain.js?v=20261218150000"></script>
-  <script src="widgets/of-word-embeddings/component.js?v=20261218150000"></script>
-  <script src="widgets/of-word-embeddings/explain.js?v=20261218150000"></script>
-  <script src="widgets/of-conv-filter/component.js?v=20261218150000"></script>
-  <script src="widgets/of-conv-filter/explain.js?v=20261218150000"></script>
-  <script src="widgets/of-pooling/component.js?v=20261218150000"></script>
-  <script src="widgets/of-pooling/explain.js?v=20261218150000"></script>
-  <script src="widgets/of-cnn-layers/component.js?v=20261218150000"></script>
-  <script src="widgets/of-cnn-layers/explain.js?v=20261218150000"></script>
-  <script src="widgets/of-feature-hierarchy/component.js?v=20261218150000"></script>
-  <script src="widgets/of-feature-hierarchy/explain.js?v=20261218150000"></script>
-  <script src="widgets/of-rnn-unrolled/component.js?v=20261218150000"></script>
-  <script src="widgets/of-rnn-unrolled/explain.js?v=20261218150000"></script>
-  <script src="widgets/of-vanishing-gradient/component.js?v=20261218150000"></script>
-  <script src="widgets/of-vanishing-gradient/explain.js?v=20261218150000"></script>
-  <script src="widgets/of-lstm-gates/component.js?v=20261218150000"></script>
-  <script src="widgets/of-lstm-gates/explain.js?v=20261218150000"></script>
-  <script src="widgets/of-logistic-regression/component.js?v=20261218150000"></script>
-  <script src="widgets/of-logistic-regression/explain.js?v=20261218150000"></script>
-  <script src="widgets/of-naive-bayes/component.js?v=20261218150000"></script>
-  <script src="widgets/of-naive-bayes/explain.js?v=20261218150000"></script>
-  <script src="widgets/of-tree-split/component.js?v=20261218150000"></script>
-  <script src="widgets/of-tree-split/explain.js?v=20261218150000"></script>
-  <script src="widgets/of-confusion-matrix/component.js?v=20261218150000"></script>
-  <script src="widgets/of-confusion-matrix/explain.js?v=20261218150000"></script>
-  <script src="widgets/of-quantization/component.js?v=20261218150000"></script>
-  <script src="widgets/of-quantization/explain.js?v=20261218150000"></script>
-  <script src="./data.js?v=20261218150000"></script>
-  <script src="./about.js?v=20261218150000"></script>
-  <script src="./publications.js?v=20261218150000"></script>
-  <script src="./i18n-ar.js?v=20261218150000"></script>
+  <script src="lib/of-explain.js?v=20261220100000"></script>
+  <script src="widgets/of-linear-fit/component.js?v=20261220100000"></script>
+  <script src="widgets/of-linear-fit/explain.js?v=20261220100000"></script>
+  <script src="widgets/of-gradient-descent-1d/component.js?v=20261220100000"></script>
+  <script src="widgets/of-gradient-descent-1d/explain.js?v=20261220100000"></script>
+  <script src="widgets/of-gd-linear-regression/component.js?v=20261220100000"></script>
+  <script src="widgets/of-gd-linear-regression/explain.js?v=20261220100000"></script>
+  <script src="widgets/of-single-neuron/component.js?v=20261220100000"></script>
+  <script src="widgets/of-single-neuron/explain.js?v=20261220100000"></script>
+  <script src="widgets/of-xor-problem/component.js?v=20261220100000"></script>
+  <script src="widgets/of-xor-problem/explain.js?v=20261220100000"></script>
+  <script src="widgets/of-mlp-forward/component.js?v=20261220100000"></script>
+  <script src="widgets/of-mlp-forward/explain.js?v=20261220100000"></script>
+  <script src="widgets/of-backprop-step/component.js?v=20261220100000"></script>
+  <script src="widgets/of-backprop-step/explain.js?v=20261220100000"></script>
+  <script src="widgets/of-kmeans-steps/component.js?v=20261220100000"></script>
+  <script src="widgets/of-kmeans-steps/explain.js?v=20261220100000"></script>
+  <script src="widgets/of-tokenizer/component.js?v=20261220100000"></script>
+  <script src="widgets/of-tokenizer/explain.js?v=20261220100000"></script>
+  <script src="widgets/of-bag-of-words/component.js?v=20261220100000"></script>
+  <script src="widgets/of-bag-of-words/explain.js?v=20261220100000"></script>
+  <script src="widgets/of-tfidf/component.js?v=20261220100000"></script>
+  <script src="widgets/of-tfidf/explain.js?v=20261220100000"></script>
+  <script src="widgets/of-word-embeddings/component.js?v=20261220100000"></script>
+  <script src="widgets/of-word-embeddings/explain.js?v=20261220100000"></script>
+  <script src="widgets/of-conv-filter/component.js?v=20261220100000"></script>
+  <script src="widgets/of-conv-filter/explain.js?v=20261220100000"></script>
+  <script src="widgets/of-pooling/component.js?v=20261220100000"></script>
+  <script src="widgets/of-pooling/explain.js?v=20261220100000"></script>
+  <script src="widgets/of-cnn-layers/component.js?v=20261220100000"></script>
+  <script src="widgets/of-cnn-layers/explain.js?v=20261220100000"></script>
+  <script src="widgets/of-feature-hierarchy/component.js?v=20261220100000"></script>
+  <script src="widgets/of-feature-hierarchy/explain.js?v=20261220100000"></script>
+  <script src="widgets/of-rnn-unrolled/component.js?v=20261220100000"></script>
+  <script src="widgets/of-rnn-unrolled/explain.js?v=20261220100000"></script>
+  <script src="widgets/of-vanishing-gradient/component.js?v=20261220100000"></script>
+  <script src="widgets/of-vanishing-gradient/explain.js?v=20261220100000"></script>
+  <script src="widgets/of-lstm-gates/component.js?v=20261220100000"></script>
+  <script src="widgets/of-lstm-gates/explain.js?v=20261220100000"></script>
+  <script src="widgets/of-logistic-regression/component.js?v=20261220100000"></script>
+  <script src="widgets/of-logistic-regression/explain.js?v=20261220100000"></script>
+  <script src="widgets/of-naive-bayes/component.js?v=20261220100000"></script>
+  <script src="widgets/of-naive-bayes/explain.js?v=20261220100000"></script>
+  <script src="widgets/of-tree-split/component.js?v=20261220100000"></script>
+  <script src="widgets/of-tree-split/explain.js?v=20261220100000"></script>
+  <script src="widgets/of-confusion-matrix/component.js?v=20261220100000"></script>
+  <script src="widgets/of-confusion-matrix/explain.js?v=20261220100000"></script>
+  <script src="widgets/of-quantization/component.js?v=20261220100000"></script>
+  <script src="widgets/of-quantization/explain.js?v=20261220100000"></script>
+  <script src="./data.js?v=20261220100000"></script>
+  <script src="./about.js?v=20261220100000"></script>
+  <script src="./publications.js?v=20261220100000"></script>
+  <script src="./i18n-ar.js?v=20261220100000"></script>
   <script>
     // Routes (hash): #/  · #/course/<id> · #/lecture/<course>/<n>[/<widget>] · #/library · #/widget/<id>
     // A non-empty search box replaces the current view with the search results.
@@ -313,6 +360,24 @@
       footer:   { ru: '© 2025–2026 Али Мансур. Все права защищены. Копирование и использование материалов и программного кода без письменного разрешения автора запрещены.',
                   en: '© 2025–2026 Ali Mansour. All rights reserved. Copying or using the materials or the source code without the author’s written permission is prohibited.' },
     };
+    const MK = {
+      task:   { ru: 'Попробуйте: потяните за две точки, чтобы прямая прошла как можно ближе к данным.', en: 'Try it: drag the two handles until the line runs as close to the data as you can.', ar: 'جرّب: اسحب الدائرتين حتى يمرّ الخط أقرب ما يمكن من النقاط.' },
+      err:    { ru: 'Ошибка', en: 'Error', ar: 'الخطأ' },
+      far:    { ru: 'Красные отрезки — насколько прямая промахивается.', en: 'The red bars show how far the line misses.', ar: 'القطع الحمراء تبيّن مقدار ابتعاد الخط عن النقاط.' },
+      near:   { ru: 'Уже близко.', en: 'Getting close.', ar: 'اقتربت.' },
+      won:    { ru: 'Отлично: точнее прямой почти не провести. Так обучается линейная регрессия.', en: 'Well done: no line does much better. This is what linear regression learns.', ar: 'أحسنت: لا يكاد يوجد خط أدق. هذا ما يتعلّمه الانحدار الخطي.' },
+      open:   { ru: 'Открыть с объяснением', en: 'Open with the explanation', ar: 'افتحه مع الشرح' },
+      ctaC:   { ru: 'Выбрать курс', en: 'Choose a course', ar: 'اختر مقررًا' },
+      ctaW:   { ru: 'Все виджеты', en: 'All widgets', ar: 'كل الودجات' },
+      lead:   { ru: 'Программирование, компьютерные науки и искусственный интеллект. Меняйте параметры и сразу смотрите, что происходит.', en: 'Programming, computer science and artificial intelligence. Change the parameters and see at once what happens.', ar: 'البرمجة وعلوم الحاسوب والذكاء الاصطناعي. غيّر القيم وشاهد النتيجة فورًا.' },
+      tryH:   { ru: 'Попробуйте прямо сейчас', en: 'Try one now', ar: 'جرّب الآن' },
+      w:      { ru: 'Наклон w', en: 'Slope w', ar: 'الميل w' }, b: { ru: 'Сдвиг b', en: 'Shift b', ar: 'الإزاحة b' },
+    };
+    const mk = (k) => MK[k][lang];
+    const COURSE_PIC = { 'cs-ai': 'of-xor-problem', 'gen-ai': 'of-mlp-forward', nlp: 'of-tfidf', 'ai-solutions': 'of-gradient-descent-1d', knowledge: 'of-word-embeddings' };
+    const PICKS = ['of-tree-split', 'of-kmeans-steps', 'of-naive-bayes', 'of-single-neuron', 'of-cnn-layers', 'of-conv-filter'];
+    const thumb = (id) => `<span class="mk-pic"><img src="thumbs/${id}-${document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark'}.webp" alt="" loading="lazy"></span>`;
+    const CODE = '<span class="mk-pic"><pre><b>#include</b> <i>&lt;stdio.h&gt;</i>\n\n<b>int</b> main(<b>void</b>) {\n    printf(<i>"Hello, AI!\\n"</i>);\n    <b>return</b> 0;\n}</pre></span>';
     const LANG_KEY = 'iw.showcase.lang', THEME_KEY = 'iw.showcase.theme';
     let lang = 'ru';
     try { const s = localStorage.getItem(LANG_KEY); if (s === 'en' || s === 'ru' || s === 'ar') lang = s; } catch (e) { /* storage blocked */ }
@@ -380,8 +445,8 @@
     }
     const keyChips = (q) => `<div class="sc-keys">${KEYWORDS.map((k) => `<button type="button" data-key="${esc(tx(k))}" aria-pressed="${
       (q || '').toLowerCase() === tx(k).toLowerCase()}">${esc(tx(k))}</button>`).join('')}</div>`;
-    const widgetCards = (ids) => `<div class="sc-grid">${ids.map(widget).filter(Boolean).map((w) => `
-      <a class="sc-card" href="#/widget/${w.id}"><h3>${esc(tx(w.title))}</h3><p>${esc(tx(w.desc))}</p></a>`).join('')}</div>`;
+    const widgetCard = (w, short) => `<a class="mk-card" href="#/widget/${w.id}">${thumb(w.id)}<span class="mk-body"><h3>${esc(tx(w.title))}</h3>${short ? '' : `<p>${esc(tx(w.desc))}</p>`}</span></a>`;
+    const widgetCards = (ids) => `<div class="mk-grid">${ids.map(widget).filter(Boolean).map((w) => widgetCard(w)).join('')}</div>`;
 
     const HAS = [
       ['book',    'hBook',    'live', (c) => c.lectures.filter((l) => l.url).length],
@@ -392,60 +457,76 @@
     ];
     function viewHome() {
       const nLect = COURSES.reduce((n, c) => n + c.lectures.length, 0);
-      const nSlides = COURSES.reduce((n, c) => n + c.lectures.filter((l) => l.slides).length, 0);
-      const card = (c) => `
-        <a class="sc-card" style="--c:${c.accent}" href="#/course/${c.id}">
-          <span class="meta">${esc(tx(c.meta))}</span>
-          <h3>${esc(tx(c.title))}</h3>
-          <p>${esc(tx(c.about))}</p>
-          <span class="badges">${HAS.map(([, key, cls, n]) => n(c) ? `<span class="chip ${cls}">${t(key)} · ${n(c)}</span>` : '').join('')
-            || `<span class="chip planned">${t('soon')}</span>`}</span>
-          <span class="foot">${esc(teachText(c))}${contentOf(c).join() !== c.teach.join() ? ' · ' + esc(t('matLang', { l: contentOf(c).map(langName).join(', ') })) : ''}${
-            c.lectures.length ? ' · ' + t('nLectures', { n: c.lectures.length }) : ''}</span>
-        </a>`;
-      const shown = COURSES.filter((c) => (homeLevel === 'all' || c.level === homeLevel) && (homeTeach === 'all' || contentOf(c).includes(homeTeach))
-        && HAS.every(([id, , , n]) => !homeHas.has(id) || n(c) > 0));
-      const chip = (grp, val, label) => `<button type="button" data-${grp}="${val}" aria-pressed="${(grp === 'level' ? homeLevel : homeTeach) === val}">${label}</button>`;
-      const sections = LEVELS.map((lv) => { const cs = shown.filter((c) => c.level === lv.id); return cs.length ? `
-        <h2 class="sc-h2 sc-level" id="level-${lv.id}">${esc(tx(lv.title))} · ${cs.length}</h2>
-        <div class="sc-grid">${cs.map(card).join('')}</div>` : ''; }).join('');
-      const key = (k) => `<button type="button" data-key="${esc(tx(k))}">${esc(tx(k))}</button>`;
-      const filtered = homeLevel !== 'all' || homeTeach !== 'all' || homeHas.size > 0;
-      return `
-        <div class="sc-home">
-          <details class="sc-side" ${sideOpen || matchMedia('(min-width: 861px)').matches ? 'open' : ''}>
-            <summary>${t('filtersBtn')}${filtered ? ' •' : ''}</summary>
-            <div class="sc-side-body">
-              <div class="grp"><h3>${t('fLevel')}</h3>
-                <div class="sc-tabs col">${chip('level', 'all', `${t('fAny')} · ${COURSES.length}`)}${LEVELS.map((lv) =>
-                  chip('level', lv.id, `${esc(tx(lv.title))} · ${COURSES.filter((c) => c.level === lv.id).length}`)).join('')}</div></div>
-              <div class="grp"><h3>${t('fTeach')}</h3>
-                <div class="sc-tabs">${chip('teach', 'all', t('fAny'))}${CONTENT_LANGS.map((x) => chip('teach', x, t(x === 'ru' ? 'fRu' : x === 'en' ? 'fEn' : 'fAr'))).join('')}</div></div>
-              <div class="grp"><h3>${t('fHas')}</h3>
-                <div class="sc-tabs col">${HAS.map(([id, k]) => `<button type="button" data-has="${id}" aria-pressed="${homeHas.has(id)}">${t(k)}</button>`).join('')}</div></div>
-              ${filtered ? `<button type="button" class="sc-reset" data-reset>${t('fReset')}</button>` : ''}
-              <div class="grp"><h3>${t('keywords')}</h3>
-                <div class="sc-keys">${KEYWORDS.slice(0, 8).map(key).join('')}</div>
-                <details class="more"><summary>${t('moreKeys', { n: KEYWORDS.length - 8 })}</summary><div class="sc-keys">${KEYWORDS.slice(8).map(key).join('')}</div></details></div>
-            </div>
-          </details>
-          <div class="sc-main">
-            <section class="sc-hero">
-              <h1>${t('heroTitle')}</h1>
-              <p>${t('heroText')}</p>
-              <p class="muted sc-line">${t('author')} · ${COURSES.length} ${t('sCourses')} · ${nLect} ${t('sLectures')} · ${WIDGETS.length} ${t('sWidgets')} · ${nMaterials} ${t('sMaterials')} · ${nSlides} ${t('sSlides')}</p>
-            </section>
-            ${sections || `<p class="sc-lead">${t('noCourses')}</p>`}
-            <h2 class="sc-h2">${t('library')}</h2>
-            <div class="sc-grid">
-              <a class="sc-card" style="--c:var(--accent-2)" href="#/library">
-                <span class="meta">${WIDGETS.length} ${t('sWidgets')}</span>
-                <h3>${t('library')}</h3>
-                <p>${t('libText')}</p>
-              </a>
-            </div>
+      const card = (c) => {
+        const has = HAS.filter(([, , , n]) => n(c)).map(([, key, , n]) => `${t(key)}: ${n(c)}`);
+        if (c.lectures.length) has.unshift(t('nLectures', { n: c.lectures.length }));
+        return `<a class="mk-card" href="#/course/${c.id}">${COURSE_PIC[c.id] ? thumb(COURSE_PIC[c.id]) : CODE}<span class="mk-body">
+          <span class="meta">${esc(tx(c.meta))}</span><h3>${esc(tx(c.title))}</h3><p>${esc(tx(c.about))}</p>
+          <span class="foot">${has.slice(0, 3).join(' · ') || t('soon')}</span></span></a>`;
+      };
+      const chip = (val, label) => `<button type="button" data-level="${val}" aria-pressed="${homeLevel === val}">${label}</button>`;
+      const shown = COURSES.filter((c) => homeLevel === 'all' || c.level === homeLevel);
+      return `<div class="mk">
+        <section class="mk-hero">
+          <div><h1>${t('heroTitle')}</h1><p class="lead">${mk('lead')}</p>
+            <div class="mk-cta"><button type="button" class="sc-btn" data-mkgo="mk-courses">${mk('ctaC')}</button><a class="sc-btn alt" href="#/library">${mk('ctaW')} · ${WIDGETS.length}</a></div>
+            <p class="mk-facts">${COURSES.length} ${t('sCourses')} · ${nLect} ${t('sLectures')} · ${WIDGETS.length} ${t('sWidgets')}<br>${t('author')}</p></div>
+          <div class="mk-play" id="mk-play">
+            <p class="task">${mk('task')}</p>
+            <div class="mk-stage"></div>
+            <div class="mk-err"><span>${mk('err')}</span><span class="mk-bar"><i></i></span><b></b></div>
+            <p class="mk-say"><span aria-live="polite"></span><a href="#/widget/of-linear-fit">${mk('open')}</a></p>
           </div>
-        </div>`;
+        </section>
+        <section class="mk-sec" id="mk-courses">
+          <div class="mk-head"><h2>${t('courses')}</h2><div class="sc-tabs">${chip('all', t('fAny'))}${LEVELS.map((lv) => chip(lv.id, esc(tx(lv.title)))).join('')}</div></div>
+          <div class="mk-grid">${shown.map(card).join('')}</div>
+        </section>
+        <section class="mk-sec">
+          <div class="mk-head"><h2>${mk('tryH')}</h2><a href="#/library">${mk('ctaW')} · ${WIDGETS.length}</a></div>
+          <div class="mk-grid">${PICKS.map((id) => widgetCard(widget(id), true)).join('')}</div>
+        </section>
+      </div>`;
+    }
+    // the live widget of the hero: the library's own <of-linear-fit>, reduced to its drawing and two sliders, plus two handles on the line
+    function mountHero(box) {
+      const stage = box.querySelector('.mk-stage'), el = document.createElement('of-linear-fit');
+      el.setAttribute('lang', wLang());
+      el.setAttribute('config', JSON.stringify({ w: -1, b: 3 }));
+      stage.append(el);
+      const R = el.shadowRoot, st = document.createElement('style');
+      st.textContent = ':host{border:0!important;padding:0!important;background:none!important} h2,.hint,.readout,.check,button,label:has([name="noise"]){display:none!important} .controls{grid-template-columns:1fr 1fr!important;gap:24px!important} output,input{direction:ltr}';
+      R.append(st);
+      for (const n of ['w', 'b']) { const lb = R.querySelector(`input[name="${n}"]`).closest('label'); lb.dir = lang === 'ar' ? 'rtl' : 'ltr'; lb.querySelector('.row span').textContent = mk(n); }
+      const canvas = R.querySelector('canvas'), X = 4, PAD = 28, clamp = (v, m) => Math.max(-m, Math.min(m, v));
+      const worst = el._mse(-1, 3), best = el._mse(el._best.w, el._best.b);
+      const grips = [-X, X].map((x) => { const g = document.createElement('span'); g.className = 'mk-grip'; g.setAttribute('aria-hidden', 'true'); stage.append(g); return { x, g }; });
+      const paint = () => {
+        const { w, b } = el._cfg, W = canvas.clientWidth, H = Math.round(W * .6), e = el._mse(w, b);
+        for (const { x, g } of grips) { g.style.left = PAD + (x + 5) / 10 * (W - 2 * PAD) + 'px'; g.style.top = H - PAD - (clamp(w * x + b, 12) + 12) / 24 * (H - 2 * PAD) + 'px'; }
+        const won = e <= best * 1.06;
+        box.classList.toggle('won', won);
+        box.querySelector('.mk-err b').textContent = e.toFixed(2);
+        box.querySelector('.mk-bar i').style.inlineSize = Math.max(2, Math.min(100, 100 * Math.sqrt(Math.max(0, e - best) / (worst - best)))) + '%';
+        const say = mk(won ? 'won' : e < best * 2.2 ? 'near' : 'far'), out = box.querySelector('.mk-say span');
+        if (out.textContent !== say) out.textContent = say;
+      };
+      const set = (n, v) => { const i = R.querySelector(`input[name="${n}"]`); i.value = v; i.dispatchEvent(new Event('input')); };
+      el.addEventListener('change', paint);
+      grips.forEach(({ x, g }, k) => {
+        g.addEventListener('pointerdown', (ev) => {
+          ev.preventDefault(); g.setPointerCapture(ev.pointerId); g.classList.add('on');
+          const ox = grips[1 - k].x, oy = clamp(el._cfg.w * ox + el._cfg.b, 12);
+          const move = (m) => {
+            const r = canvas.getBoundingClientRect(), y = clamp((r.bottom - PAD - m.clientY) / (r.height - 2 * PAD) * 24 - 12, 12);
+            set('w', (y - oy) / (x - ox)); set('b', (y + oy) / 2);
+          };
+          const end = () => { g.classList.remove('on'); g.removeEventListener('pointermove', move); };
+          g.addEventListener('pointermove', move); g.addEventListener('pointerup', end, { once: true }); g.addEventListener('pointercancel', end, { once: true });
+        });
+      });
+      new ResizeObserver(paint).observe(canvas);
+      paint();
     }
 
     const slidesOf = (c) => c.lectures.filter((l) => l.slides);
@@ -692,10 +773,13 @@
       view.innerHTML = html ?? `<p class="sc-lead">${t('notFound')} <a href="#/">${t('courses')}</a></p>`;
       const mount = view.querySelector('#mount');
       if (mount) mountWidget(mount, widget(mount.dataset.widget));
+      const play = view.querySelector('#mk-play');
+      if (play) mountHero(play);
+      view.querySelectorAll('[data-mkgo]').forEach((b) => b.addEventListener('click', () => document.getElementById(b.dataset.mkgo).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })));
       view.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => { location.hash = b.dataset.go; }));
       view.querySelectorAll('[data-person]').forEach((b) => b.addEventListener('click', () => {
         view.querySelector(`#person-${b.dataset.person}`).scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
-      view.querySelectorAll('[data-level]').forEach((b) => b.addEventListener('click', () => { homeLevel = b.dataset.level; render(); }));
+      view.querySelectorAll('[data-level]').forEach((b) => b.addEventListener('click', () => { homeLevel = b.dataset.level; const y = scrollY; render(); scrollTo(0, y); }));
       view.querySelectorAll('[data-teach]').forEach((b) => b.addEventListener('click', () => { homeTeach = b.dataset.teach; render(); }));
       view.querySelectorAll('[data-has]').forEach((b) => b.addEventListener('click', () => { const h = b.dataset.has; homeHas.has(h) ? homeHas.delete(h) : homeHas.add(h); render(); }));
       view.querySelectorAll('[data-reset]').forEach((b) => b.addEventListener('click', () => { homeLevel = 'all'; homeTeach = 'all'; homeHas.clear(); render(); }));
