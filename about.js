@@ -20,7 +20,7 @@ window.SHOWCASE_ABOUT = {
         sections: [
           ['О себе', [
             'Кандидат технических наук по специальности 1.2.1 «Искусственный интеллект и машинное обучение» (2025). Магистр Донского государственного технического университета по направлению «Информационные системы и технологии».',
-            'С 2025 года работаю в Южном федеральном университете, совмещая преподавательскую и научно-исследовательскую деятельность. Автор более 25 научных публикаций, из них 8 — в изданиях из перечня ВАК и 6 — в журналах, индексируемых Scopus и Web of Science. Имею 2 свидетельства о государственной регистрации программ для ЭВМ.',
+            'С 2025 года работаю в Южном федеральном университете, совмещая преподавательскую и научно-исследовательскую деятельность. Автор более 30 научных публикаций, из них 8 — в изданиях из перечня ВАК и 6 — в журналах, индексируемых Scopus и Web of Science. Имею 2 свидетельства о государственной регистрации программ для ЭВМ.',
           ]],
           ['Преподавание', [
             'Веду курсы бакалавриата и магистратуры на русском и английском языках: «Программирование», «Основы компьютерных наук и искусственного интеллекта», «Генеративный искусственный интеллект и машинное обучение», «Обработка естественного языка», «Современные методы разработки ИИ-решений», «Извлечение и представление знаний в системах генеративного искусственного интеллекта».',
@@ -38,7 +38,7 @@ window.SHOWCASE_ABOUT = {
         sections: [
           ['About', [
             'Candidate of Technical Sciences (PhD) in speciality 1.2.1 “Artificial Intelligence and Machine Learning” (2025). Master’s degree in Information Systems and Technologies from Don State Technical University.',
-            'I have worked at Southern Federal University since 2025, combining teaching and research. I am the author of more than 25 scientific publications, 8 of them in journals from the list of the Higher Attestation Commission and 6 in journals indexed by Scopus and Web of Science, and I hold 2 certificates of state registration of computer programs.',
+            'I have worked at Southern Federal University since 2025, combining teaching and research. I am the author of more than 30 scientific publications, 8 of them in journals from the list of the Higher Attestation Commission and 6 in journals indexed by Scopus and Web of Science, and I hold 2 certificates of state registration of computer programs.',
           ]],
           ['Teaching', [
             'I teach bachelor and master courses in Russian and in English: Programming Fundamentals, Introduction to Computer Science and Artificial Intelligence, Generative AI and Machine Learning, Natural Language Processing, Modern Methods of Developing AI Solutions, and Knowledge Extraction and Representation in Generative AI Systems.',
@@ -56,7 +56,7 @@ window.SHOWCASE_ABOUT = {
         sections: [
           ['نبذة', [
             'حاصل على درجة مرشّح العلوم التقنية (دكتوراه) في الاختصاص 1.2.1 «الذكاء الاصطناعي وتعلّم الآلة» عام 2025، وعلى درجة الماجستير من جامعة الدون التقنية الحكومية في اختصاص «نظم وتقنيات المعلومات».',
-            'أعمل في الجامعة الفيدرالية الجنوبية منذ عام 2025، وأجمع بين التدريس والبحث العلمي. لي أكثر من 25 منشورًا علميًا، منها 8 في مجلات قائمة الهيئة العليا للتصديق (ВАК) و6 في مجلات مفهرسة في Scopus و Web of Science، ولدي شهادتا تسجيل حكومي لبرامج حاسوبية.',
+            'أعمل في الجامعة الفيدرالية الجنوبية منذ عام 2025، وأجمع بين التدريس والبحث العلمي. لي أكثر من 30 منشورًا علميًا، منها 8 في مجلات قائمة الهيئة العليا للتصديق (ВАК) و6 في مجلات مفهرسة في Scopus و Web of Science، ولدي شهادتا تسجيل حكومي لبرامج حاسوبية.',
           ]],
           ['التدريس', [
             'أدرّس مقررات البكالوريوس والماجستير بالروسية والإنجليزية: «البرمجة»، «أساسيات علوم الحاسوب والذكاء الاصطناعي»، «الذكاء الاصطناعي التوليدي وتعلّم الآلة»، «معالجة اللغة الطبيعية»، «الطرق الحديثة لتطوير حلول الذكاء الاصطناعي»، و«استخراج المعرفة وتمثيلها في نظم الذكاء الاصطناعي التوليدي».',
@@ -73,7 +73,7 @@ window.SHOWCASE_ABOUT = {
         name: 'Мохаммад Жуман Хуссайн',
         sections: [
           ['О себе', [
-            '17 декабря 2026 года защитила диссертацию «Модель, метод и алгоритмы веб-инженерии для интеллектуальной персонализации контента веб-сайтов» на соискание учёной степени кандидата технических наук по специальности 1.2.1 «Искусственный интеллект и машинное обучение». Научный руководитель – доктор технических наук Ю. А. Кравченко.',
+            '**17 декабря 2026 года защитила диссертацию на соискание учёной степени кандидата технических наук (к.т.н.) по специальности 1.2.1 «Искусственный интеллект и машинное обучение» (ИИ и МО).** Тема диссертации: «Модель, метод и алгоритмы веб-инженерии для интеллектуальной персонализации контента веб-сайтов». Научный руководитель – доктор технических наук Ю. А. Кравченко.',
             'В 2019 году с отличием окончила магистратуру Донского государственного технического университета по направлению «Информационные системы и технологии», в 2023 году – аспирантуру Южного федерального университета с квалификацией «Исследователь. Преподаватель-исследователь».',
           ]],
           ['Область научных интересов', [
@@ -81,7 +81,7 @@ window.SHOWCASE_ABOUT = {
           ]],
           ['Научные результаты', [
             'В диссертации предложены метод извлечения ключевых фраз FBKE, алгоритм устранения неоднозначности смысла слов Lesk-SBERT, онтологическая модель интересов пользователя и алгоритм персонализированного поиска веб-сайтов.',
-            'По теме диссертации опубликовано 17 научных работ: 4 статьи в изданиях из перечня ВАК, 3 – в изданиях, индексируемых Scopus и Web of Science, и 10 – в трудах конгрессов и конференций. Получены 2 свидетельства о государственной регистрации программ для ЭВМ.',
+            'Автор более 23 научных публикаций, из них 17 – по теме диссертации: 4 статьи в изданиях из перечня ВАК, 3 – в изданиях, индексируемых Scopus и Web of Science, и 10 – в трудах конгрессов и конференций. Получены 2 свидетельства о государственной регистрации программ для ЭВМ.',
             'Результаты внедрены в ИТ-компании ООО «Ит-Эффект» и используются в учебном процессе ИКТИБ ЮФУ.',
           ]],
           ['Участие в конференциях', [
@@ -93,7 +93,7 @@ window.SHOWCASE_ABOUT = {
         name: 'Juman Hussein Mohammad',
         sections: [
           ['About', [
-            'On 17 December 2026 she defended her dissertation, “Model, Method and Algorithms of Web Engineering for Intelligent Personalization of Website Content”, for the degree of Candidate of Technical Sciences (PhD) in speciality 1.2.1 “Artificial Intelligence and Machine Learning”. Her supervisor was Yury Kravchenko, Doctor of Technical Sciences.',
+            '**On 17 December 2026 she defended her dissertation for the degree of Candidate of Technical Sciences (PhD) in speciality 1.2.1 “Artificial Intelligence and Machine Learning” (AI and ML).** The dissertation is titled “Model, Method and Algorithms of Web Engineering for Intelligent Personalization of Website Content”. Her supervisor was Yury Kravchenko, Doctor of Technical Sciences.',
             'She received a master’s degree with honours in Information Systems and Technologies from Don State Technical University in 2019, and completed postgraduate studies at Southern Federal University in 2023 with the qualification of Researcher and Lecturer-Researcher.',
           ]],
           ['Research interests', [
@@ -101,7 +101,7 @@ window.SHOWCASE_ABOUT = {
           ]],
           ['Research results', [
             'Her dissertation proposes the FBKE key-phrase extraction method, the Lesk-SBERT word sense disambiguation algorithm, an ontological model of user interests, and an algorithm for personalized website search.',
-            'She has published 17 works on the topic of the dissertation: 4 articles in journals from the list of the Higher Attestation Commission, 3 in publications indexed by Scopus and Web of Science, and 10 in the proceedings of congresses and conferences. She also holds 2 certificates of state registration of computer programs.',
+            'She is the author of more than 23 scientific publications, 17 of them on the topic of the dissertation: 4 articles in journals from the list of the Higher Attestation Commission, 3 in publications indexed by Scopus and Web of Science, and 10 in the proceedings of congresses and conferences. She also holds 2 certificates of state registration of computer programs.',
             'The results have been put into use at the IT company It-Effect and are used in teaching at ICTIS, Southern Federal University.',
           ]],
           ['Conferences', [
@@ -113,7 +113,7 @@ window.SHOWCASE_ABOUT = {
         name: 'جمان حسين محمد',
         sections: [
           ['نبذة', [
-            'دافعت في 17 ديسمبر 2026 عن أطروحتها «نموذج وطريقة وخوارزميات في هندسة الويب للتخصيص الذكي لمحتوى المواقع» لنيل درجة مرشّح العلوم التقنية (دكتوراه) في الاختصاص 1.2.1 «الذكاء الاصطناعي وتعلّم الآلة»، بإشراف الدكتور في العلوم التقنية يوري كرافتشينكو.',
+            '**دافعت في 17 ديسمبر 2026 عن أطروحة الدكتوراه لنيل درجة مرشّح العلوم التقنية (⁦к.т.н.⁩) في الاختصاص 1.2.1 «الذكاء الاصطناعي وتعلّم الآلة» (⁦ИИ и МО⁩).** عنوان الأطروحة «نموذج وطريقة وخوارزميات في هندسة الويب للتخصيص الذكي لمحتوى المواقع»، بإشراف الدكتور في العلوم التقنية يوري كرافتشينكو.',
             'نالت درجة الماجستير بامتياز من جامعة الدون التقنية الحكومية عام 2019 في اختصاص «نظم وتقنيات المعلومات»، وأنهت الدراسات العليا في الجامعة الفيدرالية الجنوبية عام 2023 بمؤهل «باحث، مدرّس باحث».',
           ]],
           ['الاهتمامات البحثية', [
@@ -121,7 +121,7 @@ window.SHOWCASE_ABOUT = {
           ]],
           ['النتائج العلمية', [
             'قدّمت في أطروحتها طريقة FBKE لاستخراج العبارات المفتاحية، وخوارزمية Lesk-SBERT لإزالة التباس معاني الكلمات، ونموذجًا أنطولوجيًا لاهتمامات المستخدم، وخوارزمية للبحث المخصّص عن المواقع.',
-            'نشرت في موضوع الأطروحة 17 عملًا علميًا: 4 مقالات في مجلات قائمة الهيئة العليا للتصديق (ВАК)، و3 في منشورات مفهرسة في Scopus و Web of Science، و10 في أعمال المؤتمرات. ولديها شهادتا تسجيل حكومي لبرامج حاسوبية.',
+            'لها أكثر من 23 منشورًا علميًا، منها 17 في موضوع الأطروحة: 4 مقالات في مجلات قائمة الهيئة العليا للتصديق (ВАК)، و3 في منشورات مفهرسة في Scopus و Web of Science، و10 في أعمال المؤتمرات. ولديها شهادتا تسجيل حكومي لبرامج حاسوبية.',
             'طُبّقت النتائج في شركة تقنية المعلومات «Ит-Эффект»، وتُستخدم في التدريس في معهد تقنيات الحاسوب وأمن المعلومات بالجامعة الفيدرالية الجنوبية.',
           ]],
           ['المشاركة في المؤتمرات', [

@@ -316,8 +316,8 @@
   <script src="widgets/of-privacy-noise/component.js?v=20261221230000"></script>
   <script src="widgets/of-privacy-noise/explain.js?v=20261221230000"></script>
   <script src="./data.js?v=20261221230000"></script>
-  <script src="./about.js?v=20261221100000"></script>
-  <script src="./publications.js?v=20261221100000"></script>
+  <script src="./about.js?v=20261222100000"></script>
+  <script src="./publications.js?v=20261222100000"></script>
   <script src="./i18n-ar.js?v=20261221230000"></script>
   <script>
     // Routes (hash): #/  · #/course/<id> · #/lecture/<course>/<n>[/<widget>] · #/library · #/widget/<id>
@@ -770,7 +770,7 @@
                 ${links ? `<div class="links">${links}</div>` : ''}</div>
             </div>
             <div class="sc-about-grid">
-              ${a.sections.map(([h, ps]) => `<section class="sc-panel"><h2>${esc(h)}</h2>${ps.map((x) => `<p>${esc(x)}</p>`).join('')}</section>`).join('')}
+              ${a.sections.map(([h, ps]) => `<section class="sc-panel"><h2>${esc(h)}</h2>${ps.map((x) => `<p>${esc(x).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')}</p>`).join('')}</section>`).join('')}
             </div>
           </section>`;
       };
@@ -812,7 +812,7 @@
           </aside>
           <div class="sc-main">
             <h1 class="sc-title">${esc(L.title)}</h1>
-            <p class="sc-lead">${esc(L.lead.replace('{n}', list.length))}</p>
+            <p class="sc-lead">${esc((PUBS.total[sel] ? L.leadOne.replace('{t}', PUBS.total[sel]) : L.lead).replace('{n}', list.length))}</p>
             <section class="sc-panel">${list.length ? `<div class="sc-pubs" dir="ltr">${list.map(pub).join('')}</div>` : `<p>${esc(L.none)}</p>`}</section>
           </div>
         </div>`;

@@ -3,17 +3,19 @@
 // `people` are the authors the page can filter by (ids match the people of about.js); `by` on each publication
 // names which of them are among its authors. Publications are kept as cited, in the publisher's language.
 // `journal` is the publisher's page, `read` an open full text. Leave a link out when there is none.
+// `total` is the author's overall number of publications ("more than N"); the list below is a selection.
 window.SHOWCASE_PUBS = {
+  total: { ali: 30, juman: 23 },
   people: {
     ali: { ru: 'Мансур Али Махмуд', en: 'Ali Mansour', ar: 'علي منصور' },
     juman: { ru: 'Мохаммад Жуман Хуссайн', en: 'Juman Hussein Mohammad', ar: 'جمان حسين محمد' },
   },
   ui: {
-    ru: { title: 'Публикации', lead: 'Научные публикации участников платформы: {n}.', author: 'Автор', all: 'Все публикации',
+    ru: { title: 'Публикации', lead: 'Избранные научные публикации участников платформы: {n}.', leadOne: 'Всего более {t} научных публикаций, здесь представлено: {n}.', author: 'Автор', all: 'Все публикации',
           journal: 'Страница издания', read: 'Читать полный текст', none: 'Публикации будут добавлены позже.' },
-    en: { title: 'Publications', lead: 'Research publications by the members of this platform: {n}.', author: 'Author', all: 'All publications',
+    en: { title: 'Publications', lead: 'Selected research publications by the members of this platform: {n}.', leadOne: 'More than {t} research publications in total; shown here: {n}.', author: 'Author', all: 'All publications',
           journal: 'Publisher page', read: 'Read the full text', none: 'Publications will be added later.' },
-    ar: { title: 'المنشورات', lead: 'المنشورات العلمية لأعضاء هذه المنصة: {n}.', author: 'المؤلف', all: 'كل المنشورات',
+    ar: { title: 'المنشورات', lead: 'مختارات من المنشورات العلمية لأعضاء هذه المنصة: {n}.', leadOne: 'أكثر من {t} منشورًا علميًا في المجموع، والمعروض هنا: {n}.', author: 'المؤلف', all: 'كل المنشورات',
           journal: 'صفحة الناشر', read: 'اقرأ النص الكامل', none: 'ستُضاف المنشورات لاحقًا.' },
   },
   list: [
