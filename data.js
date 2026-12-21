@@ -108,6 +108,18 @@ window.SHOWCASE = (() => {
       title: { ru: "Квантование: симметричное и асимметричное", en: "Quantization: symmetric vs asymmetric" },
       desc:  { ru: "Округляйте вещественные значения до целочисленной сетки из b бит: переключайте симметричный (z = 0) и асимметричный (аффинный, нулевая точка) режимы, меняйте биты и диапазон данных, следите за одним пробным значением через масштаб, округление, clamp и ошибку; MSE и неиспользуемые уровни — вживую.",
                en: "Round real values to a b-bit integer grid: switch symmetric (z = 0) and asymmetric (affine, zero-point) modes, change bits and data range, follow one probe value through scale, rounding, clamp and the error; MSE and unused levels live." } },
+    { id: 'of-pca-shadow', topic: 'reduce', config: {},
+      title: { ru: "Самая длинная тень: PCA своими руками", en: "The longest shadow: PCA by hand" },
+      desc:  { ru: "Поворачивайте прямую через пять точек и следите за их тенями: найдите угол с наибольшим разбросом сами, затем сравните его с первым собственным вектором и сохранённой долей.",
+               en: "Turn a line through five points and watch their shadows on it: find the angle with the largest spread yourself, then compare it with the first eigenvector and the share it keeps." } },
+    { id: 'of-silhouette', topic: 'clustering', config: {},
+      title: { ru: "Друзья или соседи: силуэт точки", en: "Friends or neighbours: the silhouette of a point" },
+      desc:  { ru: "Перетаскивайте пять точек в двух кластерах: среднее расстояние до друзей (a) и до соседей (b), силуэт каждой точки столбцом и одна итерация k-средних на тех же точках с таблицей и J.",
+               en: "Drag five points in two clusters: the average distance to friends (a) and to neighbours (b), the silhouette of every point as a bar, and one round of k-means on the same points with its table and J." } },
+    { id: 'of-privacy-noise', topic: 'privacy', config: {},
+      title: { ru: "Найдите седьмую зарплату: дифференциальная приватность", en: "Find the seventh salary: differential privacy" },
+      desc:  { ru: "Сыграйте атакующего, который знает все зарплаты, кроме одной: точная сумма её выдаёт, случайный шум скрывает. Меняйте ε и размер группы и смотрите, чего стоит защита.",
+               en: "Play the attacker who knows every salary but one: an exact sum gives the last one away, random noise hides it. Change ε and the size of the group and see what the protection costs." } },
   ];
 
   // ---- keywords: the filter chips of the search. `w` lists the widgets a keyword belongs to; lectures and
@@ -119,8 +131,11 @@ window.SHOWCASE = (() => {
     { ru: 'нейрон', en: 'neuron', w: ['of-single-neuron', 'of-xor-problem'] },
     { ru: 'нейронная сеть', en: 'neural network', w: ['of-single-neuron', 'of-xor-problem', 'of-mlp-forward', 'of-backprop-step'] },
     { ru: 'обратное распространение', en: 'backpropagation', w: ['of-backprop-step'] },
-    { ru: 'кластеризация', en: 'clustering', w: ['of-kmeans-steps'] },
-    { ru: 'k-средних', en: 'k-means', w: ['of-kmeans-steps'] },
+    { ru: 'кластеризация', en: 'clustering', w: ['of-kmeans-steps', 'of-silhouette'] },
+    { ru: 'силуэт', en: 'silhouette', w: ['of-silhouette'] },
+    { ru: 'PCA', en: 'PCA', w: ['of-pca-shadow'] },
+    { ru: 'приватность', en: 'privacy', w: ['of-privacy-noise'] },
+    { ru: 'k-средних', en: 'k-means', w: ['of-kmeans-steps', 'of-silhouette'] },
     { ru: 'токенизация', en: 'tokenization', w: ['of-tokenizer'] },
     { ru: 'TF-IDF', en: 'TF-IDF', w: ['of-tfidf', 'of-bag-of-words'] },
     { ru: 'эмбеддинги', en: 'embeddings', w: ['of-word-embeddings'] },
@@ -149,8 +164,10 @@ window.SHOWCASE = (() => {
     { id: 'rnn',        title: { ru: 'Рекуррентные сети', en: 'Recurrent networks' } },
     { id: 'classify',   title: { ru: 'Классификация и оценка моделей', en: 'Classification and model evaluation' } },
     { id: 'clustering', title: { ru: 'Кластеризация', en: 'Clustering' } },
+    { id: 'reduce',     title: { ru: 'Снижение размерности', en: 'Dimensionality reduction' } },
     { id: 'text',       title: { ru: 'Представление текста', en: 'Text representation' } },
     { id: 'compress',   title: { ru: 'Сжатие моделей', en: 'Model compression' } },
+    { id: 'privacy',    title: { ru: 'Защита данных', en: 'Data protection' } },
   ];
 
   // ---- courses ----
@@ -172,7 +189,8 @@ window.SHOWCASE = (() => {
         widgets: ['of-single-neuron', 'of-xor-problem', 'of-mlp-forward'] },
       { n: 8, title: { ru: 'Математика машинного обучения', en: 'The Mathematics of Machine Learning' },
         widgets: ['of-linear-fit', 'of-gradient-descent-1d', 'of-gd-linear-regression', 'of-backprop-step'] },
-      { n: 9, title: { ru: 'ИИ на практике — обзор', en: 'AI in Practice — Overview' } },
+      { n: 9, title: { ru: 'ИИ на практике — обзор', en: 'AI in Practice — Overview' },
+        widgets: ['of-silhouette', 'of-pca-shadow', 'of-privacy-noise'] },
     ],
   };
 

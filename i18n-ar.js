@@ -83,7 +83,15 @@ window.SHOWCASE_AR = {
     'TF → IDF → TF-IDF tables with the formula for the hovered cell, a document with each word sized by its weight, and the cosine matrix recomputed with TF-IDF.': 'جداول TF ثم IDF ثم TF-IDF مع معادلة الخلية التي تمرّ عليها، ومستند تظهر فيه كل كلمة بحجم وزنها، ومصفوفة جيب التمام محسوبة من جديد بـ TF-IDF.',
     'Word embeddings — words as points': 'تضمين الكلمات: الكلمات كنقاط',
     'Co-occurrence vectors from your own sentences projected to 2-D, or a shipped teaching table: nearest neighbours by cosine and the analogy king − man + woman → queen as a vector sum.': 'متجهات التجاور من جملك أنت مُسقَطة على بعدين، أو جدول تعليمي جاهز: أقرب الجيران بجيب التمام، والقياس «ملك − رجل + امرأة ← ملكة» كمجموع متجهات.',
+    "The longest shadow: PCA by hand": "أطول ظل: PCA بيدك",
+    "Turn a line through five points and watch their shadows on it: find the angle with the largest spread yourself, then compare it with the first eigenvector and the share it keeps.": "أدِر خطًا يمرّ بين خمس نقاط وراقب ظلالها عليه: ابحث بنفسك عن الزاوية ذات أكبر تبعثر، ثم قارنها بالمتجه الذاتي الأول وبالنسبة التي يحتفظ بها.",
+    "Friends or neighbours: the silhouette of a point": "أصدقاء أم جيران: معامل silhouette لنقطة",
+    "Drag five points in two clusters: the average distance to friends (a) and to neighbours (b), the silhouette of every point as a bar, and one round of k-means on the same points with its table and J.": "اسحب خمس نقاط في مجموعتين: متوسط المسافة إلى الأصدقاء (a) وإلى الجيران (b)، ومعامل silhouette لكل نقطة كعمود، ودورة واحدة من k-means على النقاط نفسها مع جدولها وقيمة J.",
+    "Find the seventh salary: differential privacy": "اكتشف الراتب السابع: الخصوصية التفاضلية",
+    "Play the attacker who knows every salary but one: an exact sum gives the last one away, random noise hides it. Change ε and the size of the group and see what the protection costs.": "العب دور المهاجم الذي يعرف كل الرواتب إلا واحدًا: المجموع الدقيق يكشفه، والضجيج العشوائي يخفيه. غيّر ε وعدد الأشخاص وشاهد ثمن الحماية.",
     // topics
+    'Dimensionality reduction': 'تقليل الأبعاد',
+    'Data protection': 'حماية البيانات',
     'Regression and gradient descent': 'الانحدار والانحدار التدرّجي',
     'The neuron and the neural network': 'العصبون والشبكة العصبية',
     'Backpropagation': 'الانتشار العكسي',
@@ -92,6 +100,7 @@ window.SHOWCASE_AR = {
     // keywords
     'regression': 'الانحدار', 'gradient descent': 'الانحدار التدرّجي', 'loss function': 'دالة الخسارة', 'neuron': 'عصبون',
     'neural network': 'شبكة عصبية', 'backpropagation': 'الانتشار العكسي', 'clustering': 'العنقدة', 'k-means': 'k-means',
+    'silhouette': 'silhouette', 'PCA': 'PCA', 'privacy': 'الخصوصية',
     'tokenization': 'التقطيع', 'TF-IDF': 'TF-IDF', 'embeddings': 'التضمين', 'cosine similarity': 'تشابه جيب التمام',
     'autoencoder': 'مشفّر تلقائي', 'GAN': 'GAN', 'attention': 'الانتباه', 'transformer': 'المحوّل', 'LLM': 'LLM',
     'diffusion': 'الانتشار', 'pointers': 'المؤشرات', 'algorithm': 'خوارزمية',
