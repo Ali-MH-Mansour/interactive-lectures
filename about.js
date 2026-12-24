@@ -22,6 +22,9 @@ window.SHOWCASE_ABOUT = {
             'Кандидат технических наук по специальности 1.2.1 «Искусственный интеллект и машинное обучение» (2025). Магистр Донского государственного технического университета по направлению «Информационные системы и технологии».',
             'С 2025 года работаю в Южном федеральном университете, совмещая преподавательскую и научно-исследовательскую деятельность. Автор более 30 научных публикаций, из них 8 — в изданиях из перечня ВАК и 6 — в журналах, индексируемых Scopus и Web of Science. Имею 2 свидетельства о государственной регистрации программ для ЭВМ.',
           ]],
+          ['Награды', [
+            '**I место в Региональной премии Ростовской области в сфере искусственного интеллекта** (17 декабря 2026 года, Таганрог, Инженерно-технологическая академия ЮФУ) в номинации «Внедрение технологий искусственного интеллекта в образовательный процесс (среди преподавателей вузов и организаций СПО Ростовской области)».',
+          ]],
           ['Преподавание', [
             'Веду курсы бакалавриата и магистратуры на русском и английском языках: «Программирование», «Основы компьютерных наук и искусственного интеллекта», «Генеративный искусственный интеллект и машинное обучение», «Обработка естественного языка», «Современные методы разработки ИИ-решений», «Извлечение и представление знаний в системах генеративного искусственного интеллекта».',
             'Для этих курсов я разрабатываю интерактивные материалы: библиотеку виджетов, которые показывают работу алгоритмов по шагам, интерактивные страницы лекций и интерактивные книги курсов. Этот сайт собирает их в одном месте.',
@@ -40,6 +43,9 @@ window.SHOWCASE_ABOUT = {
             'Candidate of Technical Sciences (PhD) in speciality 1.2.1 “Artificial Intelligence and Machine Learning” (2025). Master’s degree in Information Systems and Technologies from Don State Technical University.',
             'I have worked at Southern Federal University since 2025, combining teaching and research. I am the author of more than 30 scientific publications, 8 of them in journals from the list of the Higher Attestation Commission and 6 in journals indexed by Scopus and Web of Science, and I hold 2 certificates of state registration of computer programs.',
           ]],
+          ['Awards', [
+            '**First place in the Regional Prize of the Rostov Region in Artificial Intelligence** (17 December 2026, Taganrog, Engineering and Technology Academy of SFedU), in the category “Introducing artificial intelligence technologies into the educational process (among teachers of universities and vocational colleges of the Rostov Region)”.',
+          ]],
           ['Teaching', [
             'I teach bachelor and master courses in Russian and in English: Programming Fundamentals, Introduction to Computer Science and Artificial Intelligence, Generative AI and Machine Learning, Natural Language Processing, Modern Methods of Developing AI Solutions, and Knowledge Extraction and Representation in Generative AI Systems.',
             'For these courses I develop interactive materials: a library of widgets that show how algorithms work step by step, interactive lecture pages, and interactive course books. This site brings them together in one place.',
@@ -57,6 +63,9 @@ window.SHOWCASE_ABOUT = {
           ['نبذة', [
             'حاصل على درجة مرشّح العلوم التقنية (دكتوراه) في الاختصاص 1.2.1 «الذكاء الاصطناعي وتعلّم الآلة» عام 2025، وعلى درجة الماجستير من جامعة الدون التقنية الحكومية في اختصاص «نظم وتقنيات المعلومات».',
             'أعمل في الجامعة الفيدرالية الجنوبية منذ عام 2025، وأجمع بين التدريس والبحث العلمي. لي أكثر من 30 منشورًا علميًا، منها 8 في مجلات قائمة الهيئة العليا للتصديق (ВАК) و6 في مجلات مفهرسة في Scopus و Web of Science، ولدي شهادتا تسجيل حكومي لبرامج حاسوبية.',
+          ]],
+          ['الجوائز', [
+            '**المركز الأول في الجائزة الإقليمية لمقاطعة روستوف في مجال الذكاء الاصطناعي** (17 ديسمبر 2026، تاغانروغ، الأكاديمية الهندسية التقنية التابعة للجامعة الفيدرالية الجنوبية)، في فئة «إدخال تقنيات الذكاء الاصطناعي في العملية التعليمية (بين أساتذة الجامعات ومؤسسات التعليم المهني في مقاطعة روستوف)».',
           ]],
           ['التدريس', [
             'أدرّس مقررات البكالوريوس والماجستير بالروسية والإنجليزية: «البرمجة»، «أساسيات علوم الحاسوب والذكاء الاصطناعي»، «الذكاء الاصطناعي التوليدي وتعلّم الآلة»، «معالجة اللغة الطبيعية»، «الطرق الحديثة لتطوير حلول الذكاء الاصطناعي»، و«استخراج المعرفة وتمثيلها في نظم الذكاء الاصطناعي التوليدي».',
