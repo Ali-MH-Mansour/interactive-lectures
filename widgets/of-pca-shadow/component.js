@@ -1,6 +1,6 @@
 /*! Copyright (c) 2025-2026 Ali Mansour (A. M. Mansour, ICTIS SFedU). All rights reserved. Proprietary work protected by copyright law (Civil Code of the Russian Federation, Part IV; Berne Convention). Viewing on the author's site only. No copying, modification, redistribution, reuse of this code or use for training machine-learning models without the author's prior written permission. See COPYRIGHT.md. */
-// <of-pca-shadow> — PCA as the longest shadow: turn a line through the mean of the points, their shadows
-// fall on it, and the spread of the shadows (the variance along the line) changes with the angle. The learner
+// <of-pca-shadow> — PCA as the direction of greatest spread: turn a line through the mean of the points, project
+// the points onto it, and the spread of the projections (the variance along the line) changes with the angle. The learner
 // looks for the largest spread by hand, then compares with the first eigenvector of the covariance matrix.
 // Plain script wrapped in an IIFE (loads from file:// and via import()). No imports, no exports.
 (() => {
@@ -27,24 +27,24 @@ const spread = (st, deg) => { const [a, b] = dir(deg); return a * a * st.cxx + 2
 
 const I18N = {
   en: {
-    title: 'The longest shadow (PCA)',
-    hint: 'Turn the line: drag it on the picture or move the slider. Every point drops a shadow on the line. Find the angle where the shadows are spread the most.',
+    title: 'The direction of greatest spread (PCA)',
+    hint: 'Turn the line: drag it on the picture or move the slider. Every point is projected onto the line. Find the angle where the projections are spread the most.',
     data: 'Points', sets: { five: 'five points A–E', diagonal: 'along the diagonal', falling: 'falling to the right' },
-    angle: 'Angle of the line', find: 'Show the longest shadow', reset: 'Start again', showCalc: 'Show the calculation',
-    spread: 'spread of the shadows', kept: 'kept', best: 'your best so far', shadow: 'the shadow alone: one number per point', trace: 'spread at each angle you tried',
-    won: 'this is the longest shadow: the main component', near: 'very close, keep turning a little', worst: 'the shortest shadow: almost everything is lost', far: 'keep looking',
+    angle: 'Angle of the line', find: 'Show the best direction', reset: 'Start again', showCalc: 'Show the calculation',
+    spread: 'spread of the projections', kept: 'kept', best: 'your best so far', shadow: 'the projection alone: one number per point', trace: 'spread at each angle you tried',
+    won: 'this is the direction of greatest spread: the main component', near: 'very close, keep turning a little', worst: 'the smallest spread: almost everything is lost', far: 'keep looking',
     calcTitle: 'The calculation',
-    s1: 'Centre', s2: 'Covariance', s3: 'Direction', s4: 'Shadow of A', s5: 'Spread', s6: 'Kept', s7: 'Largest possible', total: 'total', hidden: 'find it by hand first, or press the button',
+    s1: 'Centre', s2: 'Covariance', s3: 'Direction', s4: 'Projection of A', s5: 'Spread', s6: 'Kept', s7: 'Largest possible', total: 'total', hidden: 'find it by hand first, or press the button',
   },
   ru: {
-    title: 'Самая длинная тень (PCA)',
-    hint: 'Поворачивайте прямую: тяните её на рисунке или двигайте ползунок. Каждая точка отбрасывает на прямую тень. Найдите угол, при котором тени разбросаны сильнее всего.',
+    title: 'Направление наибольшего разброса (PCA)',
+    hint: 'Поворачивайте прямую: тяните её на рисунке или двигайте ползунок. Каждая точка проецируется на прямую. Найдите угол, при котором проекции разбросаны сильнее всего.',
     data: 'Точки', sets: { five: 'пять точек A–E', diagonal: 'вдоль диагонали', falling: 'убывают вправо' },
-    angle: 'Угол прямой', find: 'Показать самую длинную тень', reset: 'Начать заново', showCalc: 'Показать вычисление',
-    spread: 'разброс теней', kept: 'сохранено', best: 'ваш лучший результат', shadow: 'только тень: одно число на точку', trace: 'разброс при каждом испробованном угле',
-    won: 'это самая длинная тень — главная компонента', near: 'очень близко, поверните ещё немного', worst: 'самая короткая тень: почти всё потеряно', far: 'ищите дальше',
+    angle: 'Угол прямой', find: 'Показать лучшее направление', reset: 'Начать заново', showCalc: 'Показать вычисление',
+    spread: 'разброс проекций', kept: 'сохранено', best: 'ваш лучший результат', shadow: 'только проекция: одно число на точку', trace: 'разброс при каждом испробованном угле',
+    won: 'это направление наибольшего разброса — главная компонента', near: 'очень близко, поверните ещё немного', worst: 'наименьший разброс: почти всё потеряно', far: 'ищите дальше',
     calcTitle: 'Вычисление',
-    s1: 'Центрирование', s2: 'Ковариация', s3: 'Направление', s4: 'Тень точки A', s5: 'Разброс', s6: 'Сохранено', s7: 'Наибольший возможный', total: 'всего', hidden: 'сначала найдите вручную или нажмите кнопку',
+    s1: 'Центрирование', s2: 'Ковариация', s3: 'Направление', s4: 'Проекция точки A', s5: 'Разброс', s6: 'Сохранено', s7: 'Наибольший возможный', total: 'всего', hidden: 'сначала найдите вручную или нажмите кнопку',
   },
 };
 
@@ -138,7 +138,7 @@ class OfPcaShadow extends HTMLElement {
     const css = getComputedStyle(this), col = (n, fb) => css.getPropertyValue(n).trim() || fb;
     const text = col('--text', '#e6e9ee'), muted = col('--text-muted', '#9aa4b2'), grid = col('--border', '#2a323d'), acc = col('--accent', '#5a8af0'), gold = col('--accent-2', '#f9c74f'), hot = col('--accent-3', '#f3722c'), ok = col('--ok', '#43aa8b');
     const won = v >= st.l1 * 0.9995, line = won ? ok : gold;
-    { // the plane, the line and the shadows; below it the shadow alone
+    { // the plane, the line and the projections; below it the projection alone
       const { ctx, w, h } = this._setup(main, 0.82), strip = 58, u = Math.min(w / 9.4, (h - strip) / 7.6), cx = w / 2, cy = (h - strip) / 2, X = (x) => cx + x * u, Y = (y) => cy - y * u;
       this._geo = { cx, cy };
       ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w, h - strip); ctx.clip();
