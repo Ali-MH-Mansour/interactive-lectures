@@ -203,6 +203,21 @@
     .mk-pic pre { direction: ltr; text-align: left; margin: 0; padding: 0; border: 0; background: none; font-size: .86rem; line-height: 1.6; white-space: pre; }
     .mk-pic pre b { color: var(--link); font-weight: 400; } .mk-pic pre i { color: var(--ok); font-style: normal; }
     .mk-body { display: flex; flex-direction: column; gap: 8px; padding: 16px 18px 18px; flex: 1; }
+    .mk-pic { position: relative; }
+    .vd-badge { position: absolute; inset-inline-start: 10px; inset-block-end: 10px; padding: 3px 8px; border-radius: 6px; background: rgba(10,13,18,.82); color: #fff; font-size: .78rem; font-weight: 600; line-height: 1.4; }
+    .vd-btn { justify-self: start; display: inline-flex; align-items: center; gap: 10px; padding: 9px 16px; margin-block-end: 14px; border-radius: 9px; background: var(--btn); color: var(--btn-fg); font-weight: 600; text-decoration: none; }
+    .vd-btn:hover { background: var(--btn-hover); color: var(--btn-fg); }
+    .vd-btn:focus-visible { outline: 2px solid var(--btn); outline-offset: 2px; }
+    .vd-btn small { font-weight: 500; font-size: .84em; opacity: .88; }
+    .vd-pic { position: relative; display: block; color: inherit; text-decoration: none; }
+    .vd-play { position: absolute; inset: 0; margin: auto; inline-size: 56px; block-size: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--btn); color: var(--btn-fg); transition: transform .12s ease; }
+    .vd-play svg { inline-size: 24px; block-size: 24px; fill: currentColor; margin-inline-start: 3px; }
+    .vd-pic:hover .vd-play { transform: scale(1.08); }
+    .vd-pic:focus-visible { outline: 2px solid var(--btn); outline-offset: -2px; }
+    div.mk-card:hover { transform: none; }
+    .vd-two { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-block-start: auto; padding-block-start: 6px; font-size: .92rem; font-weight: 600; }
+    .vd-two a { color: var(--link); }
+    @media (prefers-reduced-motion: reduce) { .vd-play { transition: none; } }
     .mk-card h3 { margin: 0; font-size: 1.08rem; line-height: 1.35; }
     .mk-card p { margin: 0; color: var(--text-muted); font-size: .92rem; line-height: 1.55; }
     .mk-card .meta { font-size: .82rem; color: var(--text-muted); }
@@ -321,6 +336,7 @@
   <script src="widgets/of-privacy-noise/explain.js?v=20261221230000"></script>
   <script src="./data.js?v=20261224130000"></script>
   <script src="./about.js?v=20261224140000"></script>
+  <script src="./videos.js?v=20261230010000"></script>
   <script src="./publications.js?v=20261222100000"></script>
   <script src="./i18n-ar.js?v=20261224130000"></script>
   <script>
@@ -420,6 +436,13 @@
       tAr:      { ru: 'Текст на арабском', en: 'Arabic text', ar: 'النص العربي' },
       tWidgets: { ru: 'Виджеты', en: 'Widgets', ar: 'الودجات' },
       tPages:   { ru: 'Интерактивные страницы', en: 'Interactive pages', ar: 'صفحات تفاعلية' },
+      video:    { ru: 'Как это работает', en: 'Watch how it works', ar: 'شاهد كيف تعمل' },
+      vdH:      { ru: 'Посмотрите, потом попробуйте', en: 'Watch, then try', ar: 'شاهد ثم جرّب' },
+      vdAll:    { ru: 'Все видео на YouTube ↗', en: 'All videos on YouTube ↗', ar: 'كل الفيديوهات على يوتيوب ↗' },
+      vdWatch:  { ru: 'Смотреть', en: 'Watch', ar: 'شاهد' },
+      vdTry:    { ru: 'Попробовать', en: 'Try it', ar: 'جرّب' },
+      vdLib:    { ru: 'Видео', en: 'Video', ar: 'الفيديو' },
+      vdOnly:   { ru: 'Только с видео', en: 'With a video', ar: 'مع فيديو' },
       newTab:   { ru: 'Открыть в новой вкладке ↗', en: 'Open in a new tab ↗', ar: 'افتح في نافذة جديدة ↗' },
       full:     { ru: 'На весь экран', en: 'Full screen', ar: 'ملء الشاشة' },
       prev:     { ru: '← Предыдущая', en: '← Previous', ar: 'السابقة →' },
@@ -431,12 +454,25 @@
     const mk = (k) => MK[k][lang];
     const COURSE_PIC = { 'cs-ai': 'of-xor-problem', 'gen-ai': 'of-mlp-forward', nlp: 'of-tfidf', 'ai-solutions': 'of-gradient-descent-1d', knowledge: 'of-word-embeddings' };
     const PICKS = ['of-tree-split', 'of-kmeans-steps', 'of-naive-bayes', 'of-single-neuron', 'of-cnn-layers', 'of-conv-filter'];
-    const thumb = (id) => `<span class="mk-pic"><img src="thumbs/${id}-${document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark'}.webp" alt="" loading="lazy"></span>`;
+    // the widget's explainer video in the reader's language, else the English one; null = no button
+    const videoOf = (id) => {
+      const v = (window.SHOWCASE_VIDEOS || {})[id] || {}, own = v[lang], x = own && own.url ? own : v.en;
+      return x && /^https:\/\//.test(x.url || '') ? { url: x.url, time: x.time || '', other: x !== own } : null;
+    };
+    const videoButton = (id) => { const v = videoOf(id); return v ? `<a class="vd-btn" href="${esc(v.url)}" target="_blank" rel="noopener"><span aria-hidden="true">▶</span>${mk('video')}${v.time ? `<small>${esc(v.time)}</small>` : ''}${v.other ? '<small>EN</small>' : ''}</a>` : ''; };
+    const videoBadge = (id) => { const v = videoOf(id); return v ? `<span class="vd-badge">▶${v.time ? ` ${esc(v.time)}` : ''}</span>` : ''; };
+    const thumb = (id, badge = '') => `<span class="mk-pic"><img src="thumbs/${id}-${document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark'}.webp" alt="" loading="lazy">${badge}</span>`;
+    const VIDEO_PICKS = ['of-gd-linear-regression', 'of-mlp-forward', 'of-lstm-gates'];
+    const videoCard = (w) => { const v = videoOf(w.id); return `<div class="mk-card"><a class="vd-pic" href="${esc(v.url)}" target="_blank" rel="noopener" aria-label="${esc(mk('vdWatch') + ': ' + tx(w.title))}">${thumb(w.id, v.time ? `<span class="vd-badge">${esc(v.time)}</span>` : '')}<span class="vd-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></span></a>
+      <span class="mk-body"><h3>${esc(tx(w.title))}</h3><span class="vd-two"><a href="${esc(v.url)}" target="_blank" rel="noopener">${mk('vdWatch')}${v.other ? ' (EN)' : ''} ↗</a><a href="#/widget/${w.id}">${mk('vdTry')}</a></span></span></div>`; };
+    const videoRow = () => { const ws = VIDEO_PICKS.map(widget).filter((w) => w && videoOf(w.id)); return ws.length ? `
+        <section class="mk-sec"><div class="mk-head"><h2>${mk('vdH')}</h2>${window.SHOWCASE_CHANNEL ? `<a href="${esc(window.SHOWCASE_CHANNEL)}" target="_blank" rel="noopener">${mk('vdAll')}</a>` : ''}</div>
+          <div class="mk-grid">${ws.map(videoCard).join('')}</div></section>` : ''; };
     const CODE = '<span class="mk-pic"><pre><b>#include</b> <i>&lt;stdio.h&gt;</i>\n\n<b>int</b> main(<b>void</b>) {\n    printf(<i>"Hello, AI!\\n"</i>);\n    <b>return</b> 0;\n}</pre></span>';
     const LANG_KEY = 'iw.showcase.lang', THEME_KEY = 'iw.showcase.theme';
     let lang = 'ru';
     try { const s = localStorage.getItem(LANG_KEY); if (s === 'en' || s === 'ru' || s === 'ar') lang = s; } catch (e) { /* storage blocked */ }
-    let filter = 'all', homeLevel = 'all', homeTeach = 'all', libTopic = 'all', libQ = '', sideOpen = false;
+    let filter = 'all', homeLevel = 'all', homeTeach = 'all', libTopic = 'all', libQ = '', libVideo = false, sideOpen = false;
     const homeHas = new Set();
 
     // Arabic lives in i18n-ar.js: interface strings by key, data texts by their English text; anything missing falls back to English
@@ -500,7 +536,7 @@
     }
     const keyChips = (q) => `<div class="sc-keys">${KEYWORDS.map((k) => `<button type="button" data-key="${esc(tx(k))}" aria-pressed="${
       (q || '').toLowerCase() === tx(k).toLowerCase()}">${esc(tx(k))}</button>`).join('')}</div>`;
-    const widgetCard = (w, short) => `<a class="mk-card" href="#/widget/${w.id}">${thumb(w.id)}<span class="mk-body"><h3>${esc(tx(w.title))}</h3>${short ? '' : `<p>${esc(tx(w.desc))}</p>`}</span></a>`;
+    const widgetCard = (w, short) => `<a class="mk-card" href="#/widget/${w.id}">${thumb(w.id, videoBadge(w.id))}<span class="mk-body"><h3>${esc(tx(w.title))}</h3>${short ? '' : `<p>${esc(tx(w.desc))}</p>`}</span></a>`;
     const widgetCards = (ids) => `<div class="mk-grid">${ids.map(widget).filter(Boolean).map((w) => widgetCard(w)).join('')}</div>`;
 
     const HAS = [
@@ -537,6 +573,7 @@
           <div class="mk-head"><h2>${t('courses')}</h2><div class="sc-tabs">${chip('all', t('fAny'))}${LEVELS.map((lv) => chip(lv.id, esc(tx(lv.title)))).join('')}</div></div>
           <div class="mk-grid">${shown.map(card).join('')}</div>
         </section>
+        ${videoRow()}
         <section class="mk-sec">
           <div class="mk-head"><h2>${mk('tryH')}</h2><a href="#/library">${mk('ctaW')} · ${WIDGETS.length}</a></div>
           <div class="mk-grid">${PICKS.map((id) => widgetCard(widget(id), true)).join('')}</div>
@@ -639,7 +676,7 @@
         ? `<a class="sc-row" href="${x.url}" target="_blank" rel="noopener"><span class="num">↗</span><span>${esc(tx(x.title))}</span><span class="badges"><span class="chip mat">${t('matOpen')}</span></span></a>`
         : `<div class="sc-row"><span class="num">·</span><span>${esc(tx(x.title))}</span><span class="badges"><span class="chip planned">${t('matSoon')}</span></span></div>`).join('')}</div>`;
       else if (tab === 'widgets') body = `${ws.length > 1 ? `<div class="sc-tabs">${ws.map((w) => `<button type="button" data-go="${base}/${w.id}" aria-pressed="${w === cur}">${esc(tx(w.title))}</button>`).join('')}</div>` : ''}
-        <p class="sc-lead">${esc(tx(cur.desc))}</p><div id="mount" data-widget="${cur.id}"></div>`;
+        <p class="sc-lead">${esc(tx(cur.desc))}</p>${videoButton(cur.id)}<div id="mount" data-widget="${cur.id}"></div>`;
       const i = c.lectures.indexOf(l), prev = c.lectures[i - 1], next = c.lectures[i + 1];
       const navLink = (x, cls) => x ? `<a class="${cls}" href="#/lecture/${c.id}/${x.n}"><small>${mk(cls)}</small><b>${unit(c, x)}. ${esc(tx(x.title))}</b></a>` : '';
       return `
@@ -662,17 +699,17 @@
     function libGrid() {
       const words = libQ.toLowerCase().split(/\s+/).filter(Boolean);
       const hay = (w) => (both(w.title) + ' ' + both(w.desc) + ' ' + w.id + ' ' + keysOf(w.id).map(both).join(' ')).toLowerCase();
-      const ok = WIDGETS.filter((w) => (libTopic === 'all' || w.topic === libTopic) && words.every((x) => hay(w).includes(x)));
+      const ok = WIDGETS.filter((w) => (!libVideo || videoOf(w.id)) && (libTopic === 'all' || w.topic === libTopic) && words.every((x) => hay(w).includes(x)));
       return TOPICS.map((tp) => { const ws = ok.filter((w) => w.topic === tp.id); return ws.length ? `
         <h2 class="sc-h2">${esc(tx(tp.title))} · ${ws.length}</h2>
         ${widgetCards(ws.map((w) => w.id))}` : ''; }).join('') || `<p class="sc-lead">${t('libNone')}</p>`;
     }
     function viewLibrary() {
-      const n = (id) => WIDGETS.filter((w) => id === 'all' || w.topic === id).length;
-      const tabs = [{ id: 'all', title: null }, ...TOPICS].filter((tp) => n(tp.id)).map((tp) => `<button type="button" data-topic="${tp.id}" aria-pressed="${libTopic === tp.id}">${
+      const n = (id) => WIDGETS.filter((w) => (!libVideo || videoOf(w.id)) && (id === 'all' || w.topic === id)).length;
+      const tabs = [{ id: 'all', title: null }, ...TOPICS].filter((tp) => n(tp.id) || tp.id === libTopic).map((tp) => `<button type="button" data-topic="${tp.id}" aria-pressed="${libTopic === tp.id}">${
         tp.title ? esc(tx(tp.title)) : t('libAll')} · ${n(tp.id)}</button>`).join('');
       const keys = KEYWORDS.filter((k) => k.w.length).map((k) => `<button type="button" data-libkey="${esc(tx(k))}" aria-pressed="${tx(k) === libQ}">${esc(tx(k))}</button>`).join('');
-      const filtered = libTopic !== 'all' || libQ !== '';
+      const filtered = libTopic !== 'all' || libQ !== '' || libVideo, nVideo = WIDGETS.filter((w) => videoOf(w.id)).length;
       return `
         <div class="sc-home">
           <details class="sc-side" ${sideOpen || matchMedia('(min-width: 861px)').matches ? 'open' : ''}>
@@ -680,6 +717,7 @@
             <div class="sc-side-body">
               <div class="grp"><h3>${t('libFind')}</h3>
                 <input class="sc-libsearch" id="libq" type="search" autocomplete="off" placeholder="${t('libSearch')}" aria-label="${t('libSearch')}" value="${esc(libQ)}"></div>
+              ${nVideo ? `<div class="grp"><h3>${mk('vdLib')}</h3><div class="sc-tabs col"><button type="button" data-libvideo aria-pressed="${libVideo}">▶ ${mk('vdOnly')} · ${nVideo}</button></div></div>` : ''}
               <div class="grp"><h3>${t('libTopic')}</h3><div class="sc-tabs col">${tabs}</div></div>
               <button type="button" class="sc-reset" data-libreset ${filtered ? '' : 'hidden'}>${t('fReset')}</button>
               <div class="grp"><h3>${t('keywords')}</h3><div class="sc-keys">${keys}</div></div>
@@ -702,6 +740,7 @@
         <p class="sc-lead">${esc(tx(w.desc))}</p>
         ${keys ? `<div class="sc-keys">${keys}</div>` : ''}
         ${used ? `<p class="sc-used muted">${t('usedIn')} ${used}</p>` : ''}
+        ${videoButton(w.id)}
         <div id="mount" data-widget="${w.id}"></div>`;
     }
 
@@ -868,12 +907,13 @@
         const refresh = () => {
           view.querySelector('#libgrid').innerHTML = libGrid();
           view.querySelectorAll('[data-libkey]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.libkey === libQ)));
-          view.querySelector('[data-libreset]').hidden = libTopic === 'all' && libQ === '';
+          view.querySelector('[data-libreset]').hidden = libTopic === 'all' && libQ === '' && !libVideo;
         };
         libq.addEventListener('input', () => { libQ = libq.value.trim(); refresh(); });
         view.querySelectorAll('[data-libkey]').forEach((b) => b.addEventListener('click', () => {
           libq.value = libQ = b.dataset.libkey === libQ ? '' : b.dataset.libkey; refresh(); }));
-        view.querySelector('[data-libreset]').addEventListener('click', () => { libTopic = 'all'; libQ = ''; render(); });
+        view.querySelector('[data-libreset]').addEventListener('click', () => { libTopic = 'all'; libQ = ''; libVideo = false; render(); });
+        view.querySelector('[data-libvideo]')?.addEventListener('click', () => { libVideo = !libVideo; render(); });
       }
       view.querySelectorAll('[data-key]').forEach((b) => b.addEventListener('click', () => setQuery(b.dataset.key)));
       view.querySelectorAll('[data-filter]').forEach((b) => b.addEventListener('click', () => { filter = b.dataset.filter; render(); }));
