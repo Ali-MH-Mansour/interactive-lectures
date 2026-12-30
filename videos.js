@@ -15,5 +15,6 @@ window.SHOWCASE_VIDEOS = {
   'of-logistic-regression': { en: { url: 'https://youtu.be/ZemAx9nFhDs', time: '4:32' } },
   'of-rnn-unrolled': { en: { url: 'https://youtu.be/xXPh6M4bhhY', time: '4:00' } },
   'of-vanishing-gradient': { en: { url: 'https://youtu.be/GO7bHxmO3YI', time: '4:07' } },
+  'of-svm': { en: { url: 'https://youtu.be/cq01UEN67jU', time: '3:43' } },
   'of-xor-problem': { en: { url: 'https://youtu.be/h-72VT2NPC4', time: '3:58' } },
 };

@@ -275,7 +275,7 @@
   <main class="sc-wrap" id="view"></main>
   <footer class="sc-footer" id="footer"></footer>
 
-  <script src="lib/of-explain.js?v=20261221100000"></script>
+  <script src="lib/of-explain.js?v=20261230190000"></script>
   <script src="widgets/of-linear-fit/component.js?v=20261221100000"></script>
   <script src="widgets/of-linear-fit/explain.js?v=20261221100000"></script>
   <script src="widgets/of-gradient-descent-1d/component.js?v=20261221100000"></script>
@@ -334,11 +334,27 @@
   <script src="widgets/of-silhouette/explain.js?v=20261221230000"></script>
   <script src="widgets/of-privacy-noise/component.js?v=20261221230000"></script>
   <script src="widgets/of-privacy-noise/explain.js?v=20261221230000"></script>
-  <script src="./data.js?v=20261224130000"></script>
+  <script src="widgets/of-features/component.js?v=20261230190000"></script>
+  <script src="widgets/of-features/explain.js?v=20261230190000"></script>
+  <script src="widgets/of-dimension-squeeze/component.js?v=20261230190000"></script>
+  <script src="widgets/of-dimension-squeeze/explain.js?v=20261230190000"></script>
+  <script src="widgets/of-chain-rule/component.js?v=20261230190000"></script>
+  <script src="widgets/of-chain-rule/explain.js?v=20261230190000"></script>
+  <script src="widgets/of-chain-rule-back/component.js?v=20261230190000"></script>
+  <script src="widgets/of-chain-rule-back/explain.js?v=20261230190000"></script>
+  <script src="widgets/of-manifold/component.js?v=20261230190000"></script>
+  <script src="widgets/of-manifold/explain.js?v=20261230190000"></script>
+  <script src="widgets/of-manifold-transfer/component.js?v=20261230190000"></script>
+  <script src="widgets/of-manifold-transfer/explain.js?v=20261230190000"></script>
+  <script src="widgets/of-latent-interpolation/component.js?v=20261230190000"></script>
+  <script src="widgets/of-latent-interpolation/explain.js?v=20261230190000"></script>
+  <script src="widgets/of-svm/component.js?v=20261230190000"></script>
+  <script src="widgets/of-svm/explain.js?v=20261230190000"></script>
+  <script src="./data.js?v=20261230190000"></script>
   <script src="./about.js?v=20261224140000"></script>
-  <script src="./videos.js?v=20261230102000"></script>
+  <script src="./videos.js?v=20261230190000"></script>
   <script src="./publications.js?v=20261222100000"></script>
-  <script src="./i18n-ar.js?v=20261224130000"></script>
+  <script src="./i18n-ar.js?v=20261230190000"></script>
   <script>
     // Routes (hash): #/  · #/course/<id> · #/lecture/<course>/<n>[/<widget>] · #/library · #/widget/<id>
     // A non-empty search box replaces the current view with the search results.
@@ -489,7 +505,7 @@
     const t = (k, v = {}) => ltrRuns(Object.entries(v).reduce((s, [a, b]) => s.replace('{' + a + '}', b), (lang === 'ar' ? AR.ui[k] : UI[k][lang]) ?? UI[k].en));
     const tx = (o) => (o ? ltrRuns((lang === 'ar' ? o.ar ?? AR.text[o.en] : o[lang]) ?? o.en) : '');
     const both = (o) => (o ? o.ru + ' ' + o.en + ' ' + (o.ar ?? AR.text[o.en] ?? '') : '');
-    const wLang = () => (lang === 'ar' ? 'en' : lang);  // the widgets and their explanations have Russian and English only
+    const wLang = (w) => (lang === 'ar' && !(w && w.ar) ? 'en' : lang);  // most widgets have Russian and English only; `ar: true` in data.js marks those with Arabic
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const widget = (id) => WIDGETS.find((w) => w.id === id);
     const unit = (c, l) => `${tx(c.unit) || t('lecture')} ${l.n}`;
@@ -521,7 +537,7 @@
     function mountWidget(host, w) {
       host.innerHTML = '';
       const el = document.createElement(w.id);
-      el.setAttribute('lang', wLang());
+      el.setAttribute('lang', wLang(w));
       el.setAttribute('config', JSON.stringify(w.config));
       const stage = document.createElement('div');
       stage.className = 'sc-stage';
@@ -531,7 +547,7 @@
       hint.textContent = t('explain');
       const ex = document.createElement('of-explain');
       ex.setAttribute('for', w.id);
-      ex.setAttribute('lang', wLang());
+      ex.setAttribute('lang', wLang(w));
       host.append(stage, hint, ex);
     }
     const keyChips = (q) => `<div class="sc-keys">${KEYWORDS.map((k) => `<button type="button" data-key="${esc(tx(k))}" aria-pressed="${
