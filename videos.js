@@ -12,6 +12,8 @@ window.SHOWCASE_VIDEOS = {
   'of-lstm-gates': { en: { url: 'https://youtu.be/wicw2w3wAq0', time: '4:50' } },
   'of-mlp-forward': { en: { url: 'https://youtu.be/3CPMieirxqk', time: '3:41' } },
   'of-naive-bayes': { en: { url: 'https://youtu.be/OTFcM6DkVwY', time: '4:05' } },
+  'of-logistic-regression': { en: { url: 'https://youtu.be/ZemAx9nFhDs', time: '4:32' } },
+  'of-rnn-unrolled': { en: { url: 'https://youtu.be/xXPh6M4bhhY', time: '4:00' } },
   'of-vanishing-gradient': { en: { url: 'https://youtu.be/GO7bHxmO3YI', time: '4:07' } },
   'of-xor-problem': { en: { url: 'https://youtu.be/h-72VT2NPC4', time: '3:58' } },
 };
