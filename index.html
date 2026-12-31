@@ -158,6 +158,29 @@
     .sc-libsearch { inline-size: 100%; max-inline-size: 520px; font-size: 1rem; padding: 10px 14px; }
     .sc-side .sc-libsearch { font-size: .9rem; padding: 8px 10px; }
     .sc-reset[hidden] { display: none; }
+    .gal-lead { margin: 0 0 14px; font-size: 1.05rem; color: var(--text-muted); max-inline-size: 64ch; }
+    .gal-coursebar { flex-wrap: nowrap; overflow-x: auto; padding-block-end: 2px; margin-block-end: 18px; }
+    .gal-coursebar button { white-space: nowrap; max-inline-size: 220px; overflow: hidden; text-overflow: ellipsis; flex: none; }
+    /* the gallery's panel: as wide as its longest line, the reader drags its edge; it moves with the page and has no scrollbar of its own */
+    @media (min-width: 861px) {
+      .sc-wrap > .gal-lead { margin: 22px 32px 14px; }
+      .sc-wrap > .gal-coursebar { margin-inline: 32px; }
+      .sc-home.gal { grid-template-columns: var(--gal-side, fit-content(min(420px, 34vw))) minmax(0, 1fr); }
+      .gal > .sc-side { position: relative; inset-block-start: 0; block-size: auto; overflow: visible; align-self: stretch; }
+      .gal .sc-tabs.row { display: flex; flex-wrap: wrap; }
+      .gal .sc-tabs.col { gap: 4px; }
+      .gal .sc-tabs button { padding-block: 5px; }
+      .gal-grip { position: absolute; inset-block: 0; inset-inline-end: -6px; inline-size: 11px; cursor: col-resize; touch-action: none; z-index: 2; }
+      .gal-grip::after { content: ""; position: absolute; inset-block: 0; inset-inline-start: 4px; inline-size: 3px; background: transparent; }
+      .gal-grip:hover::after, .gal-grip:focus-visible::after, .gal-grip.on::after { background: var(--btn); }
+      .gal-grip:focus-visible { outline: none; }
+    }
+    @media (max-width: 860px) { .gal-grip { display: none; } }
+    .gal-domain { margin-block-start: 14px; }
+    .gal-domain:first-of-type { margin-block-start: 4px; }
+    .gal-domain h4 { margin: 0 0 6px; font-size: .74rem; font-weight: 600; letter-spacing: .04em; color: var(--text-muted); }
+    .gal-all { justify-self: start; margin-block-end: 4px; }
+    .gal-select { inline-size: 100%; padding: 6px 8px; border-radius: 6px; background: var(--bg-card); border: 1px solid var(--border); color: var(--text); font: inherit; font-size: .88rem; }
     .sc-search { border-color: var(--border); }
     .sc-search:focus { border-color: var(--btn); }
     .sc-footer { padding: 16px 24px 28px; text-align: center; font-size: 0.8rem; color: var(--text-muted); }
@@ -260,8 +283,8 @@
 <body>
   <header class="sc-top">
     <a class="sc-brand" href="#/" id="brand"></a>
-    <a class="nav" href="#/" id="nav-courses"></a>
-    <a class="nav" href="#/library" id="nav-library"></a>
+    <a class="nav" href="#/" id="nav-explore"></a>
+    <a class="nav" href="#/courses" id="nav-courses"></a>
     <a class="nav" href="#/publications" id="nav-pubs"></a>
     <a class="nav" href="#/about" id="nav-about"></a>
     <input class="sc-search" id="q" type="search" autocomplete="off">
@@ -350,19 +373,23 @@
   <script src="widgets/of-latent-interpolation/explain.js?v=20261230190000"></script>
   <script src="widgets/of-svm/component.js?v=20261230190000"></script>
   <script src="widgets/of-svm/explain.js?v=20261230190000"></script>
-  <script src="./data.js?v=20261230190000"></script>
+  <script src="./data.js?v=20261231140000"></script>
   <script src="./about.js?v=20261224140000"></script>
   <script src="./videos.js?v=20261230190000"></script>
   <script src="./publications.js?v=20261222100000"></script>
-  <script src="./i18n-ar.js?v=20261230190000"></script>
+  <script src="./i18n-ar.js?v=20261231140000"></script>
   <script>
     // Routes (hash): #/  · #/course/<id> · #/lecture/<course>/<n>[/<widget>] · #/library · #/widget/<id>
     // A non-empty search box replaces the current view with the search results.
-    const { LEVELS, WIDGETS, TOPICS, KEYWORDS, COURSES } = window.SHOWCASE;
+    const { LEVELS, WIDGETS, TOPICS, DOMAINS, KEYWORDS, COURSES } = window.SHOWCASE;
     const UI = {
       brand:    { ru: 'Intuitio', en: 'Intuitio' },
       tagline:  { ru: 'Интерактивные учебные материалы', en: 'Interactive teaching materials' },
       courses:  { ru: 'Курсы', en: 'Courses' },
+      explore:  { ru: 'Обзор', en: 'Explore' },
+      fCourseFilter: { ru: 'Курс', en: 'Course' },
+      panelWidth: { ru: 'Ширина панели: потяните; двойной щелчок – как было', en: 'Panel width: drag; double-click to reset' },
+      domainsHead: { ru: 'Темы', en: 'Topics' },
       library:  { ru: 'Библиотека виджетов', en: 'Widget library' },
       heroTitle:{ ru: 'Лекции, которые можно потрогать', en: 'Lectures you can play with' },
       heroText: { ru: 'Интерактивные лекции и виджеты по программированию, компьютерным наукам и искусственному интеллекту. Выберите курс, откройте лекцию, меняйте параметры и сразу смотрите, что происходит.',
@@ -445,6 +472,9 @@
       lead:   { ru: 'Программирование, компьютерные науки и искусственный интеллект. Меняйте параметры и сразу смотрите, что происходит.', en: 'Programming, computer science and artificial intelligence. Change the parameters and see at once what happens.', ar: 'البرمجة وعلوم الحاسوب والذكاء الاصطناعي. غيّر القيم وشاهد النتيجة فورًا.' },
       tryH:   { ru: 'Попробуйте прямо сейчас', en: 'Try one now', ar: 'جرّب الآن' },
       w:      { ru: 'Наклон w', en: 'Slope w', ar: 'الميل w' }, b: { ru: 'Сдвиг b', en: 'Shift b', ar: 'الإزاحة b' },
+      galLead: { ru: 'Выберите виджет и меняйте числа — сразу увидите, что происходит.',
+                 en: 'Pick a widget and change its numbers — see at once what happens.',
+                 ar: 'اختر ودجة وغيّر أرقامها، وشاهد النتيجة فورًا.' },
     };
     Object.assign(MK, {
       tChapter: { ru: 'Интерактивная глава', en: 'Interactive chapter', ar: 'الفصل التفاعلي' },
@@ -469,7 +499,6 @@
     });
     const mk = (k) => MK[k][lang];
     const COURSE_PIC = { 'cs-ai': 'of-xor-problem', 'gen-ai': 'of-mlp-forward', nlp: 'of-tfidf', 'ai-solutions': 'of-gradient-descent-1d', knowledge: 'of-word-embeddings' };
-    const PICKS = ['of-tree-split', 'of-kmeans-steps', 'of-naive-bayes', 'of-single-neuron', 'of-cnn-layers', 'of-conv-filter'];
     // the widget's explainer video in the reader's language, else the English one; null = no button
     const videoOf = (id) => {
       const v = (window.SHOWCASE_VIDEOS || {})[id] || {}, own = v[lang], x = own && own.url ? own : v.en;
@@ -478,17 +507,14 @@
     const videoButton = (id) => { const v = videoOf(id); return v ? `<a class="vd-btn" href="${esc(v.url)}" target="_blank" rel="noopener"><span aria-hidden="true">▶</span>${mk('video')}${v.time ? `<small>${esc(v.time)}</small>` : ''}${v.other ? '<small>EN</small>' : ''}</a>` : ''; };
     const videoBadge = (id) => { const v = videoOf(id); return v ? `<span class="vd-badge">▶${v.time ? ` ${esc(v.time)}` : ''}</span>` : ''; };
     const thumb = (id, badge = '') => `<span class="mk-pic"><img src="thumbs/${id}-${document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark'}.webp" alt="" loading="lazy">${badge}</span>`;
-    const VIDEO_PICKS = ['of-gd-linear-regression', 'of-mlp-forward', 'of-lstm-gates'];
-    const videoCard = (w) => { const v = videoOf(w.id); return `<div class="mk-card"><a class="vd-pic" href="${esc(v.url)}" target="_blank" rel="noopener" aria-label="${esc(mk('vdWatch') + ': ' + tx(w.title))}">${thumb(w.id, v.time ? `<span class="vd-badge">${esc(v.time)}</span>` : '')}<span class="vd-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></span></a>
-      <span class="mk-body"><h3>${esc(tx(w.title))}</h3><span class="vd-two"><a href="${esc(v.url)}" target="_blank" rel="noopener">${mk('vdWatch')}${v.other ? ' (EN)' : ''} ↗</a><a href="#/widget/${w.id}">${mk('vdTry')}</a></span></span></div>`; };
-    const videoRow = () => { const ws = VIDEO_PICKS.map(widget).filter((w) => w && videoOf(w.id)); return ws.length ? `
-        <section class="mk-sec"><div class="mk-head"><h2>${mk('vdH')}</h2>${window.SHOWCASE_CHANNEL ? `<a href="${esc(window.SHOWCASE_CHANNEL)}" target="_blank" rel="noopener">${mk('vdAll')}</a>` : ''}</div>
-          <div class="mk-grid">${ws.map(videoCard).join('')}</div></section>` : ''; };
     const CODE = '<span class="mk-pic"><pre><b>#include</b> <i>&lt;stdio.h&gt;</i>\n\n<b>int</b> main(<b>void</b>) {\n    printf(<i>"Hello, AI!\\n"</i>);\n    <b>return</b> 0;\n}</pre></span>';
     const LANG_KEY = 'iw.showcase.lang', THEME_KEY = 'iw.showcase.theme';
     let lang = 'ru';
     try { const s = localStorage.getItem(LANG_KEY); if (s === 'en' || s === 'ru' || s === 'ar') lang = s; } catch (e) { /* storage blocked */ }
-    let filter = 'all', homeLevel = 'all', homeTeach = 'all', libTopic = 'all', libQ = '', libVideo = false, sideOpen = false;
+    // width of the gallery's panel in pixels; 0 = as wide as its longest line
+    const SIDE_KEY = 'iw.showcase.side';
+    let galSide = 0; try { galSide = Number(localStorage.getItem(SIDE_KEY)) || 0; } catch (e) { /* storage blocked */ }
+    let filter = 'all', homeLevel = 'all', homeTeach = 'all', libTopic = 'all', libVideo = false, galCourse = 'all', sideOpen = false;
     const homeHas = new Set();
 
     // Arabic lives in i18n-ar.js: interface strings by key, data texts by their English text; anything missing falls back to English
@@ -562,7 +588,65 @@
       ['pages',   'hPages',   'mat',  (c) => c.lectures.reduce((n, l) => n + (l.materials || []).filter((x) => x.url).length, 0)],
       ['ar',      'hAr',      '',     (c) => c.lectures.filter((l) => l.ar).length],
     ];
-    function viewHome() {
+    // ---- Explore: the one widget gallery the site opens on (2026-12-30 redesign). Domains/topics are a
+    //      presentation grouping, not a filter; the three filters are level, with-video and course. ----
+    function galWidgetsFor(c) {
+      const seen = new Set(), ids = [];
+      c.lectures.forEach((l) => (l.widgets || []).forEach((id) => { if (!seen.has(id)) { seen.add(id); ids.push(id); } }));
+      (c.widgets || []).forEach((id) => { if (!seen.has(id)) { seen.add(id); ids.push(id); } });
+      return ids;
+    }
+    const galLevelsOf = (id) => new Set(COURSES.filter((c) => galWidgetsFor(c).includes(id)).map((c) => c.level));
+    const galPass = (w) => (!libVideo || videoOf(w.id)) && (homeLevel === 'all' || galLevelsOf(w.id).has(homeLevel));
+    function galCourseChips() {
+      const chip = (id, label) => `<button type="button" data-galcourse="${id}" aria-pressed="${galCourse === id}" title="${esc(label)}">${esc(label)}</button>`;
+      return `<div class="sc-keys gal-coursebar">${chip('all', t('fAny'))}${COURSES.map((c) => chip(c.id, tx(c.title))).join('')}</div>`;
+    }
+    function galDomainTree() {
+      const n = (id) => WIDGETS.filter((w) => galPass(w) && (id === 'all' || w.topic === id)).length;
+      const topicBtn = (tp) => `<button type="button" data-topic="${tp.id}" aria-pressed="${libTopic === tp.id}">${esc(tx(tp.title))} · ${n(tp.id)}</button>`;
+      const domainBlock = (d) => {
+        const tps = d.topics.map((id) => TOPICS.find((tp) => tp.id === id)).filter((tp) => tp && n(tp.id));
+        return tps.length ? `<div class="gal-domain"><h4>${esc(tx(d.title))}</h4><div class="sc-tabs col">${tps.map(topicBtn).join('')}</div></div>` : '';
+      };
+      return `<button type="button" class="sc-reset gal-all" data-topic="all">${libTopic === 'all' ? '✓ ' : ''}${t('libAll')} · ${n('all')}</button>${DOMAINS.map(domainBlock).join('')}`;
+    }
+    function galGrid() {
+      const course = COURSES.find((c) => c.id === galCourse);
+      if (course) {
+        const ids = galWidgetsFor(course).filter((id) => { const w = widget(id); return w && galPass(w); });
+        return ids.length ? widgetCards(ids) : `<p class="sc-lead">${t('libNone')}</p>`;
+      }
+      const ok = WIDGETS.filter((w) => galPass(w) && (libTopic === 'all' || w.topic === libTopic));
+      const tps = libTopic === 'all' ? TOPICS : TOPICS.filter((tp) => tp.id === libTopic);
+      const out = tps.map((tp) => { const ws = ok.filter((w) => w.topic === tp.id); return ws.length ? `
+        <h2 class="sc-h2">${esc(tx(tp.title))} · ${ws.length}</h2>${widgetCards(ws.map((w) => w.id))}` : ''; }).join('');
+      return out || `<p class="sc-lead">${t('libNone')}</p>`;
+    }
+    function viewExplore() {
+      const filtered = libTopic !== 'all' || libVideo || homeLevel !== 'all' || galCourse !== 'all';
+      const nVideo = WIDGETS.filter((w) => videoOf(w.id)).length;
+      return `
+        <p class="gal-lead">${mk('galLead')}</p>
+        ${galCourseChips()}
+        <div class="sc-home gal"${galSide ? ` style="--gal-side:${galSide}px"` : ''}>
+          <details class="sc-side" ${sideOpen || matchMedia('(min-width: 861px)').matches ? 'open' : ''}>
+            <summary>${t('filtersBtn')}${filtered ? ' •' : ''}</summary>
+            <div class="sc-side-body">
+              <div class="grp"><h3>${t('fLevel')}</h3><div class="sc-tabs row">${['all', ...LEVELS.map((l) => l.id)].map((v) => `<button type="button" data-level="${v}" aria-pressed="${homeLevel === v}">${v === 'all' ? t('fAny') : esc(tx(LEVELS.find((l) => l.id === v).title))}</button>`).join('')}</div></div>
+              ${nVideo ? `<div class="grp"><h3>${mk('vdLib')}</h3><div class="sc-tabs col"><button type="button" data-libvideo aria-pressed="${libVideo}">▶ ${mk('vdOnly')} · ${nVideo}</button></div></div>` : ''}
+              <div class="grp"><h3>${t('fCourseFilter')}</h3><select id="galcoursesel" class="gal-select" aria-label="${t('fCourseFilter')}"><option value="all" ${galCourse === 'all' ? 'selected' : ''}>${t('fAny')}</option>${COURSES.map((c) => `<option value="${c.id}" ${galCourse === c.id ? 'selected' : ''}>${esc(tx(c.title))}</option>`).join('')}</select></div>
+              <button type="button" class="sc-reset" data-libreset ${filtered ? '' : 'hidden'}>${t('fReset')}</button>
+              <div class="grp"><h3>${t('domainsHead')}</h3>${galDomainTree()}</div>
+            </div>
+            <div class="gal-grip" role="separator" aria-orientation="vertical" tabindex="0" aria-label="${t('panelWidth')}" title="${t('panelWidth')}"></div>
+          </details>
+          <div class="sc-main">
+            <div id="libgrid" style="display:grid;gap:22px">${galGrid()}</div>
+          </div>
+        </div>`;
+    }
+    function viewCourses() {
       const nLect = COURSES.reduce((n, c) => n + c.lectures.length, 0);
       const card = (c) => {
         const has = HAS.filter(([, , , n]) => n(c)).map(([, key, , n]) => `${t(key)}: ${n(c)}`);
@@ -573,68 +657,11 @@
       };
       const chip = (val, label) => `<button type="button" data-level="${val}" aria-pressed="${homeLevel === val}">${label}</button>`;
       const shown = COURSES.filter((c) => homeLevel === 'all' || c.level === homeLevel);
-      return `<div class="mk">
-        <section class="mk-hero">
-          <div><h1>${t('heroTitle')}</h1><p class="lead">${mk('lead')}</p>
-            <div class="mk-cta"><button type="button" class="sc-btn" data-mkgo="mk-courses">${mk('ctaC')}</button><a class="sc-btn alt" href="#/library">${mk('ctaW')} · ${WIDGETS.length}</a></div>
-            <p class="mk-facts">${COURSES.length} ${t('sCourses')} · ${nLect} ${t('sLectures')} · ${WIDGETS.length} ${t('sWidgets')}<br>${t('author')}</p></div>
-          <div class="mk-play" id="mk-play">
-            <p class="task">${mk('task')}</p>
-            <div class="mk-stage"></div>
-            <div class="mk-err"><span>${mk('err')}</span><span class="mk-bar"><i></i></span><b></b></div>
-            <p class="mk-say"><span aria-live="polite"></span><a href="#/widget/of-linear-fit">${mk('open')}</a></p>
-          </div>
-        </section>
-        <section class="mk-sec" id="mk-courses">
-          <div class="mk-head"><h2>${t('courses')}</h2><div class="sc-tabs">${chip('all', t('fAny'))}${LEVELS.map((lv) => chip(lv.id, esc(tx(lv.title)))).join('')}</div></div>
-          <div class="mk-grid">${shown.map(card).join('')}</div>
-        </section>
-        ${videoRow()}
-        <section class="mk-sec">
-          <div class="mk-head"><h2>${mk('tryH')}</h2><a href="#/library">${mk('ctaW')} · ${WIDGETS.length}</a></div>
-          <div class="mk-grid">${PICKS.map((id) => widgetCard(widget(id), true)).join('')}</div>
-        </section>
-      </div>`;
-    }
-    // the live widget of the hero: the library's own <of-linear-fit>, reduced to its drawing and two sliders, plus two handles on the line
-    function mountHero(box) {
-      const stage = box.querySelector('.mk-stage'), el = document.createElement('of-linear-fit');
-      el.setAttribute('lang', wLang());
-      el.setAttribute('config', JSON.stringify({ w: -1, b: 3 }));
-      stage.append(el);
-      const R = el.shadowRoot, st = document.createElement('style');
-      st.textContent = ':host{border:0!important;padding:0!important;background:none!important} h2,.hint,.readout,.check,button,label:has([name="noise"]){display:none!important} .controls{grid-template-columns:1fr 1fr!important;gap:24px!important} output,input{direction:ltr}';
-      R.append(st);
-      for (const n of ['w', 'b']) { const lb = R.querySelector(`input[name="${n}"]`).closest('label'); lb.dir = lang === 'ar' ? 'rtl' : 'ltr'; lb.querySelector('.row span').textContent = mk(n); }
-      const canvas = R.querySelector('canvas'), X = 4, PAD = 28, clamp = (v, m) => Math.max(-m, Math.min(m, v));
-      const worst = el._mse(-1, 3), best = el._mse(el._best.w, el._best.b);
-      const grips = [-X, X].map((x) => { const g = document.createElement('span'); g.className = 'mk-grip'; g.setAttribute('aria-hidden', 'true'); stage.append(g); return { x, g }; });
-      const paint = () => {
-        const { w, b } = el._cfg, W = canvas.clientWidth, H = Math.round(W * .6), e = el._mse(w, b);
-        for (const { x, g } of grips) { g.style.left = PAD + (x + 5) / 10 * (W - 2 * PAD) + 'px'; g.style.top = H - PAD - (clamp(w * x + b, 12) + 12) / 24 * (H - 2 * PAD) + 'px'; }
-        const won = e <= best * 1.06;
-        box.classList.toggle('won', won);
-        box.querySelector('.mk-err b').textContent = e.toFixed(2);
-        box.querySelector('.mk-bar i').style.inlineSize = Math.max(2, Math.min(100, 100 * Math.sqrt(Math.max(0, e - best) / (worst - best)))) + '%';
-        const say = mk(won ? 'won' : e < best * 2.2 ? 'near' : 'far'), out = box.querySelector('.mk-say span');
-        if (out.textContent !== say) out.textContent = say;
-      };
-      const set = (n, v) => { const i = R.querySelector(`input[name="${n}"]`); i.value = v; i.dispatchEvent(new Event('input')); };
-      el.addEventListener('change', paint);
-      grips.forEach(({ x, g }, k) => {
-        g.addEventListener('pointerdown', (ev) => {
-          ev.preventDefault(); g.setPointerCapture(ev.pointerId); g.classList.add('on');
-          const ox = grips[1 - k].x, oy = clamp(el._cfg.w * ox + el._cfg.b, 12);
-          const move = (m) => {
-            const r = canvas.getBoundingClientRect(), y = clamp((r.bottom - PAD - m.clientY) / (r.height - 2 * PAD) * 24 - 12, 12);
-            set('w', (y - oy) / (x - ox)); set('b', (y + oy) / 2);
-          };
-          const end = () => { g.classList.remove('on'); g.removeEventListener('pointermove', move); };
-          g.addEventListener('pointermove', move); g.addEventListener('pointerup', end, { once: true }); g.addEventListener('pointercancel', end, { once: true });
-        });
-      });
-      new ResizeObserver(paint).observe(canvas);
-      paint();
+      return `
+        <h1 class="sc-title">${t('courses')}</h1>
+        <p class="sc-lead">${COURSES.length} ${t('sCourses')} · ${nLect} ${t('sLectures')} · ${t('author')}</p>
+        <div class="sc-tabs">${chip('all', t('fAny'))}${LEVELS.map((lv) => chip(lv.id, esc(tx(lv.title)))).join('')}</div>
+        <div class="mk-grid">${shown.length ? shown.map(card).join('') : `<p class="sc-lead">${t('noCourses')}</p>`}</div>`;
     }
 
     const slidesOf = (c) => c.lectures.filter((l) => l.slides);
@@ -643,7 +670,7 @@
         <span class="num">${String(l.n).padStart(2, '0')}</span><span>${esc(tx(l.title))}</span>
         <span class="badges"><span class="chip sld">${t('slidesOpen')} ↗</span></span></a>`).join('');
       return `
-        <div class="sc-crumbs"><a href="#/">${t('courses')}</a> / <a href="#/course/${c.id}">${esc(tx(c.title))}</a> /</div>
+        <div class="sc-crumbs"><a href="#/courses">${t('courses')}</a> / <a href="#/course/${c.id}">${esc(tx(c.title))}</a> /</div>
         <h1 class="sc-title">${t('slidesTitle')} · ${esc(tx(c.title))}</h1>
         <p class="sc-lead">${t('slidesText')}</p>
         <div class="sc-list">${rows}</div>`;
@@ -663,7 +690,7 @@
                 <span>${esc(tx(l.title))}</span><span class="badges">${b.join('')}</span></a>`;
       }).join('');
       return `
-        <div class="sc-crumbs"><a href="#/">${t('courses')}</a> /</div>
+        <div class="sc-crumbs"><a href="#/courses">${t('courses')}</a> /</div>
         <h1 class="sc-title">${esc(tx(c.title))}</h1>
         <p class="sc-lead">${esc(tx(c.meta))} · ${esc(teachText(c))}</p>
         <p class="sc-lead">${esc(tx(c.about))}</p>
@@ -703,7 +730,7 @@
               ${c.lectures.map((x) => `<a class="lx-item${lecHas(x) ? '' : ' empty'}" href="#/lecture/${c.id}/${x.n}" ${x === l ? 'aria-current="page"' : ''}><span class="n">${x.n}</span><span>${esc(tx(x.title))}</span></a>`).join('')}</nav>
           </details>
           <div class="sc-main lx-main">
-            <div class="sc-crumbs"><a href="#/">${t('courses')}</a> / <a href="#/course/${c.id}">${esc(tx(c.title))}</a> /</div>
+            <div class="sc-crumbs"><a href="#/courses">${t('courses')}</a> / <a href="#/course/${c.id}">${esc(tx(c.title))}</a> /</div>
             <div><p class="lx-meta">${unit(c, l)}</p><h1>${esc(tx(l.title))}</h1></div>
             ${kinds.length > 1 ? `<div class="lx-tabs" role="tablist">${kinds.map((k) => `<button type="button" role="tab" aria-selected="${k === tab}" data-go="${base}/${k}">${label[k]}</button>`).join('')}</div>` : ''}
             ${body}
@@ -712,46 +739,11 @@
         </div>`;
     }
 
-    function libGrid() {
-      const words = libQ.toLowerCase().split(/\s+/).filter(Boolean);
-      const hay = (w) => (both(w.title) + ' ' + both(w.desc) + ' ' + w.id + ' ' + keysOf(w.id).map(both).join(' ')).toLowerCase();
-      const ok = WIDGETS.filter((w) => (!libVideo || videoOf(w.id)) && (libTopic === 'all' || w.topic === libTopic) && words.every((x) => hay(w).includes(x)));
-      return TOPICS.map((tp) => { const ws = ok.filter((w) => w.topic === tp.id); return ws.length ? `
-        <h2 class="sc-h2">${esc(tx(tp.title))} · ${ws.length}</h2>
-        ${widgetCards(ws.map((w) => w.id))}` : ''; }).join('') || `<p class="sc-lead">${t('libNone')}</p>`;
-    }
-    function viewLibrary() {
-      const n = (id) => WIDGETS.filter((w) => (!libVideo || videoOf(w.id)) && (id === 'all' || w.topic === id)).length;
-      const tabs = [{ id: 'all', title: null }, ...TOPICS].filter((tp) => n(tp.id) || tp.id === libTopic).map((tp) => `<button type="button" data-topic="${tp.id}" aria-pressed="${libTopic === tp.id}">${
-        tp.title ? esc(tx(tp.title)) : t('libAll')} · ${n(tp.id)}</button>`).join('');
-      const keys = KEYWORDS.filter((k) => k.w.length).map((k) => `<button type="button" data-libkey="${esc(tx(k))}" aria-pressed="${tx(k) === libQ}">${esc(tx(k))}</button>`).join('');
-      const filtered = libTopic !== 'all' || libQ !== '' || libVideo, nVideo = WIDGETS.filter((w) => videoOf(w.id)).length;
-      return `
-        <div class="sc-home">
-          <details class="sc-side" ${sideOpen || matchMedia('(min-width: 861px)').matches ? 'open' : ''}>
-            <summary>${t('filtersBtn')}${filtered ? ' •' : ''}</summary>
-            <div class="sc-side-body">
-              <div class="grp"><h3>${t('libFind')}</h3>
-                <input class="sc-libsearch" id="libq" type="search" autocomplete="off" placeholder="${t('libSearch')}" aria-label="${t('libSearch')}" value="${esc(libQ)}"></div>
-              ${nVideo ? `<div class="grp"><h3>${mk('vdLib')}</h3><div class="sc-tabs col"><button type="button" data-libvideo aria-pressed="${libVideo}">▶ ${mk('vdOnly')} · ${nVideo}</button></div></div>` : ''}
-              <div class="grp"><h3>${t('libTopic')}</h3><div class="sc-tabs col">${tabs}</div></div>
-              <button type="button" class="sc-reset" data-libreset ${filtered ? '' : 'hidden'}>${t('fReset')}</button>
-              <div class="grp"><h3>${t('keywords')}</h3><div class="sc-keys">${keys}</div></div>
-            </div>
-          </details>
-          <div class="sc-main">
-            <h1 class="sc-title">${t('library')}</h1>
-            <p class="sc-lead">${t('libText')}</p>
-            <div id="libgrid" style="display:grid;gap:22px">${libGrid()}</div>
-          </div>
-        </div>`;
-    }
-
     function viewWidget(w) {
       const used = usedIn(w.id).map((u) => `<a href="${u.href}">${esc(u.text)}</a>`).join('');
       const keys = keysOf(w.id).map((k) => `<button type="button" data-key="${esc(tx(k))}">${esc(tx(k))}</button>`).join('');
       return `
-        <div class="sc-crumbs"><a href="#/library">${t('library')}</a> /</div>
+        <div class="sc-crumbs"><a href="#/">${t('explore')}</a> /</div>
         <h1 class="sc-title">${esc(tx(w.title))}</h1>
         <p class="sc-lead">${esc(tx(w.desc))}</p>
         ${keys ? `<div class="sc-keys">${keys}</div>` : ''}
@@ -880,13 +872,27 @@
     const qInput = document.getElementById('q');
     function setQuery(v) { qInput.value = v; filter = 'all'; render(); window.scrollTo(0, 0); }
 
+    function mountGrip(home) {
+      const grip = home.querySelector('.gal-grip'), side = home.querySelector('.sc-side');
+      const set = (px, keep) => { galSide = px ? Math.round(Math.min(Math.max(px, 200), Math.min(620, innerWidth * .5))) : 0;
+        galSide ? home.style.setProperty('--gal-side', galSide + 'px') : home.style.removeProperty('--gal-side');
+        if (keep) try { galSide ? localStorage.setItem(SIDE_KEY, galSide) : localStorage.removeItem(SIDE_KEY); } catch (e) { /* storage blocked */ } };
+      const width = (e) => { const r = side.getBoundingClientRect(); return document.documentElement.dir === 'rtl' || getComputedStyle(home).direction === 'rtl' ? r.right - e.clientX : e.clientX - r.left; };
+      grip.addEventListener('pointerdown', (e) => { e.preventDefault(); grip.setPointerCapture(e.pointerId); grip.classList.add('on'); });
+      grip.addEventListener('pointermove', (e) => { if (grip.classList.contains('on')) set(width(e)); });
+      const end = () => { if (grip.classList.contains('on')) { grip.classList.remove('on'); set(galSide, true); } };
+      grip.addEventListener('pointerup', end); grip.addEventListener('pointercancel', end);
+      grip.addEventListener('dblclick', () => set(0, true));
+      grip.addEventListener('keydown', (e) => { const d = { ArrowLeft: -16, ArrowRight: 16 }[e.key]; if (!d) return; e.preventDefault(); set(side.offsetWidth + (getComputedStyle(home).direction === 'rtl' ? -d : d), true); });
+    }
+
     function render() {
       const q = qInput.value.trim();
       const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
       let html = null;
       if (q) html = viewSearch(q);
-      else if (!parts.length) html = viewHome();
-      else if (parts[0] === 'library') html = viewLibrary();
+      else if (!parts.length || parts[0] === 'library') html = viewExplore();
+      else if (parts[0] === 'courses') html = viewCourses();
       else if (parts[0] === 'legal') html = viewLegal();
       else if (parts[0] === 'about') html = viewAbout(parts[1]);
       else if (parts[0] === 'publications') html = viewPubs(parts[1]);
@@ -899,15 +905,12 @@
         else if (c && l) html = viewLecture(c, l, parts[3]);
       }
       const view = document.getElementById('view');
-      view.innerHTML = html ?? `<p class="sc-lead">${t('notFound')} <a href="#/">${t('courses')}</a></p>`;
+      view.innerHTML = html ?? `<p class="sc-lead">${t('notFound')} <a href="#/courses">${t('courses')}</a></p>`;
       const mount = view.querySelector('#mount');
       if (mount) mountWidget(mount, widget(mount.dataset.widget));
       view.querySelectorAll('[data-lxfull]').forEach((b) => b.addEventListener('click', () => { const f = view.querySelector('#lx-frame'); if (f && f.requestFullscreen) f.requestFullscreen(); }));
       const curItem = view.querySelector('.lx-item[aria-current]');
       if (curItem && matchMedia('(min-width: 861px)').matches) curItem.scrollIntoView({ block: 'nearest' });
-      const play = view.querySelector('#mk-play');
-      if (play) mountHero(play);
-      view.querySelectorAll('[data-mkgo]').forEach((b) => b.addEventListener('click', () => document.getElementById(b.dataset.mkgo).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })));
       view.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => { location.hash = b.dataset.go; }));
       view.querySelectorAll('[data-person]').forEach((b) => b.addEventListener('click', () => {
         view.querySelector(`#person-${b.dataset.person}`).scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
@@ -915,22 +918,14 @@
       view.querySelectorAll('[data-teach]').forEach((b) => b.addEventListener('click', () => { homeTeach = b.dataset.teach; render(); }));
       view.querySelectorAll('[data-has]').forEach((b) => b.addEventListener('click', () => { const h = b.dataset.has; homeHas.has(h) ? homeHas.delete(h) : homeHas.add(h); render(); }));
       view.querySelectorAll('[data-reset]').forEach((b) => b.addEventListener('click', () => { homeLevel = 'all'; homeTeach = 'all'; homeHas.clear(); render(); }));
+      const gal = view.querySelector('.sc-home.gal'); if (gal) mountGrip(gal);
       const side = view.querySelector('.sc-side');
       if (side) side.addEventListener('toggle', () => { sideOpen = side.open; });
       view.querySelectorAll('[data-topic]').forEach((b) => b.addEventListener('click', () => { libTopic = b.dataset.topic; render(); }));
-      const libq = view.querySelector('#libq');
-      if (libq) {
-        const refresh = () => {
-          view.querySelector('#libgrid').innerHTML = libGrid();
-          view.querySelectorAll('[data-libkey]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.libkey === libQ)));
-          view.querySelector('[data-libreset]').hidden = libTopic === 'all' && libQ === '' && !libVideo;
-        };
-        libq.addEventListener('input', () => { libQ = libq.value.trim(); refresh(); });
-        view.querySelectorAll('[data-libkey]').forEach((b) => b.addEventListener('click', () => {
-          libq.value = libQ = b.dataset.libkey === libQ ? '' : b.dataset.libkey; refresh(); }));
-        view.querySelector('[data-libreset]').addEventListener('click', () => { libTopic = 'all'; libQ = ''; libVideo = false; render(); });
-        view.querySelector('[data-libvideo]')?.addEventListener('click', () => { libVideo = !libVideo; render(); });
-      }
+      view.querySelectorAll('[data-galcourse]').forEach((b) => b.addEventListener('click', () => { galCourse = b.dataset.galcourse; render(); }));
+      view.querySelector('#galcoursesel')?.addEventListener('change', (e) => { galCourse = e.target.value; render(); });
+      view.querySelector('[data-libreset]')?.addEventListener('click', () => { libTopic = 'all'; libVideo = false; homeLevel = 'all'; galCourse = 'all'; render(); });
+      view.querySelector('[data-libvideo]')?.addEventListener('click', () => { libVideo = !libVideo; render(); });
       view.querySelectorAll('[data-key]').forEach((b) => b.addEventListener('click', () => setQuery(b.dataset.key)));
       view.querySelectorAll('[data-filter]').forEach((b) => b.addEventListener('click', () => { filter = b.dataset.filter; render(); }));
       view.querySelectorAll('[data-clear]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); setQuery(''); }));
@@ -938,20 +933,20 @@
       if (q) view.querySelectorAll('a.sc-row:not([target])').forEach((a) => a.addEventListener('click', () => { qInput.value = ''; }));
 
       const dark = document.documentElement.getAttribute('data-theme') !== 'light';
-      const lib = !q && (parts[0] === 'library' || parts[0] === 'widget');
-      const other = parts[0] === 'about' || parts[0] === 'legal' || parts[0] === 'publications';
+      const explore = !q && (!parts.length || parts[0] === 'library' || parts[0] === 'widget');
+      const coursesNav = !q && ['courses', 'course', 'lecture', 'slides'].includes(parts[0]);
       document.documentElement.lang = lang;
       document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
       document.title = `${t('brand')} — ${t('tagline')}`;
       document.getElementById('brand').textContent = t('brand');
+      document.getElementById('nav-explore').textContent = t('explore');
       document.getElementById('nav-courses').textContent = t('courses');
-      document.getElementById('nav-library').textContent = t('library');
       document.getElementById('nav-about').textContent = t('about');
       document.getElementById('nav-pubs').textContent = t('publications');
       document.getElementById('nav-pubs').setAttribute('aria-current', !q && parts[0] === 'publications' ? 'page' : 'false');
       document.getElementById('nav-about').setAttribute('aria-current', !q && parts[0] === 'about' ? 'page' : 'false');
-      document.getElementById('nav-library').setAttribute('aria-current', lib ? 'page' : 'false');
-      document.getElementById('nav-courses').setAttribute('aria-current', !q && !lib && !other ? 'page' : 'false');
+      document.getElementById('nav-explore').setAttribute('aria-current', explore ? 'page' : 'false');
+      document.getElementById('nav-courses').setAttribute('aria-current', coursesNav ? 'page' : 'false');
       qInput.placeholder = t('searchPh');
       qInput.setAttribute('aria-label', t('searchPh'));
       const th = document.getElementById('theme');

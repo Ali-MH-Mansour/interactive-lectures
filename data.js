@@ -204,18 +204,31 @@ window.SHOWCASE = (() => {
   ];
 
   const TOPICS = [
-    { id: 'regression', title: { ru: 'Регрессия и градиентный спуск', en: 'Regression and gradient descent' } },
-    { id: 'network',    title: { ru: 'Нейрон и нейронная сеть', en: 'The neuron and the neural network' } },
-    { id: 'backprop',   title: { ru: 'Обратное распространение ошибки', en: 'Backpropagation' } },
-    { id: 'cnn',        title: { ru: 'Свёрточные сети', en: 'Convolutional networks' } },
-    { id: 'rnn',        title: { ru: 'Рекуррентные сети', en: 'Recurrent networks' } },
-    { id: 'classify',   title: { ru: 'Классификация и оценка моделей', en: 'Classification and model evaluation' } },
-    { id: 'clustering', title: { ru: 'Кластеризация', en: 'Clustering' } },
-    { id: 'reduce',     title: { ru: 'Снижение размерности', en: 'Dimensionality reduction' } },
-    { id: 'latent',     title: { ru: 'Латентное пространство и генерация', en: 'Latent space and generation' } },
-    { id: 'text',       title: { ru: 'Представление текста', en: 'Text representation' } },
-    { id: 'compress',   title: { ru: 'Сжатие моделей', en: 'Model compression' } },
-    { id: 'privacy',    title: { ru: 'Защита данных', en: 'Data protection' } },
+    { id: 'regression', title: { ru: 'Регрессия и градиентный спуск', en: 'Regression and gradient descent', ar: 'الانحدار والانحدار التدرّجي' } },
+    { id: 'network',    title: { ru: 'Нейрон и нейронная сеть', en: 'The neuron and the neural network', ar: 'العصبون والشبكة العصبية' } },
+    { id: 'backprop',   title: { ru: 'Обратное распространение ошибки', en: 'Backpropagation', ar: 'الانتشار العكسي' } },
+    { id: 'cnn',        title: { ru: 'Свёрточные сети', en: 'Convolutional networks', ar: 'الشبكات الالتفافية (CNN)' } },
+    { id: 'rnn',        title: { ru: 'Рекуррентные сети', en: 'Recurrent networks', ar: 'الشبكات المتكررة' } },
+    { id: 'classify',   title: { ru: 'Классификация и оценка моделей', en: 'Classification and model evaluation', ar: 'التصنيف وتقييم النماذج' } },
+    { id: 'clustering', title: { ru: 'Кластеризация', en: 'Clustering', ar: 'التجميع' } },
+    { id: 'reduce',     title: { ru: 'Снижение размерности', en: 'Dimensionality reduction', ar: 'تقليل الأبعاد' } },
+    { id: 'latent',     title: { ru: 'Латентное пространство и генерация', en: 'Latent space and generation', ar: 'الفضاء الكامن والتوليد' } },
+    { id: 'text',       title: { ru: 'Представление текста', en: 'Text representation', ar: 'تمثيل النصوص' } },
+    { id: 'compress',   title: { ru: 'Сжатие моделей', en: 'Model compression', ar: 'ضغط النماذج' } },
+    { id: 'privacy',    title: { ru: 'Защита данных', en: 'Data protection', ar: 'الخصوصية' } },
+  ];
+
+  // ---- domains: the top level of the Explore sidebar tree (domain -> topics). Ali's own grouping
+  //      (2026-12-30), one level above TOPICS; purely a presentation grouping, not a filter of its own. ----
+  const DOMAINS = [
+    { id: 'ml-foundations', topics: ['regression', 'classify', 'clustering', 'reduce'],
+      title: { ru: 'Основы машинного обучения', en: 'ML foundations', ar: 'أسس تعلّم الآلة' } },
+    { id: 'neural-networks', topics: ['network', 'backprop', 'cnn', 'rnn', 'latent'],
+      title: { ru: 'Нейронные сети', en: 'Neural networks', ar: 'الشبكات العصبية' } },
+    { id: 'language', topics: ['text'],
+      title: { ru: 'Обработка языка', en: 'Language processing', ar: 'معالجة اللغة' } },
+    { id: 'models-practice', topics: ['compress', 'privacy'],
+      title: { ru: 'Модели на практике', en: 'Models in practice', ar: 'النماذج في الواقع' } },
   ];
 
   // ---- courses ----
@@ -411,5 +424,5 @@ window.SHOWCASE = (() => {
     { id: 'master',   title: { ru: 'Магистратура', en: 'Master programmes' } },
   ];
   csai.lectures.forEach((l) => { if (l.n <= 8) l.ar = 'cs-ai/ar/' + p2(l.n) + '.html'; });
-  return { LEVELS, WIDGETS, TOPICS, KEYWORDS, COURSES: [csai, prog, genai, nlp, solutions, knowledge] };
+  return { LEVELS, WIDGETS, TOPICS, DOMAINS, KEYWORDS, COURSES: [csai, prog, genai, nlp, solutions, knowledge] };
 })();
